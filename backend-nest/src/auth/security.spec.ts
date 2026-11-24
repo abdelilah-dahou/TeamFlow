@@ -566,15 +566,18 @@ describe('Keycloak sign-in provisioning', () => {
     return { tx, service };
   }
 
-  it('maps provider roles onto workspace roles in a named workspace', async () => {
+  it('isolates new users into their own workspace even when an organization claim matches an existing tenant name', async () => {
     const { tx, service } = setup({ organization: 'Acme' }, { id: 5, name: 'Acme' });
     await service.keycloakLogin({ token: 'verified' });
-    expect(tx.organization.create).not.toHaveBeenCalled();
+    expect(tx.organization.findFirst).not.toHaveBeenCalled();
+    expect(tx.organization.create).toHaveBeenCalledWith({
+      data: { name: "Kc Person's workspace" },
+    });
     expect(tx.user.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
-        role: 'member',
-        organizationId: 5,
-        memberships: { create: { organizationId: 5, role: 'member' } },
+        role: 'ceo',
+        organizationId: 88,
+        memberships: { create: { organizationId: 88, role: 'ceo' } },
       }),
     });
   });

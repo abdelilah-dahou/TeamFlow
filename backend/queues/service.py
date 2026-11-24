@@ -133,8 +133,10 @@ class RabbitMQService:
             target_queue = dl_msg.queue_name or "teamflow.tasks"
             replayed_task_id = None
 
-            # 1. If it's a known Celery task, re-send using Celery current_app
+            # 1. If it's a known registered Celery task, re-send using Celery current_app
             if dl_msg.task_name:
+                if dl_msg.task_name.startswith("celery.") or dl_msg.task_name not in current_app.tasks:
+                    return {"success": False, "error": f"Unregistered or restricted Celery task: {dl_msg.task_name}"}
                 async_res = current_app.send_task(
                     dl_msg.task_name,
                     args=dl_msg.args or [],

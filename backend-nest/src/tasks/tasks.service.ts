@@ -482,7 +482,7 @@ export class TasksService {
       data: {
         taskId: id,
         authorId: currentUser.id,
-        body: `❌ QA Rejected: ${reason.trim()}`,
+        body: `[QA Rejected] ${reason.trim()}`,
       },
     });
 

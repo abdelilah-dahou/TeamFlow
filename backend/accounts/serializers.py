@@ -76,7 +76,7 @@ class UserSerializer(serializers.ModelSerializer):
             "open_tasks_count",
             "closed_tasks_count",
         ]
-        read_only_fields = ["id", "agent_key", "date_joined", "is_active", "organization"]
+        read_only_fields = ["id", "email", "agent_key", "date_joined", "is_active", "organization"]
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

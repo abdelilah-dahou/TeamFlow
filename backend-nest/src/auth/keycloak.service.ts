@@ -62,6 +62,7 @@ export class KeycloakService {
     redirectUri: string,
   ): Promise<string> {
     this.requireConfiguration();
+    this.validateRedirectUri(redirectUri);
     const params = new URLSearchParams({
       grant_type: 'authorization_code',
       client_id: this.clientId,
@@ -226,19 +227,25 @@ export class KeycloakService {
       );
     }
 
-    // Audience / Authorized Party validation
+    // Audience / Authorized Party validation (never accept Keycloak's generic "account" audience)
     const audMatches = Array.isArray(payload.aud)
       ? payload.aud.includes(this.clientId)
       : payload.aud === this.clientId;
-    const azpMatches = payload.azp === this.clientId;
+    const azpMatches = !payload.azp || payload.azp === this.clientId;
 
-    if (!audMatches && !azpMatches && payload.aud !== 'account') {
+    if (!audMatches || !azpMatches) {
       throw new UnauthorizedException(
         `Invalid Keycloak token audience or authorized party`,
       );
     }
 
-    const email = payload.email || payload.preferred_username;
+    if (payload.email_verified === false) {
+      throw new UnauthorizedException(
+        'Keycloak email address is not verified',
+      );
+    }
+
+    const email = payload.email;
     if (!email || !email.includes('@')) {
       throw new UnauthorizedException(
         'Verified Keycloak token does not contain a valid email address',
@@ -260,6 +267,29 @@ export class KeycloakService {
       }
     }
     return null;
+  }
+
+  private validateRedirectUri(redirectUri: string): void {
+    let parsed: URL;
+    try {
+      parsed = new URL(redirectUri);
+    } catch {
+      throw new UnauthorizedException('Invalid Keycloak redirect_uri');
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new UnauthorizedException('Unsupported Keycloak redirect_uri scheme');
+    }
+    const allowedOrigins = (
+      process.env.CORS_ALLOWED_ORIGINS ||
+      process.env.FRONTEND_URL ||
+      ''
+    )
+      .split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean);
+    if (allowedOrigins.length > 0 && !allowedOrigins.includes(parsed.origin)) {
+      throw new UnauthorizedException('Keycloak redirect_uri origin is not allowed');
+    }
   }
 
   private requireConfiguration(): void {

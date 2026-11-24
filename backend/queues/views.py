@@ -11,7 +11,7 @@ from .tasks import simulate_failing_task
 
 class QueueMetricsView(APIView):
     """Returns real-time RabbitMQ, DLQ, and Transactional Outbox metrics."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def get(self, request):
         broker_status = RabbitMQService.get_broker_status()
@@ -48,7 +48,7 @@ class QueueMetricsView(APIView):
 
 class DeadLetterListView(APIView):
     """Lists dead-lettered messages."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def get(self, request):
         status_filter = request.query_params.get("status")
@@ -85,7 +85,7 @@ class DeadLetterListView(APIView):
 
 class DeadLetterDetailView(APIView):
     """Retrieves full detail of a single dead-letter message."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def get(self, request, pk):
         try:
@@ -115,7 +115,7 @@ class DeadLetterDetailView(APIView):
 
 class ReplayDeadLetterView(APIView):
     """Replays a single dead-lettered message back into RabbitMQ/Celery."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def post(self, request, pk):
         result = RabbitMQService.replay_message(pk)
@@ -125,7 +125,7 @@ class ReplayDeadLetterView(APIView):
 
 class ReplayAllDeadLettersView(APIView):
     """Replays all pending dead-lettered messages."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def post(self, request):
         result = RabbitMQService.replay_all_pending()
@@ -134,7 +134,7 @@ class ReplayAllDeadLettersView(APIView):
 
 class PurgeDeadLettersView(APIView):
     """Purges pending dead-lettered messages in DB and broker."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def post(self, request):
         result = RabbitMQService.purge_dlq()
@@ -143,7 +143,7 @@ class PurgeDeadLettersView(APIView):
 
 class SimulateTaskFailureView(APIView):
     """Test endpoint to trigger a simulated failure that routes into DLQ."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def post(self, request):
         error_msg = request.data.get("message", "Triggered test dead letter")
@@ -156,7 +156,7 @@ class SimulateTaskFailureView(APIView):
 
 class OutboxListView(APIView):
     """Lists Transactional Outbox messages."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def get(self, request):
         status_filter = request.query_params.get("status")
@@ -189,7 +189,7 @@ class OutboxListView(APIView):
 
 class OutboxRelayView(APIView):
     """Triggers an outbox relay execution to drain pending messages to RabbitMQ."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def post(self, request):
         batch_size = min(int(request.data.get("batch_size", 50)), 200)

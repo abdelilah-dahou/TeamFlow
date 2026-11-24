@@ -1,4 +1,4 @@
-import { requireOrganization, requireProject } from '../common/access.js';
+import { requireOrganization, requireProject, visibleProjects } from '../common/access.js';
 import {
   BadGatewayException,
   Injectable,
@@ -91,10 +91,10 @@ export class DeploymentsService {
     user: any,
     query?: { project?: number; environment?: string; status?: string },
   ) {
-    const where: any = { organizationId: requireOrganization(user) };
-    if (user.organizationId) {
-      where.organizationId = user.organizationId;
-    }
+    const where: any = {
+      organizationId: requireOrganization(user),
+      project: visibleProjects(user),
+    };
     if (query?.project) where.projectId = query.project;
     if (query?.environment) where.environment = query.environment;
     if (query?.status) where.status = query.status;
@@ -112,7 +112,7 @@ export class DeploymentsService {
   }
 
   async findOne(id: number, user: any) {
-    requireOrganization(user);
+    const organizationId = requireOrganization(user);
     const deployment = await this.prisma.deployment.findUnique({
       where: { id },
       include: {
@@ -125,9 +125,11 @@ export class DeploymentsService {
       throw new NotFoundException(`Deployment with ID ${id} not found`);
     }
 
-    if (deployment.organizationId !== user.organizationId) {
+    if (deployment.organizationId !== organizationId) {
       throw new ForbiddenException('Access denied across tenants');
     }
+
+    await requireProject(this.prisma, deployment.projectId, user);
 
     return this.mapDeployment(deployment);
   }

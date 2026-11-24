@@ -5,10 +5,12 @@ import {
   GitPullRequest,
   GitMerge,
   GitBranch,
+  ArrowRight,
   ExternalLink,
   FileCode,
   Sparkles,
 } from "lucide-react";
+import { safeExternalHref } from "@/lib/safe-url";
 
 export interface PullRequestData {
   pr_url?: string;
@@ -75,7 +77,9 @@ export function PullRequestCard({
                     {data.branch}
                   </span>
                 )}
-                {data.branch && data.target_branch && <span>➔</span>}
+                {data.branch && data.target_branch && (
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                )}
                 {data.target_branch && (
                   <span className="text-slate-700 dark:text-slate-300">{data.target_branch}</span>
                 )}
@@ -119,9 +123,9 @@ export function PullRequestCard({
         </div>
 
         <div className="flex items-center gap-2">
-          {data.pr_url && (
+          {safeExternalHref(data.pr_url) && (
             <a
-              href={data.pr_url}
+              href={safeExternalHref(data.pr_url)!}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition"

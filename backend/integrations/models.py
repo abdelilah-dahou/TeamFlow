@@ -1,5 +1,60 @@
+import base64
+import hashlib
+import os
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from django.conf import settings
 from django.db import models
 from organizations.models import Organization
+
+_ENC_PREFIX = "enc:v1:"
+
+
+def _derive_integration_key() -> bytes:
+    raw = (getattr(settings, "INTEGRATION_ENCRYPTION_KEY", "") or os.environ.get("INTEGRATION_ENCRYPTION_KEY") or settings.SECRET_KEY).encode("utf-8")
+    return hashlib.sha256(raw).digest()
+
+
+def encrypt_integration_secret(plaintext: str) -> str:
+    if not plaintext or plaintext.startswith(_ENC_PREFIX):
+        return plaintext
+    iv = os.urandom(12)
+    ct_and_tag = AESGCM(_derive_integration_key()).encrypt(iv, plaintext.encode("utf-8"), None)
+    ct, tag = ct_and_tag[:-16], ct_and_tag[-16:]
+    b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
+    return f"{_ENC_PREFIX}{b64(iv)}.{b64(tag)}.{b64(ct)}"
+
+
+def decrypt_integration_secret(stored: str) -> str:
+    if not stored or not stored.startswith(_ENC_PREFIX):
+        return stored
+    parts = stored[len(_ENC_PREFIX):].split(".")
+    if len(parts) != 3:
+        raise ValueError("Malformed encrypted integration secret")
+    unb64 = lambda s: base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+    iv, tag, ct = unb64(parts[0]), unb64(parts[1]), unb64(parts[2])
+    if len(iv) != 12 or len(tag) != 16:
+        raise ValueError("Invalid IV or authentication tag length in encrypted secret")
+    return AESGCM(_derive_integration_key()).decrypt(iv, ct + tag, None).decode("utf-8")
+
+
+class EncryptedSecretCharField(models.CharField):
+    """Transparently seals integration credentials with AES-256-GCM at rest without altering DDL."""
+
+    def deconstruct(self):
+        name, _path, args, kwargs = super().deconstruct()
+        return name, "django.db.models.CharField", args, kwargs
+
+    def get_prep_value(self, value):
+        prepared = super().get_prep_value(value)
+        if not prepared:
+            return prepared
+        return encrypt_integration_secret(str(prepared))
+
+    def from_db_value(self, value, expression, connection):
+        if not value:
+            return value
+        return decrypt_integration_secret(str(value))
 
 
 class SlackIntegration(models.Model):
@@ -17,7 +72,7 @@ class SlackIntegration(models.Model):
         blank=True,
         help_text="Slack Incoming Webhook URL (e.g. https://hooks.slack.com/services/...)"
     )
-    bot_token = models.CharField(
+    bot_token = EncryptedSecretCharField(
         max_length=255,
         blank=True,
         help_text="Slack Bot User OAuth Token (xoxb-...)"
@@ -57,7 +112,7 @@ class GitHubIntegration(models.Model):
         on_delete=models.CASCADE,
         related_name="github_integration"
     )
-    github_token = models.CharField(
+    github_token = EncryptedSecretCharField(
         max_length=255,
         blank=True,
         help_text="GitHub Personal Access Token (ghp_... or gho_...) with repo/workflow scopes"

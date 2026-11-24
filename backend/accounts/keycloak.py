@@ -35,7 +35,9 @@ def verify_keycloak_token(token: str) -> dict:
     except Exception as exc:
         raise KeycloakTokenError("Keycloak signing keys could not be verified.") from exc
 
-    email = claims.get("email") or claims.get("preferred_username")
+    if claims.get("email_verified") is False:
+        raise KeycloakTokenError("Keycloak email address is not verified.")
+    email = claims.get("email")
     if not email or "@" not in email:
         raise KeycloakTokenError("The verified Keycloak token does not contain an email address.")
     return claims

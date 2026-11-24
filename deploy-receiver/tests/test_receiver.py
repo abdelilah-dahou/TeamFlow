@@ -451,6 +451,7 @@ class TestDeployAndRollbackJobs(unittest.TestCase):
 
         self.assertEqual(len(self.callback_requests), 1)
         cb_body = json.loads(self.callback_requests[0].data.decode("utf-8"))
+        self.assertEqual(cb_body["status"], "failed")
         self.assertEqual(cb_body["commit_sha"], reported_sha)
         self.assertIn("differs from requested commit", cb_body["logs"])
 

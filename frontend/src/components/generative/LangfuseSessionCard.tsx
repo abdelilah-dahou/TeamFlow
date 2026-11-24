@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Zap,
 } from "lucide-react";
+import { safeExternalHref } from "@/lib/safe-url";
 
 export interface LangfuseSessionData {
   session_id: string;
@@ -32,13 +33,14 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
 
   const langfuseHost = process.env.NEXT_PUBLIC_LANGFUSE_URL?.replace(/\/$/, "");
   const langfuseProjectId = process.env.NEXT_PUBLIC_LANGFUSE_PROJECT_ID;
-  const hostUrl =
+  const hostUrl = safeExternalHref(
     data.langfuse_url ||
-    (langfuseHost && langfuseProjectId
-      ? `${langfuseHost}/project/${langfuseProjectId}/traces?search=${encodeURIComponent(
-          data.session_id
-        )}`
-      : "");
+      (langfuseHost && langfuseProjectId
+        ? `${langfuseHost}/project/${langfuseProjectId}/traces?search=${encodeURIComponent(
+            data.session_id
+          )}`
+        : "")
+  );
 
   return (
     <div className="rounded-2xl border border-violet-200 dark:border-violet-900/40 bg-white dark:bg-slate-900/90 shadow-xl overflow-hidden">

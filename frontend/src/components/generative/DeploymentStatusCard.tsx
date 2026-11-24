@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiErrorDetail } from "@/lib/api";
+import { safeExternalHref } from "@/lib/safe-url";
 
 export interface PipelineStage {
   name: string;
@@ -112,9 +113,9 @@ export function DeploymentStatusCard({
         </div>
 
         <div className="flex items-center gap-2">
-          {data.deployed_url && (
+          {safeExternalHref(data.deployed_url) && (
             <a
-              href={data.deployed_url}
+              href={safeExternalHref(data.deployed_url)!}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition"

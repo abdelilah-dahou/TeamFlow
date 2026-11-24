@@ -119,3 +119,11 @@ it('rolls back only deployments in the caller workspace', async () => {
     'https://exec.example/api/deployments/40/rollback/',
   );
 });
+
+it('hides deployments belonging to projects the caller cannot access', async () => {
+  const { service, prisma } = setup();
+  prisma.project.findFirst.mockResolvedValue(null);
+  await expect(service.findOne(40, { id: 8, organizationId: 3, role: 'member' })).rejects.toThrow(
+    'Project not found',
+  );
+});
