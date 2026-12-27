@@ -68,6 +68,16 @@ def execute_custom_agent_run(trace_id: int):
         raise
 
 
+@shared_task(name="agents.poll_github_handoff")
+def poll_github_handoff(handoff_id: int):
+    """Look for the bot's answer, then schedule the next look until the time limit."""
+    from .github_handoff import poll
+
+    delay = poll(handoff_id)
+    if delay:
+        poll_github_handoff.apply_async((handoff_id,), countdown=delay)
+
+
 @shared_task(name="agents.execute_chain_run")
 def execute_chain_run(trace_id: int, instruction: str = ""):
     from .swarm_chain import SwarmBlocked, execute_full_swarm_chain

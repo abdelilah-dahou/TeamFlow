@@ -127,6 +127,45 @@ class CustomAgent(models.Model):
         return f"{self.user} ({self.title})"
 
 
+class GitHubHandoff(models.Model):
+    """A ticket a person sent to a bot as a GitHub issue. See github_handoff.py."""
+
+    class Status(models.TextChoices):
+        WAITING = "waiting", "Waiting for an answer"
+        ANSWERED = "answered", "Answered"
+        EXPIRED = "expired", "No answer in time"
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="github_handoffs")
+    agent = models.ForeignKey(CustomAgent, on_delete=models.CASCADE, related_name="github_handoffs")
+    sent_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="github_handoffs_sent",
+    )
+    repository = models.CharField(max_length=200)
+    # Empty only while the issue is being created.
+    issue_number = models.PositiveIntegerField(null=True)
+    issue_url = models.URLField(max_length=500, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.WAITING)
+    last_comment_id = models.BigIntegerField(default=0)
+    ignored_comments = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["task"],
+                condition=models.Q(status="waiting"),
+                name="one_waiting_github_handoff",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Ticket {self.task_id} at {self.repository}#{self.issue_number}"
+
+
 class AgentEvent(models.Model):
     """Persistent, tenant-scoped lifecycle and conversation event for an agent run."""
 

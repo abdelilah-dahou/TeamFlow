@@ -24,6 +24,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
 import { useAgentClusterStatus } from "@/lib/queries";
+import { GitHubHandoffPanel } from "@/components/GitHubHandoffPanel";
 import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
 import type {
   AgentExecutionTrace,
@@ -1565,6 +1566,8 @@ function TaskDetailPanel({
                 </button>
               </div>
             </div>
+
+            {customAgent && <GitHubHandoffPanel taskId={detail.id} agentName={customAgent.name} />}
 
             {/* Live Streaming Indicator inside Banner */}
             {isStreaming && (

@@ -1,5 +1,6 @@
 from django.urls import path
 from .custom_agent_views import CustomAgentDetailView, CustomAgentsView
+from .github_handoff_views import GitHubHandoffCheckView, GitHubHandoffView
 from .views import (
     AgentDispatchView,
     AgentEventStreamView,
@@ -23,6 +24,8 @@ urlpatterns = [
     path("ingest-rag/", AgentIngestRAGView.as_view(), name="agent-ingest-rag"),
     path("custom/", CustomAgentsView.as_view(), name="custom-agents-list"),
     path("custom/<int:agent_id>/", CustomAgentDetailView.as_view(), name="custom-agents-detail"),
+    path("github/<int:task_id>/", GitHubHandoffView.as_view(), name="github-handoff"),
+    path("github/<int:task_id>/check/", GitHubHandoffCheckView.as_view(), name="github-handoff-check"),
     path("status/", AgentStatusView.as_view(), name="agent-status"),
     path("antigravity/run/", AntigravityAgentRunView.as_view(), name="agent-antigravity-run"),
     path("swarm-chain/<int:task_id>/", SwarmChainExecuteView.as_view(), name="agent-swarm-chain"),
