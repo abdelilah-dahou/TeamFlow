@@ -70,9 +70,28 @@ export async function bridgePatch<T = any>(
   return bridgeRequest<T>(http, user, 'patch', path, body ?? {}, timeoutMs);
 }
 
+/** POST to Django for a caller that is not a user; Django checks the credentials it sent. */
+export async function bridgePostAs<T = any>(
+  http: HttpService,
+  authorization: string,
+  path: string,
+  body: unknown,
+  timeoutMs = 20000,
+): Promise<BridgeResponse<T>> {
+  return bridgeRequest<T>(http, { authorization }, 'post', path, body ?? {}, timeoutMs);
+}
+
+type Caller = { id: number } | { authorization: string };
+
+function callerHeaders(caller: Caller): Record<string, string> {
+  return 'authorization' in caller
+    ? { Authorization: caller.authorization }
+    : bridgeHeaders(caller);
+}
+
 async function bridgeRequest<T>(
   http: HttpService,
-  user: { id: number },
+  caller: Caller,
   method: 'get' | 'post' | 'patch',
   path: string,
   body: unknown,
@@ -88,7 +107,7 @@ async function bridgeRequest<T>(
   let response;
   try {
     const options = {
-      headers: bridgeHeaders(user),
+      headers: callerHeaders(caller),
       timeout: timeoutMs,
       validateStatus: () => true,
     };

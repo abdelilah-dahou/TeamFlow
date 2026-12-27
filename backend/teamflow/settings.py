@@ -50,7 +50,7 @@ FRONTEND_URL = env("FRONTEND_URL")
 if TESTING:
     # Tests are hermetic: no developer .env, no GitHub credentials, and agent
     # workspaces live in a throwaway directory instead of the real checkout.
-    for _credential in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_ORG"):
+    for _credential in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_ORG", "BOT_RELAY_SECRET"):
         os.environ.pop(_credential, None)
     os.environ.setdefault("WORKSPACE_ROOT", tempfile.mkdtemp(prefix="teamflow-test-workspace-"))
     os.environ.setdefault("GIT_AUTHOR_NAME", "TeamFlow Test Agent")
@@ -421,6 +421,9 @@ AGENT_ALLOW_PLATFORM_GITHUB_TOKEN = env.bool("AGENT_ALLOW_PLATFORM_GITHUB_TOKEN"
 # these for GitHub Enterprise or to point agents at other model providers.
 GITHUB_API_URL = env("GITHUB_API_URL", default="https://api.github.com").rstrip("/")
 GITHUB_WEB_URL = env("GITHUB_WEB_URL", default="https://github.com").rstrip("/")
+# Tickets for bots, fetched by a relay on the bots' computer (agents/bot_relay.py). Off until both are set.
+BOT_RELAY_SECRET = env("BOT_RELAY_SECRET", default="").strip()
+BOT_RELAY_WORKSPACE_ID = int(env("BOT_RELAY_WORKSPACE_ID", default="") or 0)
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="").strip()
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.8-flash").strip()
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="").strip()

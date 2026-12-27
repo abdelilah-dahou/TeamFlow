@@ -114,14 +114,14 @@ class HostStore:
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 json.dump(data, handle, indent=2)
-            _replace(tmp, self.path)
+            replace_file(tmp, self.path)
         except BaseException:
             with contextlib.suppress(OSError):
                 os.unlink(tmp)
             raise
 
 
-def _replace(source: str, target: Path, attempts: int = 10) -> None:
+def replace_file(source: str, target: Path, attempts: int = 10) -> None:
     # On Windows a virus scanner or indexer can briefly hold the target open.
     for attempt in range(attempts):
         try:

@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -125,6 +127,51 @@ class CustomAgent(models.Model):
 
     def __str__(self):
         return f"{self.user} ({self.title})"
+
+
+class BotHandoff(models.Model):
+    """A ticket a person sent to a bot through the relay on the bots' computer. See bot_relay.py."""
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Waiting for the relay"
+        DELIVERING = "delivering", "Taken by the relay"
+        WAITING = "waiting", "Waiting for an answer"
+        ANSWERED = "answered", "Answered"
+        FAILED = "failed", "Not delivered"
+        EXPIRED = "expired", "No answer in time"
+
+    # The relay and Orca use this key to recognize a handoff they have already handled.
+    key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="bot_handoffs")
+    agent = models.ForeignKey(CustomAgent, on_delete=models.CASCADE, related_name="bot_handoffs")
+    sent_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="bot_handoffs_sent",
+    )
+    bot = models.CharField(max_length=60)
+    # The ticket as it was when the person sent it; later edits never reach the bot.
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.QUEUED)
+    relay_id = models.CharField(max_length=64, blank=True)
+    reply_ids = models.JSONField(default=list)
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["task"],
+                condition=models.Q(status__in=("queued", "delivering", "waiting")),
+                name="one_active_bot_handoff",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Ticket {self.task_id} to {self.bot} ({self.status})"
 
 
 class AgentEvent(models.Model):

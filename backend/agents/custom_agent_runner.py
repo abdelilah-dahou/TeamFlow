@@ -97,7 +97,7 @@ def _write_files(agent: CustomAgent, task: Task, answer: str) -> str:
         return "\n\nThe files above could not be saved to the project's workspace. See the worker log."
 
 
-def _hand_over_for_review(agent: CustomAgent, task: Task) -> None:
+def hand_over_for_review(agent: CustomAgent, task: Task) -> None:
     """Move started work to review. An agent never closes a ticket."""
     task.refresh_from_db()
     if task.status not in {Task.Status.TODO, Task.Status.IN_PROGRESS}:
@@ -144,7 +144,7 @@ def run_custom_agent(trace: AgentExecutionTrace) -> dict:
         answer += _write_files(agent, task, answer)
 
     comment = Comment.objects.create(task=task, author=agent.user, body=answer)
-    _hand_over_for_review(agent, task)
+    hand_over_for_review(agent, task)
 
     trace.status = AgentExecutionTrace.Status.COMPLETED
     trace.graph_state = {

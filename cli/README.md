@@ -142,6 +142,10 @@ Tokens live in `hosts.json` in the user config directory: `%APPDATA%\teamflow` o
 
 The API accepts each refresh token only once. If a token is used twice, the API signs the account out everywhere, including the browser. The CLI refreshes under a file lock, so several `teamflow` processes can run at the same time safely.
 
+## Bot relay
+
+`teamflow bot-relay` carries tickets from TeamFlow to the Orca bots on this computer. It uses a secret of its own instead of your login, and it's off until you set it up: see [docs/BOT_RELAY.md](../docs/BOT_RELAY.md).
+
 ## Tests
 
 ```bash

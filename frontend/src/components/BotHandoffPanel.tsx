@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, Send } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { apiErrorDetail, apiFetch } from "@/lib/api";
+
+interface BotHandoff {
+  can_send: boolean;
+  handoff: {
+    agent_name: string;
+    status: "queued" | "delivering" | "waiting" | "answered" | "failed" | "expired";
+    error: string;
+  } | null;
+}
+
+const STATUS_TEXT = {
+  queued: "will get this ticket when the relay fetches it.",
+  delivering: "is being given this ticket.",
+  waiting: "has this ticket. Its answer will appear in the comments.",
+  answered: "answered. The answer is in the comments.",
+  failed: "did not get this ticket.",
+  expired: "did not answer within 24 hours.",
+};
+const ACTIVE = ["queued", "delivering", "waiting"];
+
+interface BotHandoffPanelProps {
+  taskId: number;
+  agentName: string;
+  /** An answer arrives as a comment, so a new count reloads the handoff's status. */
+  commentCount: number;
+}
+
+/** Sends a ticket to its bot through the relay. Shows nothing where the feature is off. */
+export function BotHandoffPanel({ taskId, agentName, commentCount }: BotHandoffPanelProps) {
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+  const queryKey = ["bot-handoff", taskId, commentCount];
+  const path = `/agents/bots/${taskId}/`;
+  const { data } = useQuery({
+    queryKey,
+    queryFn: () => apiFetch<BotHandoff>(path),
+    placeholderData: keepPreviousData,
+    refetchInterval: (query) => (ACTIVE.includes(query.state.data?.handoff?.status ?? "") ? 10_000 : false),
+  });
+
+  const send = useMutation({
+    mutationFn: () => apiFetch<BotHandoff>(path, { method: "POST" }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKey, updated);
+      toast.success(`The ticket is on its way to ${agentName}`);
+    },
+    onError: (err) => {
+      toast.error(apiErrorDetail(err, "The ticket could not be sent."));
+    },
+    onSettled: () => setConfirming(false),
+  });
+
+  if (!data || (!data.can_send && !data.handoff)) return null;
+  const { can_send: canSend, handoff } = data;
+  const active = handoff !== null && ACTIVE.includes(handoff.status);
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-600 dark:text-slate-300">
+      <div className="min-w-0" aria-live="polite">
+        {handoff ? (
+          <p>
+            <span className="font-bold">{handoff.agent_name}</span> {STATUS_TEXT[handoff.status]} {handoff.error}
+          </p>
+        ) : (
+          <p>{agentName} can also work on this as a bot on its own computer.</p>
+        )}
+      </div>
+
+      {canSend && !active && (
+        <Button size="sm" variant="secondary" disabled={send.isPending} onClick={() => setConfirming(true)}>
+          <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{handoff ? "Send again" : "Send to the bot"}</span>
+        </Button>
+      )}
+
+      {confirming && (
+        <Modal
+          isOpen
+          onClose={() => setConfirming(false)}
+          title={`Send this ticket to ${agentName}?`}
+          maxWidth="md"
+        >
+          <div className="space-y-4 text-xs leading-relaxed">
+            <p>
+              The bot gets the ticket&apos;s title and description. Comments stay in TeamFlow. Its answer comes
+              back as a comment for you to review.
+            </p>
+            <p>
+              The bot can act on the computer it runs on. It is told not to merge, deploy, delete or change
+              settings, but nothing enforces that. Read the ticket first, and make sure it holds no passwords or
+              keys.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
+              <Button disabled={send.isPending} onClick={() => send.mutate()}>
+                {send.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                <span>Send to the bot</span>
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
