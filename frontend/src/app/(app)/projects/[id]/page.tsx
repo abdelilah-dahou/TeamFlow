@@ -426,7 +426,7 @@ export default function ProjectBoardPage() {
             aria-label="Flux de communication en direct"
             aria-haspopup="dialog"
           >
-            <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+            <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
             <Radio className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
             <span>Flux de communication</span>
           </button>
@@ -1527,7 +1527,7 @@ function TaskDetailPanel({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+                  <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
                   <Bot className="h-3.5 w-3.5 text-ink-muted" />
                   <span className="type-overline text-ink-muted">
                     Google Antigravity SDK & swarm
@@ -1705,7 +1705,7 @@ function TaskDetailPanel({
                   onClick={() => updateField({ status: s })}
                   className={`rounded-control px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                     detail.status === s
-                      ? "bg-red text-on-red"
+                      ? "bg-red-soft text-red-text"
                       : "bg-surface-raised text-ink-muted hover:bg-surface-overlay hover:text-ink"
                   }`}
                 >
@@ -1781,7 +1781,7 @@ function TaskDetailPanel({
                   </span>
                 )}
                 {pulseSession?.status === "active" && (
-                  <span className="h-2 w-2 rounded-full bg-success-text animate-pulse" />
+                  <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse" />
                 )}
               </button>
             </div>
@@ -2121,7 +2121,7 @@ function TaskDetailPanel({
                     </div>
                     {pulseSession?.status === "active" && (
                       <span className="inline-flex items-center gap-1.5 rounded-sm border border-success-text/35 bg-success-soft px-2.5 py-0.5 text-caption font-bold text-success-text">
-                        <span className="h-2 w-2 rounded-full bg-success-text animate-pulse" />
+                        <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse" />
                         Focus active
                       </span>
                     )}
@@ -2399,7 +2399,7 @@ function SwarmLiveFeedModal({
                   Flux de communication en direct · Swarm IA
                 </h3>
                 <span className="flex items-center gap-1 bg-success-soft border border-success-text/35 text-success-text text-caption font-bold px-2 py-0.5 rounded-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-success-text animate-ping"></span>
+                  <span className="shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-ping"></span>
                   {liveStream ? "LIVE STREAM" : "STREAM PAUSED"}
                 </span>
               </div>
@@ -2445,7 +2445,7 @@ function SwarmLiveFeedModal({
                 onClick={() => setFilterAgent(f.id)}
                 className={`px-2.5 py-1 rounded-control font-semibold transition cursor-pointer ${
                   filterAgent === f.id
-                    ? "bg-red text-on-red"
+                    ? "bg-red-soft text-red-text"
                     : "bg-surface border border-line text-ink-muted hover:text-ink"
                 }`}
               >

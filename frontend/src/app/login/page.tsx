@@ -78,7 +78,7 @@ export default function LoginPage() {
         <div className="relative z-20 max-w-md space-y-4">
           <div className="flex items-center gap-4 pt-4 text-xs text-ink-muted">
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+              <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
               <span>All systems operational</span>
             </div>
             {Boolean(CLERK_PUBLISHABLE_KEY) && (

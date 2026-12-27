@@ -14,6 +14,7 @@ import { Avatar, Badge } from "@/lib/ui";
 import { Rocket, Terminal, RotateCcw, AlertTriangle, GitBranch, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
+import { valueLabel } from "@/lib/utils";
 
 const DEPLOY_STYLES: Record<string, string> = {
   queued: "bg-surface-raised text-ink-muted border-line",
@@ -145,12 +146,12 @@ export default function DeploymentsPage() {
                 </td>
                 <td className="px-5 py-4">
                   <Badge className={ENV_BADGES[d.environment] || ENV_BADGES.staging}>
-                    {d.environment}
+                    {valueLabel(d.environment)}
                   </Badge>
                 </td>
                 <td className="px-5 py-4">
                   <Badge className={DEPLOY_STYLES[d.status] || DEPLOY_STYLES.queued}>
-                    {d.status.replace("_", " ")}
+                    {valueLabel(d.status)}
                   </Badge>
                 </td>
                 <td className="px-5 py-4">

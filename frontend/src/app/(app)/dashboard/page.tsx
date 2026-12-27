@@ -1,5 +1,6 @@
 "use client";
 
+import { valueLabel } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
@@ -143,7 +144,7 @@ export default function DashboardPage() {
             )}
             {latestDeploy && (
               <Badge className="bg-success-soft text-success-text border-success-text/35 font-semibold">
-                Latest deploy: {latestDeploy.status}
+                Latest deploy: {valueLabel(latestDeploy.status)}
               </Badge>
             )}
           </div>
@@ -206,7 +207,7 @@ export default function DashboardPage() {
             <div>
               <h3 className="text-sm font-bold text-ink">DevOps pipeline monitor</h3>
               <p className="text-xs text-ink mt-1">
-                Latest release: <strong className="text-ink">{latestDeploy ? `${latestDeploy.project_name} (${latestDeploy.environment}) - ${latestDeploy.status.toUpperCase()}` : "No releases yet"}</strong>.
+                Latest release: <strong className="text-ink">{latestDeploy ? `${latestDeploy.project_name} (${latestDeploy.environment}) - ${valueLabel(latestDeploy.status)}` : "No releases yet"}</strong>.
               </p>
             </div>
           </div>
@@ -225,13 +226,13 @@ export default function DashboardPage() {
         <div className="rounded-card bg-surface border border-line p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+              <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
               <Bot className="h-4 w-4 text-ink-muted" />
               <h3 className="text-sm font-bold text-ink">
                 LangGraph multi-agent cluster active
               </h3>
-              <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm capitalize">
-                {agentCluster.total_agent_seats} Specialist seats
+              <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm">
+                {agentCluster.total_agent_seats} specialist seats
               </span>
             </div>
             <p className="text-xs text-ink-muted font-medium">
@@ -250,7 +251,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setShowSwarmModal(true)}
-              className={buttonVariants()}
+              className={buttonVariants({ variant: "secondary" })}
               aria-label="Run autonomous multi-agent swarm"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
