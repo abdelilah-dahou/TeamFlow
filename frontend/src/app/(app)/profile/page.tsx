@@ -115,7 +115,7 @@ export default function UserProfilePage() {
               {user.organization_name || "Default Workspace"}
             </p>
             {user.organization_tier && (
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 pl-6 capitalize">
+              <p className="text-caption text-slate-500 dark:text-slate-400 pl-6 capitalize">
                 Plan: <span className="text-indigo-600 dark:text-indigo-300 font-semibold">{user.organization_tier}</span>
               </p>
             )}
@@ -130,7 +130,7 @@ export default function UserProfilePage() {
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>{user.user_status || "Active"}</span>
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 pl-6">
+            <p className="text-caption text-slate-500 dark:text-slate-400 pl-6">
               User ID: #{user.id}
             </p>
           </div>

@@ -1,5 +1,16 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** Teaches twMerge the chart's own size, radius and shadow names (globals.css). */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["overline", "caption"],
+      radius: ["control", "card", "modal"],
+      shadow: ["red"],
+    },
+  },
+});
 
 /**
  * Utility for combining Tailwind CSS class names with clsx and twMerge.

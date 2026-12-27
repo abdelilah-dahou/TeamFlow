@@ -1,40 +1,135 @@
 @import "tailwindcss";
+@import "../styles/carmin-tokens.css";
+@config "../styles/legacy-palette.mjs";
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --border: #e2e8f0;
-  --ring: #6366f1;
-}
-
-.dark {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --border: #1e293b;
-  --ring: #6366f1;
-}
-
+/* The Carmin brand chart as Tailwind names. Values live in styles/carmin-tokens.css. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-bg: var(--cm-bg);
+  --color-surface: var(--cm-surface);
+  --color-surface-raised: var(--cm-surface-raised);
+  --color-surface-overlay: var(--cm-surface-overlay);
+  --color-surface-sunken: var(--cm-surface-sunken);
+  --color-line: var(--cm-line);
+  --color-line-strong: var(--cm-line-strong);
+  --color-ink: var(--cm-ink);
+  --color-ink-muted: var(--cm-ink-muted);
+  --color-ink-disabled: var(--cm-ink-disabled);
+  --color-red: var(--cm-red);
+  --color-red-hover: var(--cm-red-hover);
+  --color-red-press: var(--cm-red-press);
+  --color-red-text: var(--cm-red-text);
+  --color-red-soft: var(--cm-red-soft);
+  --color-red-line: var(--cm-red-line);
+  --color-on-red: var(--cm-on-red);
+  --color-success-text: var(--cm-success-text);
+  --color-success-soft: var(--cm-success-soft);
+  --color-warning-text: var(--cm-warning-text);
+  --color-warning-soft: var(--cm-warning-soft);
+  --color-info-text: var(--cm-info-text);
+  --color-info-soft: var(--cm-info-soft);
+  --color-danger-text: var(--cm-danger-text);
+  --color-danger-soft: var(--cm-danger-soft);
+  --color-focus: var(--cm-focus);
+  --color-inverse: var(--cm-inverse);
+  --color-on-inverse: var(--cm-on-inverse);
+  --color-overlay: var(--cm-overlay);
+
+  --font-display: var(--font-archivo), var(--font-instrument-sans), system-ui, sans-serif;
+  --font-sans: var(--font-instrument-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* The chart's type scale, radii and elevation under Tailwind's own step names. */
+@theme {
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-xs: 13px; /* body-sm, label */
+  --text-xs--line-height: 20px;
+  --text-sm: 15px; /* body */
+  --text-sm--line-height: 22px;
+  --text-base: 17px; /* body-lg */
+  --text-base--line-height: 26px;
+  --text-lg: 18px; /* h4 */
+  --text-lg--line-height: 24px;
+  --text-xl: 22px; /* h3 */
+  --text-xl--line-height: 28px;
+  --text-2xl: 28px; /* h2, numeric */
+  --text-2xl--line-height: 34px;
+  --text-3xl: 36px; /* h1 */
+  --text-3xl--line-height: 40px;
+  --text-4xl: 48px; /* display-lg */
+  --text-4xl--line-height: 52px;
+  --text-6xl: 64px; /* display-xl */
+  --text-6xl--line-height: 64px;
+
+  /* Archivo stops at 800 in the chart. */
+  --font-weight-black: 800;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-modal: 16px;
+  /* Tailwind's steps as the pages use them: md = badges, lg/xl = controls, 2xl = cards, 3xl = modals. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 10px;
+  --radius-3xl: 16px;
+
+  /* Flat at rest; only floating layers cast a real shadow. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: var(--cm-shadow-sm);
+  --shadow-md: var(--cm-shadow-sm);
+  --shadow-lg: var(--cm-shadow-md);
+  --shadow-xl: var(--cm-shadow-md);
+  --shadow-2xl: var(--cm-shadow-lg);
+  --shadow-red: var(--cm-shadow-red);
 }
 
-/* Custom SuperDesign Scrollbar */
+@layer base {
+  body {
+    background: var(--cm-bg);
+    color: var(--cm-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background: var(--cm-red);
+    color: var(--cm-on-red);
+  }
+}
+
+/* Text fields are the only controls the pages style by hand, so the chart's field states are set here,
+   outside the layers, where a page's own border class cannot undo them. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
+  border-color: var(--cm-line-strong);
+
+  &:hover {
+    border-color: var(--cm-ink-muted);
+  }
+  &:focus-visible {
+    border-color: var(--cm-focus);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--cm-danger-text);
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,80 +138,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+  background: var(--cm-line-strong);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
-}
-
-/* SuperDesign Utility Classes */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-}
-
-.dark .glass-panel {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(51, 65, 85, 0.7);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-}
-
-.glass-card {
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-}
-
-.dark .glass-card {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(51, 65, 85, 0.6);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-}
-
-.glow-indigo {
-  box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.25);
-}
-
-.glow-subtle {
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-}
-
-.card-hover {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-}
-.dark .card-hover:hover {
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.4);
-}
-
-.ambient-bg {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.05) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 50%);
-}
-
-.dark .ambient-bg {
-  background-color: #020617;
-  background-image:
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.1) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
+  background: var(--cm-ink-muted);
 }

@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import type { Notification } from "@/lib/types";
 import { Avatar, AgentTypeBadge } from "@/lib/ui";
 import { toast } from "sonner";
+import { BrandMark, Wordmark } from "@/components/Wordmark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WorkspaceInvitations } from "@/components/WorkspaceInvitations";
 import {
@@ -88,9 +89,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 font-medium">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white font-extrabold shadow-lg shadow-indigo-600/30 animate-pulse">
-            TF
-          </div>
+          <BrandMark className="h-6 w-6 animate-pulse motion-reduce:animate-none" />
           <span className="text-xs font-semibold tracking-wider uppercase text-slate-500">
             {isSyncing ? "Synchronizing Clerk Identity…" : "Loading Workspace…"}
           </span>
@@ -108,9 +107,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-indigo-500 selection:text-white transition-colors duration-150">
-      {/* SuperDesign Sidebar (Dual Light / Dark) */}
-      <aside aria-label="Workspace Sidebar" className="hidden w-64 shrink-0 flex-col border-r border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 p-4 md:flex justify-between transition-colors duration-150">
+    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
+      {/* Sidebar */}
+      <aside aria-label="Workspace Sidebar" className="hidden w-64 shrink-0 flex-col border-r border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-4 md:flex justify-between transition-colors duration-150">
         <div className="space-y-5">
           {/* Workspace Brand Header */}
           <div className="flex items-center gap-3 px-2 py-1">
@@ -119,21 +118,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-2.5 group rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
               aria-label="TeamFlow Home"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-xs font-extrabold text-white shadow-md shadow-indigo-600/40 group-hover:scale-105 transition">
-                TF
-              </div>
-              <div>
-                <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white block leading-none">
-                  TeamFlow
-                </span>
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-bold mt-0.5 block">
-                  Virtual Tech Co.
-                </span>
-              </div>
+              <Wordmark />
             </Link>
 
             {user.organization_tier && (
-              <span className="ml-auto rounded-md bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50">
+              <span className="ml-auto rounded-sm bg-surface-raised px-2 py-0.5 text-overline font-bold uppercase tracking-[0.12em] text-ink-muted border border-line">
                 {user.organization_tier}
               </span>
             )}
@@ -146,7 +135,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             title="Manage Workspace & Switch Tenants"
           >
             <div className="flex items-center gap-2 truncate">
-              <Building2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0 group-hover:text-indigo-500 dark:group-hover:text-indigo-300 transition" aria-hidden="true" />
+              <Building2 className="h-4 w-4 text-ink-muted shrink-0" aria-hidden="true" />
               <span className="font-semibold text-slate-900 dark:text-white truncate">{user.organization_name || "Workspace"}</span>
             </div>
             <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" title="System Online" aria-label="System Online"></span>
@@ -154,7 +143,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
           {/* Navigation Links */}
           <nav aria-label="Primary Navigation" className="space-y-1">
-            <div className="px-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div className="px-2 pb-1.5 text-overline font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Workspace Platform
             </div>
             {navItems.map((item) => {
@@ -168,7 +157,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition duration-150 group cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${
                     active
-                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30 font-bold"
+                      ? "bg-red-soft text-red-text"
                       : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white"
                   }`}
                   aria-current={active ? "page" : undefined}
@@ -178,7 +167,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <span>{item.label}</span>
                   </div>
                   {active && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-red animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
                   )}
                 </Link>
               );
@@ -221,11 +210,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           className="fixed inset-0 z-50 md:hidden flex"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 dark:bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 bg-overlay animate-in fade-in duration-200"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative w-72 max-w-[85vw] h-full bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between shadow-2xl z-10 animate-in slide-in-from-left duration-200 transition-colors">
+          <div className="relative w-72 max-w-[85vw] h-full bg-surface border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between shadow-2xl z-10 animate-in slide-in-from-left duration-200 transition-colors">
             <div className="space-y-5">
               <div className="flex items-center justify-between px-2 py-1">
                 <Link
@@ -234,17 +223,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   className="flex items-center gap-2.5"
                   aria-label="TeamFlow Home"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-xs font-extrabold text-white shadow-md shadow-indigo-600/40">
-                    TF
-                  </div>
-                  <div>
-                    <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white block leading-none">
-                      TeamFlow
-                    </span>
-                    <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-bold mt-0.5 block">
-                      Virtual Tech Co.
-                    </span>
-                  </div>
+                  <Wordmark />
                 </Link>
                 <button
                   type="button"
@@ -264,7 +243,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 title="Manage Workspace & Switch Tenants"
               >
                 <div className="flex items-center gap-2 truncate">
-                  <Building2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0 group-hover:text-indigo-500 dark:group-hover:text-indigo-300 transition" aria-hidden="true" />
+                  <Building2 className="h-4 w-4 text-ink-muted shrink-0" aria-hidden="true" />
                   <span className="font-semibold text-slate-900 dark:text-white truncate">{user.organization_name || "Workspace"}</span>
                 </div>
                 <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" title="System Online"></span>
@@ -272,7 +251,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
               {/* Navigation Links */}
               <nav aria-label="Mobile Navigation Links" className="space-y-1">
-                <div className="px-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div className="px-2 pb-1.5 text-overline font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   Workspace Platform
                 </div>
                 {navItems.map((item) => {
@@ -287,7 +266,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition duration-150 cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${
                         active
-                          ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30 font-bold"
+                          ? "bg-red-soft text-red-text"
                           : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white"
                       }`}
                       aria-current={active ? "page" : undefined}
@@ -297,7 +276,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         <span>{item.label}</span>
                       </div>
                       {active && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-red animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
                       )}
                     </Link>
                   );
@@ -307,9 +286,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
             {/* Mobile Footer */}
             <div className="space-y-2 pt-4 border-t border-slate-200 dark:border-slate-800/80">
-              <div className="flex items-center justify-between px-1 mb-2">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Thème</span>
-                <ThemeToggle variant="segmented" />
+              <div className="mb-2 space-y-1.5 px-1">
+                <span className="block text-caption font-semibold text-ink-muted">Thème</span>
+                <ThemeToggle variant="segmented" className="w-full justify-between" />
               </div>
               <Link
                 href="/profile"
@@ -338,9 +317,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main App Content Viewport */}
-      <div className="flex min-w-0 flex-1 flex-col bg-slate-50 dark:bg-slate-900 transition-colors duration-150">
+      <div className="flex min-w-0 flex-1 flex-col bg-bg transition-colors duration-150">
         {/* App Header */}
-        <header role="banner" className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 px-4 sm:px-6 backdrop-blur-md transition-colors duration-150">
+        <header role="banner" className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200 dark:border-slate-800/80 bg-surface px-4 sm:px-6 transition-colors duration-150">
           {/* Left: Mobile Toggle & Breadcrumbs / Title */}
           <div className="flex items-center gap-3">
             <button
@@ -363,7 +342,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </h1>
 
             {/* Live Swarm Status Pill */}
-            <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-indigo-200 dark:border-indigo-800/40 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+            <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
               <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
               <span>LangGraph Swarm Online (9 AI Agent Seats)</span>
             </div>
@@ -386,7 +365,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white shadow-xs">
+                  <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-overline font-bold text-white shadow-xs">
                     {unreadCount}
                   </span>
                 )}
@@ -406,7 +385,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none rounded"
+                        className="text-caption text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none rounded"
                       >
                         Mark all read
                       </button>
@@ -440,7 +419,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                           }`}
                         >
                           <div className="font-semibold text-slate-900 dark:text-white">{n.title}</div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{n.message}</div>
+                          <div className="text-caption text-slate-500 dark:text-slate-400 mt-0.5">{n.message}</div>
                         </div>
                       ))
                     )}
@@ -472,7 +451,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-auto p-6 lg:p-8 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none transition-colors duration-150"
+          className="flex-1 overflow-auto p-6 lg:p-8 bg-bg text-ink focus:outline-none transition-colors duration-150"
         >
           <WorkspaceInvitations />
           {children}

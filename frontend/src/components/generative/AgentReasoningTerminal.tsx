@@ -98,7 +98,7 @@ export function AgentReasoningTerminal({
   return (
     <div className={containerClasses}>
       {/* Terminal Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-slate-950 via-indigo-950/60 to-slate-950 border-b border-slate-800 dark:border-indigo-900/40">
+      <div className="flex items-center justify-between px-3.5 py-2.5 bg-surface border-b border-slate-800 dark:border-indigo-900/40">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex h-2.5 w-2.5 items-center justify-center">
             {isStreaming ? (
@@ -111,23 +111,23 @@ export function AgentReasoningTerminal({
             )}
           </div>
           <Terminal className="h-3.5 w-3.5 text-indigo-400" />
-          <span className="font-mono font-bold text-white text-[11px] uppercase tracking-wider">
+          <span className="font-mono font-bold text-ink text-caption uppercase tracking-wider">
             {title}
           </span>
 
           {isStreaming ? (
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-800/60 text-emerald-300 font-semibold flex items-center gap-1">
+            <span className="text-overline font-mono px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-800/60 text-emerald-300 font-semibold flex items-center gap-1">
               <Loader2 className="h-2.5 w-2.5 animate-spin text-emerald-400" />
               <span>Streaming Live (SSE)</span>
             </span>
           ) : (
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-medium">
+            <span className="text-overline font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-medium">
               {events.length} events logged
             </span>
           )}
 
           {activeAgent && (
-            <span className="text-[10px] font-mono text-indigo-300 bg-indigo-950/80 border border-indigo-800/60 px-2 py-0.5 rounded-md flex items-center gap-1">
+            <span className="text-overline font-mono text-indigo-300 bg-indigo-950/80 border border-indigo-800/60 px-2 py-0.5 rounded-md flex items-center gap-1">
               <Bot className="h-2.5 w-2.5 text-indigo-400" />
               <span>{activeAgent.name}</span>
             </span>
@@ -143,10 +143,10 @@ export function AgentReasoningTerminal({
                 key={ft}
                 type="button"
                 onClick={() => setFilterType(ft)}
-                className={`px-2 py-0.5 text-[10px] font-mono rounded capitalize transition cursor-pointer ${
+                className={`px-2 py-0.5 text-overline font-mono rounded capitalize transition cursor-pointer ${
                   filterType === ft
-                    ? "bg-indigo-600 text-white font-bold"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-indigo-600 text-ink font-bold"
+                    : "text-slate-400 hover:text-ink"
                 }`}
               >
                 {ft === "all" ? "All" : ft === "thought" ? "Thoughts" : ft === "tool_call" ? "Tools" : "QA"}
@@ -157,7 +157,7 @@ export function AgentReasoningTerminal({
           <button
             type="button"
             onClick={copyLog}
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/60 transition cursor-pointer"
+            className="p-1 rounded-md text-slate-400 hover:text-ink hover:bg-slate-800/60 transition cursor-pointer"
             title="Copy Execution Logs"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
@@ -177,7 +177,7 @@ export function AgentReasoningTerminal({
           <button
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/60 transition cursor-pointer"
+            className="p-1 rounded-md text-slate-400 hover:text-ink hover:bg-slate-800/60 transition cursor-pointer"
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -186,7 +186,7 @@ export function AgentReasoningTerminal({
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/60 transition cursor-pointer"
+            className="p-1 rounded-md text-slate-400 hover:text-ink hover:bg-slate-800/60 transition cursor-pointer"
             title={isExpanded ? "Collapse" : "Expand"}
           >
             {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -197,7 +197,7 @@ export function AgentReasoningTerminal({
       {/* Terminal Content Area */}
       {isExpanded && (
         <div
-          className={`p-3 overflow-y-auto space-y-2 font-mono text-[11px] bg-slate-950/95 ${
+          className={`p-3 overflow-y-auto space-y-2 font-mono text-caption bg-slate-950/95 ${
             isFullscreen ? "flex-1" : maxHeight
           }`}
         >
@@ -242,16 +242,16 @@ export function AgentReasoningTerminal({
                     ) : (
                       <Bot className="h-3 w-3 text-slate-400 shrink-0" />
                     )}
-                    <span className="font-bold text-[10px] uppercase tracking-wider text-white">
+                    <span className="font-bold text-overline uppercase tracking-wider text-ink">
                       {e.sender_name || "Agent"} · {e.event_type}
                     </span>
                     {e.metadata && typeof e.metadata === "object" && "tool_name" in e.metadata && (
-                      <span className="bg-amber-950 border border-amber-800/60 text-amber-300 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono">
+                      <span className="bg-amber-950 border border-amber-800/60 text-amber-300 px-1.5 py-0.5 rounded text-overline font-bold font-mono">
                         {String(e.metadata.tool_name)}
                       </span>
                     )}
                   </div>
-                  <span className="text-[9px] text-slate-500 font-mono">
+                  <span className="text-overline text-slate-500 font-mono">
                     {new Date(e.created_at).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -270,13 +270,13 @@ export function AgentReasoningTerminal({
                     <button
                       type="button"
                       onClick={() => toggleTool(e.id)}
-                      className="text-[10px] font-mono text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
+                      className="text-overline font-mono text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
                     >
                       {isToolExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                       <span>{isToolExpanded ? "Hide Tool Details" : "View Tool Arguments & Result"}</span>
                     </button>
                     {isToolExpanded && (
-                      <pre className="mt-1.5 p-2 rounded-lg bg-slate-950 text-[10px] text-amber-200/90 font-mono overflow-x-auto">
+                      <pre className="mt-1.5 p-2 rounded-lg bg-slate-950 text-overline text-amber-200/90 font-mono overflow-x-auto">
                         {JSON.stringify(e.metadata, null, 2)}
                       </pre>
                     )}
@@ -289,7 +289,7 @@ export function AgentReasoningTerminal({
           {/* Active Streaming Token Delta with Pulse Cursor */}
           {isStreaming && activeTokens && (
             <div className="p-2.5 rounded-xl border border-emerald-800/50 bg-emerald-950/20 text-emerald-200">
-              <div className="flex items-center gap-1.5 mb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+              <div className="flex items-center gap-1.5 mb-1 text-overline font-bold uppercase tracking-wider text-emerald-400">
                 <Loader2 className="h-3 w-3 animate-spin" />
                 <span>Streaming Partial Tokens…</span>
               </div>

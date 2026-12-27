@@ -176,7 +176,7 @@ export default function CompliancePage() {
                 >
                   {a.score}
                 </span>
-                <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wider leading-tight">
+                <div className="text-overline text-slate-500 font-bold uppercase tracking-wider leading-tight">
                   Health<br />Score
                 </div>
               </div>
@@ -190,7 +190,7 @@ export default function CompliancePage() {
                     <Gauge className="h-3.5 w-3.5" />
                     <span>{a.metrics.response_time_ms} ms</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">Response Time</div>
+                  <div className="text-overline text-slate-500 font-bold uppercase mt-0.5">Response Time</div>
                 </div>
               )}
               <div>
@@ -198,27 +198,27 @@ export default function CompliancePage() {
                   <Gauge className="h-3.5 w-3.5" />
                   <span>{a.performance_score ?? "N/A"}</span>
                 </div>
-                <div className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">Performance</div>
+                <div className="text-overline text-slate-500 font-bold uppercase mt-0.5">Performance</div>
               </div>
               <div>
                 <div className="text-sm font-black text-teal-600 dark:text-teal-400 flex items-center justify-center gap-1">
                   <SearchCheck className="h-3.5 w-3.5" />
                   <span>{a.seo_score ?? "N/A"}</span>
                 </div>
-                <div className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">SEO Tags</div>
+                <div className="text-overline text-slate-500 font-bold uppercase mt-0.5">SEO Tags</div>
               </div>
               <div>
                 <div className="text-sm font-black text-purple-600 dark:text-purple-400 flex items-center justify-center gap-1">
                   <Smartphone className="h-3.5 w-3.5" />
                   <span>{a.mobile_score ?? "N/A"}</span>
                 </div>
-                <div className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">Mobile Speed</div>
+                <div className="text-overline text-slate-500 font-bold uppercase mt-0.5">Mobile Speed</div>
               </div>
             </div>
 
             {/* Issues and Findings */}
             <div>
-              <h4 className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2.5">
+              <h4 className="text-overline font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2.5">
                 Audit Recommendations ({a.issues?.length || 0})
               </h4>
               {(!a.issues || a.issues.length === 0) ? (
@@ -243,7 +243,7 @@ export default function CompliancePage() {
                       </div>
 
                       {issue.recommendation && (
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800/80">
+                        <p className="text-caption text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800/80">
                           <strong className="text-slate-800 dark:text-slate-300">Fix:</strong> {issue.recommendation}
                         </p>
                       )}
@@ -251,7 +251,7 @@ export default function CompliancePage() {
                       <div className="flex justify-end pt-1">
                         <button
                           onClick={() => setSelectedAuditForTask({ auditId: a.id, issueIdx: idx })}
-                          className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline cursor-pointer flex items-center gap-1"
+                          className="text-caption font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline cursor-pointer flex items-center gap-1"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Create Fix Ticket</span>
@@ -275,7 +275,7 @@ export default function CompliancePage() {
 
       {/* Convert Issue to Ticket Modal */}
       {selectedAuditForTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Create SEO Task</h3>

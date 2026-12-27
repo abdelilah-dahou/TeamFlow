@@ -31,7 +31,7 @@ export function ThemeToggle({ showLabel = false, className = "", variant = "icon
     const nextTheme = isDark ? "light" : "dark";
     setTheme(nextTheme);
     toast.success(nextTheme === "light" ? "Mode clair activé" : "Mode sombre activé", {
-      description: nextTheme === "light" ? "Palette claire SuperDesign" : "Palette sombre SuperDesign",
+      description: nextTheme === "light" ? "Palette claire Carmin" : "Palette sombre Carmin",
       duration: 2000,
     });
   };
@@ -41,7 +41,7 @@ export function ThemeToggle({ showLabel = false, className = "", variant = "icon
       <div
         role="radiogroup"
         aria-label="Sélection du thème d'affichage"
-        className={`inline-flex items-center gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 ${className}`}
+        className={`inline-flex items-center gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-surface-sunken ${className}`}
       >
         <button
           type="button"
@@ -51,13 +51,13 @@ export function ThemeToggle({ showLabel = false, className = "", variant = "icon
             setTheme("light");
             toast.success("Mode clair activé");
           }}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             theme === "light"
-              ? "bg-white text-indigo-600 shadow-sm border border-slate-200"
+              ? "bg-surface-overlay text-ink shadow-sm border border-line-strong"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           }`}
         >
-          <Sun className="h-3.5 w-3.5 text-amber-500" />
+          <Sun className="h-3.5 w-3.5" />
           <span>Clair</span>
         </button>
 
@@ -69,13 +69,13 @@ export function ThemeToggle({ showLabel = false, className = "", variant = "icon
             setTheme("dark");
             toast.success("Mode sombre activé");
           }}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             theme === "dark"
-              ? "bg-slate-800 text-indigo-400 shadow-sm border border-slate-700"
+              ? "bg-surface-overlay text-ink shadow-sm border border-line-strong"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           }`}
         >
-          <Moon className="h-3.5 w-3.5 text-indigo-400" />
+          <Moon className="h-3.5 w-3.5" />
           <span>Sombre</span>
         </button>
 
@@ -87,9 +87,9 @@ export function ThemeToggle({ showLabel = false, className = "", variant = "icon
             setTheme("system");
             toast.success("Thème système synchronisé");
           }}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             theme === "system"
-              ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-700"
+              ? "bg-surface-overlay text-ink shadow-sm border border-line-strong"
               : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           }`}
         >
@@ -105,13 +105,13 @@ export function ThemeToggle({ showLabel = false, className = "", variant = "icon
       type="button"
       onClick={handleToggle}
       aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
-      title={isDark ? "Mode clair (SuperDesign)" : "Mode sombre (SuperDesign)"}
+      title={isDark ? "Mode clair" : "Mode sombre"}
       className={`relative inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 shadow-2xs backdrop-blur-xs transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${className}`}
     >
       {isDark ? (
-        <Sun className="h-4 w-4 text-amber-400 transition-transform duration-200 hover:rotate-45" />
+        <Sun className="h-4 w-4 transition-transform duration-200 hover:rotate-45" />
       ) : (
-        <Moon className="h-4 w-4 text-indigo-600 transition-transform duration-200 hover:-rotate-12" />
+        <Moon className="h-4 w-4 transition-transform duration-200 hover:-rotate-12" />
       )}
       {showLabel && (
         <span className="ml-2 text-xs font-bold">

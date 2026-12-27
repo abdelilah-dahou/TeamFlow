@@ -92,7 +92,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700/50 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700/50 text-caption font-bold text-indigo-700 dark:text-indigo-300">
             <Bot className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Google Antigravity SDK Active</span>
           </div>
@@ -119,7 +119,7 @@ export default function DashboardPage() {
 
       {/* Role-Specific Action Center Banner */}
       {user?.role === "ceo" && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50/50 to-white dark:from-purple-950/40 dark:via-indigo-950/30 dark:to-slate-900 border border-purple-200 dark:border-purple-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
+        <div className="p-5 rounded-2xl bg-surface border border-purple-200 dark:border-purple-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-900/40 border border-purple-200 dark:border-purple-700/50 text-purple-700 dark:text-purple-300">
               <Crown className="h-5 w-5" />
@@ -150,7 +150,7 @@ export default function DashboardPage() {
       )}
 
       {user?.role === "tech_lead" && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-50 via-slate-50 to-white dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-900 border border-indigo-200 dark:border-indigo-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
+        <div className="p-5 rounded-2xl bg-surface border border-indigo-200 dark:border-indigo-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-700/50 text-indigo-700 dark:text-indigo-300">
               <Code2 className="h-5 w-5" />
@@ -174,7 +174,7 @@ export default function DashboardPage() {
       )}
 
       {user?.role === "qa" && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-slate-50 to-white dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-900 border border-emerald-200 dark:border-emerald-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
+        <div className="p-5 rounded-2xl bg-surface border border-emerald-200 dark:border-emerald-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700/50 text-emerald-700 dark:text-emerald-300">
               <ShieldCheck className="h-5 w-5" />
@@ -188,7 +188,7 @@ export default function DashboardPage() {
           </div>
           <Link
             href="/projects"
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition cursor-pointer flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-emerald-600 text-bg text-xs font-bold hover:bg-emerald-500 transition cursor-pointer flex items-center gap-1.5"
           >
             <span>Open QA Board</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -197,7 +197,7 @@ export default function DashboardPage() {
       )}
 
       {user?.role === "devops" && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-orange-50 via-slate-50 to-white dark:from-orange-950/40 dark:via-slate-900 dark:to-slate-900 border border-orange-200 dark:border-orange-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
+        <div className="p-5 rounded-2xl bg-surface border border-orange-200 dark:border-orange-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-colors">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-orange-100 dark:bg-orange-900/40 border border-orange-200 dark:border-orange-700/50 text-orange-700 dark:text-orange-300">
               <Rocket className="h-5 w-5" />
@@ -211,7 +211,7 @@ export default function DashboardPage() {
           </div>
           <Link
             href="/deployments"
-            className="px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-500 transition cursor-pointer flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-orange-600 text-bg text-xs font-bold hover:bg-orange-500 transition cursor-pointer flex items-center gap-1.5"
           >
             <span>Manage Deployments</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -221,7 +221,7 @@ export default function DashboardPage() {
 
       {/* Multi-Agent Orchestration & RAG Cluster Overview */}
       {agentCluster && (
-        <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/80 via-white to-white dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-900 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
+        <div className="rounded-2xl bg-surface border border-indigo-200 dark:border-indigo-900/60 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
               <h3 className="text-sm font-black text-slate-900 dark:text-white">
                 LangGraph Multi-Agent Cluster Active
               </h3>
-              <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/60 px-2 py-0.5 rounded-full uppercase tracking-wider">
+              <span className="text-overline font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/60 px-2 py-0.5 rounded-full uppercase tracking-wider">
                 {agentCluster.total_agent_seats} Specialist Seats
               </span>
             </div>
@@ -240,7 +240,7 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
-              <span className="text-[11px] text-slate-500 block font-medium">Autonomous Swarms</span>
+              <span className="text-caption text-slate-500 block font-medium">Autonomous Swarms</span>
               <span className="text-sm font-extrabold text-slate-900 dark:text-white">
                 {agentCluster.total_swarms_executed} Run{agentCluster.total_swarms_executed === 1 ? "" : "s"}
               </span>
@@ -285,7 +285,7 @@ export default function DashboardPage() {
             <div className="py-12 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-950/50 space-y-1">
               <CheckCircle2 className="h-6 w-6 text-emerald-500 dark:text-emerald-400 mx-auto mb-1" />
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">All caught up!</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-500">No open tickets assigned to you right now.</p>
+              <p className="text-caption text-slate-500 dark:text-slate-500">No open tickets assigned to you right now.</p>
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -303,9 +303,9 @@ export default function DashboardPage() {
                         <span className="truncate text-xs font-bold text-slate-900 dark:text-white">{t.title}</span>
                       </div>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-500 font-medium">{t.project_name || "Project"}</span>
+                        <span className="text-overline text-slate-500 dark:text-slate-500 font-medium">{t.project_name || "Project"}</span>
                         {t.due_date && (
-                          <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                          <span className="text-overline text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
                             <Calendar className="h-3 w-3 inline" /> Due {t.due_date}
                           </span>
                         )}
@@ -313,7 +313,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Badge className={priorityInfo.style}>{priorityInfo.label}</Badge>
-                      <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-0.5 rounded-md">
+                      <span className="text-overline font-bold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-0.5 rounded-md">
                         {TASK_STATUS_LABELS[t.status]}
                       </span>
                     </div>
@@ -349,11 +349,11 @@ export default function DashboardPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-900 dark:text-white truncate">{a.actor_name || "System"}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">
+                      <span className="text-overline text-slate-500 font-mono">
                         {new Date(a.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </div>
-                    <div className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5">
+                    <div className="text-slate-600 dark:text-slate-400 text-caption mt-0.5">
                       {a.action === "created"
                         ? `Created ticket: ${a.task_title}`
                         : a.action === "status_changed"

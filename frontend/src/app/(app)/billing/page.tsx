@@ -81,10 +81,10 @@ export default function BillingPage() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Current Workspace Plan</div>
+            <div className="text-overline font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Current Workspace Plan</div>
             <div className="text-xl font-black text-slate-900 dark:text-white mt-1 flex items-center gap-2">
               <span className="capitalize">{currentTier} Tier</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider border bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 dark:border-emerald-800/50">
+              <span className="text-overline px-2 py-0.5 rounded-md font-bold uppercase tracking-wider border bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 dark:border-emerald-800/50">
                 {currentStatus}
               </span>
             </div>
@@ -112,12 +112,12 @@ export default function BillingPage() {
         {plans?.map((plan) => (
           <div key={plan.tier} className={`bg-white dark:bg-slate-900/90 border rounded-2xl p-6 flex flex-col justify-between shadow-xs relative ${currentTier === plan.tier ? (plan.tier === "growth" ? "border-indigo-500 ring-2 ring-indigo-500/50 shadow-indigo-600/20" : "ring-2 ring-indigo-500 border-indigo-500") : "border-slate-200 dark:border-slate-800"}`}>
             {currentTier === plan.tier && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-overline font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
                 Active Plan
               </span>
             )}
             {currentTier !== "growth" && plan.tier === "growth" && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-overline font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
                 Recommended
               </span>
             )}

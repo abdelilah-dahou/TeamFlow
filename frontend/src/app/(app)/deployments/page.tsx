@@ -124,7 +124,7 @@ export default function DeploymentsPage() {
       {/* Deployments Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 tracking-wider">
+          <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-overline uppercase font-extrabold text-slate-500 dark:text-slate-400 tracking-wider">
             <tr>
               <th className="px-5 py-3.5">Project</th>
               <th className="px-5 py-3.5">Environment</th>
@@ -156,7 +156,7 @@ export default function DeploymentsPage() {
                     <GitBranch className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                     <span>{d.branch || "main"}</span>
                   </span>
-                  <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500 font-semibold">{d.commit_sha || "—"}</span>
+                  <span className="font-mono text-overline text-slate-400 dark:text-slate-500 font-semibold">{d.commit_sha || "—"}</span>
                 </td>
                 <td className="px-5 py-4">
                   {d.triggered_by_detail ? (
@@ -168,12 +168,12 @@ export default function DeploymentsPage() {
                     <span className="text-slate-400 dark:text-slate-500 italic">Automated CI</span>
                   )}
                 </td>
-                <td className="px-5 py-4 text-slate-500 dark:text-slate-400 font-mono text-[11px]">{fmt(d.started_at)}</td>
+                <td className="px-5 py-4 text-slate-500 dark:text-slate-400 font-mono text-caption">{fmt(d.started_at)}</td>
                 <td className="px-5 py-4 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <button
                       onClick={() => setActiveLogDeployment(d)}
-                      className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer flex items-center gap-1"
+                      className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-caption font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer flex items-center gap-1"
                     >
                       <Terminal className="h-3 w-3" />
                       <span>Logs</span>
@@ -181,7 +181,7 @@ export default function DeploymentsPage() {
                     {canDeploy && d.status === "success" && (
                       <button
                         onClick={() => handleRollback(d.id)}
-                        className="px-3 py-1 rounded-lg bg-purple-50 dark:bg-purple-950 hover:bg-purple-100 dark:hover:bg-purple-900 text-[11px] font-bold text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 transition cursor-pointer flex items-center gap-1"
+                        className="px-3 py-1 rounded-lg bg-purple-50 dark:bg-purple-950 hover:bg-purple-100 dark:hover:bg-purple-900 text-caption font-bold text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 transition cursor-pointer flex items-center gap-1"
                         title="Rollback to this state"
                       >
                         <RotateCcw className="h-3 w-3" />
@@ -205,7 +205,7 @@ export default function DeploymentsPage() {
 
       {/* Trigger Deployment Modal */}
       {showTriggerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -286,7 +286,7 @@ export default function DeploymentsPage() {
 
       {/* Build Logs Viewer Modal */}
       {activeLogDeployment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/80 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[80vh]">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div>

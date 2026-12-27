@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { Wordmark } from "@/components/Wordmark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { toast } from "sonner";
 import {
@@ -190,21 +191,13 @@ export default function LandingPage() {
   const ActiveRoleIcon = ROLE_PREVIEWS[activeRole].icon;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans">
       {/* Sticky Header */}
       <header className="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-xs font-extrabold text-white shadow-md shadow-indigo-600/30">
-                TF
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-base font-black tracking-tight text-slate-900 dark:text-white">TeamFlow</span>
-                <span className="hidden sm:inline-block rounded-md bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                  SuperDesign SaaS
-                </span>
-              </div>
+              <Wordmark />
             </Link>
 
             <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -246,7 +239,7 @@ export default function LandingPage() {
 
                 <Link
                   href="/login"
-                  className="rounded-xl bg-slate-900 dark:bg-white px-4 py-1.5 text-xs font-bold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 transition"
+                  className="rounded-xl bg-inverse px-4 py-1.5 text-xs font-bold text-on-inverse hover:bg-ink-muted transition"
                 >
                   Sign In
                 </Link>
@@ -258,9 +251,6 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-14 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-200/80 dark:border-slate-800/80">
-        {/* Ambient Glows */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[380px] bg-gradient-to-tr from-indigo-600/15 via-purple-600/15 to-cyan-500/15 dark:from-indigo-600/25 dark:via-purple-600/20 dark:to-cyan-400/20 blur-[130px] rounded-full pointer-events-none" />
-
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-7">
           {/* Announcement pill */}
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-950/50 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-sm backdrop-blur-xs">
@@ -272,7 +262,7 @@ export default function LandingPage() {
           <div className="max-w-4xl mx-auto space-y-4">
             <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1]">
               Where Human Vision Meets{" "}
-              <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-300 dark:to-cyan-300 bg-clip-text text-transparent">
+              <span className="text-red-text">
                 Autonomous Design Swarms
               </span>
             </h1>
@@ -285,7 +275,7 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-red hover:bg-red-hover hover:shadow-red px-6 py-3 text-xs sm:text-sm font-bold text-white transition cursor-pointer"
             >
               <Zap className="h-4 w-4" />
               <span>Launch Design Studio Free</span>
@@ -354,7 +344,7 @@ export default function LandingPage() {
                     <span>Canvas: {canvasTheme === "dark" ? "Obsidian" : "Light"}</span>
                   </button>
 
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-2 py-0.5 rounded-md">
+                  <div className="flex items-center gap-1.5 text-caption font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-2 py-0.5 rounded-md">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                     <span>4 Agents Syncing</span>
                   </div>
@@ -367,7 +357,7 @@ export default function LandingPage() {
                 <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-950/40">
                   <div className="flex items-center justify-between pb-1">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Autonomous Swarm</span>
-                    <span className="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/40">
+                    <span className="text-overline font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/40">
                       LangGraph Live
                     </span>
                   </div>
@@ -379,10 +369,10 @@ export default function LandingPage() {
                         className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/80 p-3 space-y-1 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition"
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${ag.color}`}>
+                          <span className={`text-overline font-bold px-1.5 py-0.5 rounded border ${ag.color}`}>
                             {ag.role}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-400">{ag.time}</span>
+                          <span className="text-overline font-mono text-slate-400">{ag.time}</span>
                         </div>
                         <p className="text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed pt-1">
                           {ag.message}
@@ -391,12 +381,12 @@ export default function LandingPage() {
                     ))}
                   </div>
 
-                  <div className="p-2.5 rounded-xl border border-indigo-500/20 bg-indigo-50/60 dark:bg-indigo-950/30 flex items-center justify-between text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">
+                  <div className="p-2.5 rounded-xl border border-indigo-500/20 bg-indigo-50/60 dark:bg-indigo-950/30 flex items-center justify-between text-caption text-indigo-700 dark:text-indigo-300 font-medium">
                     <span className="flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
                       <span>RAG ADR-002 Grounded</span>
                     </span>
-                    <span className="font-mono text-[10px]">Cost: $0.0034</span>
+                    <span className="font-mono text-overline">Cost: $0.0034</span>
                   </div>
                 </div>
 
@@ -443,7 +433,7 @@ export default function LandingPage() {
                     {studioTab === "code" && (
                       <button
                         onClick={handleCopyCode}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600 transition cursor-pointer"
+                        className="inline-flex items-center gap-1 text-caption font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600 transition cursor-pointer"
                       >
                         {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                         <span>{copied ? "Copied" : "Copy JSX"}</span>
@@ -453,22 +443,18 @@ export default function LandingPage() {
 
                   {/* Tab Body */}
                   <div className={`p-6 flex-1 flex flex-col justify-center transition-colors duration-200 ${
-                    canvasTheme === "dark" ? "bg-slate-950 text-slate-100" : "bg-slate-100/70 text-slate-900"
+                    canvasTheme === "dark" ? "dark bg-bg text-ink" : "light bg-bg text-ink"
                   }`}>
                     {studioTab === "canvas" && (
                       <div className={`mx-auto w-full transition-all duration-300 ${
                         activeDevice === "mobile" ? "max-w-[340px]" : activeDevice === "tablet" ? "max-w-[540px]" : "max-w-full"
                       }`}>
                         {/* Interactive Wireframe Preview Component */}
-                        <div className={`rounded-2xl border p-5 space-y-4 shadow-xl relative transition-all ${
-                          canvasTheme === "dark"
-                            ? "bg-slate-900/90 border-indigo-500/40 shadow-indigo-500/10"
-                            : "bg-white border-indigo-500/30 shadow-slate-200"
-                        }`}>
+                        <div className="rounded-2xl border p-5 space-y-4 shadow-xl relative transition-all bg-surface border-red-line">
                           {/* Selection indicator pill */}
-                          <div className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-md bg-indigo-600 text-[10px] font-mono text-white font-bold flex items-center gap-1 shadow-sm">
+                          <div className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-md bg-indigo-600 text-overline font-mono text-white font-bold flex items-center gap-1 shadow-sm">
                             <span>Component: SwarmVelocityCard</span>
-                            <span className="text-cyan-300">#selected</span>
+                            <span className="text-on-red">#selected</span>
                           </div>
 
                           <div className="flex items-center justify-between pt-1">
@@ -482,20 +468,20 @@ export default function LandingPage() {
                           </div>
 
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                            <div className={`p-3 rounded-xl border ${canvasTheme === "dark" ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
-                              <span className="text-[10px] text-slate-500 uppercase font-semibold">Delivery Velocity</span>
+                            <div className="p-3 rounded-xl border bg-bg border-line">
+                              <span className="text-overline text-slate-500 uppercase font-semibold">Delivery Velocity</span>
                               <div className="text-xl font-black mt-0.5">10.4x</div>
-                              <span className="text-[10px] text-emerald-500 font-mono font-medium">+24% vs sprint 4</span>
+                              <span className="text-overline text-emerald-500 font-mono font-medium">+24% vs sprint 4</span>
                             </div>
-                            <div className={`p-3 rounded-xl border ${canvasTheme === "dark" ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
-                              <span className="text-[10px] text-slate-500 uppercase font-semibold">QA Gate Approval</span>
+                            <div className="p-3 rounded-xl border bg-bg border-line">
+                              <span className="text-overline text-slate-500 uppercase font-semibold">QA Gate Approval</span>
                               <div className="text-xl font-black mt-0.5 text-emerald-500">99.4%</div>
-                              <span className="text-[10px] text-slate-500 font-mono">0 regressions</span>
+                              <span className="text-overline text-slate-500 font-mono">0 regressions</span>
                             </div>
-                            <div className={`col-span-2 sm:col-span-1 p-3 rounded-xl border ${canvasTheme === "dark" ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
-                              <span className="text-[10px] text-slate-500 uppercase font-semibold">Token USD Cost</span>
+                            <div className="col-span-2 sm:col-span-1 p-3 rounded-xl border bg-bg border-line">
+                              <span className="text-overline text-slate-500 uppercase font-semibold">Token USD Cost</span>
                               <div className="text-xl font-black mt-0.5 text-cyan-400">$0.042</div>
-                              <span className="text-[10px] text-slate-500 font-mono">budget 12%</span>
+                              <span className="text-overline text-slate-500 font-mono">budget 12%</span>
                             </div>
                           </div>
 
@@ -524,28 +510,28 @@ export default function LandingPage() {
                             <span className="text-xs font-bold">WCAG AA Contrast</span>
                             <span className="text-xs font-mono text-emerald-500 font-bold">15.2:1 (AAA)</span>
                           </div>
-                          <p className="text-[11px] text-slate-500">Verified between slate-950 and white text.</p>
+                          <p className="text-caption text-slate-500">Verified for every text and ground pair, in both themes.</p>
                         </div>
                         <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold">Raw Emojis Check</span>
                             <span className="text-xs font-mono text-emerald-500 font-bold">0 Detected</span>
                           </div>
-                          <p className="text-[11px] text-slate-500">Strictly vector Lucide React icons in all elements.</p>
+                          <p className="text-caption text-slate-500">Strictly vector Lucide React icons in all elements.</p>
                         </div>
                         <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold">Keyboard Traversal</span>
                             <span className="text-xs font-mono text-emerald-500 font-bold">100% Accessible</span>
                           </div>
-                          <p className="text-[11px] text-slate-500">Visible focus rings on all interactive tags.</p>
+                          <p className="text-caption text-slate-500">Visible focus rings on all interactive tags.</p>
                         </div>
                         <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold">Interactive Feedback</span>
                             <span className="text-xs font-mono text-emerald-500 font-bold">Sonner Toasts</span>
                           </div>
-                          <p className="text-[11px] text-slate-500">Non-blocking, accessible toast notifications.</p>
+                          <p className="text-caption text-slate-500">Non-blocking, accessible toast notifications.</p>
                         </div>
                       </div>
                     )}
@@ -553,11 +539,11 @@ export default function LandingPage() {
 
                   {/* Studio Footer Info */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 bg-slate-50/80 dark:bg-slate-950/60 text-xs text-slate-500">
-                    <div className="flex items-center gap-2 font-mono text-[11px]">
+                    <div className="flex items-center gap-2 font-mono text-caption">
                       <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
                       <span>Langfuse Session: ticket-65-canvas-trace</span>
                     </div>
-                    <div className="flex items-center gap-4 text-[11px]">
+                    <div className="flex items-center gap-4 text-caption">
                       <span>Style: <strong className="text-slate-700 dark:text-slate-300">SuperDesign 2.0</strong></span>
                       <span>Render: <strong className="text-slate-700 dark:text-slate-300">Next.js 16 App Router</strong></span>
                       <span className="text-indigo-600 dark:text-indigo-400 font-semibold">100% Traced</span>
@@ -791,7 +777,7 @@ export default function LandingPage() {
                   <ActiveRoleIcon className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">
+                  <span className="text-overline font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">
                     {ROLE_PREVIEWS[activeRole].badge}
                   </span>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white">{ROLE_PREVIEWS[activeRole].title}</h3>
@@ -818,7 +804,7 @@ export default function LandingPage() {
             <div className="pt-4 flex justify-end">
               <Link
                 href="/login"
-                className="rounded-xl bg-slate-900 dark:bg-white px-4 py-2 text-xs font-bold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 transition flex items-center gap-1.5"
+                className="rounded-xl bg-inverse px-4 py-2 text-xs font-bold text-on-inverse hover:bg-ink-muted transition flex items-center gap-1.5"
               >
                 <span>Experience {ROLE_PREVIEWS[activeRole].title.split(" ")[0]} View</span>
                 <ArrowRight className="h-3 w-3" />
@@ -871,7 +857,7 @@ export default function LandingPage() {
 
           {/* Growth (Featured) */}
           <div className="relative rounded-2xl border-2 border-indigo-500 bg-white dark:bg-slate-900 p-7 space-y-6 flex flex-col justify-between shadow-2xl shadow-indigo-600/20">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-0.5 text-overline font-extrabold uppercase tracking-widest text-white">
               Most Popular
             </div>
             <div className="space-y-4">
@@ -931,15 +917,12 @@ export default function LandingPage() {
       <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 py-12 text-xs text-slate-600 dark:text-slate-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-tr from-indigo-600 to-cyan-500 text-[10px] font-extrabold text-white">
-              TF
-            </div>
-            <span className="font-bold text-slate-900 dark:text-slate-300">TeamFlow Inc.</span>
+            <Wordmark />
             <span>— Autonomous Design & Engineering SaaS Platform</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
-            <div className="flex items-center gap-2 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-2 font-mono text-caption text-emerald-600 dark:text-emerald-400">
               <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
               <span>All Systems Operational</span>
             </div>

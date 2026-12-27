@@ -139,7 +139,7 @@ export default function TeamPage() {
               className={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition hover:-translate-y-0.5 ${
                 isAi
                   ? "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-slate-300 dark:hover:border-slate-700"
-                  : "border-purple-200 dark:border-purple-800/60 bg-gradient-to-b from-purple-50 to-white dark:from-purple-950/30 dark:to-slate-900"
+                  : "bg-surface border-purple-200 dark:border-purple-800/60 "
               }`}
             >
               <div>
@@ -157,11 +157,11 @@ export default function TeamPage() {
                 </div>
 
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className={`inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${ROLE_COLORS[m.role] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"}`}>
+                  <span className={`inline-block text-overline font-extrabold px-2 py-0.5 rounded-md border ${ROLE_COLORS[m.role] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"}`}>
                     {roleLabel(m.role, isAi)}
                   </span>
                   {isInvited && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
+                    <span className="inline-flex items-center gap-1 text-overline font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
                       <MailPlus className="h-3 w-3" aria-hidden="true" />
                       Invitation pending
                     </span>
@@ -178,24 +178,24 @@ export default function TeamPage() {
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   {isInvited ? (
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Not joined yet</span>
+                    <span className="text-caption font-semibold text-slate-500 dark:text-slate-400">Not joined yet</span>
                   ) : (
                     <>
                       <span className={`h-2 w-2 rounded-full ${statusInfo.dot}`} />
-                      <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">{statusInfo.label}</span>
+                      <span className="text-caption font-semibold text-slate-700 dark:text-slate-300">{statusInfo.label}</span>
                     </>
                   )}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
+                  <span className="text-caption text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
                     <Target className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
                     <span><strong className="text-slate-900 dark:text-white">{m.open_tasks_count ?? 0}</strong> open</span>
                   </span>
                   {canEdit(m) && (
                     <button
                       onClick={() => openEditor(m)}
-                      className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline font-bold ml-1 cursor-pointer flex items-center gap-1"
+                      className="text-caption text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline font-bold ml-1 cursor-pointer flex items-center gap-1"
                     >
                       <Edit2 className="h-2.5 w-2.5" />
                       <span>Manage</span>
@@ -210,7 +210,7 @@ export default function TeamPage() {
 
       {/* Invite Member Modal */}
       {showInviteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -255,7 +255,7 @@ export default function TeamPage() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-caption text-slate-500 dark:text-slate-400">
                   They see the invitation after signing in with this email, and join once they accept it.
                 </p>
               </div>
@@ -283,7 +283,7 @@ export default function TeamPage() {
 
       {/* Manage Member Modal */}
       {editingMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">

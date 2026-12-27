@@ -12,26 +12,29 @@ describe("Component Library Primitives (Phase 6 Design Tokens)", () => {
       expect(cn("px-2 py-1", "bg-indigo-600")).toContain("px-2 py-1 bg-indigo-600");
       expect(cn("px-2", true && "px-4")).toBe("px-4"); // twMerge resolves conflict
       expect(cn("text-sm", false && "text-lg")).toBe("text-sm");
+      // The chart's own size names are sizes, not colours.
+      expect(cn("text-caption text-ink", "text-ink-muted")).toBe("text-caption text-ink-muted");
     });
   });
 
   describe("buttonVariants (CVA)", () => {
     it("generates default button variant classes", () => {
       const classes = buttonVariants();
-      expect(classes).toContain("bg-indigo-600");
+      expect(classes).toContain("bg-red");
+      expect(classes).toContain("text-on-red");
       expect(classes).toContain("h-9");
       expect(classes).toContain("focus-visible:ring-2");
     });
 
     it("generates secondary button variant classes", () => {
       const classes = buttonVariants({ variant: "secondary" });
-      expect(classes).toContain("bg-slate-800");
-      expect(classes).toContain("border-slate-700");
+      expect(classes).toContain("bg-surface-raised");
+      expect(classes).toContain("border-line");
     });
 
     it("generates danger button variant classes", () => {
       const classes = buttonVariants({ variant: "danger" });
-      expect(classes).toContain("text-rose-300");
+      expect(classes).toContain("text-red-text");
     });
 
     it("supports various size options", () => {
@@ -43,15 +46,15 @@ describe("Component Library Primitives (Phase 6 Design Tokens)", () => {
 
   describe("badgeVariants (CVA)", () => {
     it("generates default and semantic variants", () => {
-      expect(badgeVariants({ variant: "default" })).toContain("bg-slate-900");
-      expect(badgeVariants({ variant: "indigo" })).toContain("indigo");
-      expect(badgeVariants({ variant: "success" })).toContain("emerald");
-      expect(badgeVariants({ variant: "warning" })).toContain("amber");
-      expect(badgeVariants({ variant: "danger" })).toContain("rose");
+      expect(badgeVariants({ variant: "default" })).toContain("bg-surface-raised");
+      expect(badgeVariants({ variant: "red" })).toContain("bg-red-soft");
+      expect(badgeVariants({ variant: "success" })).toContain("bg-success-soft");
+      expect(badgeVariants({ variant: "warning" })).toContain("bg-warning-soft");
+      expect(badgeVariants({ variant: "danger" })).toContain("bg-danger-soft");
     });
 
     it("supports size variations", () => {
-      expect(badgeVariants({ size: "sm" })).toContain("text-[10px]");
+      expect(badgeVariants({ size: "sm" })).toContain("text-overline");
       expect(badgeVariants({ size: "lg" })).toContain("text-xs");
     });
   });
@@ -77,15 +80,15 @@ describe("Component Library Primitives (Phase 6 Design Tokens)", () => {
 
   describe("tabsTriggerVariants (CVA)", () => {
     it("generates active and inactive tabs trigger styling", () => {
-      expect(tabsTriggerVariants({ active: true })).toContain("bg-slate-800");
-      expect(tabsTriggerVariants({ active: false })).toContain("text-slate-400");
+      expect(tabsTriggerVariants({ active: true })).toContain("bg-surface-overlay");
+      expect(tabsTriggerVariants({ active: false })).toContain("text-ink-muted");
     });
   });
 
   describe("selectVariants (CVA)", () => {
     it("generates default select styling", () => {
-      expect(selectVariants()).toContain("bg-slate-900/90");
-      expect(selectVariants({ variant: "danger" })).toContain("border-rose-500/70");
+      expect(selectVariants()).toContain("bg-surface");
+      expect(selectVariants({ variant: "danger" })).toContain("border-danger-text");
     });
   });
 });

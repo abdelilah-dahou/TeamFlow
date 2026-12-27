@@ -250,7 +250,7 @@ export default function ProjectsPage() {
                 <span>DevOps Agent: Automatically provision & link GitHub repository</span>
               </span>
             </label>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 ml-6">
+            <p className="text-caption text-slate-600 dark:text-slate-400 mt-1 ml-6">
               DevOps will create a remote repository under the selected GitHub organization or user and link it to this project.
             </p>
           </div>
@@ -307,7 +307,7 @@ export default function ProjectsPage() {
                               e.stopPropagation();
                               window.open(`https://github.com/${p.github_repo}`, "_blank", "noopener,noreferrer");
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-500 text-[10px] font-bold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white transition font-mono cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-500 text-overline font-bold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white transition font-mono cursor-pointer"
                             title="Open GitHub repository in new tab"
                           >
                             <FolderGit2 className="h-3 w-3 text-sky-600 dark:text-sky-400" />
@@ -329,7 +329,7 @@ export default function ProjectsPage() {
                 <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
                   {/* Progress bar */}
                   <div>
-                    <div className="flex justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                    <div className="flex justify-between text-caption font-bold text-slate-500 dark:text-slate-400 mb-1">
                       <span>Progress</span>
                       <span className="text-indigo-600 dark:text-indigo-400">{progress}%</span>
                     </div>
@@ -346,7 +346,7 @@ export default function ProjectsPage() {
                       {p.owner_detail && (
                         <>
                           <Avatar name={p.owner_detail.name} email={p.owner_detail.email} size={20} />
-                          <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="text-caption font-semibold text-slate-700 dark:text-slate-300">
                             {p.owner_detail.name.split(" ")[0]}
                           </span>
                         </>
@@ -360,7 +360,7 @@ export default function ProjectsPage() {
                           e.stopPropagation();
                           router.push(`/pulse?project=${p.id}`);
                         }}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-[10px] font-bold text-amber-700 dark:text-amber-300 transition cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-overline font-bold text-amber-700 dark:text-amber-300 transition cursor-pointer"
                         title="Open in Pulse Execution Cockpit"
                       >
                         <Timer className="h-3 w-3 text-amber-600 dark:text-amber-400" />
@@ -380,7 +380,7 @@ export default function ProjectsPage() {
         /* Table Mode */
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm transition-colors">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase font-extrabold text-[10px] tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase font-extrabold text-overline tracking-wider">
               <tr>
                 <th className="px-5 py-3.5">Project Name</th>
                 <th className="px-5 py-3.5">Status</th>
@@ -404,7 +404,7 @@ export default function ProjectsPage() {
                             href={`https://github.com/${p.github_repo}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[10px] text-sky-600 dark:text-sky-400 hover:underline font-mono"
+                            className="inline-flex items-center gap-1 text-overline text-sky-600 dark:text-sky-400 hover:underline font-mono"
                             title="Open GitHub repository"
                           >
                             <FolderGit2 className="h-3 w-3 inline" />
@@ -413,7 +413,7 @@ export default function ProjectsPage() {
                           </a>
                         </div>
                       )}
-                      <p className="text-slate-500 dark:text-slate-500 text-[11px] truncate max-w-xs">{p.description}</p>
+                      <p className="text-slate-500 dark:text-slate-500 text-caption truncate max-w-xs">{p.description}</p>
                     </td>
                     <td className="px-5 py-4">
                       <Badge className={STATUS_STYLES[p.status]}>{p.status}</Badge>
@@ -423,7 +423,7 @@ export default function ProjectsPage() {
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-950">
                           <div className="h-full rounded-full bg-indigo-500" style={{ width: `${progress}%` }}></div>
                         </div>
-                        <span className="font-bold text-indigo-600 dark:text-indigo-400 text-[11px] w-8 text-right">{progress}%</span>
+                        <span className="font-bold text-indigo-600 dark:text-indigo-400 text-caption w-8 text-right">{progress}%</span>
                       </div>
                     </td>
                     <td className="px-5 py-4">
@@ -440,7 +440,7 @@ export default function ProjectsPage() {
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           href={`/pulse?project=${p.id}`}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-[10px] font-bold text-amber-700 dark:text-amber-300 transition"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-overline font-bold text-amber-700 dark:text-amber-300 transition"
                           title="Open Project in Pulse Cockpit"
                         >
                           <Timer className="h-3 w-3 text-amber-600 dark:text-amber-400" />

@@ -285,7 +285,7 @@ export default function PulsePage() {
     <div className="mx-auto max-w-7xl space-y-6 pb-8">
       <header className="flex flex-col justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">
+          <div className="mb-2 flex items-center gap-2 text-overline font-extrabold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">
             <TimerReset className="h-3.5 w-3.5" />
             Personal execution layer
           </div>
@@ -352,11 +352,11 @@ export default function PulsePage() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="text-overline font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Project & Kanban Scope
                   </span>
                   {selectedProjectId && (
-                    <span className="rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                    <span className="rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 text-overline font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                       Filtered
                     </span>
                   )}
@@ -428,19 +428,19 @@ export default function PulsePage() {
 
           <section className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 shadow-xs">
-              <div className="flex items-center justify-between"><span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Execution plan</span><SquareCheckBig className="h-4 w-4 text-indigo-600 dark:text-indigo-400" /></div>
+              <div className="flex items-center justify-between"><span className="text-overline font-extrabold uppercase tracking-wider text-slate-500">Execution plan</span><SquareCheckBig className="h-4 w-4 text-indigo-600 dark:text-indigo-400" /></div>
               <p className="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white">{dashboard.summary.completed}/{dashboard.summary.planned}</p>
-              <p className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">{dashboard.summary.completion_percentage}% of planned tasks complete</p>
+              <p className="mt-1 text-caption font-medium text-slate-500 dark:text-slate-400">{dashboard.summary.completion_percentage}% of planned tasks complete</p>
             </div>
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 shadow-xs">
-              <div className="flex items-center justify-between"><span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Focus time</span><Clock3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /></div>
+              <div className="flex items-center justify-between"><span className="text-overline font-extrabold uppercase tracking-wider text-slate-500">Focus time</span><Clock3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /></div>
               <p className="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white">{formatFocusTotal(dashboard.summary.focused_seconds)}</p>
-              <p className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">Tracked in completed and active sessions</p>
+              <p className="mt-1 text-caption font-medium text-slate-500 dark:text-slate-400">Tracked in completed and active sessions</p>
             </div>
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 shadow-xs">
-              <div className="flex items-center justify-between"><span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Ready to plan</span><Plus className="h-4 w-4 text-amber-600 dark:text-amber-400" /></div>
+              <div className="flex items-center justify-between"><span className="text-overline font-extrabold uppercase tracking-wider text-slate-500">Ready to plan</span><Plus className="h-4 w-4 text-amber-600 dark:text-amber-400" /></div>
               <p className="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white">{dashboard.candidate_tasks.length}</p>
-              <p className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">Visible open tasks that fit this day</p>
+              <p className="mt-1 text-caption font-medium text-slate-500 dark:text-slate-400">Visible open tasks that fit this day</p>
             </div>
           </section>
 
@@ -453,15 +453,15 @@ export default function PulsePage() {
                   <section key={block.id} className="space-y-3">
                     <div className="flex items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800/80 pb-3">
                       <div className="flex items-center gap-3">
-                        <span className={`flex h-7 w-7 items-center justify-center rounded-lg border text-[11px] font-black ${isActive ? "border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/30" : "border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400"}`}>
+                        <span className={`flex h-7 w-7 items-center justify-center rounded-lg border text-caption font-black ${isActive ? "border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/30" : "border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400"}`}>
                           {block.id.slice(0, 1).toUpperCase()}
                         </span>
                         <div>
                           <h2 className={`text-xs font-extrabold uppercase tracking-widest ${isActive ? "text-indigo-600 dark:text-indigo-300" : "text-slate-600 dark:text-slate-400"}`}>{block.label}</h2>
-                          <p className="mt-0.5 text-[11px] text-slate-500">{block.range} · {block.description}</p>
+                          <p className="mt-0.5 text-caption text-slate-500">{block.range} · {block.description}</p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-bold text-slate-500">{items.filter((item) => item.task_status === "done").length}/{items.length} done</span>
+                      <span className="text-caption font-bold text-slate-500">{items.filter((item) => item.task_status === "done").length}/{items.length} done</span>
                     </div>
 
                     <div className="space-y-2">
@@ -480,7 +480,7 @@ export default function PulsePage() {
                               aria-label={complete ? `${item.task_title} is complete` : `Mark ${item.task_title} complete`}
                               disabled={complete || !item.can_complete_task || working}
                               onClick={() => void completeTask(item)}
-                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition cursor-pointer ${complete ? "border-emerald-600 bg-emerald-500 text-white" : item.can_complete_task ? "border-slate-300 dark:border-slate-600 text-transparent hover:border-indigo-400 hover:bg-indigo-500/10" : "cursor-not-allowed border-slate-200 dark:border-slate-800 text-transparent"}`}
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition cursor-pointer ${complete ? "border-emerald-600 bg-emerald-500 text-bg" : item.can_complete_task ? "border-slate-300 dark:border-slate-600 text-transparent hover:border-indigo-400 hover:bg-indigo-500/10" : "cursor-not-allowed border-slate-200 dark:border-slate-800 text-transparent"}`}
                             >
                               <Check className="h-3.5 w-3.5 stroke-[3]" />
                             </button>
@@ -493,10 +493,10 @@ export default function PulsePage() {
                                 >
                                   {item.task_title}
                                 </Link>
-                                {inFocus && <span className="rounded-full border border-indigo-200 dark:border-indigo-700/50 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">In focus</span>}
+                                {inFocus && <span className="rounded-full border border-indigo-200 dark:border-indigo-700/50 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 text-overline font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">In focus</span>}
                               </div>
-                              <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] font-medium text-slate-500">
-                                <span className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-bold ${statusStyle.badge}`}>
+                              <div className="mt-1 flex flex-wrap items-center gap-2 text-overline font-medium text-slate-500">
+                                <span className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-overline font-bold ${statusStyle.badge}`}>
                                   <span className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`} />
                                   {TASK_STATUS_LABELS[item.task_status] || item.task_status}
                                 </span>
@@ -512,14 +512,14 @@ export default function PulsePage() {
                             <div className="flex items-center gap-2">
                               <Link
                                 href={`/projects/${item.project_id}?task=${item.task}`}
-                                className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-600 dark:hover:text-indigo-200 transition"
+                                className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 px-2 py-1 text-overline font-bold text-slate-600 dark:text-slate-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:border-indigo-600 dark:hover:text-indigo-200 transition"
                                 title={`Open #${item.task} directly on ${item.project_name} Kanban board`}
                               >
                                 <Kanban className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
                                 <span>Kanban</span>
                                 <ArrowUpRight className="h-2.5 w-2.5 text-slate-400 dark:text-slate-500" />
                               </Link>
-                              <span className={`hidden rounded-md border px-2 py-0.5 text-[10px] font-bold md:inline-flex ${PRIORITY_CLASSES[item.task_priority]}`}>{item.task_priority}</span>
+                              <span className={`hidden rounded-md border px-2 py-0.5 text-overline font-bold md:inline-flex ${PRIORITY_CLASSES[item.task_priority]}`}>{item.task_priority}</span>
                               <button type="button" aria-label={`Remove ${item.task_title} from the day`} disabled={working} onClick={() => void removePlanItem(item)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-300 opacity-0 transition group-hover:opacity-100 focus:opacity-100 cursor-pointer">
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -527,8 +527,8 @@ export default function PulsePage() {
                           </div>
                         );
                       })}
-                      {items.length === 0 && <p className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 px-3 py-4 text-center text-[11px] text-slate-500">No tasks in this segment yet.</p>}
-                      <button type="button" onClick={() => setAddingTo(block.id)} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-3 py-2.5 text-[11px] font-bold text-slate-500 transition hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:border-indigo-700/70 dark:hover:bg-indigo-950/20 hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer">
+                      {items.length === 0 && <p className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 px-3 py-4 text-center text-caption text-slate-500">No tasks in this segment yet.</p>}
+                      <button type="button" onClick={() => setAddingTo(block.id)} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-3 py-2.5 text-caption font-bold text-slate-500 transition hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:border-indigo-700/70 dark:hover:bg-indigo-950/20 hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer">
                         <Plus className="h-3.5 w-3.5" /> Add task to {block.id}
                       </button>
                     </div>
@@ -588,7 +588,7 @@ export default function PulsePage() {
 
             <aside className="space-y-5 xl:sticky xl:top-20 xl:self-start">
               <section className={`overflow-hidden rounded-2xl border p-5 ${session ? "border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/40 dark:bg-indigo-950/30" : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xs"}`}>
-                <div className="flex items-center justify-between"><span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Focus session</span><span className={`flex h-2 w-2 rounded-full ${session?.status === "active" ? "bg-emerald-500 dark:bg-emerald-400 animate-pulse" : "bg-slate-400 dark:bg-slate-600"}`} /></div>
+                <div className="flex items-center justify-between"><span className="text-overline font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Focus session</span><span className={`flex h-2 w-2 rounded-full ${session?.status === "active" ? "bg-emerald-500 dark:bg-emerald-400 animate-pulse" : "bg-slate-400 dark:bg-slate-600"}`} /></div>
                 <p className="mt-5 font-mono text-4xl font-black tracking-tight text-slate-900 dark:text-white tabular-nums">{formatDuration(elapsed)}</p>
                 <div className="mt-3 min-h-10">
                   <div className="flex items-center justify-between gap-2">
@@ -596,7 +596,7 @@ export default function PulsePage() {
                     {session?.task_id && session?.project_id && (
                       <Link
                         href={`/projects/${session.project_id}?task=${session.task_id}`}
-                        className="shrink-0 inline-flex items-center gap-1 rounded-md border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white transition"
+                        className="shrink-0 inline-flex items-center gap-1 rounded-md border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-overline font-bold text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white transition"
                         title="Open task in Kanban board"
                       >
                         <Kanban className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
@@ -604,7 +604,7 @@ export default function PulsePage() {
                       </Link>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{session?.project_name || "Start with the next task in your execution plan."}</p>
+                  <p className="mt-0.5 text-caption text-slate-500 dark:text-slate-400">{session?.project_name || "Start with the next task in your execution plan."}</p>
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <button type="button" disabled={working} onClick={() => void controlFocus()} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer">
@@ -615,18 +615,18 @@ export default function PulsePage() {
               </section>
 
               <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 shadow-xs">
-                <div className="flex items-center justify-between"><div className="flex items-center gap-2"><LockKeyhole className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" /><h2 className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Private scratchpad</h2></div><span className="text-[10px] font-semibold text-slate-500 dark:text-slate-600">Only you</span></div>
+                <div className="flex items-center justify-between"><div className="flex items-center gap-2"><LockKeyhole className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" /><h2 className="text-overline font-extrabold uppercase tracking-widest text-slate-500">Private scratchpad</h2></div><span className="text-overline font-semibold text-slate-500 dark:text-slate-600">Only you</span></div>
                 <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={7} placeholder="Capture decisions, distractions, or the next step…" className="mt-3 w-full resize-none rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-xs leading-relaxed text-slate-900 dark:text-slate-200 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-indigo-500" />
                 <button type="button" disabled={savingNote} onClick={() => void saveNote()} className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 transition hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-white disabled:opacity-60 cursor-pointer"><Save className="h-3.5 w-3.5" />{savingNote ? "Saving…" : "Save scratchpad"}</button>
               </section>
 
               <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 shadow-xs">
-                <div className="flex items-center justify-between"><h2 className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Seven-day follow-through</h2><span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{dashboard.summary.completion_percentage}% today</span></div>
+                <div className="flex items-center justify-between"><h2 className="text-overline font-extrabold uppercase tracking-widest text-slate-500">Seven-day follow-through</h2><span className="text-overline font-bold text-emerald-600 dark:text-emerald-400">{dashboard.summary.completion_percentage}% today</span></div>
                 <div className="mt-5 flex h-20 items-end justify-between gap-1.5">
                   {dashboard.weekly_progress.map((day) => {
                     const percentage = day.total ? Math.max(12, Math.round((day.completed / day.total) * 100)) : 6;
                     const shortDay = new Intl.DateTimeFormat(undefined, { weekday: "narrow" }).format(new Date(`${day.date}T12:00:00`));
-                    return <div key={day.date} className="flex min-w-0 flex-1 flex-col items-center gap-1.5"><span className="w-full rounded-t-sm bg-indigo-500/80 transition-all" style={{ height: `${percentage}%` }} title={`${day.completed} of ${day.total} completed`} /><span className="text-[9px] font-bold text-slate-500">{shortDay}</span></div>;
+                    return <div key={day.date} className="flex min-w-0 flex-1 flex-col items-center gap-1.5"><span className="w-full rounded-t-sm bg-indigo-500/80 transition-all" style={{ height: `${percentage}%` }} title={`${day.completed} of ${day.total} completed`} /><span className="text-overline font-bold text-slate-500">{shortDay}</span></div>;
                   })}
                 </div>
               </section>

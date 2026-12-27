@@ -297,7 +297,7 @@ export default function QueuesPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800/80 pb-5">
         <div>
           {/* Breadcrumb Hierarchy */}
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+          <div className="flex items-center gap-2 text-caption font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
             <span>Infra</span>
             <span className="text-slate-300 dark:text-slate-700">/</span>
             <span>Message Broker</span>
@@ -309,7 +309,7 @@ export default function QueuesPage() {
             <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               RabbitMQ & Dead Letter Queue
             </h1>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-caption font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>Cluster Active</span>
             </div>
@@ -351,7 +351,7 @@ export default function QueuesPage() {
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Replay All</span>
-            <kbd className="hidden sm:inline-block px-1 py-0.2 rounded bg-indigo-700 text-[10px] font-mono text-indigo-100">R</kbd>
+            <kbd className="hidden sm:inline-block px-1 py-0.2 rounded bg-red-press text-overline font-mono text-on-red">R</kbd>
           </button>
 
           <button
@@ -379,7 +379,7 @@ export default function QueuesPage() {
                 <Server className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Broker Topology</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">AMQP 0-9-1</span>
+              <span className="text-overline font-mono text-slate-500 dark:text-slate-400">AMQP 0-9-1</span>
             </div>
 
             <div className="mt-3 space-y-2.5 text-xs">
@@ -392,15 +392,15 @@ export default function QueuesPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Main Exchange</span>
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300 font-semibold">teamflow.direct</span>
+                <span className="font-mono text-caption text-slate-700 dark:text-slate-300 font-semibold">teamflow.direct</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Dead Letter Exch.</span>
-                <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 font-semibold">teamflow.dlx</span>
+                <span className="font-mono text-caption text-amber-600 dark:text-amber-400 font-semibold">teamflow.dlx</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Worker Concurrency</span>
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300 font-bold">2 processes (Celery)</span>
+                <span className="font-mono text-caption text-slate-700 dark:text-slate-300 font-bold">2 processes (Celery)</span>
               </div>
             </div>
           </div>
@@ -408,32 +408,32 @@ export default function QueuesPage() {
           {/* Metric Tiles (High-Density Gauges) */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-3.5 shadow-2xs">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-overline font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 DLQ Pending
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-2xl font-black tracking-tight text-amber-600 dark:text-amber-400">
                   {metrics.dlq_summary.pending}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">messages</span>
+                <span className="text-caption text-slate-500 dark:text-slate-400">messages</span>
               </div>
-              <div className="mt-2 text-[10px] text-slate-500 flex items-center gap-1">
+              <div className="mt-2 text-overline text-slate-500 flex items-center gap-1">
                 <ShieldAlert className="h-3 w-3 text-amber-500" />
                 <span>Poison pills retained</span>
               </div>
             </div>
 
             <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-3.5 shadow-2xs">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-overline font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Replayed
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
                   {metrics.dlq_summary.replayed}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">restored</span>
+                <span className="text-caption text-slate-500 dark:text-slate-400">restored</span>
               </div>
-              <div className="mt-2 text-[10px] text-slate-500 flex items-center gap-1">
+              <div className="mt-2 text-overline text-slate-500 flex items-center gap-1">
                 <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                 <span>Zero message loss</span>
               </div>
@@ -447,7 +447,7 @@ export default function QueuesPage() {
                 <Activity className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                 Active Queue Buffers
               </span>
-              <span className="text-[10px] font-mono text-slate-400">Live</span>
+              <span className="text-overline font-mono text-slate-400">Live</span>
             </div>
 
             <div className="mt-3 space-y-3">
@@ -460,13 +460,13 @@ export default function QueuesPage() {
                     <span className="font-mono font-semibold text-slate-900 dark:text-white truncate block">
                       {q.name}
                     </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <span className="text-overline text-slate-500 dark:text-slate-400">
                       {q.consumers} active {q.consumers === 1 ? "consumer" : "consumers"}
                     </span>
                   </div>
                   <div className="text-right">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded text-[11px] font-mono font-bold ${
+                      className={`inline-block px-2 py-0.5 rounded text-caption font-mono font-bold ${
                         q.name.includes("dlq") && q.messages > 0
                           ? "bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60"
                           : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
@@ -482,17 +482,17 @@ export default function QueuesPage() {
 
           {/* Quick Shortcuts & SLA Card */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-3.5 text-xs text-slate-600 dark:text-slate-400 space-y-2">
-            <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
+            <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 text-caption uppercase tracking-wider">
               <Cpu className="h-3.5 w-3.5 text-slate-500" />
               <span>Keyboard Controls</span>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 gap-2 text-caption">
               <div className="flex items-center gap-1.5">
-                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">R</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-overline">R</kbd>
                 <span>Replay selected</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Esc</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-overline">Esc</kbd>
                 <span>Close drawer</span>
               </div>
             </div>
@@ -523,7 +523,7 @@ export default function QueuesPage() {
                     }`}
                   >
                     <span>{tab}</span>
-                    <span className="ml-1.5 text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    <span className="ml-1.5 text-overline font-mono px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
                       {count}
                     </span>
                   </button>
@@ -577,7 +577,7 @@ export default function QueuesPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/40 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <tr className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/40 text-caption uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       <th className="py-3 px-4 font-semibold">Status</th>
                       <th className="py-3 px-4 font-semibold">Task & Routing</th>
                       <th className="py-3 px-4 font-semibold">Root Cause / Error</th>
@@ -603,7 +603,7 @@ export default function QueuesPage() {
                           {/* Status Badge */}
                           <td className="py-3 px-4 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-overline font-bold uppercase tracking-wider ${
                                 msg.status === "pending"
                                   ? "bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60"
                                   : msg.status === "replayed"
@@ -620,7 +620,7 @@ export default function QueuesPage() {
                             <div className="font-mono font-bold text-slate-900 dark:text-white truncate max-w-[200px]">
                               {msg.task_name}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-400 truncate max-w-[200px]">
+                            <div className="text-overline font-mono text-slate-400 truncate max-w-[200px]">
                               {msg.routing_key || "tasks"}
                             </div>
                           </td>
@@ -630,20 +630,20 @@ export default function QueuesPage() {
                             <div className="font-semibold text-rose-600 dark:text-rose-400 truncate">
                               {msg.exception_class}
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-caption text-slate-500 dark:text-slate-400 truncate">
                               {msg.exception_message}
                             </div>
                           </td>
 
                           {/* Retries */}
                           <td className="py-3 px-4 whitespace-nowrap">
-                            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            <span className="font-mono text-caption px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                               {msg.retry_count} / 3
                             </span>
                           </td>
 
                           {/* Timestamp */}
-                          <td className="py-3 px-4 whitespace-nowrap text-slate-500 text-[11px] font-mono">
+                          <td className="py-3 px-4 whitespace-nowrap text-slate-500 text-caption font-mono">
                             {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                           </td>
 
@@ -700,7 +700,7 @@ export default function QueuesPage() {
         >
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-overlay transition-opacity"
             onClick={() => setSelectedMessage(null)}
           />
 
@@ -717,7 +717,7 @@ export default function QueuesPage() {
                     <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                       Message #{selectedMessage.id} Inspector
                     </h2>
-                    <span className="text-[11px] font-mono text-slate-500">
+                    <span className="text-caption font-mono text-slate-500">
                       UUID: {selectedMessage.task_id}
                     </span>
                   </div>
@@ -725,7 +725,7 @@ export default function QueuesPage() {
 
                 <div className="flex items-center gap-2">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-overline font-bold uppercase ${
                       selectedMessage.status === "pending"
                         ? "bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300"
                         : "bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300"
@@ -788,10 +788,10 @@ export default function QueuesPage() {
                 <div className="space-y-3">
                   <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200">
                     <div className="font-bold">{selectedMessage.exception_class}</div>
-                    <div className="text-[11px] mt-0.5">{selectedMessage.exception_message}</div>
+                    <div className="text-caption mt-0.5">{selectedMessage.exception_message}</div>
                   </div>
 
-                  <div className="relative rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 p-4 font-mono text-[11px] text-slate-200 overflow-x-auto shadow-inner">
+                  <div className="relative rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 p-4 font-mono text-caption text-slate-200 overflow-x-auto shadow-inner">
                     <button
                       type="button"
                       onClick={() => copyToClipboard(selectedMessage.traceback)}
@@ -808,10 +808,10 @@ export default function QueuesPage() {
               {inspectorTab === "payload" && (
                 <div className="space-y-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                    <span className="text-caption font-bold uppercase tracking-wider text-slate-400 block mb-1">
                       JSON Payload
                     </span>
-                    <div className="relative rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 p-4 font-mono text-[11px] text-slate-200 overflow-x-auto shadow-inner">
+                    <div className="relative rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 p-4 font-mono text-caption text-slate-200 overflow-x-auto shadow-inner">
                       <pre className="leading-relaxed">
                         {JSON.stringify(selectedMessage.payload, null, 2)}
                       </pre>
@@ -820,14 +820,14 @@ export default function QueuesPage() {
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-                      <span className="text-[10px] font-mono uppercase text-slate-400 block">Positional Args</span>
-                      <pre className="font-mono text-[11px] mt-1 text-slate-700 dark:text-slate-300">
+                      <span className="text-overline font-mono uppercase text-slate-400 block">Positional Args</span>
+                      <pre className="font-mono text-caption mt-1 text-slate-700 dark:text-slate-300">
                         {JSON.stringify(selectedMessage.args)}
                       </pre>
                     </div>
                     <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-                      <span className="text-[10px] font-mono uppercase text-slate-400 block">Keyword Args</span>
-                      <pre className="font-mono text-[11px] mt-1 text-slate-700 dark:text-slate-300">
+                      <span className="text-overline font-mono uppercase text-slate-400 block">Keyword Args</span>
+                      <pre className="font-mono text-caption mt-1 text-slate-700 dark:text-slate-300">
                         {JSON.stringify(selectedMessage.kwargs)}
                       </pre>
                     </div>
@@ -863,7 +863,7 @@ export default function QueuesPage() {
 
             {/* Drawer Action Footer */}
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">
+              <span className="text-caption text-slate-400 font-mono">
                 Press <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">R</kbd> to replay
               </span>
               <div className="flex items-center gap-2">

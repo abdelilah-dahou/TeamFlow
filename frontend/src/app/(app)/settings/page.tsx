@@ -491,7 +491,7 @@ export default function SettingsPage() {
               <span>Apparence & Mode d&apos;affichage (Thème)</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Basculez entre le Mode Clair et le Mode Sombre. L&apos;interface SuperDesign adapte instantanément ses contrastes.
+              Basculez entre le Mode Clair et le Mode Sombre. L&apos;interface adapte instantanément ses contrastes.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl">
@@ -511,7 +511,7 @@ export default function SettingsPage() {
                   <Sun className="h-4 w-4 text-amber-500" />
                   <span className="text-xs font-bold">Mode Clair</span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Palette claire SuperDesign épurée</span>
+                <span className="text-caption text-slate-500 dark:text-slate-400">Palette claire Carmin</span>
               </button>
 
               <button
@@ -530,7 +530,7 @@ export default function SettingsPage() {
                   <Moon className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
                   <span className="text-xs font-bold">Mode Sombre</span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Palette sombre SuperDesign pro</span>
+                <span className="text-caption text-slate-500 dark:text-slate-400">Palette sombre Carmin</span>
               </button>
 
               <button
@@ -549,7 +549,7 @@ export default function SettingsPage() {
                   <Laptop className="h-4 w-4 text-slate-500" />
                   <span className="text-xs font-bold">Système</span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Suit la préférence du système</span>
+                <span className="text-caption text-slate-500 dark:text-slate-400">Suit la préférence du système</span>
               </button>
             </div>
           </div>
@@ -561,7 +561,7 @@ export default function SettingsPage() {
                 <Avatar name={user?.name || ""} email={user?.email} size={54} showStatus={true} status="active" />
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">{user?.name || user?.email}</h3>
-                  <span className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-md border mt-1 ${ROLE_COLORS[user?.role || "member"]}`}>
+                  <span className={`inline-block text-overline font-extrabold px-2.5 py-0.5 rounded-md border mt-1 ${ROLE_COLORS[user?.role || "member"]}`}>
                     {ROLE_LABELS[user?.role || "member"]}
                   </span>
                 </div>
@@ -584,7 +584,7 @@ export default function SettingsPage() {
                   value={user?.email || ""}
                   className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 px-3 py-2 text-xs text-slate-500 cursor-not-allowed font-mono"
                 />
-                <span className="text-[10px] text-slate-500 mt-1 block">Email is your primary workspace login identifier.</span>
+                <span className="text-overline text-slate-500 mt-1 block">Email is your primary workspace login identifier.</span>
               </div>
 
               <div>
@@ -676,7 +676,7 @@ export default function SettingsPage() {
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">
                       {currentOrg?.name || user?.organization_name || "TeamFlow Workspace"}
                     </h3>
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+                    <span className="text-overline font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
                       Active Workspace
                     </span>
                   </div>
@@ -727,7 +727,7 @@ export default function SettingsPage() {
                   )}
                 </div>
                 {!canManageWorkspace && (
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-caption text-slate-500 mt-1">
                     Only CEO, Tech Lead, or Admin can rename this workspace.
                   </p>
                 )}
@@ -747,7 +747,7 @@ export default function SettingsPage() {
                   Live resource consumption for <span className="text-slate-900 dark:text-white font-medium">{currentOrg?.name || user?.organization_name}</span>.
                 </p>
               </div>
-              <span className="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50">
+              <span className="text-caption font-extrabold uppercase px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50">
                 {currentOrg?.subscription_tier || user?.organization_tier || "growth"} Plan
               </span>
             </div>
@@ -820,7 +820,7 @@ export default function SettingsPage() {
                     {currentOrg?.metrics?.open_tasks_count ?? 0} open
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-caption text-slate-500">
                   {currentOrg?.metrics?.tasks_count ?? 0} total tickets tracked
                 </p>
               </div>
@@ -836,7 +836,7 @@ export default function SettingsPage() {
                     {currentOrg?.metrics?.deployments_count ?? 0}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-caption text-slate-500">
                   {currentOrg?.metrics?.seo_audits_count ?? 0} automated SEO audits
                 </p>
               </div>
@@ -913,7 +913,7 @@ export default function SettingsPage() {
                     placeholder="e.g. Acme Studio, Beta Launch, etc."
                     className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
                   />
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-caption text-slate-500 dark:text-slate-400">
                     You become its CEO and keep your other workspaces. New workspaces start on the Starter plan; upgrade from Billing.
                   </p>
                 </div>
@@ -968,11 +968,11 @@ export default function SettingsPage() {
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{org.name}</span>
-                            <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                            <span className="text-overline font-extrabold uppercase px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
                               {org.subscription_tier}
                             </span>
                           </div>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-caption text-slate-500">
                             {org.role ? `You: ${roleLabel(org.role)}` : "No seat (platform staff)"}
                             {isInvitation && org.invited_by ? ` · invited by ${org.invited_by}` : ""}
                           </span>
@@ -991,7 +991,7 @@ export default function SettingsPage() {
                           </button>
                         )}
                         {isCurrent ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-3 py-1 rounded-xl">
+                          <span className="inline-flex items-center gap-1 text-caption font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-3 py-1 rounded-xl">
                             <CheckCircle2 className="h-3 w-3" />
                             <span>Current</span>
                           </span>
@@ -1076,7 +1076,7 @@ export default function SettingsPage() {
                         </option>
                       ))}
                     </select>
-                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-caption text-slate-500 dark:text-slate-400">
                       They join once they sign in with this email and accept the invitation.
                     </p>
                   </div>
@@ -1115,7 +1115,7 @@ export default function SettingsPage() {
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <span>GitHub & Autonomous DevOps Integration</span>
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-orange-50 dark:bg-orange-950/80 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-700/50">
+                    <span className="text-overline font-extrabold uppercase px-2 py-0.5 rounded bg-orange-50 dark:bg-orange-950/80 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-700/50">
                       DevOps agent
                     </span>
                   </h3>
@@ -1139,7 +1139,7 @@ export default function SettingsPage() {
                   <span>{githubTokenPreview || "Token Active"}</span>
                 </div>
               ) : (
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full shrink-0">
+                <span className="text-caption font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full shrink-0">
                   Not Connected
                 </span>
               )}
@@ -1156,11 +1156,11 @@ export default function SettingsPage() {
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-900 dark:text-white text-sm">{githubAccount.name}</span>
                       <span className="font-mono text-slate-500 dark:text-slate-400">@{githubAccount.login}</span>
-                      <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      <span className="text-overline uppercase font-extrabold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                         {githubAccount.type}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-caption text-slate-500 mt-0.5">
                       {githubAccount.public_repos} public repositories • Authenticated via Personal Access Token
                     </p>
                   </div>
@@ -1170,7 +1170,7 @@ export default function SettingsPage() {
                   href={githubAccount.html_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white flex items-center gap-1 shrink-0 self-start sm:self-auto transition"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-caption font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white flex items-center gap-1 shrink-0 self-start sm:self-auto transition"
                 >
                   <span>View GitHub Profile</span>
                   <ExternalLink className="h-3 w-3 text-slate-400" />
@@ -1194,7 +1194,7 @@ export default function SettingsPage() {
                   }
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-caption text-slate-500 mt-1">
                   Configure a token with <code className="text-slate-700 dark:text-slate-400">repo</code> and <code className="text-slate-700 dark:text-slate-400">workflow</code> scopes so the DevOps agent can create repositories and push CI/CD configurations.
                 </p>
               </div>
@@ -1211,7 +1211,7 @@ export default function SettingsPage() {
                     placeholder="Organization or user"
                     className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
                   />
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-caption text-slate-500 mt-0.5">
                     Target account/organization where repositories will be created.
                   </p>
                 </div>
@@ -1228,7 +1228,7 @@ export default function SettingsPage() {
                     <option value="public">Public (Open Source)</option>
                     <option value="private">Private (Restricted Access)</option>
                   </select>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-caption text-slate-500 mt-0.5">
                     New repositories will inherit this visibility by default.
                   </p>
                 </div>
@@ -1301,7 +1301,7 @@ export default function SettingsPage() {
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/40 px-2.5 py-0.5 rounded-full">
+            <span className="text-caption font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/40 px-2.5 py-0.5 rounded-full">
               Incoming Webhooks & Events API
             </span>
           </div>
@@ -1318,7 +1318,7 @@ export default function SettingsPage() {
                 placeholder={slackWebhookConfigured ? "Webhook configured — enter a new URL to replace it" : "https://hooks.slack.com/services/T000/B000/XXXXXX"}
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-caption text-slate-500 mt-1">
                 {slackWebhookConfigured
                   ? "A webhook is configured. Enter a new URL only when you need to rotate it."
                   : "Create an Incoming Webhook in your Slack App to receive notifications."}

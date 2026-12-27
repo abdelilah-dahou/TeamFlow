@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch, setTokens } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { User } from "@/lib/types";
+import { Wordmark } from "@/components/Wordmark";
 
 interface KeycloakAuthResponse {
   access: string;
@@ -78,8 +79,8 @@ export default function AuthCallbackPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-4 text-center">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xs border border-slate-200">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-md shadow-indigo-600/30">
-          TF
+        <div className="mb-5">
+          <Wordmark />
         </div>
         <h2 className="text-base font-bold text-slate-900">
           {error ? "SSO Authentication Notice" : "Authenticating with Keycloak..."}

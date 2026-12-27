@@ -175,7 +175,7 @@ export function SwarmRunnerModal({
 
         <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <Badge variant="indigo">LangGraph</Badge>
+            <Badge variant="default">LangGraph</Badge>
           </div>
 
           <div className="flex items-center gap-2">

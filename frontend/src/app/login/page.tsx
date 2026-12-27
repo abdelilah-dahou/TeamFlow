@@ -7,6 +7,7 @@ import { ApiError, register } from "@/lib/api";
 import { toast } from "sonner";
 import { Sparkles, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Wordmark } from "@/components/Wordmark";
 
 const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
@@ -66,14 +67,9 @@ export default function LoginPage() {
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       {/* Left hero pane */}
       <div className="relative hidden h-full flex-col justify-between bg-slate-100 dark:bg-slate-950 p-10 lg:flex border-r border-slate-200 dark:border-slate-800 transition-colors">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-100/60 via-slate-100 to-slate-100 dark:from-indigo-950/40 dark:via-slate-950 dark:to-slate-950 pointer-events-none" />
-
         {/* Brand Header */}
         <div className="relative z-20 flex items-center gap-2.5 text-lg font-bold tracking-tight">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-xs font-black text-white shadow-md shadow-indigo-600/30">
-            TF
-          </div>
-          <span className="text-slate-900 dark:text-white">TeamFlow Inc.</span>
+          <Wordmark />
         </div>
 
         {/* Testimonial Quote */}
@@ -110,8 +106,8 @@ export default function LoginPage() {
         <div className="w-full max-w-[360px] space-y-6">
           {/* Header */}
           <div className="flex flex-col space-y-1.5 text-center">
-            <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-black text-white shadow-md shadow-indigo-600/30 lg:hidden">
-              TF
+            <div className="mb-2 lg:hidden">
+              <Wordmark />
             </div>
             <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
               {mode === "login" ? "Welcome back" : "Create an account"}
@@ -129,7 +125,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={loginWithClerk}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-gradient-to-r dark:from-indigo-950/80 dark:to-purple-950/80 px-4 text-xs font-bold text-indigo-900 dark:text-white shadow-xs hover:border-indigo-300 dark:hover:border-indigo-400 hover:bg-indigo-100 dark:hover:from-indigo-900 dark:hover:to-purple-900 transition cursor-pointer"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 px-4 text-xs font-bold text-indigo-900 dark:text-white shadow-xs hover:border-indigo-300 dark:hover:border-indigo-400 hover:bg-indigo-100 transition cursor-pointer"
               >
                 <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                 <span>{mode === "register" ? "Sign up with Clerk" : "Continue with Clerk"}</span>
@@ -137,7 +133,7 @@ export default function LoginPage() {
 
               <div className="relative flex items-center justify-center">
                 <div className="w-full border-t border-slate-200 dark:border-slate-800"></div>
-                <span className="bg-white dark:bg-slate-900 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="bg-white dark:bg-slate-900 px-2 text-overline font-bold uppercase tracking-wider text-slate-500">
                   Or continue with email
                 </span>
               </div>
@@ -236,7 +232,7 @@ export default function LoginPage() {
           </div>
 
           {/* Terms Footer */}
-          <p className="px-4 text-center text-[11px] text-slate-500 leading-relaxed">
+          <p className="px-4 text-center text-caption text-slate-500 leading-relaxed">
             By clicking continue, you agree to our Terms of Service and Privacy Policy.
           </p>
         </div>

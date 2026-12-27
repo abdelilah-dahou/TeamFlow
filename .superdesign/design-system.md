@@ -6,23 +6,23 @@ TeamFlow is a dark, high-signal control room for a virtual technology company. I
 
 ## Brand and typography
 
-- Use the existing `TF` lettermark in a rounded indigo square. Do not invent or substitute a logo.
-- Use the existing Inter font (`--font-inter`) throughout. No new font families.
+- Use the `Wordmark` component: the Carmin red square, turned 45 degrees, and "TeamFlow" in Archivo. Do not invent or substitute a logo.
+- Archivo for headings, Instrument Sans for everything else, JetBrains Mono for code and figures. No other font families.
 - Titles are tight, bold, and readable. Supporting labels are small, semibold, and often uppercase with restrained tracking.
 
 ## Palette
 
-- App shell: `slate-950` (`#020617`). Content surface: `slate-900` (`#0f172a`). Raised cards: `slate-900`/`slate-800` with `slate-800` borders.
-- Primary action and active state: indigo `#4f46e5` / `#6366f1` with pale indigo supporting text.
-- Completion and healthy status: emerald. Attention: amber. Urgent or blocked: rose. Use purple only for executive/CEO context.
-- Keep contrast high: primary copy `slate-100`/white; secondary copy `slate-400`; muted metadata `slate-500`.
+- The Carmin brand chart, through its token classes (`STYLE_GUIDE.md`). Page: `bg-bg`. Panels and cards: `bg-surface` with `border-line`.
+- Red marks the primary action, the active item and live state, and stays under about 10% of a screen.
+- Healthy: `success-text` (teal). Attention: `warning-text`. Information: `info-text`. Failed or destructive: `danger-text`, always with an icon and a word. Roles and categories are neutral.
+- Primary copy `text-ink`; secondary copy and metadata `text-ink-muted`.
 
 ## Layout and components
 
 - Desktop workspace uses the existing persistent 256px sidebar and 64px sticky top bar. New pages sit in the established content viewport.
 - Use a responsive content width around `max-w-7xl`, 24px on desktop, and a predictable 16/24px spacing rhythm.
-- Cards use 12–16px rounded corners, thin `slate-800` borders, and subtle indigo shadows only for active elements. Avoid large gradients, floating glass effects, or decorative noise.
-- Primary controls are compact indigo buttons; secondary controls are dark outlined controls. Icons come from Lucide and accompany meaningful actions.
+- Cards use 10px corners and a `line` border, and are flat. No gradients, floating glass effects, or decorative noise.
+- Primary controls are compact red buttons, one per view; secondary controls are neutral. Icons come from Lucide and accompany meaningful actions.
 - Tables and lists need visible headings, status badges, whitespace, hover states, empty states, and loading/error states.
 
 ## Pulse signature: the focus rail

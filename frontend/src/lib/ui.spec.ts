@@ -59,13 +59,9 @@ describe("Frontend UI Primitives & Mappings", () => {
       expect(Object.values(ROLE_LABELS).some((label) => label.startsWith("AI "))).toBe(false);
     });
 
-    it("defines distinct styling classes for all roles", () => {
-      expect(ROLE_COLORS.ceo).toContain("purple");
-      expect(ROLE_COLORS.tech_lead).toContain("indigo");
-      expect(ROLE_COLORS.backend).toContain("blue");
-      expect(ROLE_COLORS.frontend).toContain("cyan");
-      expect(ROLE_COLORS.qa).toContain("emerald");
-      expect(ROLE_COLORS.devops).toContain("orange");
+    it("gives every role the same neutral badge, so the label tells them apart", () => {
+      expect(new Set(Object.values(ROLE_COLORS)).size).toBe(1);
+      expect(ROLE_COLORS.ceo).toContain("bg-surface-raised");
     });
   });
 

@@ -43,7 +43,7 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
   return (
     <div className="rounded-2xl border border-violet-200 dark:border-violet-900/40 bg-white dark:bg-slate-900/90 shadow-xl overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-3.5 bg-violet-50/50 dark:bg-gradient-to-r dark:from-slate-900 dark:via-violet-950/40 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between p-3.5 bg-violet-50/50 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
           <div className="h-8 w-8 rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-600 dark:bg-violet-950 dark:border-violet-700/60 dark:text-violet-400 flex items-center justify-center shadow-xs">
             <Zap className="h-4 w-4" />
@@ -53,11 +53,11 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
               <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
                 Langfuse LLM Telemetry
               </span>
-              <span className="text-[10px] font-mono bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 px-1.5 py-0.5 rounded">
+              <span className="text-overline font-mono bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 px-1.5 py-0.5 rounded">
                 Traced
               </span>
             </div>
-            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-xs mt-0.5">
+            <div className="text-caption font-mono text-slate-500 dark:text-slate-400 truncate max-w-xs mt-0.5">
               session: <span className="text-violet-700 dark:text-violet-300 font-semibold">{data.session_id}</span>
             </div>
           </div>
@@ -84,7 +84,7 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
       <div className="flex flex-wrap gap-2 p-3 bg-slate-50/70 dark:bg-slate-950/70 border-b border-slate-100 dark:border-slate-800/80 text-xs">
         {data.total_tokens !== undefined && (
           <div className="flex-1 min-w-[120px] p-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1 text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">
+            <div className="flex items-center gap-1 text-overline font-mono text-slate-500 dark:text-slate-400 uppercase">
               <Cpu className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
               <span>Tokens</span>
             </div>
@@ -96,7 +96,7 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
 
         {formattedCost && (
           <div className="flex-1 min-w-[120px] p-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1 text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">
+            <div className="flex items-center gap-1 text-overline font-mono text-slate-500 dark:text-slate-400 uppercase">
               <Coins className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
               <span>Cost</span>
             </div>
@@ -108,7 +108,7 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
 
         {data.duration_seconds !== undefined && (
           <div className="flex-1 min-w-[120px] p-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1 text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">
+            <div className="flex items-center gap-1 text-overline font-mono text-slate-500 dark:text-slate-400 uppercase">
               <Clock className="h-3 w-3 text-amber-600 dark:text-amber-400" />
               <span>Latency</span>
             </div>
@@ -120,7 +120,7 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
 
         {data.model && (
           <div className="flex-1 min-w-[120px] p-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1 text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">
+            <div className="flex items-center gap-1 text-overline font-mono text-slate-500 dark:text-slate-400 uppercase">
               <Activity className="h-3 w-3 text-sky-600 dark:text-sky-400" />
               <span>Model</span>
             </div>

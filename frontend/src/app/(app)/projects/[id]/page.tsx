@@ -376,7 +376,7 @@ export default function ProjectBoardPage() {
               <span>Projects</span>
             </Link>
             <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-[10px] font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+            <span className="text-overline font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
               {project.status}
             </span>
             {project.github_repo && (
@@ -384,7 +384,7 @@ export default function ProjectBoardPage() {
                 href={`https://github.com/${project.github_repo}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-500 text-[10px] font-bold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white transition font-mono"
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-500 text-overline font-bold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white transition font-mono"
                 title="View linked GitHub repository"
               >
                 <FolderGit2 className="h-3 w-3 text-sky-600 dark:text-sky-400" />
@@ -399,54 +399,54 @@ export default function ProjectBoardPage() {
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">{project.description || "No description provided."}</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setDevopsRepoName(project.name.toLowerCase().replace(/[^a-z0-9_-]/g, "-"));
               setShowDevopsModal(true);
             }}
-            className="rounded-xl border border-sky-200 dark:border-sky-700/60 bg-sky-50 dark:bg-sky-950/60 px-3.5 py-2 text-xs font-bold text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
+            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
             title="DevOps agent: Provision and link remote GitHub repository with CI/CD"
             aria-label="DevOps GitHub Provisioning"
             aria-haspopup="dialog"
           >
-            <FolderGit2 className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
             <span>{project.github_repo ? "DevOps: Sync Repo" : "DevOps: Create Repo"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowFeedModal(true)}
-            className="rounded-xl border border-emerald-200 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
             title="Flux de Communication en Direct : Observez les agents collaborer et dialoguer en direct"
             aria-label="Flux de Communication en Direct"
             aria-haspopup="dialog"
           >
             <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-            <Radio className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <Radio className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
             <span>Flux de Communication</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowPmModal(true)}
-            className="rounded-xl border border-violet-200 dark:border-violet-700/60 bg-violet-50 dark:bg-violet-950/60 px-3.5 py-2 text-xs font-bold text-violet-800 dark:text-violet-200 hover:bg-violet-100 dark:hover:bg-violet-900/60 transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:outline-none"
+            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:outline-none"
             title="AI Product Manager: Decompose plan into Kanban tickets and assign AI specialists"
             aria-label="Plan with AI Product Manager"
             aria-haspopup="dialog"
           >
-            <Sparkles className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
             <span>Plan with AI PM</span>
           </button>
 
           <Link
             href={`/pulse?project=${projectId}`}
-            className="rounded-xl border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950/60 px-3.5 py-2 text-xs font-bold text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
             title="Personal execution: Daily planning, focus sessions & time blocks for this project"
             aria-label="Pulse Cockpit"
           >
-            <Timer className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <Timer className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
             <span>Pulse Cockpit</span>
           </Link>
 
@@ -454,11 +454,11 @@ export default function ProjectBoardPage() {
             type="button"
             onClick={handleIngestRag}
             disabled={ingestingRag}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
             title="Ingest architecture documents & codebase chunks into pgvector"
             aria-label="Ingest RAG Knowledge into pgvector"
           >
-            <Database className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <Database className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
             <span>{ingestingRag ? "Ingesting pgvector…" : "Ingest RAG Knowledge"}</span>
           </button>
 
@@ -468,7 +468,7 @@ export default function ProjectBoardPage() {
               setTargetColumn("todo");
               setShowCreateModal(true);
             }}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 transition flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
+            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white whitespace-nowrap shadow-md shadow-indigo-600/30 hover:bg-indigo-500 transition flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
             aria-label="Create New Ticket"
             aria-haspopup="dialog"
           >
@@ -567,7 +567,7 @@ export default function ProjectBoardPage() {
                   <span className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight uppercase">
                     {TASK_STATUS_LABELS[col]}
                   </span>
-                  <span className="text-[11px] font-black text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-950 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
+                  <span className="text-caption font-black text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-950 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
                     {colTasks.length}
                   </span>
                 </div>
@@ -613,14 +613,14 @@ export default function ProjectBoardPage() {
                       </div>
 
                       {t.qa_rejected && (
-                        <div className="mb-2 rounded-lg bg-rose-100 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/40 px-2 py-1 text-[10px] text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-1.5">
+                        <div className="mb-2 rounded-lg bg-rose-100 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/40 px-2 py-1 text-overline text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-1.5">
                           <XCircle className="h-3 w-3 text-rose-500 dark:text-rose-400 shrink-0" />
                           <span>QA Rejected</span>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 pt-2 text-[10px] text-slate-500">
-                        <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800/80 pt-2 text-overline text-slate-500">
+                        <div className="flex shrink-0 items-center gap-2">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -645,7 +645,7 @@ export default function ProjectBoardPage() {
                           )}
                         </div>
                         {t.assignee_detail ? (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex min-w-0 items-center gap-1.5">
                             <span className="truncate max-w-[70px] text-slate-700 dark:text-slate-300 font-semibold">
                               {t.assignee_detail.name.split(" ")[0]}
                             </span>
@@ -672,7 +672,7 @@ export default function ProjectBoardPage() {
 
       {/* Create Ticket Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 space-y-4 transition-colors">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">Create New Ticket</h2>
@@ -797,7 +797,7 @@ export default function ProjectBoardPage() {
 
       {/* AI Product Manager Planning & Task Breakdown Modal */}
       {showPmModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/80 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-violet-200 dark:border-violet-800/50 space-y-4 transition-colors">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
@@ -838,7 +838,7 @@ export default function ProjectBoardPage() {
 
               {/* Quick Templates */}
               <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   Quick Roadmap Templates:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -852,7 +852,7 @@ export default function ProjectBoardPage() {
                       key={tpl}
                       type="button"
                       onClick={() => setPmPlanText(tpl)}
-                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:border-violet-500 hover:text-violet-700 dark:hover:text-violet-300 transition cursor-pointer"
+                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2.5 py-1 text-caption font-medium text-slate-700 dark:text-slate-300 hover:border-violet-500 hover:text-violet-700 dark:hover:text-violet-300 transition cursor-pointer"
                     >
                       {tpl}
                     </button>
@@ -861,7 +861,7 @@ export default function ProjectBoardPage() {
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-1.5 text-caption text-slate-500 dark:text-slate-400">
                   <Bot className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
                   <span>Auto-assigns Backend, Frontend & QA with team chat</span>
                 </div>
@@ -876,7 +876,7 @@ export default function ProjectBoardPage() {
                   <button
                     type="submit"
                     disabled={generatingPmTasks}
-                    className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-violet-600/30 hover:bg-violet-500 transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                    className="rounded-xl bg-red px-4 py-2 text-xs font-bold text-white hover:bg-red-hover transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>{generatingPmTasks ? "Decomposing & Creating Tickets…" : "Generate Tickets & Team Chat"}</span>
@@ -890,7 +890,7 @@ export default function ProjectBoardPage() {
 
       {/* DevOps Agent GitHub Provisioning Modal */}
       {showDevopsModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/80 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
           <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-sky-200 dark:border-sky-800/50 space-y-4 animate-in fade-in zoom-in-95 duration-150 transition-colors">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
@@ -900,7 +900,7 @@ export default function ProjectBoardPage() {
                 <div>
                   <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                     <span>DevOps agent</span>
-                    <span className="text-[10px] font-mono text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 px-1.5 py-0.5 rounded">
+                    <span className="text-overline font-mono text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 px-1.5 py-0.5 rounded">
                       DevOps agent
                     </span>
                   </h3>
@@ -929,7 +929,7 @@ export default function ProjectBoardPage() {
                   placeholder="e.g. teamflow-billing-service"
                   className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 font-mono focus:border-sky-500 focus:outline-none"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-caption text-slate-500 mt-1">
                   Letters, numbers, hyphens, and underscores only.
                 </p>
               </div>
@@ -944,7 +944,7 @@ export default function ProjectBoardPage() {
                   placeholder="Organization or user (leave empty to use configured default)"
                   className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 font-mono focus:border-sky-500 focus:outline-none"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-caption text-slate-500 mt-1">
                   DevOps Agent creates the repository under this account or organization.
                 </p>
               </div>
@@ -966,7 +966,7 @@ export default function ProjectBoardPage() {
                     <Globe className="h-4 w-4 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">Public</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Visible to everyone on GitHub</div>
+                      <div className="text-overline text-slate-500 dark:text-slate-400">Visible to everyone on GitHub</div>
                     </div>
                   </button>
 
@@ -982,7 +982,7 @@ export default function ProjectBoardPage() {
                     <Lock className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">Private</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Only authorized members can view</div>
+                      <div className="text-overline text-slate-500 dark:text-slate-400">Only authorized members can view</div>
                     </div>
                   </button>
                 </div>
@@ -990,33 +990,33 @@ export default function ProjectBoardPage() {
 
               {/* Automated checklist */}
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
+                <div className="text-overline font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
                   Automated DevOps Actions:
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
                   <span>Provisions remote repository on GitHub via REST API</span>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
                   <span>Bootstraps local repo with README.md & .gitignore</span>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
                   <span>Generates .github/workflows/ci.yml GitHub Actions pipeline</span>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
                   <span>Uses the configured Git identity and pushes the initial scaffold to main</span>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
                   <span>Links remote repository directly to this TeamFlow project</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-1.5 text-caption text-slate-500 dark:text-slate-400">
                   <ShieldCheck className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                   <span>Uses configured GitHub PAT token</span>
                 </div>
@@ -1031,7 +1031,7 @@ export default function ProjectBoardPage() {
                   <button
                     type="submit"
                     disabled={devopsCreatingRepo}
-                    className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-sky-600/30 hover:bg-sky-500 transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                    className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-bg shadow-md shadow-sky-600/30 hover:bg-sky-500 transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                   >
                     {devopsCreatingRepo ? (
                       <>
@@ -1496,7 +1496,7 @@ function TaskDetailPanel({
   const latestTrace = traces[0] || null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-overlay" onClick={onClose}>
       <div
         className="h-full w-full max-w-xl overflow-y-auto bg-white dark:bg-slate-900 p-6 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-colors"
         onClick={(e) => e.stopPropagation()}
@@ -1520,8 +1520,8 @@ function TaskDetailPanel({
           </div>
 
           {/* Autonomous Multi-Agent Swarm Banner */}
-          <div className="p-4 bg-gradient-to-r from-indigo-50 via-slate-50 to-white dark:from-indigo-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-white rounded-2xl shadow-sm border border-indigo-200 dark:border-indigo-800/40 transition-colors">
-            <div className="flex items-center justify-between gap-3">
+          <div className="p-4 text-slate-900 dark:text-white rounded-2xl shadow-sm bg-surface border border-indigo-200 dark:border-indigo-800/40 transition-colors">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
                   <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -1540,7 +1540,7 @@ function TaskDetailPanel({
                   type="button"
                   onClick={handleRunSwarmChain}
                   disabled={runningChain || runningSwarm}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60 transition cursor-pointer"
+                  className="shrink-0 border border-line bg-surface-raised hover:border-line-strong inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-ink disabled:opacity-60 transition cursor-pointer"
                   title="Exécute la chaîne séquentielle complète : Tech Lead ➔ Backend ➔ Frontend ➔ QA ➔ Merge ➔ DevOps"
                 >
                   <Zap className="h-3.5 w-3.5 text-emerald-200" />
@@ -1568,12 +1568,12 @@ function TaskDetailPanel({
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-emerald-400"></span>
                   </span>
                   <span className="font-bold shrink-0">The PM agent is reasoning</span>
-                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400/80 font-mono truncate max-w-xs">{streamingStatus}</span>
+                  <span className="text-caption text-emerald-700 dark:text-emerald-400/80 font-mono truncate max-w-xs">{streamingStatus}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab("agents")}
-                  className="shrink-0 text-[11px] font-bold text-emerald-700 dark:text-emerald-200 underline hover:text-emerald-900 dark:hover:text-white cursor-pointer ml-2"
+                  className="shrink-0 text-caption font-bold text-emerald-700 dark:text-emerald-200 underline hover:text-emerald-900 dark:hover:text-white cursor-pointer ml-2"
                 >
                   View Stream
                 </button>
@@ -1604,7 +1604,7 @@ function TaskDetailPanel({
               <div className="flex items-center gap-2 pt-1">
                 <button
                   onClick={handleQaValidate}
-                  className="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-500 transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-bg shadow-xs hover:bg-emerald-500 transition cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Approve & Close</span>
@@ -1681,7 +1681,7 @@ function TaskDetailPanel({
           {/* Description */}
           {detail.description && (
             <div>
-              <label className="block text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+              <label className="block text-overline font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">
                 Description
               </label>
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
@@ -1692,7 +1692,7 @@ function TaskDetailPanel({
 
           {/* Status Progression */}
           <div>
-            <label className="block text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+            <label className="block text-overline font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
               Status Progression
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -1726,7 +1726,7 @@ function TaskDetailPanel({
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
                 <span>Contrat de Validation ({detail.validation_contract?.length || 0})</span>
                 {detail.contract_compliance_score !== undefined && detail.contract_compliance_score > 0 && (
-                  <span className="ml-1 text-[10px] bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded-full">
+                  <span className="ml-1 text-overline bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded-full">
                     {Math.round(detail.contract_compliance_score)}%
                   </span>
                 )}
@@ -1773,7 +1773,7 @@ function TaskDetailPanel({
                 <Timer className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span>Pulse Execution</span>
                 {pulsePlanItem && (
-                  <span className="ml-1 rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950 px-1.5 py-0.5 text-[9px] font-extrabold text-indigo-700 dark:text-indigo-300 uppercase">
+                  <span className="ml-1 rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950 px-1.5 py-0.5 text-overline font-extrabold text-indigo-700 dark:text-indigo-300 uppercase">
                     {pulsePlanItem.time_block}
                   </span>
                 )}
@@ -1858,7 +1858,7 @@ function TaskDetailPanel({
 
                     {/* Step-by-Step Multi-Agent Execution Timeline */}
                     <div className="space-y-2.5">
-                      <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest block">
+                      <span className="text-overline font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest block">
                         Agent Orchestration Timeline
                       </span>
                       <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -1872,7 +1872,7 @@ function TaskDetailPanel({
                                 <Bot className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                                 <span className="font-bold text-slate-900 dark:text-white">{step.agent_role}</span>
                               </div>
-                              <span className="text-[10px] text-slate-500 font-mono">
+                              <span className="text-overline text-slate-500 font-mono">
                                 {step.tokens ? `${step.tokens} tokens` : ""}
                               </span>
                             </div>
@@ -1887,7 +1887,7 @@ function TaskDetailPanel({
                                   href={step.pr_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/40 px-2 py-0.5 rounded-md hover:text-indigo-800 dark:hover:text-indigo-300"
+                                  className="inline-flex items-center gap-1 text-caption font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/40 px-2 py-0.5 rounded-md hover:text-indigo-800 dark:hover:text-indigo-300"
                                 >
                                   <GitPullRequest className="h-3 w-3" />
                                   <span>{step.pr_url}</span>
@@ -1902,14 +1902,14 @@ function TaskDetailPanel({
                     {/* RAG Context Box */}
                     {latestTrace.graph_state?.retrieved_context && latestTrace.graph_state.retrieved_context.length > 0 && (
                       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 space-y-1.5 text-xs">
-                        <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 font-bold text-[10px] uppercase tracking-wider">
+                        <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 font-bold text-overline uppercase tracking-wider">
                           <span className="flex items-center gap-1.5">
                             <Database className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
                             <span>RAG Context Retrieved ({latestTrace.graph_state.retrieved_context.length} chunks)</span>
                           </span>
                           <span className="font-mono">pgvector</span>
                         </div>
-                        <div className="max-h-28 overflow-y-auto space-y-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                        <div className="max-h-28 overflow-y-auto space-y-1 text-caption text-slate-600 dark:text-slate-400 font-mono bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
                           {latestTrace.graph_state.retrieved_context.map((chunk, cIdx) => (
                             <div key={cIdx} className="border-b border-slate-100 dark:border-slate-800 pb-1 last:border-0 last:pb-0">
                               {chunk}
@@ -1969,13 +1969,13 @@ function TaskDetailPanel({
                               <span className="font-bold text-slate-900 dark:text-white">{c.author_detail?.name || "System"}</span>
                               <AgentTypeBadge role={c.author_detail?.role} isAi={isAi} />
                               {isHandoff && (
-                                <span className="text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/60 px-2 py-0.5 rounded-md flex items-center gap-1">
+                                <span className="text-overline font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/60 px-2 py-0.5 rounded-md flex items-center gap-1">
                                   <Zap className="h-2.5 w-2.5 text-indigo-600 dark:text-indigo-400" />
                                   <span>Passage de Relais Agent</span>
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-slate-500 font-mono">
+                            <span className="text-overline text-slate-500 font-mono">
                               {new Date(c.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </span>
                           </div>
@@ -2014,11 +2014,11 @@ function TaskDetailPanel({
                 {/* CEO Agent Tag Mention Pills */}
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                    <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1">
                       <Bot className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
                       <span>Tag Autonomous Agent to Prompt</span>
                     </span>
-                    <span className="text-[10px] text-slate-500 font-mono">Click to insert tag</span>
+                    <span className="text-overline text-slate-500 font-mono">Click to insert tag</span>
                   </div>
 
                   <div className="flex flex-wrap gap-1">
@@ -2039,7 +2039,7 @@ function TaskDetailPanel({
                         onClick={() => {
                           setComment((prev) => (prev ? `${prev} ${pill.tag} ` : `${pill.tag} `));
                         }}
-                        className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 transition cursor-pointer ${pill.color}`}
+                        className={`px-2 py-0.5 rounded-lg text-overline font-bold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 transition cursor-pointer ${pill.color}`}
                       >
                         {pill.tag}
                       </button>
@@ -2081,7 +2081,7 @@ function TaskDetailPanel({
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-slate-900 dark:text-white">{a.actor_detail?.name || "System"}</span>
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-overline text-slate-500">
                           {new Date(a.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         </span>
                       </div>
@@ -2108,7 +2108,7 @@ function TaskDetailPanel({
             {/* TAB: Pulse Execution */}
             {activeTab === "pulse" && (
               <div className="space-y-4">
-                <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-gradient-to-br from-indigo-50/60 via-white to-slate-50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-950 p-4 shadow-sm transition-colors">
+                <div className="rounded-2xl bg-surface border border-indigo-200 dark:border-indigo-800/60 p-4 shadow-sm transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Timer className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -2117,7 +2117,7 @@ function TaskDetailPanel({
                       </span>
                     </div>
                     {pulseSession?.status === "active" && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/80 px-2.5 py-0.5 text-overline font-bold text-emerald-700 dark:text-emerald-300">
                         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                         Focus Active
                       </span>
@@ -2130,10 +2130,10 @@ function TaskDetailPanel({
                   {/* Focus Stopwatch Card */}
                   <div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/90 p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+                      <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500">
                         Ticket Focus Stopwatch
                       </span>
-                      <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                      <span className="text-overline font-mono text-slate-500 dark:text-slate-400">
                         {pulseSession ? `Status: ${pulseSession.status}` : "No active session"}
                       </span>
                     </div>
@@ -2161,7 +2161,7 @@ function TaskDetailPanel({
                           <button
                             type="button"
                             onClick={() => handleUpdateFocus("pause")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-500 transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-bg shadow-xs hover:bg-amber-500 transition cursor-pointer"
                           >
                             <Pause className="h-3.5 w-3.5" />
                             <span>Pause Session</span>
@@ -2169,7 +2169,7 @@ function TaskDetailPanel({
                           <button
                             type="button"
                             onClick={() => handleUpdateFocus("complete")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-500 transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-bg shadow-xs hover:bg-emerald-500 transition cursor-pointer"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             <span>Complete Session</span>
@@ -2188,7 +2188,7 @@ function TaskDetailPanel({
                           <button
                             type="button"
                             onClick={() => handleUpdateFocus("complete")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-500 transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-bg shadow-xs hover:bg-emerald-500 transition cursor-pointer"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             <span>Finish</span>
@@ -2208,7 +2208,7 @@ function TaskDetailPanel({
 
                   {/* Daily Segment Planning */}
                   <div className="mt-4 space-y-2">
-                    <label className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <label className="block text-overline font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Schedule into Today&apos;s Time Segments
                     </label>
                     {pulsePlanItem ? (
@@ -2243,7 +2243,7 @@ function TaskDetailPanel({
                             <span className="text-xs font-bold text-slate-900 dark:text-white">
                               {planningBlock === blk.id ? "Adding…" : `+ Plan ${blk.label}`}
                             </span>
-                            <span className="text-[10px] text-slate-500">{blk.range}</span>
+                            <span className="text-overline text-slate-500">{blk.range}</span>
                           </button>
                         ))}
                       </div>
@@ -2257,7 +2257,7 @@ function TaskDetailPanel({
 
         {/* QA Rejection Modal */}
         {rejectModal && (
-          <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 p-4 backdrop-blur-xs">
+          <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
             <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 transition-colors">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Specify QA Rejection Reason</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -2382,7 +2382,7 @@ function SwarmLiveFeedModal({
   });
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/80 p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
       <div className="w-full max-w-4xl h-[85vh] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-950">
@@ -2395,7 +2395,7 @@ function SwarmLiveFeedModal({
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                   Flux de Communication en Direct · Swarm IA
                 </h3>
-                <span className="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-overline font-bold px-2 py-0.5 rounded-full">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping"></span>
                   {liveStream ? "LIVE STREAM" : "STREAM PAUSED"}
                 </span>
@@ -2426,7 +2426,7 @@ function SwarmLiveFeedModal({
         {/* Filter bar */}
         <div className="flex items-center justify-between gap-3 p-3 bg-slate-100/60 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-xs">
           <div className="flex items-center gap-1.5 overflow-x-auto">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mr-1">Filtrer :</span>
+            <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500 mr-1">Filtrer :</span>
             {[
               { id: "all", label: "Tous les Agents" },
               ...(clusterStatus?.active_agents?.length ? clusterStatus.active_agents.map((a) => ({ id: a.role === "tech_lead" ? "lead" : a.role, label: a.name || roleLabel(a.role as Role, true) })) : [
@@ -2458,12 +2458,12 @@ function SwarmLiveFeedModal({
               onChange={(e) => setLiveStream(e.target.checked)}
               className="rounded accent-emerald-500"
             />
-            <span className="text-[11px] font-medium">Authenticated live stream</span>
+            <span className="text-caption font-medium">Authenticated live stream</span>
           </label>
         </div>
 
         {streamError && (
-          <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-[11px] text-amber-800 dark:text-amber-300">
+          <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-caption text-amber-800 dark:text-amber-300">
             Live stream reconnecting: {streamError}
           </div>
         )}
@@ -2501,19 +2501,19 @@ function SwarmLiveFeedModal({
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-slate-900 dark:text-white">{item.sender_name || "TeamFlow Orchestrator"}</span>
                         {item.recipient_key && (
-                          <span className="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800/60 px-2 py-0.5 rounded-md flex items-center gap-1">
+                          <span className="text-caption font-extrabold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800/60 px-2 py-0.5 rounded-md flex items-center gap-1">
                             <span>➔</span>
                             <span>@{item.recipient_key}</span>
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                      <span className="text-overline text-slate-500 dark:text-slate-400 font-medium">
                         Ticket #{item.task} : {item.task_title}
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                  <span className="text-overline text-slate-400 dark:text-slate-500 font-mono">
                     {new Date(item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                   </span>
                 </div>
@@ -2525,14 +2525,14 @@ function SwarmLiveFeedModal({
                     metadata={item.metadata}
                   />
                 </div>
-                <div className="flex flex-wrap items-center gap-2 pl-1 text-[10px]">
+                <div className="flex flex-wrap items-center gap-2 pl-1 text-overline">
                   <span className="rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 px-2 py-0.5 font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                     {item.event_type}
                   </span>
                   {item.current_work && <span className="text-slate-600 dark:text-slate-400">Now: {item.current_work}</span>}
                 </div>
                 {item.remaining_work.length > 0 && (
-                  <div className="pl-1 text-[10px] text-slate-500">
+                  <div className="pl-1 text-overline text-slate-500">
                     Remaining: {item.remaining_work.join(" · ")}
                   </div>
                 )}
@@ -2544,7 +2544,7 @@ function SwarmLiveFeedModal({
             <div className="text-center py-16 space-y-2">
               <Bot className="h-8 w-8 text-slate-400 dark:text-slate-600 mx-auto" />
               <p className="text-xs text-slate-600 dark:text-slate-400">Aucun échange pour le moment.</p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-caption text-slate-500">
                 Lancez un flux autonome ou taguez un agent dans un ticket pour voir le dialogue live !
               </p>
             </div>
