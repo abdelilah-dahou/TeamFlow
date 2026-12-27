@@ -6,7 +6,32 @@ fences and UI card injection markers from executor-provided output.
 """
 
 import re
+import unicodedata
 from typing import Optional
+
+_INVISIBLE_CODEPOINTS = frozenset({
+    0x034F,  # Combining Grapheme Joiner
+    0x115F,  # Hangul Choseong Filler
+    0x1160,  # Hangul Jungseong Filler
+    0x17B4,  # Khmer Vowel Inherent Aq
+    0x17B5,  # Khmer Vowel Inherent Aa
+    0x180E,  # Mongolian Vowel Separator
+    0x3164,  # Hangul Filler
+    0xFFA0,  # Halfwidth Hangul Filler
+})
+
+
+def strip_invisible_unicode(text: str) -> str:
+    """Remove Unicode format/tag/invisible characters that can hide text or split tokens."""
+    if not text:
+        return ""
+    return "".join(
+        ch
+        for ch in text
+        if unicodedata.category(ch) != "Cf"
+        and not (0xE0100 <= ord(ch) <= 0xE01EF)
+        and ord(ch) not in _INVISIBLE_CODEPOINTS
+    )
 
 
 def neutralize_untrusted_markdown(text: Optional[str]) -> str:
@@ -33,5 +58,5 @@ def neutralize_untrusted_markdown(text: Optional[str]) -> str:
 
 
 def strip_card_markers(text: str) -> str:
-    """Remove the UI card markers only, keeping code fences readable."""
-    return re.sub(r'(?i)json:(?:teamflow|generative)-', '', text)
+    """Remove invisible Unicode format chars and UI card markers, keeping code fences readable."""
+    return re.sub(r'(?i)json:(?:teamflow|generative)-', '', strip_invisible_unicode(text))

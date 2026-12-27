@@ -2,6 +2,8 @@
 
 import re
 
+from .untrusted_text import strip_invisible_unicode
+
 # Catches common mistakes, not every secret. People are told to check as well.
 SECRET_PATTERN = re.compile(
     "|".join(
@@ -20,12 +22,20 @@ SECRET_PATTERN = re.compile(
 )
 
 
-def contains_secret(text: str, known: tuple[str, ...] = ()) -> bool:
-    """`known` are configured values that must never appear, whatever they look like."""
+def _has_secret(text: str, known: tuple[str, ...]) -> bool:
     return any(value and value in text for value in known) or bool(SECRET_PATTERN.search(text))
 
 
+def contains_secret(text: str, known: tuple[str, ...] = ()) -> bool:
+    """`known` are configured values that must never appear, whatever they look like."""
+    if _has_secret(text, known):
+        return True
+    cleaned = strip_invisible_unicode(text)
+    return cleaned != text and _has_secret(cleaned, known)
+
+
 def remove_secrets(text: str, known: tuple[str, ...] = ()) -> str:
-    for value in filter(None, known):
+    text = strip_invisible_unicode(text)
+    for value in sorted((v for v in known if v), key=len, reverse=True):
         text = text.replace(value, "[removed]")
     return SECRET_PATTERN.sub("[removed: looked like a password or key]", text)

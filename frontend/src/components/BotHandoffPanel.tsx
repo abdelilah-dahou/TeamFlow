@@ -10,11 +10,24 @@ import { apiErrorDetail, apiFetch } from "@/lib/api";
 
 interface BotHandoff {
   can_send: boolean;
+  bot: string | null;
+  content_hash: string;
+  ticket: {
+    title: string;
+    description: string;
+  };
   handoff: {
     agent_name: string;
     status: "queued" | "delivering" | "waiting" | "answered" | "failed" | "expired";
     error: string;
   } | null;
+}
+
+interface ConfirmedSnapshot {
+  contentHash: string;
+  title: string;
+  description: string;
+  bot: string | null;
 }
 
 const STATUS_TEXT = {
@@ -32,13 +45,22 @@ interface BotHandoffPanelProps {
   agentName: string;
   /** An answer arrives as a comment, so a new count reloads the handoff's status. */
   commentCount: number;
+  /** Reloads the pinned content hash if the ticket is edited while the drawer is open. */
+  ticketTitle?: string;
+  ticketDescription?: string;
 }
 
 /** Sends a ticket to its bot through the relay. Shows nothing where the feature is off. */
-export function BotHandoffPanel({ taskId, agentName, commentCount }: BotHandoffPanelProps) {
+export function BotHandoffPanel({
+  taskId,
+  agentName,
+  commentCount,
+  ticketTitle = "",
+  ticketDescription = "",
+}: BotHandoffPanelProps) {
   const queryClient = useQueryClient();
-  const [confirming, setConfirming] = useState(false);
-  const queryKey = ["bot-handoff", taskId, commentCount];
+  const [confirmed, setConfirmed] = useState<ConfirmedSnapshot | null>(null);
+  const queryKey = ["bot-handoff", taskId, commentCount, ticketTitle, ticketDescription];
   const path = `/agents/bots/${taskId}/`;
   const { data } = useQuery({
     queryKey,
@@ -48,15 +70,17 @@ export function BotHandoffPanel({ taskId, agentName, commentCount }: BotHandoffP
   });
 
   const send = useMutation({
-    mutationFn: () => apiFetch<BotHandoff>(path, { method: "POST" }),
+    mutationFn: (contentHash: string) =>
+      apiFetch<BotHandoff>(path, { method: "POST", body: { content_hash: contentHash } }),
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKey, updated);
       toast.success(`The ticket is on its way to ${agentName}`);
     },
     onError: (err) => {
+      void queryClient.invalidateQueries({ queryKey });
       toast.error(apiErrorDetail(err, "The ticket could not be sent."));
     },
-    onSettled: () => setConfirming(false),
+    onSettled: () => setConfirmed(null),
   });
 
   if (!data || (!data.can_send && !data.handoff)) return null;
@@ -76,32 +100,50 @@ export function BotHandoffPanel({ taskId, agentName, commentCount }: BotHandoffP
       </div>
 
       {canSend && !active && (
-        <Button size="sm" variant="secondary" disabled={send.isPending} onClick={() => setConfirming(true)}>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={send.isPending}
+          onClick={() =>
+            setConfirmed({
+              contentHash: data.content_hash,
+              title: data.ticket.title,
+              description: data.ticket.description,
+              bot: data.bot,
+            })
+          }
+        >
           <Send className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{handoff ? "Send again" : "Send to the bot"}</span>
         </Button>
       )}
 
-      {confirming && (
+      {confirmed && (
         <Modal
           isOpen
-          onClose={() => setConfirming(false)}
+          onClose={() => setConfirmed(null)}
           title={`Send this ticket to ${agentName}?`}
           maxWidth="md"
         >
           <div className="space-y-4 text-xs leading-relaxed">
             <p>
-              The bot gets the ticket&apos;s title and description. Comments stay in TeamFlow. Its answer comes
-              back as a comment for you to review.
+              The bot{confirmed.bot ? ` (${confirmed.bot})` : ""} gets the exact title and description shown below.
+              Comments stay in TeamFlow. Its answer comes back as a comment for you to review.
             </p>
+            <div className="rounded-control border border-line bg-bg p-3 space-y-1.5">
+              <p className="font-bold text-ink break-words">{confirmed.title}</p>
+              <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-ink-muted">
+                {confirmed.description || "No description."}
+              </p>
+            </div>
             <p>
               The bot can act on the computer it runs on. It is told not to merge, deploy, delete or change
               settings, but nothing enforces that. Read the ticket first, and make sure it holds no passwords or
               keys.
             </p>
             <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
-              <Button disabled={send.isPending} onClick={() => send.mutate()}>
+              <Button variant="ghost" onClick={() => setConfirmed(null)}>Cancel</Button>
+              <Button disabled={send.isPending} onClick={() => send.mutate(confirmed.contentHash)}>
                 {send.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                 <span>Send to the bot</span>
               </Button>

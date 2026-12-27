@@ -682,7 +682,7 @@ export default function ProjectBoardPage() {
           <div className="w-full max-w-lg rounded-modal bg-surface-overlay p-6 shadow-modal border border-line animate-in fade-in zoom-in-95 duration-150 space-y-4 transition-colors">
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <h2 className="text-base font-bold text-ink">Create new ticket</h2>
-              <button onClick={() => setShowCreateModal(false)} className="text-ink-muted hover:text-ink-muted cursor-pointer">
+              <button onClick={() => setShowCreateModal(false)} className="text-ink-muted hover:text-ink cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -1525,7 +1525,7 @@ function TaskDetailPanel({
               </div>
               <h2 className="text-lg font-bold text-ink leading-tight">{detail.title}</h2>
             </div>
-            <button onClick={onClose} className="text-ink-muted hover:text-ink-muted cursor-pointer">
+            <button onClick={onClose} className="text-ink-muted hover:text-ink cursor-pointer">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -1565,7 +1565,15 @@ function TaskDetailPanel({
                   className={buttonVariants({ className: "shrink-0" })}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Running swarm…" : "Run swarm"}</span>
+                  <span className="max-w-48 truncate">
+                    {runningSwarm
+                      ? customAgent
+                        ? `Running ${customAgent.name}…`
+                        : "Running swarm…"
+                      : customAgent
+                        ? `Run ${customAgent.name}`
+                        : "Run swarm"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -1576,6 +1584,8 @@ function TaskDetailPanel({
                 taskId={detail.id}
                 agentName={customAgent.name}
                 commentCount={detail.comments?.length ?? 0}
+                ticketTitle={detail.title}
+                ticketDescription={detail.description ?? ""}
               />
             )}
 

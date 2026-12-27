@@ -130,7 +130,7 @@ async function bridgeRequest<T>(
       'The TeamFlow execution service rejected the service credentials',
     );
   }
-  if ([400, 403, 404, 409, 422].includes(status)) {
+  if ([400, 403, 404, 409, 422, 429].includes(status)) {
     throw new HttpException(data ?? { detail: 'Request rejected' }, status);
   }
   if (status === 503) {
