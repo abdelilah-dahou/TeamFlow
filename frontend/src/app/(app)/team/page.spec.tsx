@@ -59,7 +59,7 @@ function manageButtons(markup: string) {
   return text(markup).split(" ").filter((word) => word === "Manage").length;
 }
 
-const CARD = "flex flex-col justify-between rounded-2xl";
+const CARD = "flex flex-col justify-between rounded-card";
 
 function cardFor(markup: string, name: string) {
   const start = markup.indexOf(`>${name}<`);
@@ -78,14 +78,14 @@ describe("Team page", () => {
     const markup = renderToStaticMarkup(createElement(TeamPage));
     const page = text(markup);
 
-    expect(page).toContain("4 People · 1 AI Agent");
+    expect(page).toContain("4 people · 1 AI agent");
     expect(cardFor(markup, "Ben Builder")).toContain("Human");
     expect(cardFor(markup, "Ben Builder")).toContain("Member");
     expect(cardFor(markup, "Ben Builder")).not.toContain("AI");
     expect(cardFor(markup, "Ari Admin")).toContain("Admin");
     expect(cardFor(markup, "Ada Owner")).toContain("Human · CEO");
-    expect(cardFor(markup, "Athena")).toContain("AI Agent");
-    expect(cardFor(markup, "Athena")).toContain("AI Product Manager");
+    expect(cardFor(markup, "Athena")).toContain("AI agent");
+    expect(cardFor(markup, "Athena")).toContain("AI product manager");
     expect(cardFor(markup, "Cleo Designer")).toContain("Invitation pending");
   });
 
@@ -94,7 +94,7 @@ describe("Team page", () => {
     const markup = renderToStaticMarkup(createElement(TeamPage));
     expect(manageButtons(markup)).toBe(3);
     expect(manageButtons(cardFor(markup, "Athena"))).toBe(0);
-    expect(text(markup)).toContain("Invite a Person");
+    expect(text(markup)).toContain("Invite a person");
   });
 
   it("lets admins manage members only", () => {
@@ -108,7 +108,7 @@ describe("Team page", () => {
     state.user = member;
     const page = text(renderToStaticMarkup(createElement(TeamPage)));
     expect(manageButtons(page)).toBe(0);
-    expect(page).not.toContain("Invite a Person");
+    expect(page).not.toContain("Invite a person");
   });
 });
 

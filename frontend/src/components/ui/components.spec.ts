@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 describe("Component Library Primitives (Phase 6 Design Tokens)", () => {
   describe("cn utility", () => {
     it("merges conditional and conflicting Tailwind classes", () => {
-      expect(cn("px-2 py-1", "bg-indigo-600")).toContain("px-2 py-1 bg-indigo-600");
+      expect(cn("px-2 py-1", "bg-red")).toContain("px-2 py-1 bg-red");
       expect(cn("px-2", true && "px-4")).toBe("px-4"); // twMerge resolves conflict
       expect(cn("text-sm", false && "text-lg")).toBe("text-sm");
       // The chart's own size names are sizes, not colours.
@@ -22,7 +22,7 @@ describe("Component Library Primitives (Phase 6 Design Tokens)", () => {
       const classes = buttonVariants();
       expect(classes).toContain("bg-red");
       expect(classes).toContain("text-on-red");
-      expect(classes).toContain("h-9");
+      expect(classes).toContain("h-10");
       expect(classes).toContain("focus-visible:ring-2");
     });
 
@@ -39,7 +39,7 @@ describe("Component Library Primitives (Phase 6 Design Tokens)", () => {
 
     it("supports various size options", () => {
       expect(buttonVariants({ size: "sm" })).toContain("h-8");
-      expect(buttonVariants({ size: "lg" })).toContain("h-11");
+      expect(buttonVariants({ size: "lg" })).toContain("h-12");
       expect(buttonVariants({ size: "icon" })).toContain("w-8 p-0");
     });
   });
@@ -54,7 +54,7 @@ describe("Component Library Primitives (Phase 6 Design Tokens)", () => {
     });
 
     it("supports size variations", () => {
-      expect(badgeVariants({ size: "sm" })).toContain("text-overline");
+      expect(badgeVariants({ size: "sm" })).toContain("text-caption");
       expect(badgeVariants({ size: "lg" })).toContain("text-xs");
     });
   });

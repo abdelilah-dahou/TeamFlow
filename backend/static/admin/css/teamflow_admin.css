@@ -1,136 +1,92 @@
-/* ==========================================================================
-   TeamFlow SuperDesign Admin & Console Theme
-   Crafted with production-grade typographic scale, tactile matte surfaces,
-   and 1px hairline divide borders. Zero generic gradients or floaty blur.
-   ========================================================================== */
+/* TeamFlow admin console in the Carmin brand chart.
+   Colours come from carmin_tokens.css, a copy of frontend/src/styles/carmin-tokens.css. */
 
-:root {
-  --tf-font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-  --tf-font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
-  --tf-radius-xs: 4px;
+:root,
+html[data-theme],
+html:not([data-theme="light"]):not(.theme-light) {
+  --tf-font-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --tf-font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --tf-font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --tf-radius-sm: 6px;
-  --tf-radius: 8px;
-  --tf-radius-lg: 12px;
-  --tf-transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --tf-radius: 10px;
+  --tf-radius-lg: 16px;
+  --tf-transition: background-color 150ms, border-color 150ms, color 150ms;
+
+  --tf-bg-canvas: var(--cm-bg);
+  --tf-bg-header: var(--cm-surface);
+  --tf-bg-card: var(--cm-surface);
+  --tf-bg-card-hover: var(--cm-surface-raised);
+  --tf-bg-input: var(--cm-surface);
+  --tf-border: var(--cm-line);
+  --tf-border-subtle: var(--cm-line-strong);
+  --tf-border-focus: var(--cm-focus);
+  --tf-text-main: var(--cm-ink);
+  --tf-text-muted: var(--cm-ink-muted);
+  --tf-text-dim: var(--cm-ink-muted);
+  --tf-primary: var(--cm-red);
+  --tf-primary-hover: var(--cm-red-hover);
+  --tf-success: var(--cm-success-text);
+  --tf-warning: var(--cm-warning-text);
+  --tf-danger: var(--cm-danger-text);
+
+  /* Django's own admin variables */
+  --font-family-primary: var(--tf-font-family);
+  --font-family-monospace: var(--tf-font-mono);
+  --primary: var(--cm-red);
+  --secondary: var(--cm-surface-raised);
+  --accent: var(--cm-red-text);
+  --primary-fg: var(--cm-on-red);
+  --body-fg: var(--cm-ink);
+  --body-bg: var(--cm-bg);
+  --body-quiet-color: var(--cm-ink-muted);
+  --body-medium-color: var(--cm-ink-muted);
+  --body-loud-color: var(--cm-ink);
+  --header-color: var(--cm-ink);
+  --header-branding-color: var(--cm-ink);
+  --header-bg: var(--cm-surface);
+  --header-link-color: var(--cm-ink);
+  --breadcrumbs-fg: var(--cm-ink-muted);
+  --breadcrumbs-link-fg: var(--cm-ink);
+  --breadcrumbs-bg: var(--cm-surface);
+  --link-fg: var(--cm-ink);
+  --link-hover-color: var(--cm-red-text);
+  --link-selected-fg: var(--cm-red-text);
+  --hairline-color: var(--cm-line);
+  --border-color: var(--cm-line-strong);
+  --darkened-bg: var(--cm-surface-raised);
+  --selected-row: var(--cm-surface-raised);
+  --selected-bg: var(--cm-red-soft);
+  --error-fg: var(--cm-danger-text);
+  --message-debug-bg: var(--cm-surface-raised);
+  --message-info-bg: var(--cm-info-soft);
+  --message-success-bg: var(--cm-success-soft);
+  --message-warning-bg: var(--cm-warning-soft);
+  --message-error-bg: var(--cm-danger-soft);
+  --button-bg: var(--cm-red);
+  --button-hover-bg: var(--cm-red-hover);
+  --button-fg: var(--cm-on-red);
+  --default-button-bg: var(--cm-red);
+  --default-button-hover-bg: var(--cm-red-hover);
+  --close-button-bg: var(--cm-surface-raised);
+  --close-button-hover-bg: var(--cm-surface-overlay);
+  --delete-button-bg: var(--cm-red);
+  --delete-button-hover-bg: var(--cm-red-hover);
+  --object-tools-fg: var(--cm-ink);
+  --object-tools-bg: var(--cm-surface-raised);
+  --object-tools-hover-bg: var(--cm-surface-overlay);
 }
 
 .font-mono {
   font-family: var(--tf-font-mono) !important;
+  font-variant-numeric: tabular-nums;
 }
 
-/* --------------------------------------------------------------------------
-   Dark Mode Palette (Default)
-   Tactile matte slate & charcoal with 1px hair-thin borders
-   -------------------------------------------------------------------------- */
-:root,
-[data-theme="dark"],
-html:not([data-theme="light"]):not(.theme-light) {
-  --tf-bg-canvas: #090d16;
-  --tf-bg-header: #0f172a;
-  --tf-bg-card: #0d1321;
-  --tf-bg-card-hover: #131c2e;
-  --tf-bg-input: #151e30;
-  --tf-border: #1e293b;
-  --tf-border-subtle: #27354a;
-  --tf-border-focus: #3b82f6;
-  --tf-text-main: #f8fafc;
-  --tf-text-muted: #94a3b8;
-  --tf-text-dim: #64748b;
-  
-  /* Purposeful Accents */
-  --tf-primary: #2563eb;
-  --tf-primary-hover: #1d4ed8;
-  --tf-success: #10b981;
-  --tf-warning: #f59e0b;
-  --tf-danger: #ef4444;
-
-  /* Django 5.1 Native CSS Variable Overrides */
-  --primary: #2563eb;
-  --secondary: #0f172a;
-  --accent: #3b82f6;
-  --primary-fg: #ffffff;
-  --body-fg: #f8fafc;
-  --body-bg: #090d16;
-  --body-quiet-color: #94a3b8;
-  --body-loud-color: #ffffff;
-  --header-color: #f8fafc;
-  --header-bg: #0f172a;
-  --header-link-color: #f8fafc;
-  --breadcrumbs-fg: #94a3b8;
-  --breadcrumbs-link-fg: #60a5fa;
-  --breadcrumbs-bg: #0a0f1d;
-  --link-fg: #3b82f6;
-  --link-hover-color: #60a5fa;
-  --link-selected-fg: #93c5fd;
-  --hairline-color: #1e293b;
-  --border-color: #1e293b;
-  --darkened-bg: #0a0f1d;
-  --selected-row: rgba(37, 99, 235, 0.12);
-  --selected-bg: rgba(37, 99, 235, 0.18);
-  --message-success-bg: #064e3b;
-  --message-warning-bg: #78350f;
-  --message-error-bg: #7f1d1d;
-  --button-bg: #2563eb;
-  --button-hover-bg: #1d4ed8;
-  --button-fg: #ffffff;
-  --delete-button-bg: #dc2626;
-  --delete-button-hover-bg: #b91c1c;
-}
-
-/* --------------------------------------------------------------------------
-   Light Mode Palette
-   Porcelain & crisp neutral slate with high contrast
-   -------------------------------------------------------------------------- */
-[data-theme="light"],
-html.theme-light {
-  --tf-bg-canvas: #f8fafc;
-  --tf-bg-header: #ffffff;
-  --tf-bg-card: #ffffff;
-  --tf-bg-card-hover: #f1f5f9;
-  --tf-bg-input: #ffffff;
-  --tf-border: #e2e8f0;
-  --tf-border-subtle: #cbd5e1;
-  --tf-border-focus: #2563eb;
-  --tf-text-main: #0f172a;
-  --tf-text-muted: #475569;
-  --tf-text-dim: #94a3b8;
-  
-  --tf-primary: #2563eb;
-  --tf-primary-hover: #1d4ed8;
-  --tf-success: #059669;
-  --tf-warning: #d97706;
-  --tf-danger: #dc2626;
-
-  --primary: #2563eb;
-  --secondary: #f1f5f9;
-  --accent: #2563eb;
-  --primary-fg: #ffffff;
-  --body-fg: #0f172a;
-  --body-bg: #f8fafc;
-  --body-quiet-color: #475569;
-  --body-loud-color: #0f172a;
-  --header-color: #0f172a;
-  --header-bg: #ffffff;
-  --header-link-color: #0f172a;
-  --breadcrumbs-fg: #64748b;
-  --breadcrumbs-link-fg: #2563eb;
-  --breadcrumbs-bg: #ffffff;
-  --link-fg: #2563eb;
-  --link-hover-color: #1d4ed8;
-  --link-selected-fg: #1e40af;
-  --hairline-color: #e2e8f0;
-  --border-color: #e2e8f0;
-  --darkened-bg: #f1f5f9;
-  --selected-row: rgba(37, 99, 235, 0.08);
-  --selected-bg: rgba(37, 99, 235, 0.14);
-  --message-success-bg: #ecfdf5;
-  --message-warning-bg: #fffbeb;
-  --message-error-bg: #fef2f2;
-  --button-bg: #2563eb;
-  --button-hover-bg: #1d4ed8;
-  --button-fg: #ffffff;
-  --delete-button-bg: #dc2626;
-  --delete-button-hover-bg: #b91c1c;
+h1,
+h2,
+.tf-brand-title {
+  font-family: var(--tf-font-display) !important;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 /* --------------------------------------------------------------------------
@@ -176,12 +132,12 @@ body {
 }
 
 .tf-logo-icon {
-  width: 32px;
-  height: 32px;
+  width: 20px;
+  height: 20px;
   border-radius: var(--tf-radius-sm);
-  background: #1e293b;
-  border: 1px solid var(--tf-border-subtle);
-  color: #f8fafc;
+  background: none;
+  border: none;
+  color: var(--cm-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -193,22 +149,22 @@ body {
 }
 
 .tf-brand-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .tf-brand-subtitle {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--tf-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
   font-weight: 600;
 }
 
 #user-tools {
-  font-size: 13px !important;
+  font-size: 14px !important;
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
@@ -232,14 +188,14 @@ body {
   align-items: center;
   gap: 6px;
   padding: 5px 12px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   border-radius: var(--tf-radius-sm);
   text-decoration: none !important;
   transition: var(--tf-transition);
 }
 .tf-nav-btn:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 .tf-app-btn {
@@ -253,12 +209,12 @@ body {
 }
 
 .tf-dlq-btn {
-  background: rgba(245, 158, 11, 0.1);
+  background: var(--cm-warning-soft);
   color: var(--tf-warning) !important;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid color-mix(in srgb, var(--cm-warning-text) 35%, transparent);
 }
 .tf-dlq-btn:hover {
-  background: rgba(245, 158, 11, 0.2);
+  background: var(--cm-warning-soft);
 }
 
 .tf-theme-toggle-btn {
@@ -277,7 +233,7 @@ body {
   border-color: var(--tf-border-subtle);
 }
 .tf-theme-toggle-btn:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 /* Sun/Moon visibility depending on theme */
@@ -308,10 +264,10 @@ html.theme-light .tf-icon-moon {
   color: var(--tf-text-dim) !important;
   padding: 10px 24px !important;
   border-bottom: 1px solid var(--tf-border) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 .breadcrumbs a {
-  color: var(--tf-primary) !important;
+  color: var(--cm-ink) !important;
   font-weight: 500;
   text-decoration: none;
 }
@@ -360,7 +316,7 @@ html.theme-light .tf-icon-moon {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .tf-ops-badge {
@@ -368,23 +324,23 @@ html.theme-light .tf-icon-moon {
   align-items: center;
   gap: 6px;
   padding: 2px 8px;
-  border-radius: 9999px;
+  border-radius: 4px;
   font-weight: 600;
-  font-size: 11px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  font-size: 12px;
+  background: var(--cm-success-soft);
+  color: var(--cm-success-text);
+  border: 1px solid color-mix(in srgb, var(--cm-success-text) 35%, transparent);
 }
 
 .tf-pulse-dot {
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: #10b981;
+  background: var(--cm-success-text);
 }
 
 .tf-ops-divider {
-  color: var(--tf-border-subtle);
+  color: var(--tf-text-muted);
 }
 
 .tf-ops-meta {
@@ -392,15 +348,16 @@ html.theme-light .tf-icon-moon {
 }
 
 .tf-ops-title {
-  font-size: 18px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 2px 0 0 0;
   color: var(--tf-text-main);
+  line-height: 34px;
 }
 
 .tf-ops-desc {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--tf-text-muted);
   margin: 0;
   line-height: 1.4;
@@ -418,8 +375,8 @@ html.theme-light .tf-icon-moon {
   align-items: center;
   gap: 6px;
   background: var(--tf-primary);
-  color: #ffffff !important;
-  font-size: 12px;
+  color: var(--cm-on-red) !important;
+  font-size: 13px;
   font-weight: 600;
   padding: 7px 14px;
   border-radius: var(--tf-radius-sm);
@@ -430,7 +387,7 @@ html.theme-light .tf-icon-moon {
   background: var(--tf-primary-hover);
 }
 .tf-btn-primary:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 .tf-btn-outline {
@@ -440,7 +397,7 @@ html.theme-light .tf-icon-moon {
   background: var(--tf-bg-card);
   border: 1px solid var(--tf-border);
   color: var(--tf-text-main) !important;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   padding: 7px 14px;
   border-radius: var(--tf-radius-sm);
@@ -452,7 +409,7 @@ html.theme-light .tf-icon-moon {
   background: var(--tf-bg-card-hover);
 }
 .tf-btn-outline:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 .tf-btn-ghost {
@@ -461,7 +418,7 @@ html.theme-light .tf-icon-moon {
   gap: 4px;
   background: transparent;
   color: var(--tf-text-muted) !important;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   padding: 7px 10px;
   border-radius: var(--tf-radius-sm);
@@ -474,9 +431,9 @@ html.theme-light .tf-icon-moon {
 
 .tf-kbd {
   font-family: var(--tf-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   padding: 1px 4px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--tf-bg-input);
   border: 1px solid var(--tf-border);
   color: var(--tf-text-muted);
@@ -521,7 +478,7 @@ html.theme-light .tf-icon-moon {
 }
 
 #content-related h2 {
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   padding: 12px 16px !important;
   background: var(--tf-bg-card-hover) !important;
@@ -531,9 +488,9 @@ html.theme-light .tf-icon-moon {
 }
 
 #content-related h3 {
-  font-size: 10px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
+  font-size: 11px !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
   padding: 10px 16px 4px 16px !important;
   color: var(--tf-text-dim) !important;
 }
@@ -546,7 +503,7 @@ html.theme-light .tf-icon-moon {
 #content-related .actionlist li {
   padding: 8px 0 !important;
   border-bottom: 1px solid var(--tf-border-subtle) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 #content-related .actionlist li:last-child {
   border-bottom: none !important;
@@ -559,7 +516,7 @@ html.theme-light .tf-icon-moon {
   display: block;
 }
 .tf-action-name:hover {
-  color: var(--tf-primary) !important;
+  color: var(--cm-red-text) !important;
 }
 
 .tf-action-meta {
@@ -570,17 +527,17 @@ html.theme-light .tf-icon-moon {
 }
 
 .tf-model-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-family: var(--tf-font-mono);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--tf-bg-input);
   border: 1px solid var(--tf-border);
   color: var(--tf-text-muted);
 }
 
 .tf-action-time {
-  font-size: 10px;
+  font-size: 11px;
   font-family: var(--tf-font-mono);
   color: var(--tf-text-dim);
 }
@@ -588,7 +545,7 @@ html.theme-light .tf-icon-moon {
 .tf-empty-text {
   padding: 16px;
   color: var(--tf-text-dim);
-  font-size: 12px;
+  font-size: 13px;
   margin: 0;
 }
 
@@ -607,7 +564,7 @@ html.theme-light .tf-icon-moon {
 .module h2 {
   background: var(--tf-bg-card-hover) !important;
   color: var(--tf-text-main) !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   padding: 10px 16px !important;
   border-bottom: 1px solid var(--tf-border) !important;
@@ -629,10 +586,10 @@ table {
 th {
   background: var(--tf-bg-card-hover) !important;
   color: var(--tf-text-muted) !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
+  letter-spacing: 0.04em !important;
   padding: 9px 14px !important;
   border-bottom: 1px solid var(--tf-border) !important;
 }
@@ -641,7 +598,7 @@ td {
   padding: 10px 14px !important;
   border-bottom: 1px solid var(--tf-border) !important;
   color: var(--tf-text-main) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 
 tr:hover td {
@@ -656,12 +613,12 @@ input[type=submit],
 input[type=button],
 .submit-row input {
   background: var(--tf-primary) !important;
-  color: #ffffff !important;
+  color: var(--cm-on-red) !important;
   border: none !important;
   border-radius: var(--tf-radius-sm) !important;
   padding: 7px 16px !important;
   font-weight: 600 !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   cursor: pointer !important;
   transition: var(--tf-transition) !important;
 }
@@ -676,7 +633,7 @@ input[type=button]:hover,
 input[type=submit]:active,
 input[type=button]:active,
 .submit-row input:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 input[type=text],
@@ -686,10 +643,10 @@ textarea,
 select {
   background: var(--tf-bg-input) !important;
   color: var(--tf-text-main) !important;
-  border: 1px solid var(--tf-border) !important;
+  border: 1px solid var(--cm-line-strong) !important;
   border-radius: var(--tf-radius-sm) !important;
   padding: 7px 10px !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   transition: var(--tf-transition);
 }
 
@@ -751,7 +708,7 @@ body.tf-login-page {
   gap: 8px;
   color: var(--tf-text-muted);
   text-decoration: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   padding: 6px 12px;
   border-radius: var(--tf-radius-sm);
@@ -764,7 +721,7 @@ body.tf-login-page {
   border-color: var(--tf-border-subtle);
 }
 .tf-back-link:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 .tf-auth-card {
@@ -786,29 +743,29 @@ body.tf-login-page {
 }
 
 .tf-auth-logo {
-  width: 40px;
-  height: 40px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--tf-radius-sm);
-  background: #1e293b;
-  border: 1px solid var(--tf-border-subtle);
-  color: #ffffff;
+  background: none;
+  border: none;
+  color: var(--cm-ink);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .tf-badge-pill {
-  font-size: 10px;
-  font-family: var(--tf-font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--tf-primary);
+  font-size: 12px;
+  font-family: var(--tf-font-family);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--cm-ink-muted);
   font-weight: 700;
   margin-bottom: 4px;
 }
 
 .tf-auth-title {
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0 0 4px 0;
@@ -816,7 +773,7 @@ body.tf-login-page {
 }
 
 .tf-auth-subtitle {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--tf-text-muted);
   margin: 0;
   line-height: 1.45;
@@ -829,20 +786,20 @@ body.tf-login-page {
   padding: 10px 14px;
   border-radius: var(--tf-radius-sm);
   margin-bottom: 18px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
 .tf-alert-error {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #f87171;
+  background: var(--cm-danger-soft);
+  border: 1px solid var(--cm-red-line);
+  color: var(--cm-danger-text);
 }
 
 .tf-alert-warning {
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  color: #fbbf24;
+  background: var(--cm-warning-soft);
+  border: 1px solid color-mix(in srgb, var(--cm-warning-text) 35%, transparent);
+  color: var(--cm-warning-text);
 }
 
 .tf-alert-content p {
@@ -868,16 +825,16 @@ body.tf-login-page {
 }
 
 .tf-field-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--tf-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .tf-forgot-link {
-  font-size: 11px;
-  color: var(--tf-primary);
+  font-size: 12px;
+  color: var(--cm-red-text);
   text-decoration: none;
 }
 .tf-forgot-link:hover {
@@ -897,14 +854,14 @@ body.tf-login-page {
   pointer-events: none;
 }
 
-.tf-field-input {
+.tf-input-box .tf-field-input {
   width: 100% !important;
   padding: 9px 12px 9px 36px !important;
   background: var(--tf-bg-input) !important;
-  border: 1px solid var(--tf-border) !important;
+  border: 1px solid var(--cm-line-strong) !important;
   border-radius: var(--tf-radius-sm) !important;
   color: var(--tf-text-main) !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   box-sizing: border-box !important;
   transition: var(--tf-transition);
 }
@@ -924,11 +881,11 @@ body.tf-login-page {
   align-items: center;
   justify-content: space-between;
   background: var(--tf-primary);
-  color: #ffffff !important;
+  color: var(--cm-on-red) !important;
   border: none;
   padding: 10px 16px;
   border-radius: var(--tf-radius-sm);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: var(--tf-transition);
@@ -937,16 +894,16 @@ body.tf-login-page {
   background: var(--tf-primary-hover);
 }
 .tf-submit-button:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 .tf-kbd-inline {
   font-family: var(--tf-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink);
 }
 
 .tf-auth-footer {
@@ -969,13 +926,13 @@ body.tf-login-page {
 }
 
 .tf-secure-text {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tf-text-dim);
-  font-family: var(--tf-font-mono);
+  font-family: var(--tf-font-family);
 }
 
 /* ==========================================================================
-   Stitch MCP Modernization: Command Center Layout & Precision Tokens
+   Command center layout
    ========================================================================== */
 
 /* Top Telemetry Strip */
@@ -984,13 +941,12 @@ body.tf-login-page {
   align-items: center;
   gap: 8px;
   font-family: var(--tf-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tf-text-muted);
   padding: 6px 14px;
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 9999px;
-  backdrop-filter: blur(8px);
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
+  border-radius: 4px;
 }
 
 .tf-telemetry-item {
@@ -1006,7 +962,7 @@ body.tf-login-page {
 }
 
 .tf-telemetry-divider {
-  color: #475569;
+  color: var(--cm-ink-muted);
 }
 
 /* Header Userlinks Enhancements */
@@ -1015,15 +971,15 @@ body.tf-login-page {
   align-items: center;
   justify-content: center;
   padding: 1px 6px;
-  border-radius: 9999px;
-  font-size: 10px;
+  border-radius: 4px;
+  font-size: 11px;
   font-weight: 700;
   font-family: var(--tf-font-mono);
 }
 
 .tf-pill-danger {
-  background: var(--tf-danger);
-  color: #ffffff;
+  background: var(--cm-red);
+  color: var(--cm-on-red);
 }
 
 .tf-user-profile-badge {
@@ -1031,8 +987,8 @@ body.tf-login-page {
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
-  background: rgba(30, 41, 59, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
   border-radius: var(--tf-radius);
 }
 
@@ -1040,11 +996,12 @@ body.tf-login-page {
   width: 22px;
   height: 22px;
   border-radius: 9999px;
-  background: var(--tf-primary);
+  background: var(--cm-surface-raised);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--cm-ink);
+  border: 1px solid var(--cm-line-strong);
 }
 
 .tf-user-info {
@@ -1054,13 +1011,13 @@ body.tf-login-page {
 }
 
 .tf-user-name {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--tf-text-main);
 }
 
 .tf-user-role {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--tf-text-dim);
   font-family: var(--tf-font-mono);
 }
@@ -1088,13 +1045,14 @@ body.tf-login-page {
 .tf-user-action-link:hover,
 .tf-user-logout-btn:hover {
   color: var(--tf-text-main);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--cm-surface-raised);
 }
 
 /* Three-Column Command Center Workspace */
 .tf-modern-dashboard #content {
   padding: 0 !important;
   margin: 0 !important;
+  width: 100% !important;
   max-width: 100% !important;
 }
 
@@ -1108,8 +1066,8 @@ body.tf-login-page {
 /* 1. Left Rail */
 .tf-left-rail {
   width: 210px;
-  background: #090d16;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--cm-bg);
+  border-right: 1px solid var(--cm-line);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1130,32 +1088,32 @@ body.tf-login-page {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 8px;
   border-radius: 6px;
-  color: #94a3b8;
+  color: var(--cm-ink-muted);
   text-decoration: none;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   transition: var(--tf-transition);
 }
 
 .tf-rail-link:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: #f8fafc;
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink);
 }
 
 .tf-rail-link-active {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa !important;
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text) !important;
   font-weight: 600;
 }
 
 .tf-rail-badge {
   margin-left: auto;
-  background: var(--tf-danger);
-  color: #ffffff;
-  border-radius: 9999px;
-  font-size: 10px;
+  background: var(--cm-red);
+  color: var(--cm-on-red);
+  border-radius: 4px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 6px;
   font-family: var(--tf-font-mono);
@@ -1163,19 +1121,19 @@ body.tf-login-page {
 
 .tf-rail-footer {
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--cm-line);
 }
 
 .tf-health-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 6px;
 }
 
 .tf-health-label {
-  color: #94a3b8;
+  color: var(--cm-ink-muted);
 }
 
 .tf-health-val {
@@ -1186,15 +1144,15 @@ body.tf-login-page {
 .tf-health-progress-bg {
   width: 100%;
   height: 4px;
-  background: #1e293b;
-  border-radius: 9999px;
+  background: var(--cm-surface-raised);
+  border-radius: 4px;
   overflow: hidden;
 }
 
 .tf-health-progress-bar {
   height: 100%;
   background: var(--tf-success);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+  box-shadow: none;
 }
 
 /* 2. Center Column: Ops Deck, KPIs, Registry */
@@ -1204,11 +1162,12 @@ body.tf-login-page {
 }
 
 .tf-btn-counter {
+  color: var(--cm-ink);
   margin-left: 4px;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--cm-surface-raised);
   padding: 1px 5px;
-  border-radius: 9999px;
-  font-size: 10px;
+  border-radius: 4px;
+  font-size: 11px;
   font-weight: 700;
   font-family: var(--tf-font-mono);
 }
@@ -1222,19 +1181,19 @@ body.tf-login-page {
 }
 
 .tf-kpi-card {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 14px 16px;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms;
+  gap: 8px;
+  transition: border-color 150ms;
 }
 
 .tf-kpi-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.16);
+  transform: none;
+  border-color: var(--cm-line-strong);
 }
 
 .tf-kpi-top {
@@ -1244,16 +1203,16 @@ body.tf-login-page {
 }
 
 .tf-kpi-label {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
-  color: #64748b;
-  letter-spacing: 0.5px;
-  font-family: var(--tf-font-mono);
+  color: var(--cm-ink-muted);
+  letter-spacing: normal;
+  font-family: var(--tf-font-family);
 }
 
 .tf-kpi-icon-box {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: 6px;
   display: flex;
   align-items: center;
@@ -1261,29 +1220,29 @@ body.tf-login-page {
 }
 
 .tf-icon-purple {
-  background: rgba(139, 92, 246, 0.15);
-  color: #a78bfa;
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
 }
 
 .tf-icon-green {
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
 }
 
 .tf-icon-red {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
 }
 
 .tf-icon-blue {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
 }
 
 .tf-kpi-value {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--cm-ink);
   letter-spacing: -0.3px;
 }
 
@@ -1291,12 +1250,12 @@ body.tf-login-page {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--cm-ink-muted);
 }
 
 .tf-kpi-link {
-  color: #60a5fa;
+  color: var(--cm-ink-muted);
   text-decoration: underline;
 }
 
@@ -1313,17 +1272,17 @@ body.tf-login-page {
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: var(--tf-danger);
+  background: var(--cm-red);
   display: inline-block;
   margin-left: 4px;
 }
 
 .text-emerald {
-  color: #34d399 !important;
+  color: var(--cm-success-text) !important;
 }
 
 .text-rose {
-  color: #f87171 !important;
+  color: var(--cm-danger-text) !important;
 }
 
 /* 3. Registry Section */
@@ -1345,24 +1304,24 @@ body.tf-login-page {
 }
 
 .tf-registry-icon {
-  color: #60a5fa;
+  color: var(--cm-ink-muted);
   display: flex;
 }
 
 .tf-registry-title {
   font-size: 14px;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--cm-ink);
   margin: 0;
 }
 
 .tf-registry-pill {
-  background: #1e293b;
-  color: #94a3b8;
-  font-size: 10px;
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink-muted);
+  font-size: 11px;
   font-weight: 600;
   padding: 1px 7px;
-  border-radius: 9999px;
+  border-radius: 4px;
   font-family: var(--tf-font-mono);
 }
 
@@ -1373,9 +1332,9 @@ body.tf-login-page {
 
 .tf-btn-ghost-sm {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
-  font-size: 11px;
+  border: 1px solid var(--cm-line);
+  color: var(--cm-ink-muted);
+  font-size: 12px;
   padding: 3px 8px;
   border-radius: 4px;
   cursor: pointer;
@@ -1383,8 +1342,8 @@ body.tf-login-page {
 }
 
 .tf-btn-ghost-sm:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink);
 }
 
 .tf-modules-container {
@@ -1394,20 +1353,20 @@ body.tf-login-page {
 }
 
 .tf-module-card {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .tf-card-highlight {
-  border-color: rgba(239, 68, 68, 0.25) !important;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.06);
+  border-color: var(--cm-red-line) !important;
+  box-shadow: none;
 }
 
 .tf-mod-header {
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--cm-surface-raised);
+  border-bottom: 1px solid var(--cm-line);
   padding: 9px 14px;
   display: flex;
   justify-content: space-between;
@@ -1418,25 +1377,25 @@ body.tf-login-page {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #60a5fa;
+  color: var(--cm-ink-muted);
 }
 
 .tf-mod-name {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: 0.5px;
+  color: var(--cm-ink);
+  letter-spacing: normal;
 }
 
 .tf-mod-path {
-  font-size: 10px;
-  color: #64748b;
+  font-size: 11px;
+  color: var(--cm-ink-muted);
   font-family: var(--tf-font-mono);
 }
 
 .tf-mod-count-pill {
-  font-size: 10px;
-  color: #64748b;
+  font-size: 11px;
+  color: var(--cm-ink-muted);
   font-family: var(--tf-font-mono);
 }
 
@@ -1450,7 +1409,7 @@ body.tf-login-page {
   justify-content: space-between;
   align-items: center;
   padding: 8px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--cm-line);
   transition: background 100ms;
 }
 
@@ -1459,11 +1418,11 @@ body.tf-login-page {
 }
 
 .tf-table-row:hover {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--cm-surface-raised);
 }
 
 .tf-row-alert {
-  background: rgba(239, 68, 68, 0.05) !important;
+  background: var(--cm-danger-soft) !important;
 }
 
 .tf-table-info {
@@ -1473,44 +1432,44 @@ body.tf-login-page {
 }
 
 .tf-table-icon {
-  color: #64748b;
+  color: var(--cm-ink-muted);
   display: flex;
   align-items: center;
 }
 
 .tf-table-link {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--cm-ink);
   text-decoration: none;
 }
 
 .tf-table-link:hover {
-  color: #60a5fa;
+  color: var(--cm-ink-muted);
 }
 
 .tf-table-tag {
-  font-size: 10px;
-  color: #64748b;
+  font-size: 11px;
+  color: var(--cm-ink-muted);
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--cm-surface-raised);
   font-family: var(--tf-font-mono);
 }
 
 .tf-tag-emerald {
-  color: #34d399 !important;
-  background: rgba(16, 185, 129, 0.1) !important;
+  color: var(--cm-success-text) !important;
+  background: var(--cm-success-soft) !important;
 }
 
 .tf-tag-purple {
-  color: #a78bfa !important;
-  background: rgba(139, 92, 246, 0.1) !important;
+  color: var(--cm-ink-muted) !important;
+  background: var(--cm-surface-raised) !important;
 }
 
 .tf-tag-danger {
-  color: #f87171 !important;
-  background: rgba(239, 68, 68, 0.15) !important;
+  color: var(--cm-danger-text) !important;
+  background: var(--cm-danger-soft) !important;
 }
 
 .tf-table-actions {
@@ -1520,15 +1479,15 @@ body.tf-login-page {
 }
 
 .tf-row-count {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--cm-ink-muted);
   min-width: 48px;
   text-align: right;
 }
 
 .tf-act-btn {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   padding: 3px 8px;
   border-radius: 4px;
@@ -1537,65 +1496,66 @@ body.tf-login-page {
 }
 
 .tf-act-add {
-  background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink-muted);
+  border: 1px solid var(--cm-line-strong);
 }
 
 .tf-act-add:hover {
-  background: #3b82f6;
-  color: #ffffff;
+  background: var(--cm-surface-overlay);
+  color: var(--cm-ink);
 }
 
 .tf-act-change {
-  background: rgba(255, 255, 255, 0.03);
-  color: #94a3b8;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink-muted);
+  border: 1px solid var(--cm-line);
 }
 
 .tf-act-change:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink);
 }
 
 .tf-act-inspect {
-  background: var(--tf-danger);
-  color: #ffffff !important;
-  border: none;
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text) !important;
+  border: 1px solid var(--cm-red-line);
   font-weight: 600;
 }
 
 .tf-act-inspect:hover {
-  background: #dc2626;
+  background: var(--cm-red);
+  color: var(--cm-on-red) !important;
 }
 
 .tf-status-indicator {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 
 .tf-status-pending {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: var(--cm-warning-soft);
+  color: var(--cm-warning-text);
+  border: 1px solid color-mix(in srgb, var(--cm-warning-text) 35%, transparent);
 }
 
 .tf-status-optimal {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.1);
+  color: var(--cm-success-text);
+  background: var(--cm-success-soft);
   padding: 1px 7px;
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 
 /* 4. Right Sidebar: Audit Feed & Cluster Ops */
 .tf-right-sidebar {
   width: 340px;
-  background: #090d16;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--cm-bg);
+  border-left: 1px solid var(--cm-line);
   padding: 20px 16px;
   display: flex;
   flex-direction: column;
@@ -1607,9 +1567,9 @@ body.tf-login-page {
 }
 
 .tf-audit-module {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -1623,15 +1583,15 @@ body.tf-login-page {
 }
 
 .tf-audit-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--cm-ink);
   margin: 0;
 }
 
 .tf-audit-subtitle {
-  font-size: 10px;
-  color: #64748b;
+  font-size: 11px;
+  color: var(--cm-ink-muted);
   font-family: var(--tf-font-mono);
 }
 
@@ -1639,14 +1599,14 @@ body.tf-login-page {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--tf-success);
   font-family: var(--tf-font-mono);
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--cm-success-soft);
   padding: 2px 6px;
-  border-radius: 9999px;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--cm-success-text) 35%, transparent);
 }
 
 .tf-audit-stream {
@@ -1658,8 +1618,8 @@ body.tf-login-page {
 }
 
 .tf-audit-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: var(--cm-surface-raised);
+  border: 1px solid var(--cm-line);
   border-radius: 6px;
   padding: 8px 10px;
   display: flex;
@@ -1674,26 +1634,26 @@ body.tf-login-page {
 }
 
 .tf-audit-badge {
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 4px;
-  border-radius: 3px;
+  border-radius: 4px;
   font-family: var(--tf-font-mono);
 }
 
 .tf-badge-add {
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
+  background: var(--cm-success-soft);
+  color: var(--cm-success-text);
 }
 
 .tf-badge-change {
-  background: rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink-muted);
 }
 
 .tf-badge-delete {
-  background: rgba(239, 68, 68, 0.2);
-  color: #f87171;
+  background: var(--cm-danger-soft);
+  color: var(--cm-danger-text);
 }
 
 .tf-audit-target {
@@ -1705,24 +1665,24 @@ body.tf-login-page {
 }
 
 .tf-audit-name {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--cm-ink);
   text-decoration: none;
 }
 
 .tf-audit-name:hover {
-  color: #60a5fa;
+  color: var(--cm-ink-muted);
 }
 
 .tf-audit-time {
-  font-size: 9px;
-  color: #64748b;
+  font-size: 11px;
+  color: var(--cm-ink-muted);
 }
 
 .tf-audit-desc {
-  font-size: 10px;
-  color: #94a3b8;
+  font-size: 11px;
+  color: var(--cm-ink-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1732,40 +1692,40 @@ body.tf-login-page {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
-  color: #64748b;
+  font-size: 11px;
+  color: var(--cm-ink-muted);
 }
 
 .tf-actor-badge {
   display: flex;
   align-items: center;
   gap: 3px;
-  color: #94a3b8;
+  color: var(--cm-ink-muted);
 }
 
 .tf-audit-app-dot {
-  color: #475569;
+  color: var(--cm-ink-muted);
 }
 
 .tf-audit-app-label {
-  color: #64748b;
+  color: var(--cm-ink-muted);
 }
 
 .tf-audit-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 10px;
+  font-size: 11px;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--cm-line);
 }
 
 .tf-audit-footer-text {
-  color: #64748b;
+  color: var(--cm-ink-muted);
 }
 
 .tf-audit-footer-link {
-  color: #60a5fa;
+  color: var(--cm-ink-muted);
   text-decoration: none;
 }
 
@@ -1775,9 +1735,9 @@ body.tf-login-page {
 
 /* Cluster Quick Operations Card */
 .tf-ops-cluster-card {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -1785,10 +1745,10 @@ body.tf-login-page {
 }
 
 .tf-ops-cluster-title {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  color: #64748b;
-  letter-spacing: 0.5px;
+  color: var(--cm-ink-muted);
+  letter-spacing: normal;
   font-family: var(--tf-font-mono);
 }
 
@@ -1800,12 +1760,12 @@ body.tf-login-page {
 
 .tf-cluster-btn {
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  background: var(--cm-surface-raised);
+  border: 1px solid var(--cm-line);
+  color: var(--cm-ink);
   padding: 8px 6px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   cursor: pointer;
   display: flex;
@@ -1816,17 +1776,17 @@ body.tf-login-page {
 }
 
 .tf-cluster-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--cm-surface-raised);
+  border-color: var(--cm-line);
 }
 
 .tf-cluster-btn-danger {
-  border-color: rgba(239, 68, 68, 0.25) !important;
-  color: #f87171 !important;
+  border-color: var(--cm-red-line) !important;
+  color: var(--cm-danger-text) !important;
 }
 
 .tf-cluster-btn-danger:hover {
-  background: rgba(239, 68, 68, 0.15) !important;
+  background: var(--cm-danger-soft) !important;
 }
 
 @media (max-width: 1200px) {
@@ -1847,14 +1807,14 @@ body.tf-login-page {
    -------------------------------------------------------------------------- */
 
 .tf-rail-section-header {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  color: #64748b;
-  letter-spacing: 0.6px;
+  color: var(--cm-ink-muted);
+  letter-spacing: normal;
   font-family: var(--tf-font-mono);
   padding: 10px 12px 4px;
   margin-top: 6px;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .tf-rail-section-header:first-child {
   margin-top: 0;
@@ -1866,9 +1826,9 @@ body.tf-login-page {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
   padding: 12px 16px;
   margin-bottom: 20px;
 }
@@ -1892,40 +1852,40 @@ body.tf-login-page {
 .tf-search-icon {
   position: absolute;
   left: 10px;
-  color: #64748b;
+  color: var(--cm-ink-muted);
   pointer-events: none;
 }
 
 .tf-search-wrapper input {
   width: 100%;
-  padding: 7px 50px 7px 32px;
-  background: #090d16;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 7px 50px 7px 32px !important;
+  background: var(--cm-bg);
+  border: 1px solid var(--cm-line-strong);
   border-radius: 6px;
-  color: #f8fafc;
-  font-size: 12px;
+  color: var(--cm-ink);
+  font-size: 13px;
   outline: none;
   transition: var(--tf-transition);
 }
 
 .tf-search-wrapper input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 1px #3b82f6;
+  border-color: var(--cm-line-strong);
+  box-shadow: none;
 }
 
 .tf-search-wrapper input::placeholder {
-  color: #64748b;
+  color: var(--cm-ink-muted);
 }
 
 .tf-search-shortcut {
   position: absolute;
   right: 8px;
-  font-size: 9px;
-  color: #64748b;
-  background: rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  color: var(--cm-ink-muted);
+  background: var(--cm-surface-raised);
   padding: 2px 4px;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  border: 1px solid var(--cm-line);
 }
 
 .tf-domain-tabs {
@@ -1941,33 +1901,33 @@ body.tf-login-page {
   gap: 6px;
   padding: 5px 10px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  color: #94a3b8;
-  font-size: 11px;
-  font-weight: 500;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--cm-ink-muted);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   transition: var(--tf-transition);
 }
 
 .tf-tab-btn:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: #f8fafc;
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink);
 }
 
 .tf-tab-active {
-  background: rgba(59, 130, 246, 0.15) !important;
-  border-color: rgba(59, 130, 246, 0.35) !important;
-  color: #60a5fa !important;
+  background: var(--cm-surface-overlay) !important;
+  border-color: var(--cm-line-strong) !important;
+  color: var(--cm-ink) !important;
   font-weight: 600;
 }
 
 .tf-tab-pill {
-  font-size: 9px;
+  font-size: 11px;
   font-family: var(--tf-font-mono);
   padding: 1px 5px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  background: var(--cm-surface-raised);
 }
 
 .tf-toolbar-actions {
@@ -1997,45 +1957,293 @@ body.tf-login-page {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-family: var(--tf-font-mono);
-  letter-spacing: 0.5px;
+  letter-spacing: normal;
 }
 
 .tf-pillar-badge-purple {
-  background: rgba(139, 92, 246, 0.15);
-  color: #c4b5fd;
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink-muted);
+  border: 1px solid var(--cm-line-strong);
 }
 
 .tf-pillar-badge-red {
-  background: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--cm-danger-soft);
+  color: var(--cm-danger-text);
+  border: 1px solid var(--cm-red-line);
 }
 
 .tf-pillar-badge-blue {
-  background: rgba(59, 130, 246, 0.15);
-  color: #93c5fd;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink-muted);
+  border: 1px solid var(--cm-line-strong);
 }
 
 .tf-pillar-badge-emerald {
-  background: rgba(16, 185, 129, 0.15);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: var(--cm-success-soft);
+  color: var(--cm-success-text);
+  border: 1px solid color-mix(in srgb, var(--cm-success-text) 35%, transparent);
 }
 
 .tf-pillar-badge-amber {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fcd34d;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: var(--cm-warning-soft);
+  color: var(--cm-warning-text);
+  border: 1px solid color-mix(in srgb, var(--cm-warning-text) 35%, transparent);
 }
 
 .tf-pillar-subtitle {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--cm-ink-muted);
 }
 
+/* --------------------------------------------------------------------------
+   Section titles: the chart's overline, the only uppercase text besides table headers
+   -------------------------------------------------------------------------- */
+.tf-rail-section-header,
+.tf-pillar-badge span {
+  font-size: 11px !important;
+  line-height: 16px;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+}
 
+.tf-kpi-value {
+  font-family: var(--tf-font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary buttons light up on hover; keyboard focus always shows. */
+.tf-btn-primary:hover,
+.tf-submit-button:hover,
+.submit-row input.default:hover {
+  box-shadow: var(--cm-shadow-red);
+}
+
+a:focus-visible,
+button:focus-visible,
+input[type="submit"]:focus-visible {
+  outline: 2px solid var(--cm-focus);
+  outline-offset: 2px;
+}
+
+svg[stroke="currentColor"] {
+  stroke-width: 1.75;
+}
+
+/* The brand mark: a red square turned 45 degrees, as in the web app. */
+.tf-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--cm-red);
+  transform: rotate(45deg);
+}
+
+/* Dead letter list banner */
+.tf-dlq-banner {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-line);
+  border-radius: var(--tf-radius);
+}
+
+.tf-dlq-head,
+.tf-dlq-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tf-dlq-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.tf-dlq-banner h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--cm-ink);
+}
+
+.tf-dlq-banner p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--cm-ink-muted);
+}
+
+.tf-dlq-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--tf-radius-sm);
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text);
+}
+
+.tf-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--cm-red-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--cm-red-soft);
+  color: var(--cm-red-text) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: var(--tf-transition);
+}
+
+.tf-btn-danger:hover {
+  background: var(--cm-red);
+  color: var(--cm-on-red) !important;
+}
+
+/* Django sets these in capitals; the chart keeps them in sentence case. */
+#user-tools,
+.module caption,
+.module h2,
+#changelist-filter h2,
+.object-tools a,
+.app-list caption,
+tbody th {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+tbody th {
+  background: transparent !important;
+  color: var(--cm-ink) !important;
+  font-size: 13px !important;
+  white-space: normal;
+}
+
+.tf-nav-btn,
+.tf-user-name,
+.tf-user-role {
+  white-space: nowrap;
+}
+
+/* The dashboard repeats this strip, so the header only shows it where there is room. */
+@media (max-width: 1800px) {
+  .tf-top-telemetry-bar {
+    display: none;
+  }
+}
+
+.object-tools a:link,
+.object-tools a:visited {
+  padding: 7px 14px;
+  border-radius: var(--tf-radius-sm);
+  background: var(--cm-red);
+  color: var(--cm-on-red);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.object-tools a:hover {
+  background: var(--cm-red-hover);
+}
+
+/* One primary action per page: searching and batch actions stay secondary. */
+#changelist-search input[type="submit"],
+#changelist .actions button,
+.submit-row input:not(.default) {
+  border: 1px solid var(--cm-line) !important;
+  background: var(--cm-surface-raised) !important;
+  color: var(--cm-ink) !important;
+}
+
+select {
+  height: 36px !important;
+  padding: 0 28px 0 10px !important;
+}
+
+select[multiple] {
+  height: auto !important;
+}
+
+/* Status labels in the lists (teamflow/admin_badges.py) */
+.tf-status {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tf-status-neutral {
+  border-color: var(--cm-line);
+  background: var(--cm-surface-raised);
+  color: var(--cm-ink-muted);
+}
+
+.tf-status-success {
+  background: var(--cm-success-soft);
+  color: var(--cm-success-text);
+}
+
+.tf-status-warning {
+  background: var(--cm-warning-soft);
+  color: var(--cm-warning-text);
+}
+
+.tf-status-info {
+  background: var(--cm-info-soft);
+  color: var(--cm-info-text);
+}
+
+.tf-status-danger {
+  background: var(--cm-danger-soft);
+  color: var(--cm-danger-text);
+}
+
+.tf-error {
+  color: var(--cm-danger-text);
+  font-size: 13px;
+}
+
+.tf-code {
+  max-height: 350px;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--cm-line);
+  border-radius: 6px;
+  background: var(--cm-bg);
+  color: var(--cm-ink);
+  font-family: var(--tf-font-mono);
+  font-size: 13px;
+}
+
+.tf-screen-layout,
+.tf-screen-layout * {
+  box-sizing: border-box;
+}
+
+.tf-toolbar-box {
+  flex-wrap: wrap;
+}
+
+.tf-search-wrapper {
+  flex: 1 0 280px;
+}
+
+.tf-btn-sm {
+  white-space: nowrap;
+}
+
+.tf-dlq-banner {
+  clear: both;
+}

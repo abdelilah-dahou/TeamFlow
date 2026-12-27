@@ -34,6 +34,7 @@ import {
   FileCode,
   Eye,
 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 const API_DOCS_URL = process.env.NEXT_PUBLIC_API_DOCS_URL || "/api/docs/";
@@ -43,49 +44,49 @@ const SOURCE_REPOSITORY_URL = process.env.NEXT_PUBLIC_SOURCE_REPOSITORY_URL;
 const STUDIO_AGENTS = [
   {
     role: "AI PM (Athena)",
-    action: "Spec Decomposition",
-    message: "Decomposed prompt into 4 UI components adhering to SuperDesign tokens.",
-    color: "text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/60 border-violet-200 dark:border-violet-800/40",
+    action: "Spec decomposition",
+    message: "Decomposed prompt into 4 UI components on the Carmin tokens.",
+    color: "text-ink-muted bg-surface-raised border-line",
     time: "10:42:01",
   },
   {
-    role: "UI/UX Designer",
-    action: "Design Token Sync",
-    message: "Generated Obsidian Glass palette, 4px grid rhythm, and WCAG AA contrast tokens.",
-    color: "text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-950/60 border-pink-200 dark:border-pink-800/40",
+    role: "UI/UX designer",
+    action: "Design token sync",
+    message: "Applied the Carmin palette, the 4px grid, and WCAG AA contrast.",
+    color: "text-ink-muted bg-surface-raised border-line",
     time: "10:42:03",
   },
   {
-    role: "Senior Frontend",
-    action: "React Component Scaffolding",
+    role: "Senior frontend",
+    action: "React component scaffolding",
     message: "Scaffolded Next.js 16 App Router view with Lucide React icons and Sonner toasts.",
-    color: "text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/60 border-cyan-200 dark:border-cyan-800/40",
+    color: "text-info-text bg-info-soft border-info-text/35",
     time: "10:42:06",
   },
   {
-    role: "QA Engineer Gate",
-    action: "Acceptance Validation",
+    role: "QA engineer gate",
+    action: "Acceptance validation",
     message: "Validated 18 visual regression tests and zero raw emoji compliance. APPROVED.",
-    color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/40",
+    color: "text-success-text bg-success-soft border-success-text/35",
     time: "10:42:09",
   },
 ];
 
-const CODE_SNIPPET = `// Generated with TeamFlow SuperDesign Engine
+const CODE_SNIPPET = `// Generated with TeamFlow
 import { Button, Card, Badge } from "@/components/ui";
 import { Sparkles, ArrowRight, ShieldCheck } from "lucide-react";
 
 export function MetricsWidget({ title, value, delta }: MetricProps) {
   return (
-    <Card variant="glass" className="p-5 border-slate-200 dark:border-slate-800">
+    <Card className="p-5">
       <div className="flex items-center justify-between mb-3">
-        <Badge variant="cyan" size="sm">Live Telemetry</Badge>
-        <Sparkles className="h-4 w-4 text-indigo-500" aria-hidden="true" />
+        <Badge size="sm">Live telemetry</Badge>
+        <Sparkles className="h-4 w-4 text-ink-muted" aria-hidden="true" />
       </div>
-      <div className="text-3xl font-black text-slate-900 dark:text-white">{value}</div>
-      <div className="flex items-center gap-1.5 text-xs text-emerald-600 mt-2 font-mono">
+      <div className="type-numeric text-ink">{value}</div>
+      <div className="flex items-center gap-1.5 text-xs text-success-text mt-2 font-mono">
         <ShieldCheck className="h-3.5 w-3.5" />
-        <span>{delta} verified by QA Gate</span>
+        <span>{delta} verified by the QA gate</span>
       </div>
     </Card>
   );
@@ -93,11 +94,11 @@ export function MetricsWidget({ title, value, delta }: MetricProps) {
 
 const ROLE_PREVIEWS = {
   designer: {
-    title: "UI/UX Designer Studio",
-    badge: "Generative UI & Tokens",
+    title: "UI/UX designer studio",
+    badge: "Generative UI & tokens",
     subtitle: "Define design systems, sync tokens with Figma, and inspect WCAG 2.1 AA accessibility in real time.",
     points: [
-      "Dual-theme token engine (Obsidian Glass dark & Crisp Clean light)",
+      "Carmin tokens for the dark and light themes",
       "Zero raw emoji enforcement with automatic Lucide icon substitution",
       "Interactive component inspector with instant CSS/Tailwind export",
       "Automated contrast ratio validation (> 15:1 for headers, > 9:1 for body)",
@@ -105,8 +106,8 @@ const ROLE_PREVIEWS = {
     icon: Palette,
   },
   frontend: {
-    title: "Senior Frontend Workspace",
-    badge: "Next.js 16 & Micro-Interactions",
+    title: "Senior frontend workspace",
+    badge: "Next.js 16 & micro-interactions",
     subtitle: "Live component scaffolding, optimistic client UI, and real-time Server-Sent Events (SSE) hydration.",
     points: [
       "Modular components powered by Tailwind CSS v4 and CVA primitives",
@@ -117,20 +118,20 @@ const ROLE_PREVIEWS = {
     icon: Layers,
   },
   tech_lead: {
-    title: "Tech Lead Orchestration Deck",
-    badge: "Swarm Governance & RAG",
-    subtitle: "Autonomous task decomposition, codebase architecture RAG, and automated Pull Request review queue.",
+    title: "Tech lead orchestration deck",
+    badge: "Swarm governance & RAG",
+    subtitle: "Autonomous task decomposition, codebase architecture RAG, and automated pull request review queue.",
     points: [
       "LangGraph StateGraph orchestration distributing subtasks to specialists",
       "PostgreSQL + pgvector semantic search across architecture ADRs & code",
       "Automated code review and GitHub branch management",
-      "Least-privilege governance: only Tech Lead can merge to main",
+      "Least-privilege governance: only tech lead can merge to main",
     ],
     icon: Code2,
   },
   qa: {
-    title: "QA Automation & Decision Gate",
-    badge: "Quality Assurance Gate",
+    title: "QA automation & decision gate",
+    badge: "Quality assurance gate",
     subtitle: "Automated acceptance criteria verification with mandatory rejection feedback loop.",
     points: [
       "Strict 5-stage Kanban gate: tickets cannot close without QA sign-off",
@@ -141,20 +142,20 @@ const ROLE_PREVIEWS = {
     icon: ShieldCheck,
   },
   devops: {
-    title: "DevOps & Release Pipelines",
-    badge: "Continuous Delivery",
+    title: "DevOps & release pipelines",
+    badge: "Continuous delivery",
     subtitle: "Continuous delivery, live build logs streaming, and instant 1-click rollback.",
     points: [
       "Automated release triggers upon QA validation approval",
       "Live container build and deployment logs viewer",
-      "1-Click instant rollback to previous stable commit SHA",
-      "Multi-environment support: Staging, Production, and Preview",
+      "1-click instant rollback to previous stable commit SHA",
+      "Multi-environment support: staging, production, and preview",
     ],
     icon: Rocket,
   },
   ceo: {
-    title: "Executive & Founder Dashboard",
-    badge: "Executive Oversight",
+    title: "Executive & founder dashboard",
+    badge: "Executive oversight",
     subtitle: "High-level visibility into company velocity, project health, and autonomous agent token expenditure.",
     points: [
       "Real-time project completion % and sprint deliverables tracking",
@@ -191,24 +192,24 @@ export default function LandingPage() {
   const ActiveRoleIcon = ROLE_PREVIEWS[activeRole].icon;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans">
+    <div className="min-h-screen bg-bg text-ink font-sans">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+      <header className="sticky top-0 z-50 bg-surface border-b border-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/" className="flex items-center gap-2.5">
               <Wordmark />
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <a href="#studio" className="hover:text-slate-900 dark:hover:text-white transition">Design Studio</a>
-              <a href="#features" className="hover:text-slate-900 dark:hover:text-white transition">Features</a>
-              <a href="#workflow" className="hover:text-slate-900 dark:hover:text-white transition">Swarm Workflow</a>
-              <a href="#roles" className="hover:text-slate-900 dark:hover:text-white transition">Role Portals</a>
-              <a href="#pricing" className="hover:text-slate-900 dark:hover:text-white transition">Pricing</a>
-              <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1">
-                <span>API Docs</span>
-                <ExternalLink className="h-2.5 w-2.5" />
+            <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-ink-muted">
+              <a href="#studio" className="hover:text-ink transition">Design studio</a>
+              <a href="#features" className="hover:text-ink transition">Features</a>
+              <a href="#workflow" className="hover:text-ink transition">Swarm workflow</a>
+              <a href="#roles" className="hover:text-ink transition">Role portals</a>
+              <a href="#pricing" className="hover:text-ink transition">Pricing</a>
+              <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition flex items-center gap-1">
+                <span>API docs</span>
+                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </nav>
           </div>
@@ -219,29 +220,29 @@ export default function LandingPage() {
             {user ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 transition"
+                className={buttonVariants()}
               >
                 <span>Dashboard</span>
-                <ArrowRight className="h-3 w-3" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
               <>
                 {Boolean(CLERK_PUBLISHABLE_KEY) && (
                   <button
                     onClick={loginWithClerk}
-                    className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                    title="Sign in with Clerk Authentication"
+                    className={buttonVariants({ variant: "secondary", size: "sm", className: "hidden sm:inline-flex" })}
+                    title="Sign in with Clerk authentication"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-                    <span>Clerk Auth</span>
+                    <Sparkles className="h-3.5 w-3.5 text-ink-muted" />
+                    <span>Clerk auth</span>
                   </button>
                 )}
 
                 <Link
                   href="/login"
-                  className="rounded-xl bg-inverse px-4 py-1.5 text-xs font-bold text-on-inverse hover:bg-ink-muted transition"
+                  className={buttonVariants({ variant: "inverse", size: "sm" })}
                 >
-                  Sign In
+                  Sign in
                 </Link>
               </>
             )}
@@ -250,23 +251,23 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-14 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-200/80 dark:border-slate-800/80">
+      <section className="relative overflow-hidden pt-14 pb-20 lg:pt-20 lg:pb-28 border-b border-line">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-7">
           {/* Announcement pill */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-950/50 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-sm backdrop-blur-xs">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>TeamFlow 2.0 : Autonomous Design Studio & Generative UI Engine</span>
+          <div className="inline-flex items-center gap-2 rounded-sm border border-line bg-surface-raised px-3.5 py-1 text-xs font-semibold text-ink-muted">
+            <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+            <span>TeamFlow 2.0: autonomous design studio & generative UI engine</span>
           </div>
 
           {/* Main Headline */}
           <div className="max-w-4xl mx-auto space-y-4">
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1]">
-              Where Human Vision Meets{" "}
+            <h1 className="text-4xl sm:text-6xl font-extrabold text-ink leading-[1.1]">
+              Where human vision meets{" "}
               <span className="text-red-text">
-                Autonomous Design Swarms
+                autonomous design swarms
               </span>
             </h1>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto font-normal leading-relaxed">
+            <p className="text-base sm:text-lg text-ink-muted max-w-2xl mx-auto font-normal leading-relaxed">
               Design, scaffold, review, and ship production-ready SaaS interfaces at 10x speed with collaborative AI agent specialists powered by LangGraph and pgvector RAG.
             </p>
           </div>
@@ -275,61 +276,61 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-red hover:bg-red-hover hover:shadow-red px-6 py-3 text-xs sm:text-sm font-bold text-white transition cursor-pointer"
+              className={buttonVariants({ size: "lg" })}
             >
               <Zap className="h-4 w-4" />
-              <span>Launch Design Studio Free</span>
+              <span>Launch design studio free</span>
             </Link>
 
             <a
               href="#studio"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer"
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
             >
-              <Play className="h-3.5 w-3.5 text-indigo-500" />
-              <span>Explore Live Canvas</span>
+              <Play className="h-3.5 w-3.5 text-ink-muted" />
+              <span>Explore live canvas</span>
             </a>
           </div>
 
           {/* Centerpiece: Interactive Live Design Studio Mockup */}
           <div id="studio" className="max-w-5xl mx-auto pt-8 text-left">
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 shadow-2xl backdrop-blur-xl overflow-hidden transition-all duration-300">
+            <div className="rounded-modal border border-line bg-surface-overlay shadow-modal overflow-hidden transition-all duration-300">
               {/* Studio Toolbar Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3 bg-slate-50/80 dark:bg-slate-950/60">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 bg-bg">
                 <div className="flex items-center gap-3">
                   <div className="flex h-3 w-3 gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80"></span>
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-red-hover"></span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-warning-text"></span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-success-text"></span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs font-mono text-slate-600 dark:text-slate-400">
-                    <Terminal className="h-3 w-3 text-indigo-500" />
-                    <span className="font-semibold text-slate-900 dark:text-white">Studio Canvas</span>
-                    <span className="text-slate-400 dark:text-slate-600">/</span>
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-ink-muted">
+                    <Terminal className="h-3.5 w-3.5 text-ink-muted" />
+                    <span className="font-semibold text-ink">Studio canvas</span>
+                    <span className="text-ink-muted">/</span>
                     <span className="truncate">project-65: TeamFlow MVP</span>
                   </div>
                 </div>
 
                 {/* Breakpoint Switcher & Controls */}
                 <div className="flex items-center gap-2">
-                  <div className="hidden sm:flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5 text-xs">
+                  <div className="hidden sm:flex items-center rounded-control border border-line bg-surface p-0.5 text-xs">
                     <button
                       onClick={() => setActiveDevice("desktop")}
-                      className={`p-1.5 rounded-md transition ${activeDevice === "desktop" ? "bg-indigo-600 text-white" : "text-slate-500 hover:text-slate-900 dark:hover:text-white"}`}
-                      title="Desktop View (1280px)"
+                      className={`p-1.5 rounded-sm transition ${activeDevice === "desktop" ? "bg-surface-overlay text-ink ring-1 ring-line-strong" : "text-ink-muted hover:text-ink"}`}
+                      title="Desktop view (1280px)"
                     >
                       <Monitor className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => setActiveDevice("tablet")}
-                      className={`p-1.5 rounded-md transition ${activeDevice === "tablet" ? "bg-indigo-600 text-white" : "text-slate-500 hover:text-slate-900 dark:hover:text-white"}`}
-                      title="Tablet View (768px)"
+                      className={`p-1.5 rounded-sm transition ${activeDevice === "tablet" ? "bg-surface-overlay text-ink ring-1 ring-line-strong" : "text-ink-muted hover:text-ink"}`}
+                      title="Tablet view (768px)"
                     >
                       <Tablet className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => setActiveDevice("mobile")}
-                      className={`p-1.5 rounded-md transition ${activeDevice === "mobile" ? "bg-indigo-600 text-white" : "text-slate-500 hover:text-slate-900 dark:hover:text-white"}`}
-                      title="Mobile View (375px)"
+                      className={`p-1.5 rounded-sm transition ${activeDevice === "mobile" ? "bg-surface-overlay text-ink ring-1 ring-line-strong" : "text-ink-muted hover:text-ink"}`}
+                      title="Mobile view (375px)"
                     >
                       <Smartphone className="h-3.5 w-3.5" />
                     </button>
@@ -338,15 +339,15 @@ export default function LandingPage() {
                   {/* Mode switcher within mockup */}
                   <button
                     onClick={() => setCanvasTheme(canvasTheme === "dark" ? "light" : "dark")}
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                    className="flex items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-raised transition"
                   >
-                    <Sliders className="h-3 w-3 text-indigo-500" />
-                    <span>Canvas: {canvasTheme === "dark" ? "Obsidian" : "Light"}</span>
+                    <Sliders className="h-3.5 w-3.5 text-ink-muted" />
+                    <span>Canvas: {canvasTheme === "dark" ? "Dark" : "Light"}</span>
                   </button>
 
-                  <div className="flex items-center gap-1.5 text-caption font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-2 py-0.5 rounded-md">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                    <span>4 Agents Syncing</span>
+                  <div className="flex items-center gap-1.5 text-caption font-mono font-semibold text-success-text bg-success-soft border border-success-text/35 px-2 py-0.5 rounded-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-success-text animate-ping"></span>
+                    <span>4 agents syncing</span>
                   </div>
                 </div>
               </div>
@@ -354,11 +355,11 @@ export default function LandingPage() {
               {/* Studio Workspace 3-Column Layout */}
               <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[440px]">
                 {/* Left Column: Autonomous Agent Feed */}
-                <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-950/40">
+                <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-line p-4 space-y-3 bg-bg">
                   <div className="flex items-center justify-between pb-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Autonomous Swarm</span>
-                    <span className="text-overline font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/40">
-                      LangGraph Live
+                    <span className="type-overline text-ink-muted">Autonomous swarm</span>
+                    <span className="text-caption font-mono text-ink-muted bg-surface-raised px-2 py-0.5 rounded-sm border border-line">
+                      LangGraph live
                     </span>
                   </div>
 
@@ -366,76 +367,76 @@ export default function LandingPage() {
                     {STUDIO_AGENTS.map((ag, i) => (
                       <div
                         key={i}
-                        className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/80 p-3 space-y-1 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition"
+                        className="rounded-control border border-line bg-surface p-3 space-y-1 hover:border-line-strong transition"
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className={`text-overline font-bold px-1.5 py-0.5 rounded border ${ag.color}`}>
+                          <span className={`text-caption font-bold px-1.5 py-0.5 rounded-sm border ${ag.color}`}>
                             {ag.role}
                           </span>
-                          <span className="text-overline font-mono text-slate-400">{ag.time}</span>
+                          <span className="text-caption font-mono text-ink-muted">{ag.time}</span>
                         </div>
-                        <p className="text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed pt-1">
+                        <p className="text-xs text-ink font-normal leading-relaxed pt-1">
                           {ag.message}
                         </p>
                       </div>
                     ))}
                   </div>
 
-                  <div className="p-2.5 rounded-xl border border-indigo-500/20 bg-indigo-50/60 dark:bg-indigo-950/30 flex items-center justify-between text-caption text-indigo-700 dark:text-indigo-300 font-medium">
+                  <div className="p-2.5 rounded-control border border-line bg-surface-raised flex items-center justify-between text-caption text-ink-muted font-medium">
                     <span className="flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-                      <span>RAG ADR-002 Grounded</span>
+                      <Sparkles className="h-3.5 w-3.5 text-ink-muted" />
+                      <span>RAG ADR-002 grounded</span>
                     </span>
-                    <span className="font-mono text-overline">Cost: $0.0034</span>
+                    <span className="font-mono text-caption">Cost: $0.0034</span>
                   </div>
                 </div>
 
                 {/* Center & Right Column: Interactive Canvas & Inspector */}
                 <div className="lg:col-span-8 flex flex-col">
                   {/* View Tabs */}
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4 py-2 bg-slate-50/30 dark:bg-slate-950/20">
+                  <div className="flex items-center justify-between border-b border-line px-4 py-2 bg-bg">
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setStudioTab("canvas")}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                        className={`px-3 py-1 rounded-control text-xs font-bold transition flex items-center gap-1.5 ${
                           studioTab === "canvas"
-                            ? "bg-indigo-600 text-white"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-surface-overlay text-ink ring-1 ring-line-strong"
+                            : "text-ink-muted hover:text-ink"
                         }`}
                       >
-                        <Eye className="h-3 w-3" />
-                        <span>Visual Preview</span>
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Visual preview</span>
                       </button>
                       <button
                         onClick={() => setStudioTab("code")}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                        className={`px-3 py-1 rounded-control text-xs font-bold transition flex items-center gap-1.5 ${
                           studioTab === "code"
-                            ? "bg-indigo-600 text-white"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-surface-overlay text-ink ring-1 ring-line-strong"
+                            : "text-ink-muted hover:text-ink"
                         }`}
                       >
-                        <FileCode className="h-3 w-3" />
-                        <span>React Code</span>
+                        <FileCode className="h-3.5 w-3.5" />
+                        <span>React code</span>
                       </button>
                       <button
                         onClick={() => setStudioTab("audit")}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                        className={`px-3 py-1 rounded-control text-xs font-bold transition flex items-center gap-1.5 ${
                           studioTab === "audit"
-                            ? "bg-indigo-600 text-white"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-surface-overlay text-ink ring-1 ring-line-strong"
+                            : "text-ink-muted hover:text-ink"
                         }`}
                       >
-                        <ShieldCheck className="h-3 w-3" />
-                        <span>Design Audit</span>
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>Design audit</span>
                       </button>
                     </div>
 
                     {studioTab === "code" && (
                       <button
                         onClick={handleCopyCode}
-                        className="inline-flex items-center gap-1 text-caption font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600 transition cursor-pointer"
+                        className="inline-flex items-center gap-1 text-caption font-semibold text-ink hover:text-ink transition cursor-pointer"
                       >
-                        {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                        {copied ? <Check className="h-3.5 w-3.5 text-success-text" /> : <Copy className="h-3.5 w-3.5" />}
                         <span>{copied ? "Copied" : "Copy JSX"}</span>
                       </button>
                     )}
@@ -450,47 +451,47 @@ export default function LandingPage() {
                         activeDevice === "mobile" ? "max-w-[340px]" : activeDevice === "tablet" ? "max-w-[540px]" : "max-w-full"
                       }`}>
                         {/* Interactive Wireframe Preview Component */}
-                        <div className="rounded-2xl border p-5 space-y-4 shadow-xl relative transition-all bg-surface border-red-line">
+                        <div className="rounded-card border p-5 space-y-4 shadow-float relative transition-all bg-surface border-red-line">
                           {/* Selection indicator pill */}
-                          <div className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-md bg-indigo-600 text-overline font-mono text-white font-bold flex items-center gap-1 shadow-sm">
+                          <div className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-sm bg-red text-caption font-mono text-on-red font-bold flex items-center gap-1">
                             <span>Component: SwarmVelocityCard</span>
                             <span className="text-on-red">#selected</span>
                           </div>
 
                           <div className="flex items-center justify-between pt-1">
                             <div>
-                              <div className="text-xs font-bold uppercase tracking-wider text-indigo-500">Live Telemetry</div>
-                              <h3 className="text-lg font-black tracking-tight">Active Agent Throughput</h3>
+                              <div className="type-overline text-ink-muted">Live telemetry</div>
+                              <h3 className="text-lg font-bold text-ink">Active agent throughput</h3>
                             </div>
-                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-control bg-surface-raised text-ink-muted">
                               <Zap className="h-4 w-4" />
                             </div>
                           </div>
 
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                            <div className="p-3 rounded-xl border bg-bg border-line">
-                              <span className="text-overline text-slate-500 uppercase font-semibold">Delivery Velocity</span>
-                              <div className="text-xl font-black mt-0.5">10.4x</div>
-                              <span className="text-overline text-emerald-500 font-mono font-medium">+24% vs sprint 4</span>
+                            <div className="p-3 rounded-control border bg-bg border-line">
+                              <span className="type-overline text-ink-muted">Delivery velocity</span>
+                              <div className="type-numeric mt-0.5">10.4x</div>
+                              <span className="text-caption text-success-text font-mono font-medium">+24% vs sprint 4</span>
                             </div>
-                            <div className="p-3 rounded-xl border bg-bg border-line">
-                              <span className="text-overline text-slate-500 uppercase font-semibold">QA Gate Approval</span>
-                              <div className="text-xl font-black mt-0.5 text-emerald-500">99.4%</div>
-                              <span className="text-overline text-slate-500 font-mono">0 regressions</span>
+                            <div className="p-3 rounded-control border bg-bg border-line">
+                              <span className="type-overline text-ink-muted">QA gate approval</span>
+                              <div className="type-numeric mt-0.5 text-success-text">99.4%</div>
+                              <span className="text-caption text-ink-muted font-mono">0 regressions</span>
                             </div>
-                            <div className="col-span-2 sm:col-span-1 p-3 rounded-xl border bg-bg border-line">
-                              <span className="text-overline text-slate-500 uppercase font-semibold">Token USD Cost</span>
-                              <div className="text-xl font-black mt-0.5 text-cyan-400">$0.042</div>
-                              <span className="text-overline text-slate-500 font-mono">budget 12%</span>
+                            <div className="col-span-2 sm:col-span-1 p-3 rounded-control border bg-bg border-line">
+                              <span className="type-overline text-ink-muted">Token USD cost</span>
+                              <div className="type-numeric mt-0.5">$0.042</div>
+                              <span className="text-caption text-ink-muted font-mono">budget 12%</span>
                             </div>
                           </div>
 
                           {/* Action Preview */}
                           <div className="flex items-center justify-between pt-1 text-xs">
-                            <span className="text-slate-500">Style tokens: Obsidian Glass / Round 8px</span>
-                            <button className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500 transition shadow-sm flex items-center gap-1">
-                              <span>Generate Variation</span>
-                              <Sparkles className="h-3 w-3" />
+                            <span className="text-ink-muted">Style tokens: Carmin, radius 6px</span>
+                            <button className={buttonVariants({ size: "sm" })}>
+                              <span>Generate variation</span>
+                              <Sparkles className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
@@ -498,55 +499,55 @@ export default function LandingPage() {
                     )}
 
                     {studioTab === "code" && (
-                      <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-300 overflow-x-auto max-h-[320px]">
+                      <div className="rounded-control border border-line bg-bg p-4 font-mono text-xs leading-relaxed text-ink overflow-x-auto max-h-[320px]">
                         <pre>{CODE_SNIPPET}</pre>
                       </div>
                     )}
 
                     {studioTab === "audit" && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto w-full">
-                        <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
+                        <div className="p-3.5 rounded-control border border-line bg-surface space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold">WCAG AA Contrast</span>
-                            <span className="text-xs font-mono text-emerald-500 font-bold">15.2:1 (AAA)</span>
+                            <span className="text-xs font-bold">WCAG AA contrast</span>
+                            <span className="text-xs font-mono text-success-text font-bold">15.2:1 (AAA)</span>
                           </div>
-                          <p className="text-caption text-slate-500">Verified for every text and ground pair, in both themes.</p>
+                          <p className="text-caption text-ink-muted">Verified for every text and ground pair, in both themes.</p>
                         </div>
-                        <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
+                        <div className="p-3.5 rounded-control border border-line bg-surface space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold">Raw Emojis Check</span>
-                            <span className="text-xs font-mono text-emerald-500 font-bold">0 Detected</span>
+                            <span className="text-xs font-bold">Raw emojis check</span>
+                            <span className="text-xs font-mono text-success-text font-bold">0 detected</span>
                           </div>
-                          <p className="text-caption text-slate-500">Strictly vector Lucide React icons in all elements.</p>
+                          <p className="text-caption text-ink-muted">Strictly vector Lucide React icons in all elements.</p>
                         </div>
-                        <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
+                        <div className="p-3.5 rounded-control border border-line bg-surface space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold">Keyboard Traversal</span>
-                            <span className="text-xs font-mono text-emerald-500 font-bold">100% Accessible</span>
+                            <span className="text-xs font-bold">Keyboard traversal</span>
+                            <span className="text-xs font-mono text-success-text font-bold">100% accessible</span>
                           </div>
-                          <p className="text-caption text-slate-500">Visible focus rings on all interactive tags.</p>
+                          <p className="text-caption text-ink-muted">Visible focus rings on all interactive tags.</p>
                         </div>
-                        <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-1">
+                        <div className="p-3.5 rounded-control border border-line bg-surface space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold">Interactive Feedback</span>
-                            <span className="text-xs font-mono text-emerald-500 font-bold">Sonner Toasts</span>
+                            <span className="text-xs font-bold">Interactive feedback</span>
+                            <span className="text-xs font-mono text-success-text font-bold">Sonner toasts</span>
                           </div>
-                          <p className="text-caption text-slate-500">Non-blocking, accessible toast notifications.</p>
+                          <p className="text-caption text-ink-muted">Non-blocking, accessible toast notifications.</p>
                         </div>
                       </div>
                     )}
                   </div>
 
                   {/* Studio Footer Info */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 bg-slate-50/80 dark:bg-slate-950/60 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5 bg-bg text-xs text-ink-muted">
                     <div className="flex items-center gap-2 font-mono text-caption">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-                      <span>Langfuse Session: ticket-65-canvas-trace</span>
+                      <span className="h-2 w-2 rounded-full bg-success-text"></span>
+                      <span>Langfuse session: ticket-65-canvas-trace</span>
                     </div>
                     <div className="flex items-center gap-4 text-caption">
-                      <span>Style: <strong className="text-slate-700 dark:text-slate-300">SuperDesign 2.0</strong></span>
-                      <span>Render: <strong className="text-slate-700 dark:text-slate-300">Next.js 16 App Router</strong></span>
-                      <span className="text-indigo-600 dark:text-indigo-400 font-semibold">100% Traced</span>
+                      <span>Style: <strong className="text-ink">Carmin</strong></span>
+                      <span>Render: <strong className="text-ink">Next.js 16 App Router</strong></span>
+                      <span className="text-success-text font-semibold">100% traced</span>
                     </div>
                   </div>
                 </div>
@@ -557,24 +558,24 @@ export default function LandingPage() {
       </section>
 
       {/* Metrics Bar */}
-      <section className="py-12 border-b border-slate-200 dark:border-slate-800/80 bg-slate-100/50 dark:bg-slate-950/40">
+      <section className="py-12 border-b border-line bg-surface-raised">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-6 lg:grid-cols-4 text-center">
             <div className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">10x</div>
-              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Design-to-Code Speed</div>
+              <div className="type-numeric sm:text-4xl text-ink">10x</div>
+              <div className="type-overline text-ink-muted">Design-to-code speed</div>
             </div>
             <div className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-black text-indigo-600 dark:text-indigo-400">99.4%</div>
-              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">QA Gate Pass Rate</div>
+              <div className="type-numeric sm:text-4xl text-ink">99.4%</div>
+              <div className="type-overline text-ink-muted">QA gate pass rate</div>
             </div>
             <div className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">384-Dim</div>
-              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">pgvector Codebase RAG</div>
+              <div className="type-numeric sm:text-4xl text-ink">384-dim</div>
+              <div className="type-overline text-ink-muted">pgvector codebase RAG</div>
             </div>
             <div className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400">100%</div>
-              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Vector Lucide Icons</div>
+              <div className="type-numeric sm:text-4xl text-success-text">100%</div>
+              <div className="type-overline text-ink-muted">Vector Lucide icons</div>
             </div>
           </div>
         </div>
@@ -583,71 +584,71 @@ export default function LandingPage() {
       {/* How it Works: 4-Step Swarm Workflow */}
       <section id="workflow" className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            Autonomous Pipeline
+          <h2 className="type-overline text-ink-muted">
+            Autonomous pipeline
           </h2>
-          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-            From Natural Prompt to Production Release
+          <h3 className="text-2xl sm:text-4xl font-bold text-ink">
+            From natural prompt to production release
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 font-normal">
+          <p className="text-sm text-ink-muted font-normal">
             Autonomous AI agent specialists coordinate seamlessly across a deterministic 4-stage delivery cycle.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Step 1 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-4 hover:border-indigo-500/50 transition">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-4 hover:border-line-strong transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">Step 01</span>
-              <div className="h-8 w-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+              <span className="text-xs font-mono font-bold text-ink-muted">Step 01</span>
+              <div className="h-8 w-8 rounded-control bg-surface-raised flex items-center justify-center text-ink-muted">
                 <Bot className="h-4 w-4" />
               </div>
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">Prompt & WBS Decomposition</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Athena (AI PM) parses requirements, generates Work Breakdown Structure (WBS), estimates token budget, and assigns specialist tickets.
+            <h4 className="text-base font-bold text-ink">Prompt & WBS decomposition</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
+              Athena (AI PM) parses requirements, generates work breakdown structure (WBS), estimates token budget, and assigns specialist tickets.
             </p>
           </div>
 
           {/* Step 2 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-4 hover:border-pink-500/50 transition">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-4 hover:border-line-strong transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-pink-600 dark:text-pink-400">Step 02</span>
-              <div className="h-8 w-8 rounded-lg bg-pink-50 dark:bg-pink-950 flex items-center justify-center text-pink-600 dark:text-pink-400">
+              <span className="text-xs font-mono font-bold text-ink-muted">Step 02</span>
+              <div className="h-8 w-8 rounded-control bg-surface-raised flex items-center justify-center text-ink-muted">
                 <Palette className="h-4 w-4" />
               </div>
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">Generative UI & Token Sync</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              UI/UX Designer generates SuperDesign dual-mode tokens, wireframe layouts, and verifies WCAG 2.1 AA accessibility standards.
+            <h4 className="text-base font-bold text-ink">Generative UI & token sync</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
+              UI/UX designer applies the Carmin tokens for both themes, drafts wireframe layouts, and verifies WCAG 2.1 AA accessibility standards.
             </p>
           </div>
 
           {/* Step 3 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-4 hover:border-cyan-500/50 transition">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-4 hover:border-info-text/35 transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400">Step 03</span>
-              <div className="h-8 w-8 rounded-lg bg-cyan-50 dark:bg-cyan-950 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
+              <span className="text-xs font-mono font-bold text-info-text">Step 03</span>
+              <div className="h-8 w-8 rounded-control bg-info-soft flex items-center justify-center text-info-text">
                 <Code2 className="h-4 w-4" />
               </div>
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">Full-Stack Code & PR</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Senior Frontend & Backend agents query pgvector RAG, implement Next.js 16 components and API endpoints, and open GitHub PRs.
+            <h4 className="text-base font-bold text-ink">Full-stack code & PR</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
+              Senior frontend & backend agents query pgvector RAG, implement Next.js 16 components and API endpoints, and open GitHub PRs.
             </p>
           </div>
 
           {/* Step 4 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-4 hover:border-emerald-500/50 transition">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-4 hover:border-success-text/35 transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">Step 04</span>
-              <div className="h-8 w-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-mono font-bold text-success-text">Step 04</span>
+              <div className="h-8 w-8 rounded-control bg-success-soft flex items-center justify-center text-success-text">
                 <ShieldCheck className="h-4 w-4" />
               </div>
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">QA Gate & 1-Click Rollback</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              QA Gate enforces automated validation tests. Upon sign-off, DevOps triggers staging releases with instant 1-click rollback capability.
+            <h4 className="text-base font-bold text-ink">QA gate & 1-click rollback</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
+              QA gate enforces automated validation tests. Upon sign-off, DevOps triggers staging releases with instant 1-click rollback capability.
             </p>
           </div>
         </div>
@@ -656,80 +657,80 @@ export default function LandingPage() {
       {/* Core Features Bento Grid */}
       <section id="features" className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            SuperDesign Features
+          <h2 className="type-overline text-ink-muted">
+            Features
           </h2>
-          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-            Engineered for High-Velocity Product Teams
+          <h3 className="text-2xl sm:text-4xl font-bold text-ink">
+            Engineered for high-velocity product teams
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 font-normal">
+          <p className="text-sm text-ink-muted font-normal">
             Everything required to design, scaffold, test, and release modern SaaS applications.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Card 1 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-3 hover:border-indigo-500/50 transition shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/40">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-3 hover:border-line-strong transition">
+            <div className="flex h-10 w-10 items-center justify-center rounded-control bg-surface-raised text-ink-muted border border-line">
               <Sparkles className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">Generative UI Studio</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Natural language prompts synthesized into clean React 19 + Tailwind CSS v4 code, adhering to tokenized SuperDesign primitives.
+            <h4 className="text-base font-bold text-ink">Generative UI studio</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
+              Natural language prompts synthesized into clean React 19 + Tailwind CSS v4 code, built from the Carmin components.
             </p>
           </div>
 
           {/* Card 2 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-3 hover:border-purple-500/50 transition shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800/40">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-3 hover:border-line-strong transition">
+            <div className="flex h-10 w-10 items-center justify-center rounded-control bg-surface-raised text-ink-muted border border-line">
               <Bot className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">LangGraph Multi-Agent Swarm</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Stateful graph architecture coordinating Tech Lead, Backend, Frontend, QA, DevOps, and SEO agents with automatic loop controls.
+            <h4 className="text-base font-bold text-ink">LangGraph multi-agent swarm</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
+              Stateful graph architecture coordinating tech lead, backend, frontend, QA, DevOps, and SEO agents with automatic loop controls.
             </p>
           </div>
 
           {/* Card 3 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-3 hover:border-cyan-500/50 transition shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800/40">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-3 hover:border-info-text/35 transition">
+            <div className="flex h-10 w-10 items-center justify-center rounded-control bg-info-soft text-info-text border border-info-text/35">
               <Database className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">PostgreSQL + pgvector RAG</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <h4 className="text-base font-bold text-ink">PostgreSQL + pgvector RAG</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
               Single datastore serving relational app models and 384-dimensional vector embeddings. Ground agent PRs in architectural specs and ADRs.
             </p>
           </div>
 
           {/* Card 4 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-3 hover:border-emerald-500/50 transition shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-3 hover:border-success-text/35 transition">
+            <div className="flex h-10 w-10 items-center justify-center rounded-control bg-success-soft text-success-text border border-success-text/35">
               <Kanban className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">5-Stage Kanban & QA Gate</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <h4 className="text-base font-bold text-ink">5-stage Kanban & QA gate</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
               Enforce strict review gates (todo → in_progress → in_review → qa → done). QA rejection triggers automatic feedback with root cause logging.
             </p>
           </div>
 
           {/* Card 5 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-3 hover:border-amber-500/50 transition shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-3 hover:border-warning-text/35 transition">
+            <div className="flex h-10 w-10 items-center justify-center rounded-control bg-warning-soft text-warning-text border border-warning-text/35">
               <Activity className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">Langfuse Observability</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <h4 className="text-base font-bold text-ink">Langfuse observability</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
               Every LLM invocation, prompt revision, tool execution, token cost in USD, and latency traced with session_id = ticket_id.
             </p>
           </div>
 
           {/* Card 6 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-6 space-y-3 hover:border-rose-500/50 transition shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-3 hover:border-line-strong transition">
+            <div className="flex h-10 w-10 items-center justify-center rounded-control bg-surface-raised text-ink-muted border border-line">
               <Rocket className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">Pipelines & 1-Click Rollback</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <h4 className="text-base font-bold text-ink">Pipelines & 1-click rollback</h4>
+            <p className="text-xs text-ink-muted leading-relaxed">
               Staging and production deployment pipelines with live container log streaming and instant 1-click rollback to previous commit SHAs.
             </p>
           </div>
@@ -737,14 +738,14 @@ export default function LandingPage() {
       </section>
 
       {/* Role-Tailored Portals */}
-      <section id="roles" className="py-20 border-y border-slate-200 dark:border-slate-800/80 bg-slate-100/40 dark:bg-slate-900/30">
+      <section id="roles" className="py-20 border-y border-line bg-surface-raised">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <h2 className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-              Specialist Action Centers
+            <h2 className="type-overline text-ink-muted">
+              Specialist action centers
             </h2>
-            <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-              Tailored Workspaces for Every Engineering Persona
+            <h3 className="text-2xl sm:text-4xl font-bold text-ink">
+              Tailored workspaces for every engineering persona
             </h3>
           </div>
 
@@ -756,10 +757,10 @@ export default function LandingPage() {
                 <button
                   key={r}
                   onClick={() => setActiveRole(r)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+                  className={`px-4 py-2 rounded-control text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                     activeRole === r
-                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200"
+                      ? "bg-surface-overlay text-ink ring-1 ring-line-strong"
+                      : "bg-surface text-ink-muted ring-1 ring-line hover:bg-surface-raised hover:text-ink"
                   }`}
                 >
                   <RoleIcon className="h-3.5 w-3.5" />
@@ -770,32 +771,32 @@ export default function LandingPage() {
           </div>
 
           {/* Role Detail Showcase Card */}
-          <div className="max-w-4xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 sm:p-8 space-y-6 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="max-w-4xl mx-auto rounded-card border border-line bg-surface p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400">
+                <div className="p-2.5 rounded-control bg-surface-raised border border-line text-ink-muted">
                   <ActiveRoleIcon className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-overline font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">
+                  <span className="type-overline text-ink-muted block">
                     {ROLE_PREVIEWS[activeRole].badge}
                   </span>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">{ROLE_PREVIEWS[activeRole].title}</h3>
+                  <h3 className="text-xl font-bold text-ink">{ROLE_PREVIEWS[activeRole].title}</h3>
                 </div>
               </div>
-              <span className="text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-950 px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-800">
-                Active Seat: {activeRole}
+              <span className="text-xs font-mono text-ink-muted bg-surface-raised px-3 py-1 rounded-control border border-line">
+                Active seat: {activeRole}
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-ink-muted leading-relaxed font-normal">
               {ROLE_PREVIEWS[activeRole].subtitle}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               {ROLE_PREVIEWS[activeRole].points.map((pt, pIdx) => (
-                <div key={pIdx} className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="h-4 w-4 text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5" />
+                <div key={pIdx} className="flex items-start gap-2.5 text-xs text-ink">
+                  <CheckCircle2 className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
                   <span>{pt}</span>
                 </div>
               ))}
@@ -804,10 +805,10 @@ export default function LandingPage() {
             <div className="pt-4 flex justify-end">
               <Link
                 href="/login"
-                className="rounded-xl bg-inverse px-4 py-2 text-xs font-bold text-on-inverse hover:bg-ink-muted transition flex items-center gap-1.5"
+                className={buttonVariants({ variant: "inverse" })}
               >
-                <span>Experience {ROLE_PREVIEWS[activeRole].title.split(" ")[0]} View</span>
-                <ArrowRight className="h-3 w-3" />
+                <span>Experience {ROLE_PREVIEWS[activeRole].title.split(" ")[0]} view</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
@@ -817,120 +818,119 @@ export default function LandingPage() {
       {/* Pricing Section */}
       <section id="pricing" className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            Simple & Predictable Pricing
+          <h2 className="type-overline text-ink-muted">
+            Simple & predictable pricing
           </h2>
-          <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-            Scale Your Virtual Tech Organization
+          <h3 className="text-2xl sm:text-4xl font-bold text-ink">
+            Scale your virtual tech organization
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 font-normal">
+          <p className="text-sm text-ink-muted font-normal">
             Includes Stripe subscription checkout with automated webhook provisioning.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {/* Starter */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-7 space-y-6 flex flex-col justify-between shadow-sm">
+          <div className="rounded-card border border-line bg-surface p-7 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
               <div>
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">Starter</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Ideal for indie developers and small projects.</p>
+                <h4 className="text-base font-bold text-ink">Starter</h4>
+                <p className="text-xs text-ink-muted mt-1">Ideal for indie developers and small projects.</p>
               </div>
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-slate-900 dark:text-white">$29</span>
-                <span className="text-xs text-slate-500">/ month</span>
+                <span className="type-numeric text-ink">$29</span>
+                <span className="text-xs text-ink-muted">/ month</span>
               </div>
-              <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300 pt-2">
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> 5 Workspace Projects</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> 3 Autonomous Agent Seats</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> SuperDesign Dark & Light Tokens</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> 5-Stage Kanban Board</li>
+              <ul className="space-y-2.5 text-xs text-ink pt-2">
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> 5 workspace projects</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> 3 autonomous agent seats</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Carmin dark & light themes</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> 5-stage Kanban board</li>
               </ul>
             </div>
             <Link
               href="/login"
-              className="w-full text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition block"
+              className={buttonVariants({ variant: "secondary", className: "w-full" })}
             >
-              Get Started with Starter
+              Get started with Starter
             </Link>
           </div>
 
           {/* Growth (Featured) */}
-          <div className="relative rounded-2xl border-2 border-indigo-500 bg-white dark:bg-slate-900 p-7 space-y-6 flex flex-col justify-between shadow-2xl shadow-indigo-600/20">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-0.5 text-overline font-extrabold uppercase tracking-widest text-white">
-              Most Popular
+          <div className="relative rounded-card border border-red-line bg-surface p-7 space-y-6 flex flex-col justify-between">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-sm border border-red-line bg-bg px-2 py-0.5 text-caption font-semibold text-red-text">
+              Most popular
             </div>
             <div className="space-y-4">
               <div>
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">Growth</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Full swarm velocity for fast-scaling engineering teams.</p>
+                <h4 className="text-base font-bold text-ink">Growth</h4>
+                <p className="text-xs text-ink-muted mt-1">Full swarm velocity for fast-scaling engineering teams.</p>
               </div>
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-slate-900 dark:text-white">$79</span>
-                <span className="text-xs text-slate-500">/ month</span>
+                <span className="type-numeric text-ink">$79</span>
+                <span className="text-xs text-ink-muted">/ month</span>
               </div>
-              <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300 pt-2">
-                <li className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> Unlimited Projects</li>
-                <li className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> All 9 Specialist Agent Seats</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> Generative UI Studio & Token Sync</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> pgvector Codebase & ADR RAG</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> Staging Deploys & 1-Click Rollback</li>
+              <ul className="space-y-2.5 text-xs text-ink pt-2">
+                <li className="flex items-center gap-2 font-semibold text-ink"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Unlimited projects</li>
+                <li className="flex items-center gap-2 font-semibold text-ink"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> All 9 specialist agent seats</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Generative UI studio & token sync</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> pgvector codebase & ADR RAG</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Staging deploys & 1-click rollback</li>
               </ul>
             </div>
             <Link
               href="/login"
-              className="w-full text-center rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/40 hover:bg-indigo-500 transition block"
+              className={buttonVariants({ className: "w-full" })}
             >
-              Start Growth Plan
+              Start Growth plan
             </Link>
           </div>
 
           {/* Enterprise */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-7 space-y-6 flex flex-col justify-between shadow-sm">
+          <div className="rounded-card border border-line bg-surface p-7 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
               <div>
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">Enterprise</h4>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Dedicated security, Clerk SSO, and custom agent roles.</p>
+                <h4 className="text-base font-bold text-ink">Enterprise</h4>
+                <p className="text-xs text-ink-muted mt-1">Dedicated security, Clerk SSO, and custom agent roles.</p>
               </div>
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-slate-900 dark:text-white">$199</span>
-                <span className="text-xs text-slate-500">/ month</span>
+                <span className="type-numeric text-ink">$199</span>
+                <span className="text-xs text-ink-muted">/ month</span>
               </div>
-              <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300 pt-2">
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> Everything in Growth</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> Clerk SSO & Multi-Tenant IAM</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> Dedicated Langfuse Trace Retention</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" /> 99.99% SLA & Priority Concierge</li>
+              <ul className="space-y-2.5 text-xs text-ink pt-2">
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Everything in Growth</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Clerk SSO & multi-tenant IAM</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Dedicated Langfuse trace retention</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> 99.99% SLA & priority concierge</li>
               </ul>
             </div>
             <Link
               href="/login"
-              className="w-full text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition block"
+              className={buttonVariants({ variant: "secondary", className: "w-full" })}
             >
-              Contact Enterprise Sales
+              Contact Enterprise sales
             </Link>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 py-12 text-xs text-slate-600 dark:text-slate-500">
+      <footer className="border-t border-line bg-surface py-12 text-xs text-ink-muted">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
             <Wordmark />
-            <span>— Autonomous Design & Engineering SaaS Platform</span>
+            <span>— Autonomous design & engineering SaaS platform</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
-            <div className="flex items-center gap-2 font-mono text-caption text-emerald-600 dark:text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-              <span>All Systems Operational</span>
+            <div className="flex items-center gap-2 font-mono text-caption text-success-text">
+              <span className="h-2 w-2 rounded-full bg-success-text"></span>
+              <span>All systems operational</span>
             </div>
-            <Link href="/login" className="hover:text-slate-900 dark:hover:text-slate-300 transition">Login</Link>
-            <button onClick={loginWithClerk} className="hover:text-slate-900 dark:hover:text-slate-300 transition cursor-pointer">Clerk Auth</button>
-            <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-slate-300 transition">Swagger API</a>
-            {SOURCE_REPOSITORY_URL ? <a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-slate-300 transition">Source</a> : null}
-            <span>SuperDesign v2.0</span>
+            <Link href="/login" className="hover:text-ink transition">Sign in</Link>
+            <button onClick={loginWithClerk} className="hover:text-ink transition cursor-pointer">Clerk auth</button>
+            <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition">Swagger API</a>
+            {SOURCE_REPOSITORY_URL ? <a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition">Source</a> : null}
           </div>
         </div>
       </footer>

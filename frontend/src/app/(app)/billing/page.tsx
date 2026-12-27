@@ -6,6 +6,7 @@ import { createCheckoutSession, createPortalSession, mockConfirmSubscription } f
 import { useBillingPlans } from "@/lib/queries";
 import { toast } from "sonner";
 import { CreditCard, CheckCircle2, XCircle } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function BillingPage() {
   const { user, refreshUser } = useAuth();
@@ -20,7 +21,7 @@ export default function BillingPage() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("success") === "true") {
         void refreshUser();
-        toast.success("Subscription updated! Your workspace limits have been upgraded.");
+        toast.success("Subscription updated. Your workspace limits have been upgraded.");
       } else if (params.get("canceled") === "true") {
         toast.info("Checkout process cancelled.");
       }
@@ -39,7 +40,7 @@ export default function BillingPage() {
       if (session.mock) {
         await mockConfirmSubscription(tier);
         await refreshUser();
-        toast.success(`Successfully upgraded to ${tier.toUpperCase()} plan (Developer Mock Mode).`);
+        toast.success(`Successfully upgraded to ${tier.toUpperCase()} plan (Developer mock mode).`);
       } else {
         window.location.assign(session.url);
       }
@@ -55,7 +56,7 @@ export default function BillingPage() {
     try {
       const session = await createPortalSession(window.location.href);
       if (session.mock) {
-        toast.info("Redirecting to Customer Portal (Stripe test mode).");
+        toast.info("Redirecting to customer portal (Stripe test mode).");
       } else {
         window.location.assign(session.url);
       }
@@ -68,27 +69,27 @@ export default function BillingPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-          Billing & Subscription Plans
+      <div className="border-b border-line pb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink">
+          Billing & subscription plans
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs text-ink-muted mt-1">
           Manage workspace quotas, autonomous agent seats, and Stripe billing information.
         </p>
       </div>
 
       {/* Current Plan Overview Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
+      <div className="bg-surface border border-line rounded-card p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="text-overline font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Current Workspace Plan</div>
-            <div className="text-xl font-black text-slate-900 dark:text-white mt-1 flex items-center gap-2">
-              <span className="capitalize">{currentTier} Tier</span>
-              <span className="text-overline px-2 py-0.5 rounded-md font-bold uppercase tracking-wider border bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 dark:border-emerald-800/50">
+            <div className="type-overline text-red-text">Current workspace plan</div>
+            <div className="text-xl font-bold text-ink mt-1 flex items-center gap-2">
+              <span><span className="capitalize">{currentTier}</span> tier</span>
+              <span className="text-caption px-2 py-0.5 rounded-sm font-bold border bg-success-soft text-success-text border-success-text/35 capitalize">
                 {currentStatus}
               </span>
             </div>
-            <p className="text-slate-600 dark:text-slate-400 text-xs mt-2 max-w-xl leading-relaxed">
+            <p className="text-ink-muted text-xs mt-2 max-w-xl leading-relaxed">
               {currentTier === "starter" && "Your workspace is on the starter tier with basic quotas. Upgrade to unlock more features."}
               {currentTier === "growth" && "Your workspace has unlocked advanced capabilities."}
               {currentTier === "enterprise" && "Your workspace has dedicated Clerk SSO, unlimited traces, and SLA support."}
@@ -98,10 +99,10 @@ export default function BillingPage() {
             <button
               onClick={handleManagePortal}
               disabled={loadingTier !== null}
-              className="px-4 py-2 border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-white transition disabled:opacity-50 cursor-pointer shrink-0 flex items-center gap-1.5"
+              className={buttonVariants({ variant: "secondary", className: "shrink-0" })}
             >
               <CreditCard className="h-3.5 w-3.5" />
-              <span>{loadingTier === "portal" ? "Loading Portal..." : "Manage Subscription"}</span>
+              <span>{loadingTier === "portal" ? "Loading portal..." : "Manage subscription"}</span>
             </button>
           )}
         </div>
@@ -110,81 +111,81 @@ export default function BillingPage() {
       {/* Plan Selection Cards */}
       <div className="grid md:grid-cols-3 gap-6">
         {plans?.map((plan) => (
-          <div key={plan.tier} className={`bg-white dark:bg-slate-900/90 border rounded-2xl p-6 flex flex-col justify-between shadow-xs relative ${currentTier === plan.tier ? (plan.tier === "growth" ? "border-indigo-500 ring-2 ring-indigo-500/50 shadow-indigo-600/20" : "ring-2 ring-indigo-500 border-indigo-500") : "border-slate-200 dark:border-slate-800"}`}>
+          <div key={plan.tier} className={`bg-surface border rounded-card p-6 flex flex-col justify-between relative ${currentTier === plan.tier ? "border-red-line" : "border-line"}`}>
             {currentTier === plan.tier && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-overline font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
-                Active Plan
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 border border-red-line bg-bg text-red-text text-caption font-semibold px-2 py-0.5 rounded-sm">
+                Active plan
               </span>
             )}
             {currentTier !== "growth" && plan.tier === "growth" && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-overline font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 border border-red-line bg-bg text-red-text text-caption font-semibold px-2 py-0.5 rounded-sm">
                 Recommended
               </span>
             )}
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">{plan.name}</h3>
+              <h3 className="font-bold text-base text-ink">{plan.name}</h3>
               <div className="my-5">
                 {plan.price_label ? (
-                  <span className="text-4xl font-black text-slate-900 dark:text-white">{plan.price_label}</span>
+                  <span className="type-numeric text-ink">{plan.price_label}</span>
                 ) : plan.tier === "enterprise" ? (
-                  <span className="text-2xl font-black text-slate-900 dark:text-white">Contact sales</span>
+                  <span className="text-xl font-bold text-ink">Contact sales</span>
                 ) : null}
               </div>
-              <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-2.5 mb-6">
+              <ul className="text-xs text-ink space-y-2.5 mb-6">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{plan.limits.max_projects === -1 ? "Unlimited" : plan.limits.max_projects} Workspace Projects</span>
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
+                  <span>{plan.limits.max_projects === -1 ? "Unlimited" : plan.limits.max_projects} workspace projects</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{plan.limits.max_seats === -1 ? "Unlimited" : plan.limits.max_seats} Seats</span>
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
+                  <span>{plan.limits.max_seats === -1 ? "Unlimited" : plan.limits.max_seats} seats</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.ai_agent_swarm ? "" : "text-slate-400 dark:text-slate-600"}`}>
+                <li className={`flex items-center gap-2 ${plan.limits.ai_agent_swarm ? "" : "text-ink-muted"}`}>
                   {plan.limits.ai_agent_swarm ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   ) : (
-                    <XCircle className="h-3.5 w-3.5 text-slate-400 dark:text-slate-700 shrink-0" />
+                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                   )}
-                  <span>AI Agent Swarm</span>
+                  <span>AI agent swarm</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.unlimited_traces ? "" : "text-slate-400 dark:text-slate-600"}`}>
+                <li className={`flex items-center gap-2 ${plan.limits.unlimited_traces ? "" : "text-ink-muted"}`}>
                   {plan.limits.unlimited_traces ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   ) : (
-                    <XCircle className="h-3.5 w-3.5 text-slate-400 dark:text-slate-700 shrink-0" />
+                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                   )}
-                  <span>Unlimited Traces</span>
+                  <span>Unlimited traces</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.dedicated_clerk_sso ? "" : "text-slate-400 dark:text-slate-600"}`}>
+                <li className={`flex items-center gap-2 ${plan.limits.dedicated_clerk_sso ? "" : "text-ink-muted"}`}>
                   {plan.limits.dedicated_clerk_sso ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   ) : (
-                    <XCircle className="h-3.5 w-3.5 text-slate-400 dark:text-slate-700 shrink-0" />
+                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                   )}
                   <span>Dedicated Clerk SSO</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.sla_support ? "" : "text-slate-400 dark:text-slate-600"}`}>
+                <li className={`flex items-center gap-2 ${plan.limits.sla_support ? "" : "text-ink-muted"}`}>
                   {plan.limits.sla_support ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   ) : (
-                    <XCircle className="h-3.5 w-3.5 text-slate-400 dark:text-slate-700 shrink-0" />
+                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                   )}
-                  <span>SLA Support</span>
+                  <span>SLA support</span>
                 </li>
               </ul>
             </div>
             <button
               onClick={() => handleSubscribe(plan.tier)}
               disabled={loadingTier !== null || currentTier === plan.tier || !plan.checkout_available}
-              className={`w-full py-2.5 rounded-xl text-xs font-bold transition ${
+              className={`w-full py-2.5 rounded-control text-xs font-bold transition ${
                 currentTier === plan.tier
-                  ? "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                  ? "bg-surface-raised text-ink-muted cursor-not-allowed"
                   : !plan.checkout_available
-                    ? "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"
-                    : "bg-indigo-600 text-white hover:bg-indigo-500 shadow-md shadow-indigo-600/30 cursor-pointer"
+                    ? "bg-surface-raised text-ink-muted cursor-not-allowed"
+                    : "bg-red text-on-red hover:bg-red-hover cursor-pointer"
               } disabled:opacity-50`}
             >
-              {loadingTier === plan.tier ? "Processing..." : currentTier === plan.tier ? "Current Plan" : (plan.tier === "starter" ? "Downgrade" : `Upgrade to ${plan.name}`)}
+              {loadingTier === plan.tier ? "Processing..." : currentTier === plan.tier ? "Current plan" : (plan.tier === "starter" ? "Downgrade" : `Upgrade to ${plan.name}`)}
             </button>
           </div>
         ))}

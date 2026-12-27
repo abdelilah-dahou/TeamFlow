@@ -92,43 +92,43 @@ export function AgentReasoningTerminal({
   }
 
   const containerClasses = isFullscreen
-    ? "fixed inset-4 z-80 flex flex-col bg-slate-950 border border-indigo-500/50 rounded-2xl shadow-2xl overflow-hidden"
-    : "rounded-2xl border border-slate-800 dark:border-indigo-900/40 bg-slate-950 shadow-xl overflow-hidden text-xs";
+    ? "fixed inset-4 z-80 flex flex-col bg-bg border border-red-line rounded-modal shadow-modal overflow-hidden"
+    : "rounded-card border border-line bg-bg shadow-float overflow-hidden text-xs";
 
   return (
     <div className={containerClasses}>
       {/* Terminal Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 bg-surface border-b border-slate-800 dark:border-indigo-900/40">
+      <div className="flex items-center justify-between px-3.5 py-2.5 bg-surface border-b border-line">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex h-2.5 w-2.5 items-center justify-center">
             {isStreaming ? (
               <>
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-text opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-success-text" />
               </>
             ) : (
-              <span className="inline-flex rounded-full h-2 w-2 bg-indigo-400" />
+              <span className="inline-flex rounded-full h-2 w-2 bg-red" />
             )}
           </div>
-          <Terminal className="h-3.5 w-3.5 text-indigo-400" />
-          <span className="font-mono font-bold text-ink text-caption uppercase tracking-wider">
+          <Terminal className="h-3.5 w-3.5 text-ink-muted" />
+          <span className="type-overline text-ink">
             {title}
           </span>
 
           {isStreaming ? (
-            <span className="text-overline font-mono px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-800/60 text-emerald-300 font-semibold flex items-center gap-1">
-              <Loader2 className="h-2.5 w-2.5 animate-spin text-emerald-400" />
-              <span>Streaming Live (SSE)</span>
+            <span className="text-caption font-mono px-2 py-0.5 rounded-sm bg-success-soft border border-success-text/35 text-success-text font-semibold flex items-center gap-1">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-success-text" />
+              <span>Streaming live (SSE)</span>
             </span>
           ) : (
-            <span className="text-overline font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-medium">
+            <span className="text-caption font-mono px-2 py-0.5 rounded-sm bg-surface-raised text-ink-muted font-medium">
               {events.length} events logged
             </span>
           )}
 
           {activeAgent && (
-            <span className="text-overline font-mono text-indigo-300 bg-indigo-950/80 border border-indigo-800/60 px-2 py-0.5 rounded-md flex items-center gap-1">
-              <Bot className="h-2.5 w-2.5 text-indigo-400" />
+            <span className="text-caption font-mono text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm flex items-center gap-1">
+              <Bot className="h-3.5 w-3.5 text-ink-muted" />
               <span>{activeAgent.name}</span>
             </span>
           )}
@@ -137,16 +137,16 @@ export function AgentReasoningTerminal({
         {/* Action Controls */}
         <div className="flex items-center gap-1.5">
           {/* Filter Pills */}
-          <div className="hidden sm:flex items-center gap-1 mr-2 bg-slate-900/80 p-0.5 rounded-lg border border-slate-800">
+          <div className="hidden sm:flex items-center gap-1 mr-2 bg-surface p-0.5 rounded-control border border-line">
             {(["all", "thought", "tool_call", "qa"] as const).map((ft) => (
               <button
                 key={ft}
                 type="button"
                 onClick={() => setFilterType(ft)}
-                className={`px-2 py-0.5 text-overline font-mono rounded capitalize transition cursor-pointer ${
+                className={`px-2 py-0.5 text-caption font-mono rounded-sm capitalize transition cursor-pointer ${
                   filterType === ft
-                    ? "bg-indigo-600 text-ink font-bold"
-                    : "text-slate-400 hover:text-ink"
+                    ? "bg-red text-on-red font-bold"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
                 {ft === "all" ? "All" : ft === "thought" ? "Thoughts" : ft === "tool_call" ? "Tools" : "QA"}
@@ -157,18 +157,18 @@ export function AgentReasoningTerminal({
           <button
             type="button"
             onClick={copyLog}
-            className="p-1 rounded-md text-slate-400 hover:text-ink hover:bg-slate-800/60 transition cursor-pointer"
-            title="Copy Execution Logs"
+            className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
+            title="Copy execution logs"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-success-text" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
 
           {onClear && (
             <button
               type="button"
               onClick={onClear}
-              className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-slate-800/60 transition cursor-pointer"
-              title="Clear Logs"
+              className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
+              title="Clear logs"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -177,8 +177,8 @@ export function AgentReasoningTerminal({
           <button
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-1 rounded-md text-slate-400 hover:text-ink hover:bg-slate-800/60 transition cursor-pointer"
-            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
+            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
@@ -186,7 +186,7 @@ export function AgentReasoningTerminal({
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 rounded-md text-slate-400 hover:text-ink hover:bg-slate-800/60 transition cursor-pointer"
+            className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
             title={isExpanded ? "Collapse" : "Expand"}
           >
             {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -197,12 +197,12 @@ export function AgentReasoningTerminal({
       {/* Terminal Content Area */}
       {isExpanded && (
         <div
-          className={`p-3 overflow-y-auto space-y-2 font-mono text-caption bg-slate-950/95 ${
+          className={`p-3 overflow-y-auto space-y-2 font-mono text-caption bg-bg ${
             isFullscreen ? "flex-1" : maxHeight
           }`}
         >
           {filteredEvents.length === 0 && !isStreaming && (
-            <div className="text-center py-6 text-slate-500 font-mono text-xs">
+            <div className="text-center py-6 text-ink-muted font-mono text-xs">
               No live reasoning events yet. Dispatch a task or swarm to stream agent steps.
             </div>
           )}
@@ -217,41 +217,41 @@ export function AgentReasoningTerminal({
             return (
               <div
                 key={e.id}
-                className={`p-2.5 rounded-xl border transition-all duration-150 ${
+                className={`p-2.5 rounded-control border transition-all duration-150 ${
                   isThought
-                    ? "bg-indigo-950/30 border-indigo-800/40 text-indigo-200"
+                    ? "bg-red-soft border-red-line text-red-text"
                     : isTool
-                    ? "bg-amber-950/20 border-amber-800/40 text-amber-200"
+                    ? "bg-warning-soft border-warning-text/35 text-warning-text"
                     : isCompleted
-                    ? "bg-emerald-950/30 border-emerald-800/50 text-emerald-200"
+                    ? "bg-success-soft border-success-text/35 text-success-text"
                     : isFailed
-                    ? "bg-rose-950/30 border-rose-800/50 text-rose-200"
-                    : "bg-slate-900/60 border-slate-800 text-slate-300"
+                    ? "bg-red-soft border-red-line text-red-text"
+                    : "bg-surface border-line text-ink"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {isThought ? (
-                      <Sparkles className="h-3 w-3 text-indigo-400 shrink-0" />
+                      <Sparkles className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                     ) : isTool ? (
-                      <Layers className="h-3 w-3 text-amber-400 shrink-0" />
+                      <Layers className="h-3.5 w-3.5 text-warning-text shrink-0" />
                     ) : isCompleted ? (
-                      <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                     ) : isFailed ? (
-                      <XCircle className="h-3 w-3 text-rose-400 shrink-0" />
+                      <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                     ) : (
-                      <Bot className="h-3 w-3 text-slate-400 shrink-0" />
+                      <Bot className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                     )}
-                    <span className="font-bold text-overline uppercase tracking-wider text-ink">
+                    <span className="type-overline text-ink">
                       {e.sender_name || "Agent"} · {e.event_type}
                     </span>
                     {e.metadata && typeof e.metadata === "object" && "tool_name" in e.metadata && (
-                      <span className="bg-amber-950 border border-amber-800/60 text-amber-300 px-1.5 py-0.5 rounded text-overline font-bold font-mono">
+                      <span className="bg-warning-soft border border-warning-text/35 text-warning-text px-1.5 py-0.5 rounded-sm text-caption font-bold font-mono">
                         {String(e.metadata.tool_name)}
                       </span>
                     )}
                   </div>
-                  <span className="text-overline text-slate-500 font-mono">
+                  <span className="text-caption text-ink-muted font-mono">
                     {new Date(e.created_at).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -260,23 +260,23 @@ export function AgentReasoningTerminal({
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
+                <div className="text-xs text-ink whitespace-pre-wrap leading-relaxed">
                   {e.message}
                 </div>
 
                 {/* Tool parameters & output disclosure */}
                 {isTool && e.metadata && (
-                  <div className="mt-2 pt-1.5 border-t border-amber-900/30">
+                  <div className="mt-2 pt-1.5 border-t border-warning-text/35">
                     <button
                       type="button"
                       onClick={() => toggleTool(e.id)}
-                      className="text-overline font-mono text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
+                      className="text-caption font-mono text-warning-text hover:text-warning-text flex items-center gap-1 cursor-pointer"
                     >
-                      {isToolExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                      <span>{isToolExpanded ? "Hide Tool Details" : "View Tool Arguments & Result"}</span>
+                      {isToolExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      <span>{isToolExpanded ? "Hide tool details" : "View tool arguments & result"}</span>
                     </button>
                     {isToolExpanded && (
-                      <pre className="mt-1.5 p-2 rounded-lg bg-slate-950 text-overline text-amber-200/90 font-mono overflow-x-auto">
+                      <pre className="mt-1.5 p-2 rounded-control bg-bg text-caption text-warning-text font-mono overflow-x-auto">
                         {JSON.stringify(e.metadata, null, 2)}
                       </pre>
                     )}
@@ -288,14 +288,14 @@ export function AgentReasoningTerminal({
 
           {/* Active Streaming Token Delta with Pulse Cursor */}
           {isStreaming && activeTokens && (
-            <div className="p-2.5 rounded-xl border border-emerald-800/50 bg-emerald-950/20 text-emerald-200">
-              <div className="flex items-center gap-1.5 mb-1 text-overline font-bold uppercase tracking-wider text-emerald-400">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                <span>Streaming Partial Tokens…</span>
+            <div className="p-2.5 rounded-control border border-success-text/35 bg-success-soft text-success-text">
+              <div className="type-overline flex items-center gap-1.5 mb-1 text-success-text">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Streaming partial tokens…</span>
               </div>
-              <div className="text-xs font-mono text-emerald-100 whitespace-pre-wrap leading-relaxed">
+              <div className="text-xs font-mono text-success-text whitespace-pre-wrap leading-relaxed">
                 {activeTokens}
-                <span className="inline-block w-1.5 h-3.5 bg-emerald-400 ml-1 animate-pulse align-middle" />
+                <span className="inline-block w-1.5 h-3.5 bg-success-text ml-1 animate-pulse align-middle" />
               </div>
             </div>
           )}

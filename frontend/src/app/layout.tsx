@@ -18,7 +18,7 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 export const metadata: Metadata = {
   ...(appUrl ? { metadataBase: new URL(appUrl) } : {}),
   title: {
-    default: "TeamFlow — Enterprise Multi-Agent Virtual Tech Management",
+    default: "TeamFlow — Enterprise multi-agent virtual tech management",
     template: "%s | TeamFlow",
   },
   description:
@@ -32,9 +32,9 @@ export const metadata: Metadata = {
     "software engineering",
     "autonomous devops",
   ],
-  authors: [{ name: "TeamFlow Core Architecture Guild" }],
+  authors: [{ name: "TeamFlow core architecture guild" }],
   openGraph: {
-    title: "TeamFlow — Enterprise Multi-Agent Virtual Tech Management",
+    title: "TeamFlow — Enterprise multi-agent virtual tech management",
     description:
       "Autonomous software engineering management platform with LangGraph orchestration, pgvector RAG, and Langfuse tracing.",
     ...(appUrl ? { url: appUrl } : {}),
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "TeamFlow — Enterprise Multi-Agent Virtual Tech Management",
+    title: "TeamFlow — Enterprise multi-agent virtual tech management",
     description:
       "Autonomous software engineering management platform with LangGraph orchestration, pgvector RAG, and Langfuse tracing.",
   },
@@ -64,7 +64,7 @@ export default function RootLayout({
       <body className="min-h-full bg-bg text-ink transition-colors duration-150">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-red focus:text-on-red focus:rounded-control focus:shadow-xl focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-bg font-bold text-sm focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-red focus:text-on-red focus:rounded-control focus:shadow-float focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-bg font-bold text-sm focus:outline-none"
         >
           Skip to main content
         </a>

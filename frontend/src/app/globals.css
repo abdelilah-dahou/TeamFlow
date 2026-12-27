@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "../styles/carmin-tokens.css";
-@config "../styles/legacy-palette.mjs";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -41,10 +40,8 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-/* The chart's type scale, radii and elevation under Tailwind's own step names. */
+/* The chart's type scale and radii. Tailwind's own size names carry the chart's sizes. */
 @theme {
-  --text-overline: 11px;
-  --text-overline--line-height: 16px;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-xs: 13px; /* body-sm, label */
@@ -57,7 +54,7 @@
   --text-lg--line-height: 24px;
   --text-xl: 22px; /* h3 */
   --text-xl--line-height: 28px;
-  --text-2xl: 28px; /* h2, numeric */
+  --text-2xl: 28px; /* h2 */
   --text-2xl--line-height: 34px;
   --text-3xl: 36px; /* h1 */
   --text-3xl--line-height: 40px;
@@ -66,30 +63,36 @@
   --text-6xl: 64px; /* display-xl */
   --text-6xl--line-height: 64px;
 
-  /* Archivo stops at 800 in the chart. */
-  --font-weight-black: 800;
-
+  --radius-xs: 2px;
+  --radius-sm: 4px;
   --radius-control: 6px;
   --radius-card: 10px;
   --radius-modal: 16px;
-  /* Tailwind's steps as the pages use them: md = badges, lg/xl = controls, 2xl = cards, 3xl = modals. */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-2xl: 10px;
-  --radius-3xl: 16px;
 
-  /* Flat at rest; only floating layers cast a real shadow. */
-  --shadow-2xs: 0 0 #0000;
-  --shadow-xs: 0 0 #0000;
+  /* Flat at rest: only floating layers and the selected segment cast a shadow. */
   --shadow-sm: var(--cm-shadow-sm);
-  --shadow-md: var(--cm-shadow-sm);
-  --shadow-lg: var(--cm-shadow-md);
-  --shadow-xl: var(--cm-shadow-md);
-  --shadow-2xl: var(--cm-shadow-lg);
+  --shadow-float: var(--cm-shadow-md);
+  --shadow-modal: var(--cm-shadow-lg);
   --shadow-red: var(--cm-shadow-red);
+}
+
+/* Small uppercase section titles: the only uppercase the chart allows. */
+@utility type-overline {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Large figures. */
+@utility type-numeric {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {
@@ -106,6 +109,17 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  th {
+    color: var(--cm-ink-muted);
+    background: var(--cm-surface-raised);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
   ::selection {
@@ -114,20 +128,9 @@
   }
 }
 
-/* Text fields are the only controls the pages style by hand, so the chart's field states are set here,
-   outside the layers, where a page's own border class cannot undo them. */
-:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
-  border-color: var(--cm-line-strong);
-
-  &:hover {
-    border-color: var(--cm-ink-muted);
-  }
-  &:focus-visible {
-    border-color: var(--cm-focus);
-  }
-  &[aria-invalid="true"] {
-    border-color: var(--cm-danger-text);
-  }
+/* The chart draws its icons with a 1.75 stroke. */
+.lucide {
+  stroke-width: 1.75;
 }
 
 ::-webkit-scrollbar {

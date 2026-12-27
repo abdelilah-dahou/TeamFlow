@@ -24,19 +24,19 @@ export async function signIn(page: Page, account: Account): Promise<void> {
   await page.goto('/login');
   await page.getByPlaceholder('name@company.example').fill(account.email);
   await page.locator('input[type="password"]').fill(account.password);
-  await page.getByRole('button', { name: 'Sign in to Workspace' }).click();
+  await page.getByRole('button', { name: 'Sign in to workspace' }).click();
   await expect(page).toHaveURL(/\/dashboard/);
 }
 
 /** Creates a project from the Projects page and waits until it is listed. */
 export async function createProject(page: Page, name: string): Promise<void> {
   await page.goto('/projects');
-  await expect(page.getByRole('heading', { name: 'Projects Portfolio' })).toBeVisible();
-  await page.getByRole('button', { name: 'New Project' }).click();
-  await page.getByPlaceholder('e.g. Next-Gen Mobile App').fill(name);
+  await expect(page.getByRole('heading', { name: 'Projects portfolio' })).toBeVisible();
+  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByPlaceholder('e.g. Next-gen mobile app').fill(name);
   // Never provision a real GitHub repository from a test.
-  await page.getByLabel('DevOps Agent: Automatically provision & link GitHub repository').uncheck();
-  await page.getByRole('button', { name: 'Create Project', exact: true }).click();
+  await page.getByLabel('DevOps agent: automatically provision & link GitHub repository').uncheck();
+  await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText(name).first()).toBeVisible();
 }
 

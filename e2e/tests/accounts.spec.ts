@@ -9,16 +9,16 @@ test.describe('Accounts', () => {
     await page.getByPlaceholder('Acme Corp').fill(account.organization);
     await page.getByPlaceholder('name@company.example').fill(account.email);
     await page.locator('input[type="password"]').fill(account.password);
-    await page.getByRole('button', { name: 'Create Account' }).click();
+    await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByLabel('Primary Navigation')).toBeVisible();
+    await expect(page.getByLabel('Primary navigation')).toBeVisible();
   });
 
   test('a signed-out visitor is sent to the login page @smoke', async ({ page }) => {
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole('button', { name: 'Sign in to Workspace' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in to workspace' })).toBeVisible();
   });
 
   test('a user signs in, signs out, and stays out @smoke', async ({ page, account }) => {
@@ -34,10 +34,10 @@ test.describe('Accounts', () => {
     await page.goto('/login');
     await page.getByPlaceholder('name@company.example').fill(account.email);
     await page.locator('input[type="password"]').fill(`${account.password}-wrong`);
-    await page.getByRole('button', { name: 'Sign in to Workspace' }).click();
+    await page.getByRole('button', { name: 'Sign in to workspace' }).click();
 
     // The form stays put and nothing is stored for the session.
-    await expect(page.getByRole('button', { name: 'Sign in to Workspace' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Sign in to workspace' })).toBeEnabled();
     await expect(page).toHaveURL(/\/login/);
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);

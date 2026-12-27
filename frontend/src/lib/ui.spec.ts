@@ -39,7 +39,7 @@ describe("Frontend UI Primitives & Mappings", () => {
   describe("Role Mappings", () => {
     it("defines distinct labels for all system roles", () => {
       expect(ROLE_LABELS.ceo).toContain("CEO");
-      expect(ROLE_LABELS.tech_lead).toContain("Tech Lead");
+      expect(ROLE_LABELS.tech_lead).toContain("Tech lead");
       expect(ROLE_LABELS.backend).toContain("Backend");
       expect(ROLE_LABELS.frontend).toContain("Frontend");
       expect(ROLE_LABELS.qa).toContain("QA");
@@ -54,7 +54,7 @@ describe("Frontend UI Primitives & Mappings", () => {
     it("marks only AI agent seats as AI", () => {
       expect(roleLabel("member")).toBe("Member");
       expect(roleLabel("ceo")).toBe("CEO");
-      expect(roleLabel("qa", true)).toBe("AI QA Engineer");
+      expect(roleLabel("qa", true)).toBe("AI QA engineer");
       expect(roleLabel(undefined)).toBe("Member");
       expect(Object.values(ROLE_LABELS).some((label) => label.startsWith("AI "))).toBe(false);
     });
@@ -77,16 +77,16 @@ describe("Frontend UI Primitives & Mappings", () => {
     });
 
     it("maps all statuses to readable human labels", () => {
-      expect(TASK_STATUS_LABELS.todo).toBe("To Do");
-      expect(TASK_STATUS_LABELS.in_progress).toBe("In Progress");
-      expect(TASK_STATUS_LABELS.in_review).toBe("In Review");
-      expect(TASK_STATUS_LABELS.qa).toBe("QA / Ready for Test");
+      expect(TASK_STATUS_LABELS.todo).toBe("To do");
+      expect(TASK_STATUS_LABELS.in_progress).toBe("In progress");
+      expect(TASK_STATUS_LABELS.in_review).toBe("In review");
+      expect(TASK_STATUS_LABELS.qa).toBe("QA / ready for test");
       expect(TASK_STATUS_LABELS.done).toBe("Done");
     });
 
     it("provides status dot colors for all states with motion-reduce guards", () => {
-      expect(STATUS_DOT.todo).toBe("bg-slate-500");
-      expect(STATUS_DOT.done).toBe("bg-emerald-400");
+      expect(STATUS_DOT.todo).toBe("bg-line-strong");
+      expect(STATUS_DOT.done).toBe("bg-success-text");
       expect(STATUS_DOT.in_progress).toContain("motion-reduce:animate-none");
       expect(STATUS_DOT.qa).toContain("motion-reduce:animate-none");
     });
@@ -100,19 +100,19 @@ describe("Frontend UI Primitives & Mappings", () => {
     });
 
     it("defines priority levels with appropriate styling", () => {
-      expect(PRIORITY_STYLES.urgent.style).toContain("rose");
-      expect(PRIORITY_STYLES.high.style).toContain("amber");
-      expect(PRIORITY_STYLES.medium.style).toContain("blue");
-      expect(PRIORITY_STYLES.low.style).toContain("slate");
+      expect(PRIORITY_STYLES.urgent.style).toContain("red");
+      expect(PRIORITY_STYLES.high.style).toContain("warning");
+      expect(PRIORITY_STYLES.medium.style).toContain("info");
+      expect(PRIORITY_STYLES.low.style).toContain("ink-muted");
     });
   });
 
   describe("User Status Styles", () => {
     it("provides status styles for active, offline, pending, disabled", () => {
-      expect(USER_STATUS_STYLES.active.dot).toContain("emerald");
-      expect(USER_STATUS_STYLES.offline.dot).toContain("slate");
-      expect(USER_STATUS_STYLES.pending.dot).toContain("amber");
-      expect(USER_STATUS_STYLES.disabled.dot).toContain("rose");
+      expect(USER_STATUS_STYLES.active.dot).toContain("success");
+      expect(USER_STATUS_STYLES.offline.dot).toContain("line-strong");
+      expect(USER_STATUS_STYLES.pending.dot).toContain("warning");
+      expect(USER_STATUS_STYLES.disabled.dot).toContain("red");
     });
   });
 });

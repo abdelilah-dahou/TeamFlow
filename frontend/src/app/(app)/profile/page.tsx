@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   CheckCircle2,
 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function UserProfilePage() {
   const { loading, refreshUser, user } = useAuth();
@@ -30,7 +31,7 @@ export default function UserProfilePage() {
         router.push("/login");
         return;
       }
-      toast.success("Session refreshed successfully!");
+      toast.success("Session refreshed");
     } catch {
       toast.error("An error occurred while refreshing session.");
     } finally {
@@ -41,8 +42,8 @@ export default function UserProfilePage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex items-center gap-3 text-slate-400 text-sm">
-          <RefreshCw className="h-5 w-5 animate-spin text-indigo-400" />
+        <div className="flex items-center gap-3 text-ink-muted text-sm">
+          <RefreshCw className="h-5 w-5 animate-spin text-ink-muted" />
           <span>Loading user profile...</span>
         </div>
       </div>
@@ -52,17 +53,17 @@ export default function UserProfilePage() {
   if (!user) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 max-w-md w-full shadow-xs">
-          <Shield className="h-10 w-10 text-amber-500 dark:text-amber-400 mx-auto mb-3" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Authentication Required</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+        <div className="rounded-card border border-line bg-surface p-8 max-w-md w-full">
+          <Shield className="h-10 w-10 text-warning-text mx-auto mb-3" />
+          <h2 className="text-xl font-bold text-ink mb-2">Authentication required</h2>
+          <p className="text-sm text-ink-muted mb-6">
             Please log in to view your profile and workspace settings.
           </p>
           <Link
             href="/login"
-            className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors shadow-xs"
+            className={buttonVariants({ className: "w-full" })}
           >
-            Go to Login
+            Go to login
           </Link>
         </div>
       </div>
@@ -70,7 +71,7 @@ export default function UserProfilePage() {
   }
 
   const roleLabel = ROLE_LABELS[user.role || "member"] || user.role;
-  const roleColor = ROLE_COLORS[user.role || "member"] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+  const roleColor = ROLE_COLORS[user.role || "member"] || "bg-surface-raised text-ink border-line";
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
@@ -78,27 +79,27 @@ export default function UserProfilePage() {
       <div className="mb-6">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-ink-muted hover:text-ink transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Dashboard</span>
+          <span>Back to dashboard</span>
         </Link>
       </div>
 
       {/* Main Profile Card */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-6 sm:p-8 backdrop-blur-sm shadow-xl space-y-6">
+      <div className="rounded-card border border-line bg-surface p-6 sm:p-8 shadow-float space-y-6">
         {/* Header with Avatar and Basic Info */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 pb-6 border-b border-slate-100 dark:border-slate-800 text-center sm:text-left">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 pb-6 border-b border-line text-center sm:text-left">
           <Avatar name={user.name} email={user.email} size={72} showStatus status={user.user_status} />
           <div className="space-y-1.5 flex-1">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">{user.name}</h1>
-              <span className={`inline-flex self-center sm:self-auto items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${roleColor}`}>
+              <h1 className="text-2xl font-bold text-ink">{user.name}</h1>
+              <span className={`inline-flex self-center sm:self-auto items-center px-2.5 py-0.5 rounded-sm text-xs font-bold border ${roleColor}`}>
                 {roleLabel}
               </span>
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center sm:justify-start gap-1.5">
-              <Mail className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+            <p className="text-sm text-ink-muted flex items-center justify-center sm:justify-start gap-1.5">
+              <Mail className="h-3.5 w-3.5 text-ink-muted" />
               <span>{user.email}</span>
             </p>
           </div>
@@ -106,73 +107,73 @@ export default function UserProfilePage() {
 
         {/* Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <Building2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <div className="rounded-control border border-line bg-bg p-4 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+              <Building2 className="h-4 w-4 text-ink-muted" />
               <span>Workspace</span>
             </div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white pl-6">
-              {user.organization_name || "Default Workspace"}
+            <p className="text-sm font-bold text-ink pl-6">
+              {user.organization_name || "Default workspace"}
             </p>
             {user.organization_tier && (
-              <p className="text-caption text-slate-500 dark:text-slate-400 pl-6 capitalize">
-                Plan: <span className="text-indigo-600 dark:text-indigo-300 font-semibold">{user.organization_tier}</span>
+              <p className="text-caption text-ink-muted pl-6 capitalize">
+                Plan: <span className="text-ink font-semibold capitalize">{user.organization_tier}</span>
               </p>
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <Shield className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <span>Account Status</span>
+          <div className="rounded-control border border-line bg-bg p-4 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+              <Shield className="h-4 w-4 text-success-text" />
+              <span>Account status</span>
             </div>
-            <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 pl-6 capitalize flex items-center gap-1.5">
+            <p className="text-sm font-bold text-success-text pl-6 capitalize flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>{user.user_status || "Active"}</span>
             </p>
-            <p className="text-caption text-slate-500 dark:text-slate-400 pl-6">
+            <p className="text-caption text-ink-muted pl-6">
               User ID: #{user.id}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <UserIcon className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-              <span>User Type</span>
+          <div className="rounded-control border border-line bg-bg p-4 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+              <UserIcon className="h-4 w-4 text-info-text" />
+              <span>User type</span>
             </div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white pl-6">
-              {user.is_ai_agent ? "Autonomous AI Agent" : "Human Team Member"}
+            <p className="text-sm font-bold text-ink pl-6">
+              {user.is_ai_agent ? "Autonomous AI agent" : "Human team member"}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <RefreshCw className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-              <span>Session Management</span>
+          <div className="rounded-control border border-line bg-bg p-4 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+              <RefreshCw className="h-4 w-4 text-ink-muted" />
+              <span>Session management</span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 pl-6">
-              JWT Tokens active with PBKDF2 authentication
+            <p className="text-xs text-ink-muted pl-6">
+              JWT tokens active with PBKDF2 authentication
             </p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="pt-4 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleRefreshSession}
             disabled={refreshing}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-white border border-slate-200 dark:border-slate-700 transition-all cursor-pointer disabled:opacity-50"
+            className={buttonVariants({ variant: "secondary", className: "w-full sm:w-auto" })}
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 ${refreshing ? "animate-spin" : ""}`} />
-            <span>{refreshing ? "Refreshing..." : "Refresh Session"}</span>
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            <span>{refreshing ? "Refreshing..." : "Refresh session"}</span>
           </button>
 
           <Link
             href="/settings"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all"
+            className={buttonVariants({ variant: "secondary", className: "w-full sm:w-auto" })}
           >
-            Workspace Settings
+            Workspace settings
           </Link>
         </div>
       </div>

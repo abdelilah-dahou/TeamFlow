@@ -29,19 +29,21 @@ export const StatCard = memo(function StatCard({
         className
       )}
     >
-      <div className="flex items-center justify-between">
-        <div className="p-2 rounded-control bg-red-soft text-red-text">
-          <Icon className="h-5 w-5" />
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-xs font-semibold text-ink-muted">{label}</div>
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-control bg-red-soft text-red-text">
+          <Icon className="h-4.5 w-4.5" />
         </div>
-        {trend && (
-          <span className="text-caption font-semibold text-success-text bg-success-soft px-2 py-0.5 rounded-sm">
-            {trend}
-          </span>
-        )}
       </div>
-      <div className="mt-3 font-mono text-2xl font-medium tabular-nums tracking-[-0.02em] text-ink">{value}</div>
-      <div className="mt-1 text-xs font-semibold text-ink-muted">{label}</div>
-      {subtitle && <div className="text-caption text-ink-muted mt-0.5">{subtitle}</div>}
+      <div className="type-numeric mt-2 text-ink">{value}</div>
+      {(trend || subtitle) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-caption text-ink-muted">
+          {trend && (
+            <span className="rounded-sm bg-success-soft px-1.5 py-0.5 font-semibold tabular-nums text-success-text">{trend}</span>
+          )}
+          {subtitle}
+        </div>
+      )}
     </div>
   );
 });

@@ -89,6 +89,9 @@ import {
 } from "@/components/generative";
 import type { ValidationItem } from "@/components/generative/ValidationContractCard";
 import { type ToolConfirmationRequest } from "@/lib/useAgentStream";
+import { buttonVariants } from "@/components/ui/button";
+import { fieldClasses } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface PmGenerateTasksResponse {
   pm_summary?: string;
@@ -181,7 +184,7 @@ export default function ProjectBoardPage() {
         method: "POST",
         body: { plan: pmPlanText.trim() },
       });
-      toast.success(res.pm_summary ? "The PM agent created sprint tickets with assigned agents!" : `Created ${res.tasks_created_count || 3} tickets!`);
+      toast.success(res.pm_summary ? "The PM agent created sprint tickets with assigned agents" : `Created ${res.tasks_created_count || 3} tickets`);
       setShowPmModal(false);
       setPmPlanText("");
       load();
@@ -223,15 +226,15 @@ export default function ProjectBoardPage() {
       if (res.ok && res.html_url) {
         toast.success(
           <div className="flex flex-col gap-1">
-            <span className="font-bold text-white">DevOps Agent provisioned GitHub repo!</span>
+            <span className="font-bold text-on-red">DevOps agent provisioned GitHub repo</span>
             <a
               href={res.html_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-sky-400 hover:underline inline-flex items-center gap-1 font-mono"
+              className="text-xs text-info-text hover:underline inline-flex items-center gap-1 font-mono"
             >
               {res.repo_name || res.html_url}
-              <ExternalLink className="h-3 w-3 inline" />
+              <ExternalLink className="h-3.5 w-3.5 inline" />
             </a>
           </div>
         );
@@ -240,16 +243,16 @@ export default function ProjectBoardPage() {
       } else if (res.ok || res.status === "queued") {
         toast.info(
           <div className="flex flex-col gap-1">
-            <span className="font-bold text-white">Repository provisioning queued</span>
-            <span className="text-xs text-slate-300">
-              DevOps Agent is provisioning the GitHub repository in the background.
+            <span className="font-bold text-on-red">Repository provisioning queued</span>
+            <span className="text-xs text-ink">
+              DevOps agent is provisioning the GitHub repository in the background.
             </span>
           </div>
         );
         setShowDevopsModal(false);
         load();
       } else {
-        toast.error(res.error || "DevOps Agent failed to provision repo");
+        toast.error(res.error || "DevOps agent failed to provision repo");
       }
     } catch (err) {
       toast.error(getErrorMessage(err) || "Failed to create GitHub repository");
@@ -363,20 +366,20 @@ export default function ProjectBoardPage() {
   if (loading) {
     return <KanbanSkeleton />;
   }
-  if (!project) return <div className="p-6 text-center text-slate-400">Project not found.</div>;
+  if (!project) return <div className="p-6 text-center text-ink-muted">Project not found.</div>;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Project Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm transition-colors">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface border border-line p-6 rounded-card transition-colors">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <Link href="/projects" className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold flex items-center gap-1">
-              <ArrowLeft className="h-3 w-3" />
+            <Link href="/projects" className="text-xs text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink font-semibold flex items-center gap-1">
+              <ArrowLeft className="h-3.5 w-3.5" />
               <span>Projects</span>
             </Link>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-overline font-extrabold text-slate-600 dark:text-slate-400 uppercase tracking-widest bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+            <span className="text-ink-muted">/</span>
+            <span className="text-caption font-bold text-ink-muted bg-surface-raised px-2 py-0.5 rounded-sm capitalize">
               {project.status}
             </span>
             {project.github_repo && (
@@ -384,19 +387,19 @@ export default function ProjectBoardPage() {
                 href={`https://github.com/${project.github_repo}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-500 text-overline font-bold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white transition font-mono"
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-raised border border-line hover:border-line-strong text-caption font-bold text-ink-muted hover:text-ink transition font-mono"
                 title="View linked GitHub repository"
               >
-                <FolderGit2 className="h-3 w-3 text-sky-600 dark:text-sky-400" />
+                <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" />
                 <span>{project.github_repo}</span>
-                <ExternalLink className="h-2.5 w-2.5 text-sky-600 dark:text-sky-400" />
+                <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
               </a>
             )}
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
+          <h1 className="text-2xl font-bold text-ink mt-1">
             {project.name}
           </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">{project.description || "No description provided."}</p>
+          <p className="text-xs text-ink-muted mt-1 max-w-2xl">{project.description || "No description provided."}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -406,34 +409,34 @@ export default function ProjectBoardPage() {
               setDevopsRepoName(project.name.toLowerCase().replace(/[^a-z0-9_-]/g, "-"));
               setShowDevopsModal(true);
             }}
-            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
-            title="DevOps agent: Provision and link remote GitHub repository with CI/CD"
-            aria-label="DevOps GitHub Provisioning"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+            title="DevOps agent: provision and link remote GitHub repository with CI/CD"
+            aria-label="DevOps GitHub provisioning"
             aria-haspopup="dialog"
           >
             <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{project.github_repo ? "DevOps: Sync Repo" : "DevOps: Create Repo"}</span>
+            <span>{project.github_repo ? "DevOps: sync repo" : "DevOps: create repo"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowFeedModal(true)}
-            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
-            title="Flux de Communication en Direct : Observez les agents collaborer et dialoguer en direct"
-            aria-label="Flux de Communication en Direct"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+            title="Flux de communication en direct : observez les agents collaborer et dialoguer en direct"
+            aria-label="Flux de communication en direct"
             aria-haspopup="dialog"
           >
-            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+            <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
             <Radio className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>Flux de Communication</span>
+            <span>Flux de communication</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowPmModal(true)}
-            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:outline-none"
-            title="AI Product Manager: Decompose plan into Kanban tickets and assign AI specialists"
-            aria-label="Plan with AI Product Manager"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+            title="AI product manager: decompose plan into Kanban tickets and assign AI specialists"
+            aria-label="Plan with AI product manager"
             aria-haspopup="dialog"
           >
             <Sparkles className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
@@ -442,24 +445,24 @@ export default function ProjectBoardPage() {
 
           <Link
             href={`/pulse?project=${projectId}`}
-            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer shadow-xs focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
-            title="Personal execution: Daily planning, focus sessions & time blocks for this project"
-            aria-label="Pulse Cockpit"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+            title="Personal execution: daily planning, focus sessions & time blocks for this project"
+            aria-label="Pulse cockpit"
           >
             <Timer className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>Pulse Cockpit</span>
+            <span>Pulse cockpit</span>
           </Link>
 
           <button
             type="button"
             onClick={handleIngestRag}
             disabled={ingestingRag}
-            className="rounded-xl border border-line bg-surface-raised px-3.5 py-2 text-xs font-bold text-ink hover:border-line-strong whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
             title="Ingest architecture documents & codebase chunks into pgvector"
-            aria-label="Ingest RAG Knowledge into pgvector"
+            aria-label="Ingest RAG knowledge into pgvector"
           >
             <Database className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{ingestingRag ? "Ingesting pgvector…" : "Ingest RAG Knowledge"}</span>
+            <span>{ingestingRag ? "Ingesting pgvector…" : "Ingest RAG knowledge"}</span>
           </button>
 
           <button
@@ -468,36 +471,36 @@ export default function ProjectBoardPage() {
               setTargetColumn("todo");
               setShowCreateModal(true);
             }}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white whitespace-nowrap shadow-md shadow-indigo-600/30 hover:bg-indigo-500 transition flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
-            aria-label="Create New Ticket"
+            className={buttonVariants({ size: "sm" })}
+            aria-label="Create new ticket"
             aria-haspopup="dialog"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Ticket</span>
+            <span>New ticket</span>
           </button>
         </div>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="flex flex-wrap items-center gap-3 bg-white dark:bg-slate-900/90 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
+      <div className="flex flex-wrap items-center gap-3 bg-surface p-3.5 rounded-card border border-line transition-colors">
         <div className="flex-1 min-w-[200px] relative">
-          <Search className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search className="h-3.5 w-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search tickets by title..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search tickets by title"
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 pl-8.5 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+            className="w-full rounded-control border border-line-strong bg-bg pl-8.5 pr-3 py-1.5 text-xs text-ink placeholder-ink-muted focus:outline-none focus:border-focus focus:ring-1 focus:ring-focus"
           />
         </div>
 
         <select
           value={filterAssignee}
           onChange={(e) => setFilterAssignee(e.target.value)}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500"
+          className={cn(fieldClasses, "w-auto")}
         >
-          <option value="all">All Assignees</option>
+          <option value="all">All assignees</option>
           {teamMembers.map((m) => (
             <option key={m.id} value={m.id}>
               {m.name || m.email}
@@ -508,9 +511,9 @@ export default function ProjectBoardPage() {
         <select
           value={filterPriority}
           onChange={(e) => setFilterPriority(e.target.value)}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500"
+          className={cn(fieldClasses, "w-auto")}
         >
-          <option value="all">All Priorities</option>
+          <option value="all">All priorities</option>
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
@@ -520,9 +523,9 @@ export default function ProjectBoardPage() {
         <select
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500"
+          className={cn(fieldClasses, "w-auto")}
         >
-          <option value="all">All Types</option>
+          <option value="all">All types</option>
           <option value="feature">Feature</option>
           <option value="bug">Bug</option>
           <option value="task">Task</option>
@@ -536,9 +539,9 @@ export default function ProjectBoardPage() {
               setFilterPriority("all");
               setFilterType("all");
             }}
-            className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline px-2 cursor-pointer"
+            className="text-xs font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink px-2 cursor-pointer"
           >
-            Clear Filters
+            Clear filters
           </button>
         )}
       </div>
@@ -559,15 +562,15 @@ export default function ProjectBoardPage() {
                 if (task) moveTask(task, col);
                 setDragId(null);
               }}
-              className="flex flex-col rounded-2xl bg-slate-100/70 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3.5 min-h-[540px] shadow-sm transition-colors"
+              className="flex flex-col rounded-card bg-surface-raised border border-line p-3.5 min-h-[540px] transition-colors"
             >
               <div className="mb-3.5 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
                   <span className={`h-2 w-2 rounded-full ${STATUS_DOT[col]}`} />
-                  <span className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight uppercase">
+                  <span className="text-xs font-semibold text-ink">
                     {TASK_STATUS_LABELS[col]}
                   </span>
-                  <span className="text-caption font-black text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-950 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
+                  <span className="text-caption font-bold text-ink-muted bg-surface px-2 py-0.5 rounded-sm border border-line">
                     {colTasks.length}
                   </span>
                 </div>
@@ -576,7 +579,7 @@ export default function ProjectBoardPage() {
                     setTargetColumn(col);
                     setShowCreateModal(true);
                   }}
-                  className="h-6 w-6 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center font-bold text-sm shadow-xs transition cursor-pointer"
+                  className="h-6 w-6 rounded-control bg-surface-raised text-ink-muted hover:text-ink hover:bg-surface-overlay flex items-center justify-center font-bold text-sm transition cursor-pointer"
                   title={`Add ticket to ${TASK_STATUS_LABELS[col]}`}
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -594,10 +597,10 @@ export default function ProjectBoardPage() {
                       draggable
                       onDragStart={() => setDragId(t.id)}
                       onClick={() => setSelected(t)}
-                      className={`cursor-pointer rounded-xl border p-3.5 text-left shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-400 dark:hover:border-slate-600 ${
+                      className={`cursor-pointer rounded-control border p-3.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-line-strong ${
                         t.qa_rejected
-                          ? "border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/20"
-                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/90 hover:bg-slate-50 dark:hover:bg-slate-950"
+                          ? "border-red-line bg-red-soft"
+                          : "border-line bg-surface hover:bg-bg"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1 mb-2">
@@ -608,18 +611,18 @@ export default function ProjectBoardPage() {
                         <Badge className={priorityInfo.style}>{priorityInfo.label}</Badge>
                       </div>
 
-                      <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 mb-2">
+                      <div className="text-xs font-bold text-ink leading-snug line-clamp-2 mb-2">
                         {t.title}
                       </div>
 
                       {t.qa_rejected && (
-                        <div className="mb-2 rounded-lg bg-rose-100 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/40 px-2 py-1 text-overline text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-1.5">
-                          <XCircle className="h-3 w-3 text-rose-500 dark:text-rose-400 shrink-0" />
-                          <span>QA Rejected</span>
+                        <div className="mb-2 rounded-control bg-red-soft border border-red-line px-2 py-1 text-caption text-red-text font-semibold flex items-center gap-1.5">
+                          <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                          <span>QA rejected</span>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800/80 pt-2 text-overline text-slate-500">
+                      <div className="flex items-center justify-between gap-2 border-t border-line pt-2 text-caption text-ink-muted">
                         <div className="flex shrink-0 items-center gap-2">
                           <button
                             type="button"
@@ -627,32 +630,32 @@ export default function ProjectBoardPage() {
                               e.stopPropagation();
                               setSelected(t);
                             }}
-                            className="flex items-center gap-1 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 font-bold transition cursor-pointer"
-                            title="Plan or Focus this ticket in Pulse"
+                            className="flex items-center gap-1 text-ink-muted hover:text-ink font-bold transition cursor-pointer"
+                            title="Plan or focus this ticket in Pulse"
                           >
-                            <Timer className="h-3 w-3 inline text-indigo-500 dark:text-indigo-400" />
+                            <Timer className="h-3.5 w-3.5 inline text-ink-muted" />
                             <span>Pulse</span>
                           </button>
                           {t.pr_url && (
-                            <span className="text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1" title="GitHub PR Linked">
-                              <GitPullRequest className="h-3 w-3 inline" /> PR
+                            <span className="text-ink-muted font-bold flex items-center gap-1" title="GitHub PR linked">
+                              <GitPullRequest className="h-3.5 w-3.5 inline" /> PR
                             </span>
                           )}
                           {t.comments?.length > 0 && (
                             <span className="flex items-center gap-1">
-                              <MessageSquare className="h-3 w-3 inline" /> {t.comments.length}
+                              <MessageSquare className="h-3.5 w-3.5 inline" /> {t.comments.length}
                             </span>
                           )}
                         </div>
                         {t.assignee_detail ? (
                           <div className="flex min-w-0 items-center gap-1.5">
-                            <span className="truncate max-w-[70px] text-slate-700 dark:text-slate-300 font-semibold">
+                            <span className="truncate max-w-[70px] text-ink font-semibold">
                               {t.assignee_detail.name.split(" ")[0]}
                             </span>
                             <Avatar name={t.assignee_detail.name} email={t.assignee_detail.email} size={18} />
                           </div>
                         ) : (
-                          <span className="text-slate-400 dark:text-slate-600 italic">Unassigned</span>
+                          <span className="text-ink-muted italic">Unassigned</span>
                         )}
                       </div>
                     </div>
@@ -660,7 +663,7 @@ export default function ProjectBoardPage() {
                 })}
 
                 {colTasks.length === 0 && (
-                  <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 py-10 text-center text-xs text-slate-400 dark:text-slate-600 font-medium">
+                  <div className="rounded-control border border-dashed border-line py-10 text-center text-xs text-ink-muted font-medium">
                     Empty column
                   </div>
                 )}
@@ -673,44 +676,44 @@ export default function ProjectBoardPage() {
       {/* Create Ticket Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 space-y-4 transition-colors">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Create New Ticket</h2>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+          <div className="w-full max-w-lg rounded-modal bg-surface-overlay p-6 shadow-modal border border-line animate-in fade-in zoom-in-95 duration-150 space-y-4 transition-colors">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
+              <h2 className="text-base font-bold text-ink">Create new ticket</h2>
+              <button onClick={() => setShowCreateModal(false)} className="text-ink-muted hover:text-ink-muted cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleCreateTask} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Title *</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Title *</label>
                 <input
                   required
                   autoFocus
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Implement user login with JWT"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Description</label>
                 <textarea
                   rows={3}
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
                   placeholder="Requirements, acceptance criteria, context..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:border-indigo-500 focus:outline-none"
+                  className={cn(fieldClasses, "h-auto py-2")}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Type</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">Type</label>
                   <select
                     value={newType}
                     onChange={(e) => setNewType(e.target.value as TaskType)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:border-indigo-500 focus:outline-none"
+                    className={fieldClasses}
                   >
                     <option value="feature">Feature</option>
                     <option value="bug">Bug</option>
@@ -719,11 +722,11 @@ export default function ProjectBoardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Priority</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">Priority</label>
                   <select
                     value={newPriority}
                     onChange={(e) => setNewPriority(e.target.value as Priority)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:border-indigo-500 focus:outline-none"
+                    className={fieldClasses}
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -735,11 +738,11 @@ export default function ProjectBoardPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Assignee</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">Assignee</label>
                   <select
                     value={newAssignee}
                     onChange={(e) => setNewAssignee(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:border-indigo-500 focus:outline-none"
+                    className={fieldClasses}
                   >
                     <option value="">Unassigned</option>
                     {teamMembers.map((m) => (
@@ -751,29 +754,29 @@ export default function ProjectBoardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Due Date</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">Due date</label>
                   <input
                     type="date"
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:border-indigo-500 focus:outline-none"
+                    className={fieldClasses}
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 transition cursor-pointer"
+                  className={buttonVariants()}
                 >
-                  Create Ticket
+                  Create ticket
                 </button>
               </div>
             </form>
@@ -798,24 +801,24 @@ export default function ProjectBoardPage() {
       {/* AI Product Manager Planning & Task Breakdown Modal */}
       {showPmModal && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-violet-200 dark:border-violet-800/50 space-y-4 transition-colors">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="w-full max-w-xl rounded-modal bg-surface-overlay p-6 shadow-modal border border-line space-y-4 transition-colors">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-violet-100 dark:bg-violet-950 border border-violet-200 dark:border-violet-700/60 flex items-center justify-center text-violet-700 dark:text-violet-400">
+                <div className="h-9 w-9 rounded-control bg-surface-raised border border-line flex items-center justify-center text-ink-muted">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                     <span>PM agent</span>
                   </h3>
-                  <p className="text-xs text-violet-700 dark:text-violet-300/80">
+                  <p className="text-xs text-ink-muted">
                     Give a plan or feature vision — The PM agent will break it into a structured WBS, set scope boundaries, and assign specialist agents.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowPmModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+                className="rounded-control p-1.5 text-ink-muted hover:bg-surface-raised hover:text-ink transition cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -823,8 +826,8 @@ export default function ProjectBoardPage() {
 
             <form onSubmit={handlePmGenerateTasks} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Feature Vision / Sprint Roadmap Plan
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  Feature vision / sprint roadmap plan
                 </label>
                 <textarea
                   required
@@ -832,27 +835,27 @@ export default function ProjectBoardPage() {
                   value={pmPlanText}
                   onChange={(e) => setPmPlanText(e.target.value)}
                   placeholder="e.g. Build an end-to-end Stripe billing integration with webhook listener, checkout button, pricing table view, and automated QA load testing."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:border-violet-500 focus:outline-none leading-relaxed"
+                  className={cn(fieldClasses, "h-auto py-2")}
                 />
               </div>
 
               {/* Quick Templates */}
               <div className="space-y-1.5">
-                <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                  Quick Roadmap Templates:
+                <span className="type-overline text-ink-muted">
+                  Quick roadmap templates:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    "User Auth & Clerk SSO with session refresh",
-                    "Stripe Subscription Billing & Webhook Dispatcher",
-                    "Real-Time Slack Notifications & Incident Alerting",
-                    "Automated CI/CD Deployment with Docker Staging & Rollbacks",
+                    "User auth & Clerk SSO with session refresh",
+                    "Stripe subscription billing & webhook dispatcher",
+                    "Real-time Slack notifications & incident alerting",
+                    "Automated CI/CD deployment with Docker staging & rollbacks",
                   ].map((tpl) => (
                     <button
                       key={tpl}
                       type="button"
                       onClick={() => setPmPlanText(tpl)}
-                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2.5 py-1 text-caption font-medium text-slate-700 dark:text-slate-300 hover:border-violet-500 hover:text-violet-700 dark:hover:text-violet-300 transition cursor-pointer"
+                      className="rounded-control border border-line bg-bg px-2.5 py-1 text-caption font-medium text-ink hover:border-line-strong hover:text-ink-muted transition cursor-pointer"
                     >
                       {tpl}
                     </button>
@@ -860,26 +863,26 @@ export default function ProjectBoardPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-1.5 text-caption text-slate-500 dark:text-slate-400">
-                  <Bot className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-                  <span>Auto-assigns Backend, Frontend & QA with team chat</span>
+              <div className="flex items-center justify-between pt-2 border-t border-line">
+                <div className="flex items-center gap-1.5 text-caption text-ink-muted">
+                  <Bot className="h-3.5 w-3.5 text-ink-muted" />
+                  <span>Auto-assigns backend, frontend & QA with team chat</span>
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setShowPmModal(false)}
-                    className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                    className="px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-ink transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={generatingPmTasks}
-                    className="rounded-xl bg-red px-4 py-2 text-xs font-bold text-white hover:bg-red-hover transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                    className={buttonVariants()}
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>{generatingPmTasks ? "Decomposing & Creating Tickets…" : "Generate Tickets & Team Chat"}</span>
+                    <span>{generatingPmTasks ? "Decomposing & creating tickets…" : "Generate tickets & team chat"}</span>
                   </button>
                 </div>
               </div>
@@ -891,27 +894,27 @@ export default function ProjectBoardPage() {
       {/* DevOps Agent GitHub Provisioning Modal */}
       {showDevopsModal && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-sky-200 dark:border-sky-800/50 space-y-4 animate-in fade-in zoom-in-95 duration-150 transition-colors">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="w-full max-w-xl rounded-modal bg-surface-overlay p-6 shadow-modal border border-info-text/35 space-y-4 animate-in fade-in zoom-in-95 duration-150 transition-colors">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-sky-100 dark:bg-sky-950 border border-sky-200 dark:border-sky-700/60 flex items-center justify-center text-sky-700 dark:text-sky-400">
+                <div className="h-9 w-9 rounded-control bg-info-soft border border-info-text/35 flex items-center justify-center text-info-text">
                   <FolderGit2 className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                     <span>DevOps agent</span>
-                    <span className="text-overline font-mono text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 px-1.5 py-0.5 rounded">
+                    <span className="text-caption font-mono text-info-text bg-info-soft border border-info-text/35 px-1.5 py-0.5 rounded-sm">
                       DevOps agent
                     </span>
                   </h3>
-                  <p className="text-xs text-sky-700 dark:text-sky-300/80">
+                  <p className="text-xs text-info-text">
                     Autonomously provisions a remote repository on GitHub, commits CI/CD workflows, and links it to TeamFlow.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowDevopsModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+                className="rounded-control p-1.5 text-ink-muted hover:bg-surface-raised hover:text-ink transition cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -919,129 +922,129 @@ export default function ProjectBoardPage() {
 
             <form onSubmit={handleDevopsCreateRepo} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Repository Name *
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  Repository name *
                 </label>
                 <input
                   required
                   value={devopsRepoName}
                   onChange={(e) => setDevopsRepoName(e.target.value)}
                   placeholder="e.g. teamflow-billing-service"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 font-mono focus:border-sky-500 focus:outline-none"
+                  className={cn(fieldClasses, "font-mono")}
                 />
-                <p className="text-caption text-slate-500 mt-1">
+                <p className="text-caption text-ink-muted mt-1">
                   Letters, numbers, hyphens, and underscores only.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  GitHub Account or Organization
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  GitHub account or organization
                 </label>
                 <input
                   value={devopsRepoOrg}
                   onChange={(e) => setDevopsRepoOrg(e.target.value)}
                   placeholder="Organization or user (leave empty to use configured default)"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 font-mono focus:border-sky-500 focus:outline-none"
+                  className={cn(fieldClasses, "font-mono")}
                 />
-                <p className="text-caption text-slate-500 mt-1">
-                  DevOps Agent creates the repository under this account or organization.
+                <p className="text-caption text-ink-muted mt-1">
+                  DevOps agent creates the repository under this account or organization.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Repository Visibility
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  Repository visibility
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setDevopsRepoPrivate(false)}
-                    className={`rounded-xl border p-3 text-left transition cursor-pointer flex items-start gap-2.5 ${
+                    className={`rounded-control border p-3 text-left transition cursor-pointer flex items-start gap-2.5 ${
                       !devopsRepoPrivate
-                        ? "border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-slate-900 dark:text-white"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-info-text bg-info-soft text-ink"
+                        : "border-line bg-bg text-ink-muted hover:border-line-strong"
                     }`}
                   >
-                    <Globe className="h-4 w-4 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <Globe className="h-4 w-4 text-success-text shrink-0 mt-0.5" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Public</div>
-                      <div className="text-overline text-slate-500 dark:text-slate-400">Visible to everyone on GitHub</div>
+                      <div className="text-xs font-bold text-ink">Public</div>
+                      <div className="text-caption text-ink-muted">Visible to everyone on GitHub</div>
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setDevopsRepoPrivate(true)}
-                    className={`rounded-xl border p-3 text-left transition cursor-pointer flex items-start gap-2.5 ${
+                    className={`rounded-control border p-3 text-left transition cursor-pointer flex items-start gap-2.5 ${
                       devopsRepoPrivate
-                        ? "border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-slate-900 dark:text-white"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-info-text bg-info-soft text-ink"
+                        : "border-line bg-bg text-ink-muted hover:border-line-strong"
                     }`}
                   >
-                    <Lock className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
+                    <Lock className="h-4 w-4 text-warning-text shrink-0 mt-0.5" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Private</div>
-                      <div className="text-overline text-slate-500 dark:text-slate-400">Only authorized members can view</div>
+                      <div className="text-xs font-bold text-ink">Private</div>
+                      <div className="text-caption text-ink-muted">Only authorized members can view</div>
                     </div>
                   </button>
                 </div>
               </div>
 
               {/* Automated checklist */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                <div className="text-overline font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
-                  Automated DevOps Actions:
+              <div className="rounded-control border border-line bg-bg p-3 space-y-1.5 text-xs text-ink">
+                <div className="type-overline text-ink-muted mb-1">
+                  Automated DevOps actions:
                 </div>
-                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-2 text-caption text-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   <span>Provisions remote repository on GitHub via REST API</span>
                 </div>
-                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-2 text-caption text-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   <span>Bootstraps local repo with README.md & .gitignore</span>
                 </div>
-                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-2 text-caption text-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   <span>Generates .github/workflows/ci.yml GitHub Actions pipeline</span>
                 </div>
-                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-2 text-caption text-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   <span>Uses the configured Git identity and pushes the initial scaffold to main</span>
                 </div>
-                <div className="flex items-center gap-2 text-caption text-slate-700 dark:text-slate-300">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-2 text-caption text-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   <span>Links remote repository directly to this TeamFlow project</span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-1.5 text-caption text-slate-500 dark:text-slate-400">
-                  <ShieldCheck className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+              <div className="flex items-center justify-between pt-2 border-t border-line">
+                <div className="flex items-center gap-1.5 text-caption text-ink-muted">
+                  <ShieldCheck className="h-3.5 w-3.5 text-info-text" />
                   <span>Uses configured GitHub PAT token</span>
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setShowDevopsModal(false)}
-                    className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                    className="px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-ink transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={devopsCreatingRepo}
-                    className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-bg shadow-md shadow-sky-600/30 hover:bg-sky-500 transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                    className={buttonVariants({ variant: "secondary" })}
                   >
                     {devopsCreatingRepo ? (
                       <>
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>DevOps Provisioning Repo…</span>
+                        <span>DevOps provisioning repo…</span>
                       </>
                     ) : (
                       <>
                         <Rocket className="h-3.5 w-3.5" />
-                        <span>Provision GitHub Repository</span>
+                        <span>Provision GitHub repository</span>
                       </>
                     )}
                   </button>
@@ -1148,7 +1151,7 @@ function TaskDetailPanel({
         time_block: block,
         position: 0,
       });
-      toast.success(`Task scheduled for ${block} segment in Pulse!`);
+      toast.success(`Task scheduled for ${block} segment in Pulse`);
       await loadPulseStatus();
     } catch (err) {
       toast.error("Failed to plan task in Pulse: " + getErrorMessage(err));
@@ -1162,7 +1165,7 @@ function TaskDetailPanel({
       const started = await startPulseFocus({ task: task.id });
       setPulseSession(started);
       setPulseElapsed(started.elapsed_seconds || 0);
-      toast.success("Pulse focus session started for this ticket!", {
+      toast.success("Pulse focus session started for this ticket", {
         action: {
           label: "Open Pulse",
           onClick: () => window.open(`/pulse?project=${task.project}`, "_blank"),
@@ -1179,7 +1182,7 @@ function TaskDetailPanel({
     try {
       const updated = await updatePulseFocus(pulseSession.id, action);
       setPulseSession(action === "complete" ? null : updated);
-      toast.success(`Focus session ${action}d!`);
+      toast.success(`Focus session ${action}d`);
       await loadPulseStatus();
     } catch (err) {
       toast.error(`Failed to ${action} focus session: ` + getErrorMessage(err));
@@ -1323,7 +1326,7 @@ function TaskDetailPanel({
                   setActiveTokens(event.message);
                 } else if (event.event_type === "tool_call") {
                   setActiveTool({
-                    name: String(event.metadata?.tool_name || "Tool Execution"),
+                    name: String(event.metadata?.tool_name || "Tool execution"),
                     args: event.metadata?.tool_args,
                     status: "running",
                   });
@@ -1440,7 +1443,7 @@ function TaskDetailPanel({
       getAgentTraces(task.id).then(setTraces);
       setComment("");
       if (res.agent_replies && res.agent_replies.length > 0) {
-        const agentName = res.agent_replies[0].agent_name || "AI Agent";
+        const agentName = res.agent_replies[0].agent_name || "AI agent";
         toast.success(`${agentName} responded & updated status to ${updated.status}!`);
       } else if (res.agent_run) {
         setTraces((current) => [res.agent_run!, ...current]);
@@ -1461,7 +1464,7 @@ function TaskDetailPanel({
       const res = await apiFetch<Task>(`/tasks/${task.id}/qa_validate/`, { method: "POST" });
       setDetail(res);
       onChanged(res);
-      toast.success("Ticket QA Approved and marked Done!");
+      toast.success("Ticket QA approved and marked done");
     } catch {
       toast.error("QA validation failed.");
     }
@@ -1479,7 +1482,7 @@ function TaskDetailPanel({
       onChanged(res);
       setRejectModal(false);
       setRejectReason("");
-      toast.warning("Ticket QA Rejected and sent back to In Progress.");
+      toast.warning("Ticket QA rejected and sent back to In progress.");
     } catch {
       toast.error("QA rejection failed.");
     }
@@ -1498,12 +1501,12 @@ function TaskDetailPanel({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-overlay" onClick={onClose}>
       <div
-        className="h-full w-full max-w-xl overflow-y-auto bg-white dark:bg-slate-900 p-6 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-colors"
+        className="h-full w-full max-w-xl overflow-y-auto bg-surface p-6 shadow-modal border-l border-line flex flex-col justify-between transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-5">
           {/* Header */}
-          <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Badge className={typeInfo.style}>
@@ -1512,25 +1515,25 @@ function TaskDetailPanel({
                 </Badge>
                 <Badge className={priorityInfo.style}>{priorityInfo.label}</Badge>
               </div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight">{detail.title}</h2>
+              <h2 className="text-lg font-bold text-ink leading-tight">{detail.title}</h2>
             </div>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
+            <button onClick={onClose} className="text-ink-muted hover:text-ink-muted cursor-pointer">
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Autonomous Multi-Agent Swarm Banner */}
-          <div className="p-4 text-slate-900 dark:text-white rounded-2xl shadow-sm bg-surface border border-indigo-200 dark:border-indigo-800/40 transition-colors">
+          <div className="p-4 text-ink rounded-card bg-surface border border-line transition-colors">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <Bot className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                    Google Antigravity SDK & Swarm
+                  <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+                  <Bot className="h-3.5 w-3.5 text-ink-muted" />
+                  <span className="type-overline text-ink-muted">
+                    Google Antigravity SDK & swarm
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                <p className="text-xs text-ink-muted font-medium">
                   Autonomous agents grounded in pgvector RAG, traced with Langfuse and Antigravity SDK.
                 </p>
               </div>
@@ -1540,42 +1543,42 @@ function TaskDetailPanel({
                   type="button"
                   onClick={handleRunSwarmChain}
                   disabled={runningChain || runningSwarm}
-                  className="shrink-0 border border-line bg-surface-raised hover:border-line-strong inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-ink disabled:opacity-60 transition cursor-pointer"
-                  title="Exécute la chaîne séquentielle complète : Tech Lead ➔ Backend ➔ Frontend ➔ QA ➔ Merge ➔ DevOps"
+                  className={buttonVariants({ variant: "secondary", className: "shrink-0" })}
+                  title="Exécute la chaîne séquentielle complète : tech lead ➔ backend ➔ frontend ➔ QA ➔ merge ➔ DevOps"
                 >
-                  <Zap className="h-3.5 w-3.5 text-emerald-200" />
-                  <span>{runningChain ? "Flux en cours…" : "Flux Autonome"}</span>
+                  <Zap className="h-3.5 w-3.5 text-success-text" />
+                  <span>{runningChain ? "Flux en cours…" : "Flux autonome"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleRunSwarm}
                   disabled={runningSwarm || runningChain}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-60 transition cursor-pointer"
+                  className={buttonVariants({ className: "shrink-0" })}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{runningSwarm ? "Running Swarm…" : "Run Swarm"}</span>
+                  <span>{runningSwarm ? "Running swarm…" : "Run swarm"}</span>
                 </button>
               </div>
             </div>
 
             {/* Live Streaming Indicator inside Banner */}
             {isStreaming && (
-              <div className="mt-3 flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-700/60 text-emerald-800 dark:text-emerald-300 text-xs">
+              <div className="mt-3 flex items-center justify-between p-2.5 rounded-control bg-success-soft border border-success-text/35 text-success-text text-xs">
                 <div className="flex items-center gap-2 overflow-hidden">
                   <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-emerald-400"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-text opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success-text"></span>
                   </span>
                   <span className="font-bold shrink-0">The PM agent is reasoning</span>
-                  <span className="text-caption text-emerald-700 dark:text-emerald-400/80 font-mono truncate max-w-xs">{streamingStatus}</span>
+                  <span className="text-caption text-success-text font-mono truncate max-w-xs">{streamingStatus}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab("agents")}
-                  className="shrink-0 text-caption font-bold text-emerald-700 dark:text-emerald-200 underline hover:text-emerald-900 dark:hover:text-white cursor-pointer ml-2"
+                  className="shrink-0 text-caption font-bold text-success-text underline hover:text-ink cursor-pointer ml-2"
                 >
-                  View Stream
+                  View stream
                 </button>
               </div>
             )}
@@ -1583,10 +1586,10 @@ function TaskDetailPanel({
 
           {/* QA Alert if Rejected */}
           {detail.qa_rejected && (
-            <div className="p-3.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/50 rounded-xl text-xs text-rose-800 dark:text-rose-300 space-y-1">
-              <div className="font-bold flex items-center gap-1.5 text-rose-900 dark:text-rose-200">
-                <XCircle className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
-                <span>QA Review Rejection Note</span>
+            <div className="p-3.5 bg-red-soft border border-red-line rounded-control text-xs text-red-text space-y-1">
+              <div className="font-bold flex items-center gap-1.5 text-red-text">
+                <XCircle className="h-3.5 w-3.5 text-ink-muted" />
+                <span>QA review rejection note</span>
               </div>
               <p className="leading-relaxed font-medium">{detail.qa_rejection_reason || "Rejection reason specified in comments."}</p>
             </div>
@@ -1594,40 +1597,40 @@ function TaskDetailPanel({
 
           {/* QA Workflow Actions Bar */}
           {detail.status === "qa" && canPerformQa && (
-            <div className="p-4 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/40 rounded-xl space-y-2">
-              <span className="text-xs font-black text-purple-900 dark:text-purple-200 uppercase tracking-wider block">
-                QA Engineer Decision Gate
+            <div className="p-4 bg-surface-raised border border-line rounded-control space-y-2">
+              <span className="type-overline text-ink-muted block">
+                QA engineer decision gate
               </span>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-ink-muted">
                 Verify this ticket against acceptance criteria and PR review before approval.
               </p>
               <div className="flex items-center gap-2 pt-1">
                 <button
                   onClick={handleQaValidate}
-                  className="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-bg shadow-xs hover:bg-emerald-500 transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className={buttonVariants({ className: "flex-1" })}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Approve & Close</span>
+                  <span>Approve & close</span>
                 </button>
                 <button
                   onClick={() => setRejectModal(true)}
-                  className="flex-1 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-rose-500 transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className={buttonVariants({ variant: "danger", className: "flex-1" })}
                 >
                   <XCircle className="h-3.5 w-3.5" />
-                  <span>Reject to In Progress</span>
+                  <span>Reject to In progress</span>
                 </button>
               </div>
             </div>
           )}
 
           {/* Core Properties */}
-          <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 dark:bg-slate-950/70 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-4 text-xs bg-bg p-4 rounded-control border border-line">
             <div>
-              <span className="text-slate-600 dark:text-slate-400 block font-semibold mb-1">Assignee</span>
+              <span className="text-ink-muted block font-semibold mb-1">Assignee</span>
               <select
                 value={detail.assignee || ""}
                 onChange={(e) => updateField({ assignee: e.target.value ? Number(e.target.value) : null })}
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none"
+                className={fieldClasses}
               >
                 <option value="">Unassigned</option>
                 {teamMembers.map((m) => (
@@ -1639,11 +1642,11 @@ function TaskDetailPanel({
             </div>
 
             <div>
-              <span className="text-slate-600 dark:text-slate-400 block font-semibold mb-1">Priority</span>
+              <span className="text-ink-muted block font-semibold mb-1">Priority</span>
               <select
                 value={detail.priority}
                 onChange={(e) => updateField({ priority: e.target.value as Priority })}
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none"
+                className={fieldClasses}
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -1654,25 +1657,25 @@ function TaskDetailPanel({
 
             {detail.due_date && (
               <div>
-                <span className="text-slate-600 dark:text-slate-400 block font-semibold mb-0.5">Due Date</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                  <Calendar className="h-3 w-3 inline text-slate-500 dark:text-slate-400" /> {detail.due_date}
+                <span className="text-ink-muted block font-semibold mb-0.5">Due date</span>
+                <span className="font-bold text-ink flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5 inline text-ink-muted" /> {detail.due_date}
                 </span>
               </div>
             )}
 
             {detail.pr_url && (
               <div>
-                <span className="text-slate-600 dark:text-slate-400 block font-semibold mb-0.5">Pull Request</span>
+                <span className="text-ink-muted block font-semibold mb-0.5">Pull request</span>
                 <a
                   href={detail.pr_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                  className="font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink inline-flex items-center gap-1"
                 >
-                  <GitPullRequest className="h-3 w-3" />
+                  <GitPullRequest className="h-3.5 w-3.5" />
                   <span>GitHub PR</span>
-                  <ExternalLink className="h-2.5 w-2.5" />
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             )}
@@ -1681,10 +1684,10 @@ function TaskDetailPanel({
           {/* Description */}
           {detail.description && (
             <div>
-              <label className="block text-overline font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1.5">
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
                 Description
               </label>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+              <div className="rounded-control border border-line bg-bg p-3.5 text-xs text-ink whitespace-pre-wrap leading-relaxed">
                 {detail.description}
               </div>
             </div>
@@ -1692,18 +1695,18 @@ function TaskDetailPanel({
 
           {/* Status Progression */}
           <div>
-            <label className="block text-overline font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-              Status Progression
+            <label className="mb-1.5 block text-xs font-semibold text-ink">
+              Status progression
             </label>
             <div className="flex flex-wrap gap-1.5">
               {TASK_COLUMNS.map((s) => (
                 <button
                   key={s}
                   onClick={() => updateField({ status: s })}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  className={`rounded-control px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                     detail.status === s
-                      ? "bg-indigo-600 text-white shadow-xs"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-red text-on-red"
+                      : "bg-surface-raised text-ink-muted hover:bg-surface-overlay hover:text-ink"
                   }`}
                 >
                   {TASK_STATUS_LABELS[s]}
@@ -1713,72 +1716,72 @@ function TaskDetailPanel({
           </div>
 
           {/* Tabs */}
-          <div className="border-t border-slate-200 dark:border-slate-800 pt-4">
-            <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 mb-4 overflow-x-auto">
+          <div className="border-t border-line pt-4">
+            <div className="flex items-center gap-3 border-b border-line mb-4 overflow-x-auto">
               <button
                 onClick={() => setActiveTab("contract")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "contract"
-                    ? "border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-extrabold"
-                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                    ? "border-red text-ink"
+                    : "border-transparent text-ink-muted hover:text-ink"
                 }`}
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
-                <span>Contrat de Validation ({detail.validation_contract?.length || 0})</span>
+                <ShieldCheck className="h-3.5 w-3.5 text-success-text" />
+                <span>Contrat de validation ({detail.validation_contract?.length || 0})</span>
                 {detail.contract_compliance_score !== undefined && detail.contract_compliance_score > 0 && (
-                  <span className="ml-1 text-overline bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded-full">
+                  <span className="ml-1 text-caption bg-success-soft border border-success-text/35 text-success-text px-1.5 py-0.5 rounded-sm">
                     {Math.round(detail.contract_compliance_score)}%
                   </span>
                 )}
               </button>
               <button
                 onClick={() => setActiveTab("comments")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider transition whitespace-nowrap cursor-pointer ${
+                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === "comments"
-                    ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                    ? "border-red text-ink"
+                    : "border-transparent text-ink-muted hover:text-ink"
                 }`}
               >
                 Comments ({detail.comments?.length || 0})
               </button>
               <button
                 onClick={() => setActiveTab("activity")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider transition whitespace-nowrap cursor-pointer ${
+                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === "activity"
-                    ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                    ? "border-red text-ink"
+                    : "border-transparent text-ink-muted hover:text-ink"
                 }`}
               >
-                Audit Trail ({detail.activities?.length || 0})
+                Audit trail ({detail.activities?.length || 0})
               </button>
               <button
                 onClick={() => setActiveTab("agents")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "agents"
-                    ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                    ? "border-red text-ink"
+                    : "border-transparent text-ink-muted hover:text-ink"
                 }`}
               >
                 <Bot className="h-3.5 w-3.5" />
-                <span>Multi-Agent Traces ({traces.length})</span>
+                <span>Multi-agent traces ({traces.length})</span>
               </button>
               <button
                 onClick={() => setActiveTab("pulse")}
-                className={`pb-2 text-xs font-bold uppercase tracking-wider transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "pulse"
-                    ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                    ? "border-red text-ink"
+                    : "border-transparent text-ink-muted hover:text-ink"
                 }`}
               >
-                <Timer className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span>Pulse Execution</span>
+                <Timer className="h-3.5 w-3.5 text-ink-muted" />
+                <span>Pulse execution</span>
                 {pulsePlanItem && (
-                  <span className="ml-1 rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950 px-1.5 py-0.5 text-overline font-extrabold text-indigo-700 dark:text-indigo-300 uppercase">
+                  <span className="ml-1 rounded-sm border border-line bg-surface-raised px-1.5 py-0.5 text-caption font-bold text-ink-muted capitalize">
                     {pulsePlanItem.time_block}
                   </span>
                 )}
                 {pulseSession?.status === "active" && (
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-success-text animate-pulse" />
                 )}
               </button>
             </div>
@@ -1788,7 +1791,7 @@ function TaskDetailPanel({
               <div className="space-y-4">
                 <ValidationContractCard
                   contract={{
-                    title: "Definition of Done (DoD) · Acceptance Assertions",
+                    title: "Definition of done (DoD) · Acceptance assertions",
                     summary: "Objective criteria established in planning and verified by QA agent before code merge.",
                     qa_agent_name: "QA agent",
                     qa_status: detail.qa_rejected ? "rejected" : detail.status === "done" ? "passed" : "pending",
@@ -1803,7 +1806,7 @@ function TaskDetailPanel({
                           notes: clause.evidence,
                         }))
                       : [
-                          { id: "c1", label: "Zero-Trust JWT verification & token rotation", category: "security", passed: true },
+                          { id: "c1", label: "Zero-trust JWT verification & token rotation", category: "security", passed: true },
                           { id: "c2", label: "Accessible UI components conforming to WCAG AA", category: "accessibility", passed: true },
                           { id: "c3", label: "End-to-end integration test pass rate >= 95%", category: "functionality", passed: detail.status === "done" },
                           { id: "c4", label: "Automated Docker container build & smoke check", category: "performance", passed: detail.status === "done" },
@@ -1858,26 +1861,26 @@ function TaskDetailPanel({
 
                     {/* Step-by-Step Multi-Agent Execution Timeline */}
                     <div className="space-y-2.5">
-                      <span className="text-overline font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest block">
-                        Agent Orchestration Timeline
+                      <span className="type-overline text-ink-muted block">
+                        Agent orchestration timeline
                       </span>
                       <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                         {latestTrace.steps?.map((step, idx) => (
                           <div
                             key={idx}
-                            className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-1.5 text-xs"
+                            className="p-3 rounded-control border border-line bg-bg space-y-1.5 text-xs"
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-1.5">
-                                <Bot className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                                <span className="font-bold text-slate-900 dark:text-white">{step.agent_role}</span>
+                                <Bot className="h-3.5 w-3.5 text-ink-muted" />
+                                <span className="font-bold text-ink">{step.agent_role}</span>
                               </div>
-                              <span className="text-overline text-slate-500 font-mono">
+                              <span className="text-caption text-ink-muted font-mono">
                                 {step.tokens ? `${step.tokens} tokens` : ""}
                               </span>
                             </div>
 
-                            <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+                            <p className="text-ink leading-relaxed font-medium">
                               {step.message}
                             </p>
 
@@ -1887,9 +1890,9 @@ function TaskDetailPanel({
                                   href={step.pr_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-caption font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/40 px-2 py-0.5 rounded-md hover:text-indigo-800 dark:hover:text-indigo-300"
+                                  className="inline-flex items-center gap-1 text-caption font-bold text-ink bg-surface-raised border border-line px-2 py-0.5 rounded-sm hover:border-line-strong"
                                 >
-                                  <GitPullRequest className="h-3 w-3" />
+                                  <GitPullRequest className="h-3.5 w-3.5" />
                                   <span>{step.pr_url}</span>
                                 </a>
                               </div>
@@ -1901,17 +1904,17 @@ function TaskDetailPanel({
 
                     {/* RAG Context Box */}
                     {latestTrace.graph_state?.retrieved_context && latestTrace.graph_state.retrieved_context.length > 0 && (
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 space-y-1.5 text-xs">
-                        <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 font-bold text-overline uppercase tracking-wider">
+                      <div className="rounded-control border border-line bg-bg p-3 space-y-1.5 text-xs">
+                        <div className="type-overline flex items-center justify-between text-ink-muted">
                           <span className="flex items-center gap-1.5">
-                            <Database className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
-                            <span>RAG Context Retrieved ({latestTrace.graph_state.retrieved_context.length} chunks)</span>
+                            <Database className="h-3.5 w-3.5 text-ink-muted" />
+                            <span>RAG context retrieved ({latestTrace.graph_state.retrieved_context.length} chunks)</span>
                           </span>
                           <span className="font-mono">pgvector</span>
                         </div>
-                        <div className="max-h-28 overflow-y-auto space-y-1 text-caption text-slate-600 dark:text-slate-400 font-mono bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                        <div className="max-h-28 overflow-y-auto space-y-1 text-caption text-ink-muted font-mono bg-surface p-2 rounded-control border border-line">
                           {latestTrace.graph_state.retrieved_context.map((chunk, cIdx) => (
-                            <div key={cIdx} className="border-b border-slate-100 dark:border-slate-800 pb-1 last:border-0 last:pb-0">
+                            <div key={cIdx} className="border-b border-line pb-1 last:border-0 last:pb-0">
                               {chunk}
                             </div>
                           ))}
@@ -1920,20 +1923,20 @@ function TaskDetailPanel({
                     )}
                   </div>
                 ) : (
-                  <div className="p-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 space-y-3">
-                    <Bot className="h-8 w-8 text-slate-400 dark:text-slate-600 mx-auto" />
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">No Multi-Agent Swarm Executed Yet</h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xs mx-auto">
+                  <div className="p-6 text-center rounded-card border border-dashed border-line bg-bg space-y-3">
+                    <Bot className="h-8 w-8 text-ink-muted mx-auto" />
+                    <h4 className="text-xs font-bold text-ink">No multi-agent swarm executed yet</h4>
+                    <p className="text-xs text-ink-muted max-w-xs mx-auto">
                       Run the autonomous LangGraph swarm on this ticket to decompose tasks, write code, run QA, and trigger deployments.
                     </p>
                     <button
                       type="button"
                       onClick={handleRunSwarm}
                       disabled={runningSwarm}
-                      className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 transition cursor-pointer flex items-center gap-1.5 mx-auto"
+                      className={buttonVariants({ className: "mx-auto" })}
                     >
                       <Sparkles className="h-3.5 w-3.5" />
-                      <span>{runningSwarm ? "Executing Swarm…" : "Trigger Autonomous Swarm Now"}</span>
+                      <span>{runningSwarm ? "Executing swarm…" : "Trigger autonomous swarm now"}</span>
                     </button>
                   </div>
                 )}
@@ -1950,12 +1953,12 @@ function TaskDetailPanel({
                     return (
                       <div
                         key={c.id}
-                        className={`flex gap-3 text-xs p-3.5 rounded-2xl border transition ${
+                        className={`flex gap-3 text-xs p-3.5 rounded-card border transition ${
                           isHandoff
-                            ? "bg-white dark:bg-slate-950 border-indigo-200 dark:border-indigo-800/60 shadow-md ring-1 ring-indigo-500/20"
+                            ? "bg-surface border-red-line ring-1 ring-focus"
                             : isAi
-                            ? "bg-slate-50/80 dark:bg-slate-950/80 border-indigo-100 dark:border-indigo-900/40 shadow-xs ring-1 ring-indigo-500/10"
-                            : "bg-slate-50/50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800"
+                            ? "bg-bg border-red-line ring-1 ring-focus"
+                            : "bg-bg border-line"
                         }`}
                       >
                         <Avatar
@@ -1966,20 +1969,20 @@ function TaskDetailPanel({
                         <div className="flex-1 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-bold text-slate-900 dark:text-white">{c.author_detail?.name || "System"}</span>
+                              <span className="font-bold text-ink">{c.author_detail?.name || "System"}</span>
                               <AgentTypeBadge role={c.author_detail?.role} isAi={isAi} />
                               {isHandoff && (
-                                <span className="text-overline font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-700/60 px-2 py-0.5 rounded-md flex items-center gap-1">
-                                  <Zap className="h-2.5 w-2.5 text-indigo-600 dark:text-indigo-400" />
-                                  <span>Passage de Relais Agent</span>
+                                <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm flex items-center gap-1">
+                                  <Zap className="h-3.5 w-3.5 text-ink-muted" />
+                                  <span>Passage de relais agent</span>
                                 </span>
                               )}
                             </div>
-                            <span className="text-overline text-slate-500 font-mono">
+                            <span className="text-caption text-ink-muted font-mono">
                               {new Date(c.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </span>
                           </div>
-                          <div className="text-slate-700 dark:text-slate-300 font-normal leading-relaxed">
+                          <div className="text-ink font-normal leading-relaxed">
                             <GenerativeMessageRenderer
                               content={c.body}
                               senderName={c.author_detail?.name}
@@ -1991,7 +1994,7 @@ function TaskDetailPanel({
                     );
                   })}
                   {(!detail.comments || detail.comments.length === 0) && (
-                    <p className="text-xs text-slate-500 py-3 text-center">
+                    <p className="text-xs text-ink-muted py-3 text-center">
                       No comments yet. Tag an agent with <code>@tech_lead</code> or <code>@backend</code> to prompt a response.
                     </p>
                   )}
@@ -2012,26 +2015,26 @@ function TaskDetailPanel({
                 )}
 
                 {/* CEO Agent Tag Mention Pills */}
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="pt-2 border-t border-line space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                      <Bot className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
-                      <span>Tag Autonomous Agent to Prompt</span>
+                    <span className="type-overline text-ink-muted flex items-center gap-1">
+                      <Bot className="h-3.5 w-3.5 text-ink-muted" />
+                      <span>Tag autonomous agent to prompt</span>
                     </span>
-                    <span className="text-overline text-slate-500 font-mono">Click to insert tag</span>
+                    <span className="text-caption text-ink-muted font-mono">Click to insert tag</span>
                   </div>
 
                   <div className="flex flex-wrap gap-1">
                     {[
-                      { tag: "@pm", label: "PM (Planner)", color: "hover:border-violet-500 hover:text-violet-600 dark:hover:text-violet-300" },
-                      { tag: "@tech_lead", label: "Tech Lead", color: "hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-300" },
-                      { tag: "@backend", label: "Backend", color: "hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-300" },
-                      { tag: "@frontend", label: "Frontend", color: "hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300" },
-                      { tag: "@qa", label: "QA Gate", color: "hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-300" },
-                      { tag: "@devops", label: "DevOps", color: "hover:border-orange-500 hover:text-orange-600 dark:hover:text-orange-300" },
-                      { tag: "@designer", label: "UI/UX", color: "hover:border-pink-500 hover:text-pink-600 dark:hover:text-pink-300" },
-                      { tag: "@seo", label: "SEO", color: "hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-300" },
-                      { tag: "@all", label: "All Swarm", color: "hover:border-purple-500 hover:text-purple-600 dark:hover:text-purple-300" },
+                      { tag: "@pm", label: "PM (Planner)", color: "hover:border-line-strong hover:text-ink-muted" },
+                      { tag: "@tech_lead", label: "Tech lead", color: "hover:border-line-strong hover:text-ink" },
+                      { tag: "@backend", label: "Backend", color: "hover:border-info-text hover:text-info-text" },
+                      { tag: "@frontend", label: "Frontend", color: "hover:border-info-text hover:text-info-text" },
+                      { tag: "@qa", label: "QA gate", color: "hover:border-success-text hover:text-success-text" },
+                      { tag: "@devops", label: "DevOps", color: "hover:border-warning-text hover:text-warning-text" },
+                      { tag: "@designer", label: "UI/UX", color: "hover:border-line-strong hover:text-ink-muted" },
+                      { tag: "@seo", label: "SEO", color: "hover:border-success-text hover:text-success-text" },
+                      { tag: "@all", label: "All swarm", color: "hover:border-line-strong hover:text-ink-muted" },
                     ].map((pill) => (
                       <button
                         key={pill.tag}
@@ -2039,7 +2042,7 @@ function TaskDetailPanel({
                         onClick={() => {
                           setComment((prev) => (prev ? `${prev} ${pill.tag} ` : `${pill.tag} `));
                         }}
-                        className={`px-2 py-0.5 rounded-lg text-overline font-bold border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 transition cursor-pointer ${pill.color}`}
+                        className={`px-2 py-0.5 rounded-control text-caption font-bold border border-line bg-bg text-ink-muted transition cursor-pointer ${pill.color}`}
                       >
                         {pill.tag}
                       </button>
@@ -2051,19 +2054,19 @@ function TaskDetailPanel({
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="Prompt an agent, e.g.: @tech_lead break down the tasks..."
-                      className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+                      className={cn(fieldClasses, "flex-1")}
                     />
                     <button
                       type="submit"
                       disabled={posting}
-                      className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-60 transition cursor-pointer flex items-center gap-1.5 shrink-0 shadow-xs"
+                      className={buttonVariants({ className: "shrink-0" })}
                     >
                       {posting ? (
                         <span>Thinking…</span>
                       ) : (
                         <>
-                          <Sparkles className="h-3 w-3" />
-                          <span>Prompt / Send</span>
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>Prompt / send</span>
                         </>
                       )}
                     </button>
@@ -2076,16 +2079,16 @@ function TaskDetailPanel({
             {activeTab === "activity" && (
               <div className="max-h-72 overflow-y-auto space-y-2.5 text-xs pr-1">
                 {detail.activities?.map((a) => (
-                  <div key={a.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-2.5">
-                    <Activity className="h-4 w-4 text-slate-400 dark:text-slate-500 mt-0.5" />
+                  <div key={a.id} className="p-2.5 rounded-control bg-bg border border-line flex items-start gap-2.5">
+                    <Activity className="h-4 w-4 text-ink-muted mt-0.5" />
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-900 dark:text-white">{a.actor_detail?.name || "System"}</span>
-                        <span className="text-overline text-slate-500">
+                        <span className="font-bold text-ink">{a.actor_detail?.name || "System"}</span>
+                        <span className="text-caption text-ink-muted">
                           {new Date(a.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         </span>
                       </div>
-                      <div className="text-slate-600 dark:text-slate-400 mt-0.5">
+                      <div className="text-ink-muted mt-0.5">
                         {a.action === "created"
                           ? "Created this ticket"
                           : a.action === "status_changed"
@@ -2100,7 +2103,7 @@ function TaskDetailPanel({
                   </div>
                 ))}
                 {(!detail.activities || detail.activities.length === 0) && (
-                  <p className="text-xs text-slate-500 py-2 text-center">No audit records yet.</p>
+                  <p className="text-xs text-ink-muted py-2 text-center">No audit records yet.</p>
                 )}
               </div>
             )}
@@ -2108,40 +2111,40 @@ function TaskDetailPanel({
             {/* TAB: Pulse Execution */}
             {activeTab === "pulse" && (
               <div className="space-y-4">
-                <div className="rounded-2xl bg-surface border border-indigo-200 dark:border-indigo-800/60 p-4 shadow-sm transition-colors">
+                <div className="rounded-card bg-surface border border-line p-4 transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Timer className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                      <span className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                        Personal Execution & Daily Focus
+                      <Timer className="h-4 w-4 text-ink-muted" />
+                      <span className="type-overline text-ink-muted">
+                        Personal execution & daily focus
                       </span>
                     </div>
                     {pulseSession?.status === "active" && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/80 px-2.5 py-0.5 text-overline font-bold text-emerald-700 dark:text-emerald-300">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                        Focus Active
+                      <span className="inline-flex items-center gap-1.5 rounded-sm border border-success-text/35 bg-success-soft px-2.5 py-0.5 text-caption font-bold text-success-text">
+                        <span className="h-2 w-2 rounded-full bg-success-text animate-pulse" />
+                        Focus active
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-ink-muted">
                     Connect this Kanban ticket directly to your daily Pulse execution flow and focus stopwatch.
                   </p>
 
                   {/* Focus Stopwatch Card */}
-                  <div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/90 p-4">
+                  <div className="mt-4 rounded-control border border-line bg-surface p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500">
-                        Ticket Focus Stopwatch
+                      <span className="type-overline text-ink-muted">
+                        Ticket focus stopwatch
                       </span>
-                      <span className="text-overline font-mono text-slate-500 dark:text-slate-400">
+                      <span className="text-caption font-mono text-ink-muted">
                         {pulseSession ? `Status: ${pulseSession.status}` : "No active session"}
                       </span>
                     </div>
                     <div className="mt-2 flex items-baseline gap-3">
-                      <span className="font-mono text-3xl font-black text-slate-900 dark:text-white tabular-nums">
+                      <span className="type-numeric text-ink tabular-nums">
                         {Math.floor(pulseElapsed / 60)}:{String(pulseElapsed % 60).padStart(2, "0")}
                       </span>
-                      <span className="text-xs text-slate-600 dark:text-slate-400">
+                      <span className="text-xs text-ink-muted">
                         {pulseSession ? "focusing on this ticket" : "ready to launch"}
                       </span>
                     </div>
@@ -2151,28 +2154,28 @@ function TaskDetailPanel({
                         <button
                           type="button"
                           onClick={handleStartTaskFocus}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 transition cursor-pointer"
+                          className={buttonVariants()}
                         >
                           <Play className="h-3.5 w-3.5" />
-                          <span>Start Focus Session Now</span>
+                          <span>Start focus session now</span>
                         </button>
                       ) : pulseSession.status === "active" ? (
                         <>
                           <button
                             type="button"
                             onClick={() => handleUpdateFocus("pause")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-bg shadow-xs hover:bg-amber-500 transition cursor-pointer"
+                            className={buttonVariants({ variant: "secondary" })}
                           >
                             <Pause className="h-3.5 w-3.5" />
-                            <span>Pause Session</span>
+                            <span>Pause session</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleUpdateFocus("complete")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-bg shadow-xs hover:bg-emerald-500 transition cursor-pointer"
+                            className={buttonVariants()}
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Complete Session</span>
+                            <span>Complete session</span>
                           </button>
                         </>
                       ) : (
@@ -2180,15 +2183,15 @@ function TaskDetailPanel({
                           <button
                             type="button"
                             onClick={() => handleUpdateFocus("resume")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 transition cursor-pointer"
+                            className={buttonVariants()}
                           >
                             <Play className="h-3.5 w-3.5" />
-                            <span>Resume Session</span>
+                            <span>Resume session</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleUpdateFocus("complete")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-bg shadow-xs hover:bg-emerald-500 transition cursor-pointer"
+                            className={buttonVariants()}
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             <span>Finish</span>
@@ -2198,32 +2201,32 @@ function TaskDetailPanel({
 
                       <Link
                         href={detail.project ? `/pulse?project=${detail.project}` : "/pulse"}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-indigo-600 hover:text-indigo-600 dark:hover:text-white transition"
+                        className={buttonVariants({ variant: "secondary" })}
                       >
-                        <span>Open Pulse Cockpit</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                        <span>Open Pulse cockpit</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-ink-muted" />
                       </Link>
                     </div>
                   </div>
 
                   {/* Daily Segment Planning */}
                   <div className="mt-4 space-y-2">
-                    <label className="block text-overline font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <label className="mb-1.5 block text-xs font-semibold text-ink">
                       Schedule into Today&apos;s Time Segments
                     </label>
                     {pulsePlanItem ? (
-                      <div className="flex items-center justify-between rounded-xl border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950/40 p-3">
+                      <div className="flex items-center justify-between rounded-control border border-line bg-surface-raised p-3">
                         <div className="flex items-center gap-2">
-                          <SquareCheckBig className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
-                          <span className="text-xs font-bold text-slate-900 dark:text-white">
-                            Scheduled for today in <span className="capitalize text-indigo-700 dark:text-indigo-300 font-extrabold">{pulsePlanItem.time_block}</span> segment
+                          <SquareCheckBig className="h-4 w-4 text-success-text" />
+                          <span className="text-xs font-bold text-ink">
+                            Scheduled for today in <span className="capitalize text-ink font-bold">{pulsePlanItem.time_block}</span> segment
                           </span>
                         </div>
                         <Link
                           href={detail.project ? `/pulse?project=${detail.project}` : "/pulse"}
-                          className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                          className="text-xs font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink inline-flex items-center gap-1"
                         >
-                          View in Day Plan <ArrowUpRight className="h-3 w-3" />
+                          View in day plan <ArrowUpRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     ) : (
@@ -2238,12 +2241,12 @@ function TaskDetailPanel({
                             type="button"
                             disabled={planningBlock !== null}
                             onClick={() => handlePlanInPulse(blk.id as PulseTimeBlock)}
-                            className="flex flex-col items-start rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 p-2.5 text-left transition hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 disabled:opacity-50 cursor-pointer"
+                            className="flex flex-col items-start rounded-control border border-line bg-bg p-2.5 text-left transition hover:border-line-strong hover:bg-red-soft disabled:opacity-50 cursor-pointer"
                           >
-                            <span className="text-xs font-bold text-slate-900 dark:text-white">
+                            <span className="text-xs font-bold text-ink">
                               {planningBlock === blk.id ? "Adding…" : `+ Plan ${blk.label}`}
                             </span>
-                            <span className="text-overline text-slate-500">{blk.range}</span>
+                            <span className="text-caption text-ink-muted">{blk.range}</span>
                           </button>
                         ))}
                       </div>
@@ -2258,9 +2261,9 @@ function TaskDetailPanel({
         {/* QA Rejection Modal */}
         {rejectModal && (
           <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-            <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 transition-colors">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Specify QA Rejection Reason</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+            <div className="w-full max-w-sm rounded-modal bg-surface-overlay p-5 shadow-modal border border-line space-y-3 transition-colors">
+              <h3 className="text-sm font-bold text-ink">Specify QA rejection reason</h3>
+              <p className="text-xs text-ink-muted">
                 This explanation is required by the QA workflow and will be logged to the ticket.
               </p>
               <form onSubmit={handleQaReject} className="space-y-3">
@@ -2270,21 +2273,21 @@ function TaskDetailPanel({
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Explain why this ticket failed testing..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 text-xs text-slate-900 dark:text-slate-200 focus:border-rose-500 focus:outline-none"
+                  className={cn(fieldClasses, "h-auto py-2")}
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setRejectModal(false)}
-                    className="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-rose-500 cursor-pointer"
+                    className={buttonVariants({ variant: "danger", size: "sm" })}
                   >
-                    Submit Rejection
+                    Submit rejection
                   </button>
                 </div>
               </form>
@@ -2383,25 +2386,25 @@ function SwarmLiveFeedModal({
 
   return (
     <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-      <div className="w-full max-w-4xl h-[85vh] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
+      <div className="w-full max-w-4xl h-[85vh] rounded-modal bg-surface-overlay shadow-modal border border-line flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-950">
+        <div className="flex items-center justify-between border-b border-line p-4 bg-bg">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-xs">
+            <div className="h-9 w-9 rounded-control bg-success-soft border border-success-text/35 flex items-center justify-center text-success-text">
               <Radio className="h-5 w-5 animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                  Flux de Communication en Direct · Swarm IA
+                <h3 className="text-sm font-bold text-ink">
+                  Flux de communication en direct · Swarm IA
                 </h3>
-                <span className="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-overline font-bold px-2 py-0.5 rounded-full">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping"></span>
+                <span className="flex items-center gap-1 bg-success-soft border border-success-text/35 text-success-text text-caption font-bold px-2 py-0.5 rounded-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-success-text animate-ping"></span>
                   {liveStream ? "LIVE STREAM" : "STREAM PAUSED"}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Projet : <span className="text-slate-800 dark:text-slate-200 font-semibold">{projectName}</span> · Dialogue et passages de relais entre agents
+              <p className="text-xs text-ink-muted">
+                Projet : <span className="text-ink font-semibold">{projectName}</span> · Dialogue et passages de relais entre agents
               </p>
             </div>
           </div>
@@ -2409,14 +2412,14 @@ function SwarmLiveFeedModal({
           <div className="flex items-center gap-2">
             <button
               onClick={() => fetchFeed()}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+              className="p-2 rounded-control bg-surface-raised text-ink hover:text-ink transition cursor-pointer"
               title="Rafraîchir maintenant"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+              className="p-2 rounded-control text-ink-muted hover:bg-surface-raised hover:text-ink transition cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -2424,11 +2427,11 @@ function SwarmLiveFeedModal({
         </div>
 
         {/* Filter bar */}
-        <div className="flex items-center justify-between gap-3 p-3 bg-slate-100/60 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex items-center justify-between gap-3 p-3 bg-surface-raised border-b border-line text-xs">
           <div className="flex items-center gap-1.5 overflow-x-auto">
-            <span className="text-overline font-extrabold uppercase tracking-widest text-slate-500 mr-1">Filtrer :</span>
+            <span className="type-overline text-ink-muted mr-1">Filtrer :</span>
             {[
-              { id: "all", label: "Tous les Agents" },
+              { id: "all", label: "Tous les agents" },
               ...(clusterStatus?.active_agents?.length ? clusterStatus.active_agents.map((a) => ({ id: a.role === "tech_lead" ? "lead" : a.role, label: a.name || roleLabel(a.role as Role, true) })) : [
                 { id: "lead", label: roleLabel("tech_lead", true) },
                 { id: "backend", label: roleLabel("backend", true) },
@@ -2440,10 +2443,10 @@ function SwarmLiveFeedModal({
               <button
                 key={f.id}
                 onClick={() => setFilterAgent(f.id)}
-                className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-control font-semibold transition cursor-pointer ${
                   filterAgent === f.id
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-red text-on-red"
+                    : "bg-surface border border-line text-ink-muted hover:text-ink"
                 }`}
               >
                 {f.label}
@@ -2451,19 +2454,19 @@ function SwarmLiveFeedModal({
             ))}
           </div>
 
-          <label className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+          <label className="flex items-center gap-1.5 text-ink-muted cursor-pointer select-none">
             <input
               type="checkbox"
               checked={liveStream}
               onChange={(e) => setLiveStream(e.target.checked)}
-              className="rounded accent-emerald-500"
+              className="rounded-sm accent-success-text"
             />
             <span className="text-caption font-medium">Authenticated live stream</span>
           </label>
         </div>
 
         {streamError && (
-          <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-caption text-amber-800 dark:text-amber-300">
+          <div className="border-b border-warning-text/35 bg-warning-soft px-4 py-2 text-caption text-warning-text">
             Live stream reconnecting: {streamError}
           </div>
         )}
@@ -2473,8 +2476,8 @@ function SwarmLiveFeedModal({
           role="log"
           aria-live="polite"
           aria-relevant="additions"
-          aria-label="Live Agent Communication Feed"
-          className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50/50 dark:bg-slate-900/60"
+          aria-label="Live agent communication feed"
+          className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-surface"
         >
           {filteredFeed.map((item) => {
             const isHandoff = item.event_type === "handoff";
@@ -2484,55 +2487,55 @@ function SwarmLiveFeedModal({
             return (
               <div
                 key={item.id}
-                className={`p-4 rounded-2xl border transition space-y-2 ${
+                className={`p-4 rounded-card border transition space-y-2 ${
                   isHandoff
-                    ? "bg-indigo-50/70 dark:bg-slate-950 border-indigo-200 dark:border-indigo-800/50 shadow-xs ring-1 ring-indigo-500/20"
+                    ? "bg-red-soft border-red-line ring-1 ring-focus"
                     : isFailed
-                    ? "bg-red-50/70 dark:bg-slate-950 border-red-200 dark:border-red-800/50"
+                    ? "bg-red-soft border-red-line"
                     : isDone
-                    ? "bg-emerald-50/70 dark:bg-slate-950 border-emerald-200 dark:border-emerald-800/50"
-                    : "bg-white dark:bg-slate-950/70 border-slate-200 dark:border-slate-800"
+                    ? "bg-success-soft border-success-text/35"
+                    : "bg-surface border-line"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/60 pb-2">
+                <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
                   <div className="flex items-center gap-2.5">
-                    <Avatar name={item.sender_name || "TeamFlow Orchestrator"} size={32} />
+                    <Avatar name={item.sender_name || "TeamFlow orchestrator"} size={32} />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900 dark:text-white">{item.sender_name || "TeamFlow Orchestrator"}</span>
+                        <span className="text-xs font-bold text-ink">{item.sender_name || "TeamFlow orchestrator"}</span>
                         {item.recipient_key && (
-                          <span className="text-caption font-extrabold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800/60 px-2 py-0.5 rounded-md flex items-center gap-1">
+                          <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm flex items-center gap-1">
                             <span>➔</span>
                             <span>@{item.recipient_key}</span>
                           </span>
                         )}
                       </div>
-                      <span className="text-overline text-slate-500 dark:text-slate-400 font-medium">
+                      <span className="text-caption text-ink-muted font-medium">
                         Ticket #{item.task} : {item.task_title}
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-overline text-slate-400 dark:text-slate-500 font-mono">
+                  <span className="text-caption text-ink-muted font-mono">
                     {new Date(item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-700 dark:text-slate-300 font-normal leading-relaxed pl-1">
+                <div className="text-xs text-ink font-normal leading-relaxed pl-1">
                   <GenerativeMessageRenderer
                     content={item.message}
                     senderName={item.sender_name}
                     metadata={item.metadata}
                   />
                 </div>
-                <div className="flex flex-wrap items-center gap-2 pl-1 text-overline">
-                  <span className="rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 px-2 py-0.5 font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <div className="flex flex-wrap items-center gap-2 pl-1 text-caption">
+                  <span className="rounded-sm border border-line bg-surface-raised px-2 py-0.5 font-bold text-ink capitalize">
                     {item.event_type}
                   </span>
-                  {item.current_work && <span className="text-slate-600 dark:text-slate-400">Now: {item.current_work}</span>}
+                  {item.current_work && <span className="text-ink-muted">Now: {item.current_work}</span>}
                 </div>
                 {item.remaining_work.length > 0 && (
-                  <div className="pl-1 text-overline text-slate-500">
+                  <div className="pl-1 text-caption text-ink-muted">
                     Remaining: {item.remaining_work.join(" · ")}
                   </div>
                 )}
@@ -2542,10 +2545,10 @@ function SwarmLiveFeedModal({
 
           {filteredFeed.length === 0 && !loading && (
             <div className="text-center py-16 space-y-2">
-              <Bot className="h-8 w-8 text-slate-400 dark:text-slate-600 mx-auto" />
-              <p className="text-xs text-slate-600 dark:text-slate-400">Aucun échange pour le moment.</p>
-              <p className="text-caption text-slate-500">
-                Lancez un flux autonome ou taguez un agent dans un ticket pour voir le dialogue live !
+              <Bot className="h-8 w-8 text-ink-muted mx-auto" />
+              <p className="text-xs text-ink-muted">Aucun échange pour le moment.</p>
+              <p className="text-caption text-ink-muted">
+                Lancez un flux autonome ou taguez un agent dans un ticket pour voir le dialogue live
               </p>
             </div>
           )}

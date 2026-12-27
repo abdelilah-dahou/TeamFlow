@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiErrorDetail } from "@/lib/api";
+import { buttonVariants } from "@/components/ui/button";
 
 export interface PipelineStage {
   name: string;
@@ -63,17 +64,17 @@ export function DeploymentStatusCard({
   const hasStages = stages && stages.length > 0;
 
   return (
-    <div className="rounded-2xl border border-sky-200 dark:border-sky-900/40 bg-white dark:bg-slate-900/90 shadow-xl overflow-hidden">
+    <div className="rounded-card border border-info-text/35 bg-surface shadow-float overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-3.5 bg-sky-50/50 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between p-3.5 bg-info-soft border-b border-line">
         <div className="flex items-center gap-3">
           <div
-            className={`h-9 w-9 rounded-xl flex items-center justify-center border shadow-xs ${
+            className={`h-9 w-9 rounded-control flex items-center justify-center border ${
               isSuccess
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:bg-emerald-950/80 dark:border-emerald-700/60 dark:text-emerald-400"
+                ? "bg-success-soft border-success-text/35 text-success-text"
                 : isDeploying
-                ? "bg-sky-500/10 border-sky-500/30 text-sky-600 dark:bg-sky-950/80 dark:border-sky-700/60 dark:text-sky-400"
-                : "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:bg-rose-950/80 dark:border-rose-700/60 dark:text-rose-400"
+                ? "bg-info-soft border-info-text/35 text-info-text"
+                : "bg-red-soft border-red-line text-red-text"
             }`}
           >
             {isDeploying ? (
@@ -84,27 +85,27 @@ export function DeploymentStatusCard({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                DevOps CI/CD Deployment · {data.environment}
+              <h4 className="text-xs font-bold text-ink">
+                DevOps CI/CD deployment · {data.environment}
               </h4>
               <span
-                className={`text-overline font-mono font-bold px-2 py-0.5 rounded-full border ${
+                className={`text-caption font-mono font-bold px-2 py-0.5 rounded-sm border ${
                   isSuccess
-                    ? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-950/90 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-700/60"
+                    ? "bg-success-soft text-success-text border-success-text/35"
                     : isDeploying
-                    ? "bg-sky-500/10 text-sky-700 dark:bg-sky-950/90 dark:text-sky-300 border-sky-500/30 dark:border-sky-700/60"
-                    : "bg-rose-500/10 text-rose-700 dark:bg-rose-950/90 dark:text-rose-300 border-rose-500/30 dark:border-rose-700/60"
+                    ? "bg-info-soft text-info-text border-info-text/35"
+                    : "bg-red-soft text-red-text border-red-line"
                 }`}
               >
-                {data.status}
+                {data.status.charAt(0).toUpperCase() + data.status.slice(1)}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-caption font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+            <div className="flex items-center gap-2 text-caption font-mono text-ink-muted mt-0.5">
               <span>{data.version}</span>
               {data.commit_hash && (
                 <>
                   <span>•</span>
-                  <span className="text-sky-600 dark:text-sky-300">{data.commit_hash.slice(0, 7)}</span>
+                  <span className="text-info-text">{data.commit_hash.slice(0, 7)}</span>
                 </>
               )}
             </div>
@@ -117,10 +118,10 @@ export function DeploymentStatusCard({
               href={data.deployed_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition"
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
             >
-              <span>View App</span>
-              <ExternalLink className="h-3 w-3" />
+              <span>View app</span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
           )}
           {onRollback && data.can_rollback !== false && (
@@ -128,7 +129,7 @@ export function DeploymentStatusCard({
               type="button"
               onClick={handleRollback}
               disabled={isRollingBack}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+              className={buttonVariants({ variant: "danger", size: "sm" })}
             >
               <RotateCcw className={`h-3 w-3 ${isRollingBack ? "animate-spin" : ""}`} />
               <span>Rollback</span>
@@ -138,7 +139,7 @@ export function DeploymentStatusCard({
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+              className="p-1.5 rounded-control text-ink-muted hover:text-ink transition cursor-pointer"
             >
               {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
@@ -148,30 +149,30 @@ export function DeploymentStatusCard({
 
       {/* Expanded Pipeline Stages */}
       {isExpanded && hasStages && (
-        <div className="p-3 bg-slate-50 dark:bg-slate-950/90 space-y-2 border-t border-slate-200 dark:border-slate-800">
-          <span className="text-overline font-mono uppercase tracking-wider text-slate-500">
-            Pipeline Stages:
+        <div className="p-3 bg-bg space-y-2 border-t border-line">
+          <span className="type-overline text-ink-muted">
+            Pipeline stages:
           </span>
           <div className="space-y-1.5">
             {stages.map((stg, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs"
+                className="flex items-center justify-between p-2 rounded-control bg-surface border border-line text-xs"
               >
                 <div className="flex items-center gap-2">
                   {stg.status === "success" ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text" />
                   ) : stg.status === "running" ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-600 dark:text-sky-400" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-info-text" />
                   ) : stg.status === "failed" ? (
-                    <XCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                    <XCircle className="h-3.5 w-3.5 text-ink-muted" />
                   ) : (
-                    <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                    <Clock className="h-3.5 w-3.5 text-ink-muted" />
                   )}
-                  <span className="text-slate-800 dark:text-slate-200 font-medium">{stg.name}</span>
+                  <span className="text-ink font-medium">{stg.name}</span>
                 </div>
                 {stg.duration_seconds && (
-                  <span className="text-overline font-mono text-slate-400 dark:text-slate-500">
+                  <span className="text-caption font-mono text-ink-muted">
                     {stg.duration_seconds}s
                   </span>
                 )}

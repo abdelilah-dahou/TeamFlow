@@ -59,55 +59,55 @@ export function ValidationContractCard({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xl overflow-hidden transition-all duration-200">
+    <div className="rounded-card border border-line bg-surface shadow-float overflow-hidden transition-all duration-200">
       {/* Contract Header */}
-      <div className="flex items-center justify-between p-4 bg-slate-50 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between p-4 bg-bg border-b border-line">
         <div className="flex items-center gap-3">
           <div
-            className={`h-9 w-9 rounded-xl flex items-center justify-center border shadow-xs ${
+            className={`h-9 w-9 rounded-control flex items-center justify-center border ${
               isFullyPassed
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:bg-emerald-950/80 dark:border-emerald-700/60 dark:text-emerald-400"
+                ? "bg-success-soft border-success-text/35 text-success-text"
                 : hasBlocker
-                ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:bg-rose-950/80 dark:border-rose-700/60 dark:text-rose-400"
-                : "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:bg-amber-950/80 dark:border-amber-700/60 dark:text-amber-400"
+                ? "bg-red-soft border-red-line text-red-text"
+                : "bg-warning-soft border-warning-text/35 text-warning-text"
             }`}
           >
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                {contract.title || "QA Validation Contract · Definition of Done"}
+              <h4 className="text-xs font-bold text-ink">
+                {contract.title || "QA validation contract · Definition of done"}
               </h4>
               <span
-                className={`text-overline font-mono font-bold px-2 py-0.5 rounded-full border ${
+                className={`text-caption font-mono font-bold px-2 py-0.5 rounded-sm border ${
                   isFullyPassed
-                    ? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-950/90 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-700/60"
+                    ? "bg-success-soft text-success-text border-success-text/35"
                     : hasBlocker
-                    ? "bg-rose-500/10 text-rose-700 dark:bg-rose-950/90 dark:text-rose-300 border-rose-500/30 dark:border-rose-700/60"
-                    : "bg-amber-500/10 text-amber-700 dark:bg-amber-950/90 dark:text-amber-300 border-amber-500/30 dark:border-amber-700/60"
+                    ? "bg-red-soft text-red-text border-red-line"
+                    : "bg-warning-soft text-warning-text border-warning-text/35"
                 }`}
               >
-                {isFullyPassed ? "Accepted" : hasBlocker ? "QA Rejected" : "Reviewing"}
+                {isFullyPassed ? "Accepted" : hasBlocker ? "QA rejected" : "Reviewing"}
               </span>
             </div>
-            <p className="text-caption text-slate-500 dark:text-slate-400 mt-0.5">
-              {contract.summary || "Autonomous QA Decision Gate checks against acceptance criteria."}
+            <p className="text-caption text-ink-muted mt-0.5">
+              {contract.summary || "Autonomous QA decision gate checks against acceptance criteria."}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {contract.coverage_percentage !== undefined && (
-            <span className="text-caption font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
-              Coverage: <span className="text-indigo-600 dark:text-indigo-400">{contract.coverage_percentage}%</span>
+            <span className="text-caption font-mono px-2.5 py-1 rounded-control bg-surface-raised border border-line text-ink font-semibold">
+              Coverage: <span className="font-mono text-ink">{contract.coverage_percentage}%</span>
             </span>
           )}
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-            aria-label={isExpanded ? "Collapse Contract" : "Expand Contract"}
+            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
+            aria-label={isExpanded ? "Collapse contract" : "Expand contract"}
           >
             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
@@ -118,20 +118,20 @@ export function ValidationContractCard({
       {isExpanded && (
         <div className="p-4 space-y-3">
           {/* Progress Overview Bar */}
-          <div className="space-y-1.5 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80">
-            <div className="flex justify-between text-caption font-mono font-semibold text-slate-500 dark:text-slate-400">
+          <div className="space-y-1.5 bg-bg p-3 rounded-control border border-line">
+            <div className="flex justify-between text-caption font-mono font-semibold text-ink-muted">
               <span className="flex items-center gap-1.5">
-                <ListChecks className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span>Verification Score</span>
+                <ListChecks className="h-3.5 w-3.5 text-ink-muted" />
+                <span>Verification score</span>
               </span>
-              <span className={isFullyPassed ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-amber-600 dark:text-amber-400 font-bold"}>
-                {passedCount} of {totalCount} Criteria Satisfied ({totalCount > 0 ? Math.round((passedCount / totalCount) * 100) : 0}%)
+              <span className={isFullyPassed ? "text-success-text font-bold" : "text-warning-text font-bold"}>
+                {passedCount} of {totalCount} Criteria satisfied ({totalCount > 0 ? Math.round((passedCount / totalCount) * 100) : 0}%)
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-raised">
               <div
                 className={`h-full transition-all duration-300 ${
-                  isFullyPassed ? "bg-emerald-500" : hasBlocker ? "bg-rose-500" : "bg-amber-500"
+                  isFullyPassed ? "bg-success-text" : hasBlocker ? "bg-red-hover" : "bg-warning-text"
                 }`}
                 style={{ width: `${totalCount > 0 ? (passedCount / totalCount) * 100 : 0}%` }}
               />
@@ -144,47 +144,47 @@ export function ValidationContractCard({
               <div
                 key={item.id}
                 onClick={() => toggleItem(item.id)}
-                className={`group flex items-start gap-3 p-3 rounded-xl border transition-all ${
-                  interactive ? "cursor-pointer hover:border-slate-400 dark:hover:border-slate-600" : ""
+                className={`group flex items-start gap-3 p-3 rounded-control border transition-all ${
+                  interactive ? "cursor-pointer hover:border-line-strong" : ""
                 } ${
                   item.passed
-                    ? "bg-slate-50/60 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80"
+                    ? "bg-bg border-line"
                     : item.blocker
-                    ? "bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40"
-                    : "bg-slate-50/40 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800"
+                    ? "bg-red-soft border-red-line"
+                    : "bg-bg border-line"
                 }`}
               >
                 <div className="mt-0.5 shrink-0">
                   {item.passed ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-success-text" />
                   ) : item.blocker ? (
-                    <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                    <XCircle className="h-4 w-4 text-ink-muted" />
                   ) : (
-                    <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <Clock className="h-4 w-4 text-warning-text" />
                   )}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-xs font-semibold ${
-                        item.passed ? "text-slate-400 dark:text-slate-300 line-through opacity-80" : "text-slate-900 dark:text-white"
+                        item.passed ? "text-ink-muted line-through opacity-80" : "text-ink"
                       }`}
                     >
                       {item.label}
                     </span>
                     {item.blocker && (
-                      <span className="text-overline font-black uppercase px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300">
+                      <span className="text-caption font-bold px-1.5 py-0.5 rounded-sm bg-surface-raised border border-line text-ink-muted">
                         Blocker
                       </span>
                     )}
                     {item.category && (
-                      <span className="text-overline font-mono uppercase text-slate-600 dark:text-slate-500 bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-800">
+                      <span className="text-caption font-mono text-ink-muted bg-surface-raised px-1.5 py-0.5 rounded-sm border border-line capitalize">
                         {item.category}
                       </span>
                     )}
                   </div>
                   {item.notes && (
-                    <p className="text-caption text-slate-500 dark:text-slate-400 mt-1 font-mono">{item.notes}</p>
+                    <p className="text-caption text-ink-muted mt-1 font-mono">{item.notes}</p>
                   )}
                 </div>
               </div>
@@ -192,11 +192,11 @@ export function ValidationContractCard({
           </div>
 
           {/* Footer with sign-off details */}
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80 text-caption text-slate-500 font-mono">
+          <div className="flex items-center justify-between pt-2 border-t border-line text-caption text-ink-muted font-mono">
             <span>Inspector: {contract.qa_agent_name || "QA agent"}</span>
             {contract.automated_tests_total !== undefined && (
               <span>
-                Automated Suite: {contract.automated_tests_passed || 0}/{contract.automated_tests_total} passed
+                Automated suite: {contract.automated_tests_passed || 0}/{contract.automated_tests_total} passed
               </span>
             )}
           </div>

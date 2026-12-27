@@ -50,11 +50,9 @@ icon and a word. Text on a solid status fill uses `text-bg`.
 
 ### Stock palette names
 
-Many pages still say `bg-slate-900` or `text-indigo-600`. `frontend/src/styles/legacy-palette.mjs` points every one of
-those names at the token with the same role, so they follow the chart too. Do not write new ones; replace them with the
-token name when you touch a line.
-
----
+There are none: `bg-slate-900` or `text-indigo-600` fails `src/styles/carmin.spec.ts`, and so does a `dark:` colour pair,
+since each token already carries both themes. The Django admin reads the same tokens from
+`backend/static/admin/css/carmin_tokens.css`, a copy that `accounts/test_admin.py` keeps equal to the web app's file.
 
 ## 3. Roles and categories
 
@@ -101,12 +99,12 @@ import { Sparkles, Trash2 } from "lucide-react";
 ```tsx
 import { Badge } from "@/components/ui";
 
-<Badge>Tech Lead</Badge>
+<Badge>Tech lead</Badge>
 <Badge variant="red">Live</Badge>
 <Badge variant="info">Queued</Badge>
-<Badge variant="success">Passed Gate</Badge>
-<Badge variant="warning">In Review</Badge>
-<Badge variant="danger">High Priority</Badge>
+<Badge variant="success">Passed gate</Badge>
+<Badge variant="warning">In review</Badge>
+<Badge variant="danger">High priority</Badge>
 ```
 
 ### 4.3 Card (`src/components/ui/card.tsx`)
@@ -202,7 +200,8 @@ import { Avatar } from "@/components/ui";
 
 | Class | Size / line | Chart style |
 |---|---|---|
-| `text-overline` | 11 / 16 | overline |
+| `type-overline` | 11 / 16, bold, 0.12em, uppercase | overline: section titles only |
+| `type-numeric` | 28 / 32, JetBrains Mono 500, tabular | large figures |
 | `text-caption` | 12 / 16 | caption |
 | `text-xs` | 13 / 20 | body-sm, label |
 | `text-sm` | 15 / 22 | body |
@@ -215,6 +214,6 @@ import { Avatar } from "@/components/ui";
 
 - **Radius**: `rounded-sm` (4px) for badges, `rounded-control` (6px) for buttons and inputs, `rounded-card` (10px) for
   cards, `rounded-modal` (16px) for modals, `rounded-full` for avatars, dots and switches.
-- **Elevation**: `shadow-lg` for menus, tooltips and toasts, `shadow-2xl` for modals, `hover:shadow-red` for the primary
+- **Elevation**: `shadow-float` for menus, tooltips and toasts, `shadow-modal` for modals, `hover:shadow-red` for the primary
   button only.
 - **Logo**: the `Wordmark` component (`src/components/Wordmark.tsx`), or `BrandMark` alone where the name is nearby.

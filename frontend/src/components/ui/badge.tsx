@@ -16,7 +16,7 @@ export const badgeVariants = cva(
         outline: "border-current bg-transparent text-ink-muted",
       },
       size: {
-        sm: "px-1.5 py-0.5 text-overline",
+        sm: "px-1.5 py-0.5 text-caption",
         md: "px-2 py-0.5 text-caption",
         lg: "px-2.5 py-1 text-xs",
       },

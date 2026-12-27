@@ -1,10 +1,11 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { fieldClasses } from "./input";
 import { ChevronDown } from "lucide-react";
 
 export const selectVariants = cva(
-  "w-full appearance-none rounded-control border bg-surface px-3 py-2.5 pr-9 text-xs text-ink transition-colors duration-150 focus-visible:outline-none focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-raised disabled:text-ink-disabled",
+  cn(fieldClasses, "appearance-none pr-9"),
   {
     variants: {
       variant: {

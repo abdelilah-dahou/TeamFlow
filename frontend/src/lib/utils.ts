@@ -5,9 +5,9 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["overline", "caption"],
+      text: ["caption"],
       radius: ["control", "card", "modal"],
-      shadow: ["red"],
+      shadow: ["float", "modal", "red"],
     },
   },
 });

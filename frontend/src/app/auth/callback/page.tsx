@@ -6,6 +6,7 @@ import { apiFetch, setTokens } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { User } from "@/lib/types";
 import { Wordmark } from "@/components/Wordmark";
+import { buttonVariants } from "@/components/ui/button";
 
 interface KeycloakAuthResponse {
   access: string;
@@ -28,7 +29,7 @@ export default function AuthCallbackPage() {
       const searchParams = new URLSearchParams(window.location.search);
       const urlError = searchParams.get("error_description") || searchParams.get("error");
       if (urlError) {
-        setError(`Keycloak Error: ${urlError}`);
+        setError(`Keycloak error: ${urlError}`);
         return;
       }
 
@@ -77,15 +78,15 @@ export default function AuthCallbackPage() {
   }, [router, refreshUser]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-4 text-center">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xs border border-slate-200">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-bg p-4 text-center">
+      <div className="w-full max-w-sm rounded-card bg-surface p-8 border border-line">
         <div className="mb-5">
           <Wordmark />
         </div>
-        <h2 className="text-base font-bold text-slate-900">
-          {error ? "SSO Authentication Notice" : "Authenticating with Keycloak..."}
+        <h2 className="text-base font-bold text-ink">
+          {error ? "SSO authentication notice" : "Authenticating with Keycloak..."}
         </h2>
-        <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+        <p className="mt-2 text-xs text-ink-muted leading-relaxed">
           {error
             ? error
             : "Validating your identity and setting up your TeamFlow workspace session."}
@@ -94,9 +95,9 @@ export default function AuthCallbackPage() {
         {error && (
           <button
             onClick={() => router.replace("/login")}
-            className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm"
+            className={buttonVariants({ className: "mt-4" })}
           >
-            Back to Login
+            Back to login
           </button>
         )}
       </div>

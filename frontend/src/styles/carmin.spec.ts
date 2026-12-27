@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import legacyPalette from "./legacy-palette.mjs";
 
 const SRC = join(__dirname, "..");
 const css = readFileSync(join(__dirname, "carmin-tokens.css"), "utf8");
@@ -61,31 +60,26 @@ describe.each(Object.entries(THEMES))("Carmin tokens, %s theme", (_name, token) 
 });
 
 describe("The chart is the only source of colour", () => {
-  it("points every stock palette class the pages use at a chart token", () => {
-    const { extend } = legacyPalette.theme;
-    const scales: Record<string, Record<string, unknown>> = {
-      bg: extend.backgroundColor,
-      text: extend.textColor,
-      placeholder: extend.placeholderColor,
-      border: extend.borderColor,
-      divide: extend.divideColor,
-      ring: extend.ringColor,
-      "ring-offset": extend.ringOffsetColor,
-    };
-    const used = /(?<![\w-])(bg|text|placeholder|border|divide|ring-offset|ring|from|via|to|accent|fill|stroke)-(?:[trblxy]-)?([a-z]+)-(\d{2,3})(?!\w)/g;
-    const unmapped = sources.flatMap(({ file, text }) =>
-      [...text.matchAll(used)]
-        .filter(([, utility, hue, shade]) => {
-          const scale = (scales[utility] ?? extend.colors) as Record<string, Record<string, string>>;
-          return !scale[hue]?.[shade]?.includes("var(--cm-");
-        })
-        .map(([name]) => `${file}: ${name}`)
+  it("names chart tokens, never a stock Tailwind colour or a per-theme colour pair", () => {
+    const stock =
+      /(?<![\w-])(?:bg|text|placeholder|border|divide|ring-offset|ring|from|via|to|accent|fill|stroke|shadow|outline|decoration)-(?:[trblxy]-)?(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}|white|black)(?!\w)/g;
+    const pair = /(?<![\w-])dark:(?:[\w-]+:)*(?:bg|text|border|ring|shadow|divide|placeholder)-[\w/-]+/g;
+    const offenders = sources.flatMap(({ file, text }) =>
+      [...text.matchAll(stock), ...text.matchAll(pair)].map(([name]) => `${file}: ${name}`)
     );
-    expect(unmapped).toEqual([]);
+    expect(offenders).toEqual([]);
+  });
+
+  it("uses the chart's radius, shadow and case names", () => {
+    const old = /(?<![\w-])(?:rounded-(?:md|lg|xl|2xl|3xl)|shadow-(?:md|lg|xl|2xl|inner)|uppercase)(?![\w-])/g;
+    const offenders = sources.flatMap(({ file, text }) =>
+      [...text.matchAll(old)].map(([name]) => `${file}: ${name}`)
+    );
+    expect(offenders).toEqual([]);
   });
 
   it("only names tokens that exist", () => {
-    const names = `${globals}${JSON.stringify(legacyPalette)}`.matchAll(/var\(--cm-([\w-]+)\)/g);
+    const names = globals.matchAll(/var\(--cm-([\w-]+)\)/g);
     for (const [, name] of names) {
       expect(() => THEMES.light(name)).not.toThrow();
       expect(() => THEMES.dark(name)).not.toThrow();

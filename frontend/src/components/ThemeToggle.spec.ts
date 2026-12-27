@@ -49,13 +49,13 @@ describe("Theme System & Light Mode (Mode Clair) Tokens", () => {
       });
     });
 
-    it("provides dual-mode colors for user statuses and task types", () => {
-      expect(USER_STATUS_STYLES.active.badge).toContain("dark:");
-      expect(USER_STATUS_STYLES.offline.badge).toContain("dark:");
+    it("colours statuses and task types with chart tokens", () => {
+      expect(USER_STATUS_STYLES.active.badge).toContain("success-text");
+      expect(USER_STATUS_STYLES.offline.badge).toContain("ink-muted");
       // Red is kept for bugs, so a feature is neutral.
       expect(TASK_TYPE_STYLES.feature.style).toContain("bg-surface-raised");
-      expect(TASK_TYPE_STYLES.bug.style).toContain("dark:");
-      expect(PRIORITY_STYLES.urgent.style).toContain("dark:");
+      expect(TASK_TYPE_STYLES.bug.style).toContain("red-text");
+      expect(PRIORITY_STYLES.urgent.style).toContain("red-text");
     });
   });
 });

@@ -72,7 +72,7 @@ export function Modal({
         aria-labelledby={title ? "modal-title" : undefined}
         aria-describedby={description ? "modal-description" : undefined}
         className={cn(
-          "relative w-full rounded-modal border border-line bg-surface-overlay shadow-2xl p-6 text-ink max-h-[90vh] flex flex-col transition-colors",
+          "relative w-full rounded-modal border border-line bg-surface-overlay shadow-modal p-6 text-ink max-h-[90vh] flex flex-col transition-colors",
           MAX_WIDTHS[maxWidth],
           className
         )}
@@ -80,7 +80,7 @@ export function Modal({
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-line shrink-0">
           <div>
             {title && (
-              <h2 id="modal-title" className="text-xl font-bold text-ink tracking-[-0.01em]">
+              <h2 id="modal-title" className="text-[20px] leading-7 font-bold text-ink tracking-[-0.01em]">
                 {title}
               </h2>
             )}
