@@ -424,6 +424,7 @@ GITHUB_WEB_URL = env("GITHUB_WEB_URL", default="https://github.com").rstrip("/")
 # Tickets for bots, fetched by a relay on the bots' computer (agents/bot_relay.py). Off until both are set.
 BOT_RELAY_SECRET = env("BOT_RELAY_SECRET", default="").strip()
 BOT_RELAY_WORKSPACE_ID = int(env("BOT_RELAY_WORKSPACE_ID", default="") or 0)
+BOT_RELAY_THROTTLE_RATE = env("BOT_RELAY_THROTTLE_RATE", default="60/min").strip()
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="").strip()
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.8-flash").strip()
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="").strip()

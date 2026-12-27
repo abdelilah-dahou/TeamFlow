@@ -19,6 +19,7 @@ from .errors import CliError
 
 COMMAND_TIMEOUT = 60
 INBOX_LIMIT = 200
+MAX_INBOX_LIMIT = 2000
 
 
 class NotDelivered(Exception):
@@ -30,6 +31,7 @@ class Reply:
     id: str
     question_id: str
     body: str
+    sequence: int = 0
 
 
 def find_orca(configured: str = "") -> str:
@@ -123,15 +125,26 @@ class Orca:
             raise NotDelivered(f"Orca refused the message ({_error_code(answer)}).")
         raise NotDelivered("Orca did not confirm the message. Look at the bot's chats before sending again.")
 
-    def replies(self) -> list[Reply]:
+    def replies(self, after_sequence: int = 0) -> list[Reply]:
         """Replies in the relay's mailbox, oldest first. Reading marks nothing as read."""
-        messages = self._result(
-            "orchestration", "inbox", "--run", self._run_id, "--full", "--limit", str(INBOX_LIMIT)
-        )["messages"]
+        limit = INBOX_LIMIT
+        mailbox = f"run:{self._run_id}"
+        while True:
+            messages = self._result(
+                "orchestration", "inbox", "--terminal", mailbox, "--full", "--limit", str(limit)
+            )["messages"]
+            if len(messages) < limit or limit >= MAX_INBOX_LIMIT:
+                break
+            oldest_seq = min(message["sequence"] for message in messages)
+            if after_sequence > 0 and oldest_seq <= after_sequence + 1:
+                break
+            limit = min(limit * 2, MAX_INBOX_LIMIT)
         return [
-            Reply(message["id"], message["thread_id"], message.get("body") or "")
+            Reply(message["id"], message["thread_id"], message.get("body") or "", message["sequence"])
             for message in sorted(messages, key=lambda message: message["sequence"])
-            if message.get("thread_id") and message.get("to_handle") == f"run:{self._run_id}"
+            if message.get("thread_id")
+            and message.get("to_handle") == mailbox
+            and message["sequence"] > after_sequence
         ]
 
 
@@ -152,8 +165,8 @@ class PracticeBot:
     def ask(self, name: str, subject: str, body: str, request_id: str) -> str:
         question_id = f"practice-{request_id}"
         text = f"Practice answer for {name} ({subject}). The relay works. No bot was messaged."
-        self._replies.append(Reply(f"{question_id}-reply", question_id, text))
+        self._replies.append(Reply(f"{question_id}-reply", question_id, text, len(self._replies) + 1))
         return question_id
 
-    def replies(self) -> list[Reply]:
-        return list(self._replies)
+    def replies(self, after_sequence: int = 0) -> list[Reply]:
+        return [reply for reply in self._replies if reply.sequence > after_sequence]

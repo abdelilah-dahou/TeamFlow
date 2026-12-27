@@ -1573,6 +1573,8 @@ function TaskDetailPanel({
                 taskId={detail.id}
                 agentName={customAgent.name}
                 commentCount={detail.comments?.length ?? 0}
+                ticketTitle={detail.title}
+                ticketDescription={detail.description ?? ""}
               />
             )}
 

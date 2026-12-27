@@ -34,9 +34,13 @@ export class BotHandoffController {
 
   @Post()
   @ApiOperation({ summary: 'Queue the ticket for the bot it is assigned to' })
-  async send(@Param('taskId', ParseIntPipe) taskId: number, @CurrentUser() user: WorkspaceUser) {
+  async send(
+    @Param('taskId', ParseIntPipe) taskId: number,
+    @Body() body: Record<string, unknown>,
+    @CurrentUser() user: WorkspaceUser,
+  ) {
     requireOrganization(user);
-    return (await bridgePost(this.http, user, `/api/agents/bots/${taskId}/`, {})).data;
+    return (await bridgePost(this.http, user, `/api/agents/bots/${taskId}/`, body ?? {})).data;
   }
 }
 

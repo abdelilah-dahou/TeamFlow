@@ -18,14 +18,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-it('sends a ticket as the person who asked', async () => {
+it('sends a ticket as the person who asked and forwards the confirmed hash', async () => {
   const { people, axiosRef } = setup({ status: 201, data: { can_send: true } });
   expect(await people.show(4, user)).toEqual({ can_send: true });
-  await people.send(4, user);
-  const [url, , options] = axiosRef.post.mock.calls[0];
+  const payload = { content_hash: 'a'.repeat(64) };
+  await people.send(4, payload, user);
+  const [url, sentBody, options] = axiosRef.post.mock.calls[0];
   expect(url).toBe('http://python.test/api/agents/bots/4/');
+  expect(sentBody).toEqual(payload);
   expect(options.headers.Authorization).toMatch(/^Bearer ey/);
-  await expect(people.send(4, { ...user, organizationId: null })).rejects.toThrow();
+  await expect(people.send(4, payload, { ...user, organizationId: null })).rejects.toThrow();
   expect(axiosRef.post).toHaveBeenCalledTimes(1);
 });
 
@@ -39,7 +41,7 @@ it("passes on the relay's own credentials, never a service token", async () => {
   ]);
 });
 
-it.each([400, 403, 404])('passes a %s refusal on with its reason', async (status) => {
+it.each([400, 403, 404, 409, 429])('passes a %s refusal on with its reason', async (status) => {
   const { relay } = setup({ status, data: { detail: 'The reason' } });
   const error = await relay.claim({}, 'Bearer wrong').catch((e) => e);
   expect(error.getStatus()).toBe(status);

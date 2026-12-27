@@ -8,9 +8,9 @@ reaches a shell, a file name or the log.
 from __future__ import annotations
 
 import json
-import re
 import secrets
 import time
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,7 +22,7 @@ import httpx
 from .client import error_detail
 from .config import normalize_url, replace_file
 from .errors import ApiError, CliError
-from .orca import NotDelivered, Reply
+from .orca import INBOX_LIMIT, NotDelivered, Reply
 
 # The only bots this relay will ever message: TeamFlow's name for each, and Orca's.
 BOTS = {
@@ -77,9 +77,10 @@ class State:
         try:
             self._data = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
-            self._data = {"relay_id": str(uuid.uuid4()), "run_id": "", "handoffs": {}}
+            self._data = {"relay_id": str(uuid.uuid4()), "run_id": "", "last_sequence": 0, "handoffs": {}}
         except (OSError, ValueError) as exc:
             raise CliError(f"Cannot read {path}: {exc}") from exc
+        self._data.setdefault("last_sequence", 0)
         self.relay_id: str = self._data["relay_id"]
         self.handoffs: dict[str, dict[str, Any]] = self._data["handoffs"]
 
@@ -90,6 +91,14 @@ class State:
     @run_id.setter
     def run_id(self, value: str) -> None:
         self._data["run_id"] = value
+
+    @property
+    def last_sequence(self) -> int:
+        return int(self._data.get("last_sequence", 0))
+
+    @last_sequence.setter
+    def last_sequence(self, value: int) -> None:
+        self._data["last_sequence"] = value
 
     def save(self) -> None:
         oldest = time.time() - KEEP_SECONDS
@@ -133,12 +142,38 @@ class RelayApi:
 class BotLine(Protocol):
     def open_mailbox(self, run_id: str) -> str: ...
     def ask(self, name: str, subject: str, body: str, request_id: str) -> str: ...
-    def replies(self) -> list[Reply]: ...
+    def replies(self, after_sequence: int = 0) -> list[Reply]: ...
+
+
+_INVISIBLE_CODEPOINTS = frozenset({
+    0x034F,  # Combining Grapheme Joiner
+    0x115F,  # Hangul Choseong Filler
+    0x1160,  # Hangul Jungseong Filler
+    0x17B4,  # Khmer Vowel Inherent Aq
+    0x17B5,  # Khmer Vowel Inherent Aa
+    0x180E,  # Mongolian Vowel Separator
+    0x3164,  # Hangul Filler
+    0xFFA0,  # Halfwidth Hangul Filler
+})
 
 
 def _plain(text: str) -> str:
-    """Keep line breaks and tabs, drop other control characters."""
-    return re.sub(r"[^\S\n\t ]|[\x00-\x08\x0e-\x1f\x7f-\x9f]", " ", text.replace("\r\n", "\n"))
+    """Keep line breaks and tabs; drop invisible format/tag chars and replace other controls/spaces."""
+    normalized = text.replace("\r\n", "\n")
+    out: list[str] = []
+    for ch in normalized:
+        if ch in ("\n", "\t", " "):
+            out.append(ch)
+            continue
+        code = ord(ch)
+        category = unicodedata.category(ch)
+        if category == "Cf" or (0xE0100 <= code <= 0xE01EF) or code in _INVISIBLE_CODEPOINTS:
+            continue
+        if category in ("Cc", "Cs", "Co") or ch.isspace():
+            out.append(" ")
+        else:
+            out.append(ch)
+    return "".join(out)
 
 
 def build_message(handoff: dict[str, Any]) -> str:
@@ -177,6 +212,10 @@ class Relay:
     def tick(self) -> None:
         """One round: post new answers, then deliver at most one ticket."""
         self._post_answers()
+        if not self._state.handoffs and self._state.last_sequence >= INBOX_LIMIT:
+            self._state.run_id = self._line.open_mailbox("")
+            self._state.last_sequence = 0
+            self._state.save()
         if self._state.sent_last_hour() >= MAX_PER_HOUR:
             return
         handoff = self._api.claim()
@@ -192,10 +231,15 @@ class Relay:
             # The relay stopped mid-send. Sending again could start the bot twice.
             self._fail(known, "The relay stopped while sending. Look at the bot's chats before sending again.")
         # TeamFlow offers a ticket until it hears the outcome, so this also repeats a lost report.
-        if known["stage"] == "sent":
-            self._api.report(key, "sent")
-        else:
-            self._api.report(key, "failed", error=known["error"])
+        try:
+            if known["stage"] == "sent":
+                self._api.report(key, "sent")
+            else:
+                self._api.report(key, "failed", error=known["error"])
+        except ApiError as exc:
+            if exc.status != 409:
+                raise
+            self._log(f"TeamFlow no longer accepts delivery status for ticket #{known['ticket']}.")
 
     def _fail(self, known: dict[str, Any], error: str) -> None:
         known.update(stage="failed", error=error)
@@ -227,14 +271,19 @@ class Relay:
         }
         if not waiting:
             return
-        for reply in self._line.replies():
+        for reply in self._line.replies(self._state.last_sequence):
             key, handoff = waiting.get(reply.question_id, ("", None))
-            if handoff is None or reply.id in handoff["replies"]:
-                continue
-            if reply.body.strip():
-                self._post_answer(key, handoff, reply)
-            handoff["replies"].append(reply.id)
-            self._state.save()
+            changed = False
+            if handoff is not None and reply.id not in handoff["replies"]:
+                if reply.body.strip():
+                    self._post_answer(key, handoff, reply)
+                handoff["replies"].append(reply.id)
+                changed = True
+            if reply.sequence > self._state.last_sequence:
+                self._state.last_sequence = reply.sequence
+                changed = True
+            if changed:
+                self._state.save()
 
     def _post_answer(self, key: str, handoff: dict[str, Any], reply: Reply) -> None:
         try:
