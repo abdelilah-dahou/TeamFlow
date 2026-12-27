@@ -255,7 +255,7 @@ export default function LandingPage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-7">
           {/* Announcement pill */}
           <div className="inline-flex items-center gap-2 rounded-sm border border-line bg-surface-raised px-3.5 py-1 text-xs font-semibold text-ink-muted">
-            <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+            <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
             <span>TeamFlow 2.0: autonomous design studio & generative UI engine</span>
           </div>
 
@@ -346,7 +346,7 @@ export default function LandingPage() {
                   </button>
 
                   <div className="flex items-center gap-1.5 text-caption font-mono font-semibold text-success-text bg-success-soft border border-success-text/35 px-2 py-0.5 rounded-sm">
-                    <span className="h-1.5 w-1.5 rounded-full bg-success-text animate-ping"></span>
+                    <span className="shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-ping"></span>
                     <span>4 agents syncing</span>
                   </div>
                 </div>
@@ -541,7 +541,7 @@ export default function LandingPage() {
                   {/* Studio Footer Info */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5 bg-bg text-xs text-ink-muted">
                     <div className="flex items-center gap-2 font-mono text-caption">
-                      <span className="h-2 w-2 rounded-full bg-success-text"></span>
+                      <span className="shrink-0 h-2 w-2 rounded-full bg-success-text"></span>
                       <span>Langfuse session: ticket-65-canvas-trace</span>
                     </div>
                     <div className="flex items-center gap-4 text-caption">
@@ -924,7 +924,7 @@ export default function LandingPage() {
 
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-2 font-mono text-caption text-success-text">
-              <span className="h-2 w-2 rounded-full bg-success-text"></span>
+              <span className="shrink-0 h-2 w-2 rounded-full bg-success-text"></span>
               <span>All systems operational</span>
             </div>
             <Link href="/login" className="hover:text-ink transition">Sign in</Link>

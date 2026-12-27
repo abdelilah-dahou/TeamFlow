@@ -2247,3 +2247,19 @@ select[multiple] {
 .tf-dlq-banner {
   clear: both;
 }
+
+/* Browsers give form controls their own font unless told otherwise. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Django draws these icons in its own green and blue. */
+.addlink,
+.related-widget-wrapper-link img,
+.datetimeshortcuts .date-icon,
+.datetimeshortcuts .clock-icon {
+  filter: grayscale(1);
+}

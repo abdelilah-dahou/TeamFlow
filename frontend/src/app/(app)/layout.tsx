@@ -139,7 +139,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Building2 className="h-4 w-4 text-ink-muted shrink-0" aria-hidden="true" />
               <span className="font-semibold text-ink truncate">{user.organization_name || "Workspace"}</span>
             </div>
-            <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" title="System online" aria-label="System online"></span>
+            <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" title="System online" aria-label="System online"></span>
           </Link>
 
           {/* Navigation Links */}
@@ -244,7 +244,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <Building2 className="h-4 w-4 text-ink-muted shrink-0" aria-hidden="true" />
                   <span className="font-semibold text-ink truncate">{user.organization_name || "Workspace"}</span>
                 </div>
-                <span className="flex h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" title="System online"></span>
+                <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" title="System online"></span>
               </Link>
 
               {/* Navigation Links */}
@@ -338,7 +338,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
             {/* Live Swarm Status Pill */}
             <div className="hidden lg:inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
-              <span className="flex h-1.5 w-1.5 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+              <span className="flex shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
               <span>LangGraph swarm online (9 AI agent seats)</span>
             </div>
           </div>

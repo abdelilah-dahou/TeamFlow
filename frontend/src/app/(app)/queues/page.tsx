@@ -311,7 +311,7 @@ export default function QueuesPage() {
               RabbitMQ & dead letter queue
             </h1>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-caption font-semibold bg-success-soft text-success-text border border-success-text/35">
-              <span className="h-1.5 w-1.5 rounded-full bg-success-text animate-pulse"></span>
+              <span className="shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-pulse"></span>
               <span>Cluster active</span>
             </div>
           </div>
@@ -387,7 +387,7 @@ export default function QueuesPage() {
               <div className="flex items-center justify-between">
                 <span className="text-ink-muted font-medium">Protocol state</span>
                 <span className="font-semibold text-success-text flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-success-text"></span>
+                  <span className="shrink-0 h-1.5 w-1.5 rounded-full bg-success-text"></span>
                   Connected
                 </span>
               </div>

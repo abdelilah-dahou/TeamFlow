@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn, valueLabel } from "@/lib/utils";
 
 const STATUS_STYLES: Record<ProjectStatus, string> = {
   active: "bg-success-soft text-success-text border-success-text/35",
@@ -321,7 +321,7 @@ export default function ProjectsPage() {
                       )}
                     </div>
                     <Badge className={STATUS_STYLES[p.status] || STATUS_STYLES.active}>
-                      {p.status.charAt(0).toUpperCase() + p.status.slice(1)}
+                      {valueLabel(p.status)}
                     </Badge>
                   </div>
                   <p className="mb-4 line-clamp-2 text-xs text-ink-muted leading-relaxed">
@@ -419,7 +419,7 @@ export default function ProjectsPage() {
                       <p className="text-ink-muted text-caption truncate max-w-xs">{p.description}</p>
                     </td>
                     <td className="px-5 py-4">
-                      <Badge className={STATUS_STYLES[p.status]}>{p.status.charAt(0).toUpperCase() + p.status.slice(1)}</Badge>
+                      <Badge className={STATUS_STYLES[p.status]}>{valueLabel(p.status)}</Badge>
                     </td>
                     <td className="px-5 py-4 w-48">
                       <div className="flex items-center gap-2">

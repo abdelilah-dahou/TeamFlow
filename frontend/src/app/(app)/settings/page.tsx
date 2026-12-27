@@ -491,10 +491,10 @@ export default function SettingsPage() {
           <div className="rounded-card border border-line bg-surface p-6">
             <h3 className="text-sm font-bold text-ink mb-1 flex items-center gap-2">
               <Sun className="h-4 w-4 text-warning-text" />
-              <span>Apparence & Mode d&apos;affichage (Thème)</span>
+              <span>Apparence et mode d&apos;affichage</span>
             </h3>
             <p className="text-xs text-ink-muted mb-4">
-              Basculez entre le Mode Clair et le Mode Sombre. L&apos;interface adapte instantanément ses contrastes.
+              Basculez entre le mode clair et le mode sombre. L&apos;interface adapte instantanément ses contrastes.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl">

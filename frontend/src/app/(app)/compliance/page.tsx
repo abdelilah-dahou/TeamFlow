@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn, valueLabel } from "@/lib/utils";
 
 const SEVERITY_BADGES: Record<string, string> = {
   critical: "bg-red-soft text-red-text border-red-line font-bold",
@@ -241,7 +241,7 @@ export default function CompliancePage() {
                           {issue.message}
                         </span>
                         <Badge className={SEVERITY_BADGES[issue.severity] || SEVERITY_BADGES.medium}>
-                          {issue.severity.charAt(0).toUpperCase() + issue.severity.slice(1)}
+                          {valueLabel(issue.severity)}
                         </Badge>
                       </div>
 
