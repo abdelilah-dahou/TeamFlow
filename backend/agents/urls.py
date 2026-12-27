@@ -1,4 +1,5 @@
 from django.urls import path
+from .custom_agent_views import CustomAgentDetailView, CustomAgentsView
 from .views import (
     AgentDispatchView,
     AgentEventStreamView,
@@ -20,6 +21,8 @@ urlpatterns = [
     path("traces/", AgentTracesView.as_view(), name="agent-traces-list"),
     path("traces/<int:task_id>/", AgentTracesView.as_view(), name="agent-traces-detail"),
     path("ingest-rag/", AgentIngestRAGView.as_view(), name="agent-ingest-rag"),
+    path("custom/", CustomAgentsView.as_view(), name="custom-agents-list"),
+    path("custom/<int:agent_id>/", CustomAgentDetailView.as_view(), name="custom-agents-detail"),
     path("status/", AgentStatusView.as_view(), name="agent-status"),
     path("antigravity/run/", AntigravityAgentRunView.as_view(), name="agent-antigravity-run"),
     path("swarm-chain/<int:task_id>/", SwarmChainExecuteView.as_view(), name="agent-swarm-chain"),

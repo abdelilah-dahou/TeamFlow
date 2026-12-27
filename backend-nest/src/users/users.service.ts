@@ -111,13 +111,13 @@ export class UsersService {
       return [await this.serializeIn(currentUser.id, currentUser)];
     }
 
-    // People with a seat here (including pending invitations) and Athena,
-    // the workspace's AI project manager.
+    // People with a seat here (including pending invitations) and the
+    // workspace's AI agents, built-in and custom.
     const and: Prisma.UserWhereInput[] = [
       {
         OR: [
           { agentKey: '', memberships: { some: { organizationId } } },
-          { agentKey: 'pm', organizationId },
+          { agentKey: { not: '' }, organizationId },
         ],
       },
     ];

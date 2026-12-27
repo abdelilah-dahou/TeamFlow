@@ -19,8 +19,10 @@ import {
   listApprovals,
   approveRelease,
   rejectRelease,
+  apiErrorDetail,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
 import { useAgentClusterStatus } from "@/lib/queries";
 import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
 import type {
@@ -743,7 +745,7 @@ export default function ProjectBoardPage() {
                   >
                     <option value="">Unassigned</option>
                     {teamMembers.map((m) => (
-                      <option key={m.id} value={m.id}>
+                      <option key={m.id} value={m.id} disabled={!canBeAssigned(m)}>
                         {m.name || m.email} ({ROLE_LABELS[m.role] || m.role})
                       </option>
                     ))}
@@ -1380,17 +1382,22 @@ function TaskDetailPanel({
     onChanged(updated);
   }
 
+  // A ticket assigned to a custom agent runs that agent; any other ticket runs the swarm.
+  const customAgent = assignedCustomAgent(teamMembers, detail.assignee);
+
   async function handleRunSwarm() {
     setRunningSwarm(true);
     setIsStreaming(true);
-    setStreamingStatus("Dispatching the PM agent & autonomous swarm...");
+    setStreamingStatus(customAgent ? "Queued..." : "Dispatching the PM agent & autonomous swarm...");
     try {
       const result = await dispatchAgentSwarm(detail.id);
       setTraces((current) => [result.trace, ...current]);
       setActiveTab("agents");
-      toast.success("Autonomous swarm queued. Live updates will appear in the agent stream.");
+      toast.success(
+        `${customAgent?.name ?? "Autonomous swarm"} queued. Live updates will appear in the agent stream.`,
+      );
     } catch (err) {
-      toast.error("Error executing multi-agent swarm: " + String(err));
+      toast.error(apiErrorDetail(err, "The run could not be started."));
       setIsStreaming(false);
     } finally {
       setRunningSwarm(false);
@@ -1554,7 +1561,7 @@ function TaskDetailPanel({
                   className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-60 transition cursor-pointer"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{runningSwarm ? "Running Swarm…" : "Run Swarm"}</span>
+                  <span>{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Running Swarm…" : "Run Swarm"}</span>
                 </button>
               </div>
             </div>
@@ -1567,7 +1574,7 @@ function TaskDetailPanel({
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-emerald-400"></span>
                   </span>
-                  <span className="font-bold shrink-0">The PM agent is reasoning</span>
+                  <span className="font-bold shrink-0">{customAgent?.name ?? "The PM agent"} is reasoning</span>
                   <span className="text-[11px] text-emerald-700 dark:text-emerald-400/80 font-mono truncate max-w-xs">{streamingStatus}</span>
                 </div>
                 <button
@@ -1631,7 +1638,7 @@ function TaskDetailPanel({
               >
                 <option value="">Unassigned</option>
                 {teamMembers.map((m) => (
-                  <option key={m.id} value={m.id}>
+                  <option key={m.id} value={m.id} disabled={!canBeAssigned(m)}>
                     {m.name || m.email}
                   </option>
                 ))}
@@ -1933,7 +1940,7 @@ function TaskDetailPanel({
                       className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 transition cursor-pointer flex items-center gap-1.5 mx-auto"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
-                      <span>{runningSwarm ? "Executing Swarm…" : "Trigger Autonomous Swarm Now"}</span>
+                      <span>{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing Swarm…" : "Trigger Autonomous Swarm Now"}</span>
                     </button>
                   </div>
                 )}

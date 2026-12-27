@@ -83,7 +83,7 @@ it('reports the role and task counts of the viewing workspace', async () => {
   expect(query.where.AND[0]).toEqual({
     OR: [
       { agentKey: '', memberships: { some: { organizationId: 2 } } },
-      { agentKey: 'pm', organizationId: 2 },
+      { agentKey: { not: '' }, organizationId: 2 },
     ],
   });
   expect(rows[0]).toMatchObject({
