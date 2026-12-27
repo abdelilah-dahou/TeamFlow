@@ -1528,7 +1528,7 @@ function TaskDetailPanel({
 
           {/* Autonomous Multi-Agent Swarm Banner */}
           <div className="p-4 bg-gradient-to-r from-indigo-50 via-slate-50 to-white dark:from-indigo-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-white rounded-2xl shadow-sm border border-indigo-200 dark:border-indigo-800/40 transition-colors">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
                   <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -1561,7 +1561,7 @@ function TaskDetailPanel({
                   className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-60 transition cursor-pointer"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Running Swarm…" : "Run Swarm"}</span>
+                  <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Running Swarm…" : "Run Swarm"}</span>
                 </button>
               </div>
             </div>
@@ -1940,7 +1940,7 @@ function TaskDetailPanel({
                       className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 transition cursor-pointer flex items-center gap-1.5 mx-auto"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
-                      <span>{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing Swarm…" : "Trigger Autonomous Swarm Now"}</span>
+                      <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing Swarm…" : "Trigger Autonomous Swarm Now"}</span>
                     </button>
                   </div>
                 )}
