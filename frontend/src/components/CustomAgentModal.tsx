@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, fieldClasses } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { cn } from "@/lib/utils";
 import {
   useCustomAgents,
   useSaveCustomAgent,
@@ -12,8 +13,8 @@ import {
   type CustomAgentInput,
 } from "@/lib/custom-agents";
 
-const LABEL = "block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1";
-const HINT = "mt-1 text-[11px] text-slate-500 dark:text-slate-400";
+const LABEL = "mb-1 block text-xs font-semibold text-ink";
+const HINT = "mt-1 text-caption text-ink-muted";
 
 const BLANK: CustomAgentInput = {
   name: "",
@@ -57,7 +58,7 @@ export function CustomAgentForm({ agent, onClose }: { agent?: CustomAgent; onClo
           maxLength={100}
           value={form.name}
           onChange={(e) => change({ name: e.target.value })}
-          placeholder="Release Notes Writer"
+          placeholder="Release notes writer"
         />
       </div>
       <div>
@@ -81,41 +82,41 @@ export function CustomAgentForm({ agent, onClose }: { agent?: CustomAgent; onClo
           value={form.instructions}
           onChange={(e) => change({ instructions: e.target.value })}
           placeholder="What the agent should do with a ticket, and how its answer should look"
-          className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          className={cn(fieldClasses, "h-auto py-2")}
         />
         <p className={HINT}>Sent to the language model on every run. Don&apos;t put passwords or keys here.</p>
       </div>
-      <label className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+      <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
         <input
           type="checkbox"
           checked={form.can_write_code}
           onChange={(e) => change({ can_write_code: e.target.checked })}
-          className="mt-0.5"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-red"
         />
         <span>
           <span className="font-bold">Can write code</span>
-          <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="block text-caption text-ink-muted">
             Commits files to a branch of the project&apos;s repository. People still review and merge.
           </span>
         </span>
       </label>
       {agent && (
-        <label className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+        <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
           <input
             type="checkbox"
             checked={form.is_active}
             onChange={(e) => change({ is_active: e.target.checked })}
-            className="mt-0.5"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-red"
           />
           <span>
             <span className="font-bold">Turned on</span>
-            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="block text-caption text-ink-muted">
               An agent that is off keeps its tickets but can&apos;t work on them.
             </span>
           </span>
         </label>
       )}
-      <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
         <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
         <Button type="submit" disabled={save.isPending}>
           {save.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
@@ -131,7 +132,7 @@ function EditCustomAgent({ userId, onClose }: { userId: number; onClose: () => v
   const agent = agents?.find((item) => item.user === userId);
   if (agent) return <CustomAgentForm agent={agent} onClose={onClose} />;
   return (
-    <p className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p className="py-6 text-center text-xs text-ink-muted">
       {isLoading ? "Loading the agent..." : "The agent's settings could not be loaded. Close this and try again."}
     </p>
   );
@@ -143,7 +144,7 @@ export function CustomAgentModal({ userId, onClose }: { userId?: number; onClose
     <Modal
       isOpen
       onClose={onClose}
-      title={userId === undefined ? "Add an AI Agent" : "Edit AI Agent"}
+      title={userId === undefined ? "Add an AI agent" : "Edit AI agent"}
       description="Assign it a ticket, then run it from that ticket. It replies there and hands the work to a person for review."
     >
       {userId === undefined ? (

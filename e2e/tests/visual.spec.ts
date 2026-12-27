@@ -8,20 +8,20 @@ import { expect, signIn, test } from './fixtures';
 test.describe('Visual', () => {
   test('the login page @smoke @visual', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByRole('button', { name: 'Sign in to Workspace' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in to workspace' })).toBeVisible();
     await expect(page).toHaveScreenshot('login.png', { fullPage: true });
   });
 
   test('an empty projects page @visual', async ({ page, account }) => {
     await signIn(page, account);
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Projects Portfolio' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects portfolio' })).toBeVisible();
     // The account's name and organization differ every run.
     await expect(page).toHaveScreenshot('projects-empty.png', {
       fullPage: true,
       mask: [
         page.getByLabel('User profile settings'),
-        page.getByLabel('View My Profile'),
+        page.getByLabel('View my profile'),
         page.getByText(account.organization),
       ],
     });

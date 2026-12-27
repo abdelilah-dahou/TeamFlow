@@ -10,9 +10,9 @@ test.describe('Tickets', () => {
     await expect(page).toHaveURL(/\/projects\/[^/?#]+$/);
 
     const title = uniqueName('E2E ticket');
-    await page.getByRole('button', { name: 'Create New Ticket' }).click();
+    await page.getByRole('button', { name: 'Create new ticket' }).click();
     await page.getByPlaceholder('e.g. Implement user login with JWT').fill(title);
-    await page.getByRole('button', { name: 'Create Ticket', exact: true }).click();
+    await page.getByRole('button', { name: 'Create ticket', exact: true }).click();
     await expect(page.getByText(title).first()).toBeVisible();
 
     await page.getByPlaceholder('Search tickets by title...').fill(title);

@@ -28,6 +28,7 @@ import {
   simulateTaskFailure,
 } from "@/lib/api";
 import type { DeadLetterMessage, QueueMetrics, DLQStatus } from "@/lib/types";
+import { buttonVariants } from "@/components/ui/button";
 
 // Realistic baseline fallback data when cluster is starting up or has zero initial records
 const FALLBACK_METRICS: QueueMetrics = {
@@ -294,27 +295,27 @@ export default function QueuesPage() {
       {/* --------------------------------------------------------------------------
           1. Operational Header Bar (Tactile & High-Density)
           -------------------------------------------------------------------------- */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800/80 pb-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-5">
         <div>
           {/* Breadcrumb Hierarchy */}
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+          <div className="type-overline flex items-center gap-2 text-ink-muted mb-1">
             <span>Infra</span>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span>Message Broker</span>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="text-slate-900 dark:text-slate-200 font-semibold">AMQP DLQ Engine</span>
+            <span className="text-ink">/</span>
+            <span>Message broker</span>
+            <span className="text-ink">/</span>
+            <span className="text-ink font-semibold">AMQP DLQ engine</span>
           </div>
 
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              RabbitMQ & Dead Letter Queue
+            <h1 className="text-3xl font-bold text-ink">
+              RabbitMQ & dead letter queue
             </h1>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Cluster Active</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-caption font-semibold bg-success-soft text-success-text border border-success-text/35">
+              <span className="h-1.5 w-1.5 rounded-full bg-success-text animate-pulse"></span>
+              <span>Cluster active</span>
             </div>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+          <p className="text-xs text-ink-muted mt-1 max-w-2xl">
             Real-time AMQP 0-9-1 telemetry, poison-pill isolation, and automated Celery dead letter re-delivery.
           </p>
         </div>
@@ -325,10 +326,10 @@ export default function QueuesPage() {
             type="button"
             onClick={() => fetchData()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
             title="Refresh queue telemetry"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-indigo-500" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             <span>Sync</span>
           </button>
 
@@ -336,28 +337,28 @@ export default function QueuesPage() {
             type="button"
             onClick={handleSimulateFailure}
             disabled={isSimulating}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
             title="Inject a controlled failure to test DLX routing"
           >
             <AlertTriangle className="h-3.5 w-3.5" />
-            <span>Simulate Failure</span>
+            <span>Simulate failure</span>
           </button>
 
           <button
             type="button"
             onClick={handleReplayAll}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+            className={buttonVariants({ size: "sm" })}
             title="Replay all pending dead letter messages"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Replay All</span>
-            <kbd className="hidden sm:inline-block px-1 py-0.2 rounded bg-indigo-700 text-[10px] font-mono text-indigo-100">R</kbd>
+            <span>Replay all</span>
+            <kbd className="hidden sm:inline-block px-1 py-0.2 rounded-sm bg-red-press text-caption font-mono text-on-red">R</kbd>
           </button>
 
           <button
             type="button"
             onClick={handlePurgeAll}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 active:scale-[0.98] transition-all cursor-pointer"
+            className={buttonVariants({ variant: "danger", size: "sm" })}
             title="Discard all messages in DLQ"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -373,103 +374,103 @@ export default function QueuesPage() {
         {/* LEFT TELEMETRY RAIL (4 Cols) */}
         <div className="lg:col-span-4 space-y-4">
           {/* Broker Status Surface */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-4 shadow-2xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/60">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                <Server className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                <span>Broker Topology</span>
+          <div className="rounded-control border border-line bg-surface p-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
+              <div className="type-overline flex items-center gap-2 text-ink">
+                <Server className="h-4 w-4 text-ink-muted" />
+                <span>Broker topology</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">AMQP 0-9-1</span>
+              <span className="text-caption font-mono text-ink-muted">AMQP 0-9-1</span>
             </div>
 
             <div className="mt-3 space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Protocol State</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                  CONNECTED
+                <span className="text-ink-muted font-medium">Protocol state</span>
+                <span className="font-semibold text-success-text flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-success-text"></span>
+                  Connected
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Main Exchange</span>
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300 font-semibold">teamflow.direct</span>
+                <span className="text-ink-muted font-medium">Main exchange</span>
+                <span className="font-mono text-caption text-ink font-semibold">teamflow.direct</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Dead Letter Exch.</span>
-                <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 font-semibold">teamflow.dlx</span>
+                <span className="text-ink-muted font-medium">Dead letter exch.</span>
+                <span className="font-mono text-caption text-warning-text font-semibold">teamflow.dlx</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Worker Concurrency</span>
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300 font-bold">2 processes (Celery)</span>
+                <span className="text-ink-muted font-medium">Worker concurrency</span>
+                <span className="font-mono text-caption text-ink font-bold">2 processes (Celery)</span>
               </div>
             </div>
           </div>
 
           {/* Metric Tiles (High-Density Gauges) */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-3.5 shadow-2xs">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                DLQ Pending
+            <div className="rounded-control border border-line bg-surface p-3.5">
+              <div className="type-overline text-ink-muted">
+                DLQ pending
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-2xl font-black tracking-tight text-amber-600 dark:text-amber-400">
+                <span className="type-numeric text-warning-text">
                   {metrics.dlq_summary.pending}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">messages</span>
+                <span className="text-caption text-ink-muted">messages</span>
               </div>
-              <div className="mt-2 text-[10px] text-slate-500 flex items-center gap-1">
-                <ShieldAlert className="h-3 w-3 text-amber-500" />
+              <div className="mt-2 text-caption text-ink-muted flex items-center gap-1">
+                <ShieldAlert className="h-3.5 w-3.5 text-warning-text" />
                 <span>Poison pills retained</span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-3.5 shadow-2xs">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="rounded-control border border-line bg-surface p-3.5">
+              <div className="type-overline text-ink-muted">
                 Replayed
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
+                <span className="type-numeric text-success-text">
                   {metrics.dlq_summary.replayed}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">restored</span>
+                <span className="text-caption text-ink-muted">restored</span>
               </div>
-              <div className="mt-2 text-[10px] text-slate-500 flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+              <div className="mt-2 text-caption text-ink-muted flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-success-text" />
                 <span>Zero message loss</span>
               </div>
             </div>
           </div>
 
           {/* Live Queues Telemetry Table */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-4 shadow-2xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/60">
-              <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                <Activity className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                Active Queue Buffers
+          <div className="rounded-control border border-line bg-surface p-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
+              <span className="type-overline text-ink flex items-center gap-1.5">
+                <Activity className="h-4 w-4 text-ink-muted" />
+                Active queue buffers
               </span>
-              <span className="text-[10px] font-mono text-slate-400">Live</span>
+              <span className="text-caption font-mono text-ink-muted">Live</span>
             </div>
 
             <div className="mt-3 space-y-3">
               {metrics.queues.map((q) => (
                 <div
                   key={q.name}
-                  className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/60 text-xs"
+                  className="flex items-center justify-between p-2 rounded-control bg-bg border border-line text-xs"
                 >
                   <div className="space-y-0.5 truncate">
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white truncate block">
+                    <span className="font-mono font-semibold text-ink truncate block">
                       {q.name}
                     </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <span className="text-caption text-ink-muted">
                       {q.consumers} active {q.consumers === 1 ? "consumer" : "consumers"}
                     </span>
                   </div>
                   <div className="text-right">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded text-[11px] font-mono font-bold ${
+                      className={`inline-block px-2 py-0.5 rounded-sm text-caption font-mono font-bold ${
                         q.name.includes("dlq") && q.messages > 0
-                          ? "bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60"
-                          : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                          ? "bg-warning-soft text-warning-text border border-warning-text/35"
+                          : "bg-surface-raised text-ink"
                       }`}
                     >
                       {q.messages} msg
@@ -481,18 +482,18 @@ export default function QueuesPage() {
           </div>
 
           {/* Quick Shortcuts & SLA Card */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 p-3.5 text-xs text-slate-600 dark:text-slate-400 space-y-2">
-            <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
-              <Cpu className="h-3.5 w-3.5 text-slate-500" />
-              <span>Keyboard Controls</span>
+          <div className="rounded-control border border-line bg-surface p-3.5 text-xs text-ink-muted space-y-2">
+            <div className="type-overline text-ink flex items-center gap-1.5">
+              <Cpu className="h-3.5 w-3.5 text-ink-muted" />
+              <span>Keyboard controls</span>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 gap-2 text-caption">
               <div className="flex items-center gap-1.5">
-                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">R</kbd>
+                <kbd className="px-1.5 py-0.5 rounded-sm bg-surface-raised border border-line font-mono text-caption">R</kbd>
                 <span>Replay selected</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Esc</kbd>
+                <kbd className="px-1.5 py-0.5 rounded-sm bg-surface-raised border border-line font-mono text-caption">Esc</kbd>
                 <span>Close drawer</span>
               </div>
             </div>
@@ -504,7 +505,7 @@ export default function QueuesPage() {
           {/* Filter & Search Bar */}
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             {/* Filter Tabs */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+            <div className="flex items-center gap-1 p-1 rounded-control bg-surface-raised border border-line text-xs font-semibold">
               {(["all", "pending", "replayed", "purged"] as const).map((tab) => {
                 const count =
                   tab === "all"
@@ -516,14 +517,14 @@ export default function QueuesPage() {
                     key={tab}
                     type="button"
                     onClick={() => setActiveFilter(tab)}
-                    className={`px-3 py-1.5 rounded-lg capitalize transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-control capitalize transition-all cursor-pointer ${
                       active
-                        ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-bold"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-surface-raised text-ink font-bold"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     <span>{tab}</span>
-                    <span className="ml-1.5 text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    <span className="ml-1.5 text-caption font-mono px-1.5 py-0.2 rounded-sm bg-surface-overlay text-ink">
                       {count}
                     </span>
                   </button>
@@ -533,43 +534,43 @@ export default function QueuesPage() {
 
             {/* Search Input */}
             <div className="relative flex-1 sm:max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-muted" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by task, error, or UUID…"
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-control bg-surface border border-line-strong text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-focus transition"
               />
             </div>
           </div>
 
           {/* High-Density Message Grid */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 shadow-2xs overflow-hidden">
+          <div className="rounded-control border border-line bg-surface overflow-hidden">
             {loading ? (
               <div className="p-8 space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 rounded-lg bg-slate-100 dark:bg-slate-800/60 animate-pulse" />
+                  <div key={i} className="h-12 rounded-control bg-surface-raised animate-pulse" />
                 ))}
               </div>
             ) : filteredMessages.length === 0 ? (
               <div className="py-16 text-center px-4">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 mb-3">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-card bg-success-soft text-success-text border border-success-text/35 mb-3">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Dead Letter Queue is Clean
+                <h3 className="text-sm font-bold text-ink">
+                  Dead letter queue is clean
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-ink-muted mt-1 max-w-sm mx-auto">
                   Zero rejected or poison messages in the buffer. All async tasks and LangGraph nodes executed within threshold SLAs.
                 </p>
                 <div className="mt-4">
                   <button
                     type="button"
                     onClick={handleSimulateFailure}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                    className={buttonVariants({ variant: "secondary", size: "sm" })}
                   >
-                    <span>Simulate Rejection</span>
+                    <span>Simulate rejection</span>
                   </button>
                 </div>
               </div>
@@ -577,16 +578,16 @@ export default function QueuesPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/40 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      <th className="py-3 px-4 font-semibold">Status</th>
-                      <th className="py-3 px-4 font-semibold">Task & Routing</th>
-                      <th className="py-3 px-4 font-semibold">Root Cause / Error</th>
-                      <th className="py-3 px-4 font-semibold">Retries</th>
-                      <th className="py-3 px-4 font-semibold">Logged At</th>
-                      <th className="py-3 px-4 font-semibold text-right">Action</th>
+                    <tr className="border-b border-line bg-bg text-caption text-ink-muted">
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4">Task & routing</th>
+                      <th className="py-3 px-4">Root cause / error</th>
+                      <th className="py-3 px-4">Retries</th>
+                      <th className="py-3 px-4">Logged at</th>
+                      <th className="py-3 px-4 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  <tbody className="divide-y divide-line">
                     {filteredMessages.map((msg) => {
                       const isSelected = selectedMessage?.id === msg.id;
                       const isReplaying = replayingIds.has(msg.id);
@@ -596,54 +597,54 @@ export default function QueuesPage() {
                           onClick={() => setSelectedMessage(msg)}
                           className={`group cursor-pointer transition-colors ${
                             isSelected
-                              ? "bg-indigo-50/70 dark:bg-indigo-950/40"
-                              : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                              ? "bg-surface-raised"
+                              : "hover:bg-surface-raised"
                           }`}
                         >
                           {/* Status Badge */}
                           <td className="py-3 px-4 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-caption font-bold ${
                                 msg.status === "pending"
-                                  ? "bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60"
+                                  ? "bg-warning-soft text-warning-text border border-warning-text/35"
                                   : msg.status === "replayed"
-                                  ? "bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60"
-                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                                  ? "bg-success-soft text-success-text border border-success-text/35"
+                                  : "bg-surface-raised text-ink-muted"
                               }`}
                             >
-                              {msg.status}
+                              {msg.status.charAt(0).toUpperCase() + msg.status.slice(1)}
                             </span>
                           </td>
 
                           {/* Task Name & Route */}
                           <td className="py-3 px-4">
-                            <div className="font-mono font-bold text-slate-900 dark:text-white truncate max-w-[200px]">
+                            <div className="font-mono font-bold text-ink truncate max-w-[200px]">
                               {msg.task_name}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-400 truncate max-w-[200px]">
+                            <div className="text-caption font-mono text-ink-muted truncate max-w-[200px]">
                               {msg.routing_key || "tasks"}
                             </div>
                           </td>
 
                           {/* Exception */}
                           <td className="py-3 px-4 max-w-xs">
-                            <div className="font-semibold text-rose-600 dark:text-rose-400 truncate">
+                            <div className="font-semibold text-red-text truncate">
                               {msg.exception_class}
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-caption text-ink-muted truncate">
                               {msg.exception_message}
                             </div>
                           </td>
 
                           {/* Retries */}
                           <td className="py-3 px-4 whitespace-nowrap">
-                            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            <span className="font-mono text-caption px-2 py-0.5 rounded-sm bg-surface-raised text-ink">
                               {msg.retry_count} / 3
                             </span>
                           </td>
 
                           {/* Timestamp */}
-                          <td className="py-3 px-4 whitespace-nowrap text-slate-500 text-[11px] font-mono">
+                          <td className="py-3 px-4 whitespace-nowrap text-ink-muted text-caption font-mono">
                             {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                           </td>
 
@@ -658,10 +659,10 @@ export default function QueuesPage() {
                                     handleReplaySingle(msg.id);
                                   }}
                                   disabled={isReplaying}
-                                  className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition active:scale-[0.98] cursor-pointer"
+                                  className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-raised transition active:scale-[0.98] cursor-pointer"
                                   title="Replay this message now"
                                 >
-                                  <RotateCcw className={`h-3.5 w-3.5 ${isReplaying ? "animate-spin text-indigo-600" : ""}`} />
+                                  <RotateCcw className={`h-3.5 w-3.5 ${isReplaying ? "animate-spin" : ""}`} />
                                 </button>
                               )}
                               <button
@@ -670,7 +671,7 @@ export default function QueuesPage() {
                                   e.stopPropagation();
                                   setSelectedMessage(msg);
                                 }}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                                className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
                                 title="Inspect message payload & traceback"
                               >
                                 <ArrowRight className="h-3.5 w-3.5" />
@@ -695,29 +696,29 @@ export default function QueuesPage() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Message Inspector"
+          aria-label="Message inspector"
           className="fixed inset-0 z-50 flex justify-end"
         >
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-overlay transition-opacity"
             onClick={() => setSelectedMessage(null)}
           />
 
           {/* Drawer Container */}
-          <div className="relative w-full max-w-2xl h-full bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 shadow-2xl z-10 flex flex-col justify-between animate-in slide-in-from-right duration-200">
+          <div className="relative w-full max-w-2xl h-full bg-surface border-l border-line shadow-modal z-10 flex flex-col justify-between animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
-            <div className="p-5 border-b border-slate-200 dark:border-slate-800">
+            <div className="p-5 border-b border-line">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/50">
+                  <span className="p-1.5 rounded-control bg-surface-raised text-ink-muted border border-line">
                     <Terminal className="h-4 w-4" />
                   </span>
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h2 className="text-sm font-bold text-ink">
                       Message #{selectedMessage.id} Inspector
                     </h2>
-                    <span className="text-[11px] font-mono text-slate-500">
+                    <span className="text-caption font-mono text-ink-muted">
                       UUID: {selectedMessage.task_id}
                     </span>
                   </div>
@@ -725,18 +726,18 @@ export default function QueuesPage() {
 
                 <div className="flex items-center gap-2">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded-sm text-caption font-bold ${
                       selectedMessage.status === "pending"
-                        ? "bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300"
-                        : "bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300"
+                        ? "bg-warning-soft text-warning-text"
+                        : "bg-success-soft text-success-text"
                     }`}
                   >
-                    {selectedMessage.status}
+                    {selectedMessage.status.charAt(0).toUpperCase() + selectedMessage.status.slice(1)}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedMessage(null)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition"
+                    className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-raised transition"
                     title="Close (Esc)"
                   >
                     <X className="h-4 w-4" />
@@ -745,39 +746,39 @@ export default function QueuesPage() {
               </div>
 
               {/* Navigation Tabs */}
-              <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60 text-xs font-semibold">
+              <div className="flex items-center gap-2 mt-4 pt-3 border-t border-line text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setInspectorTab("traceback")}
                   className={`pb-1.5 border-b-2 transition ${
                     inspectorTab === "traceback"
-                      ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-bold"
-                      : "border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                      ? "border-red text-ink font-bold"
+                      : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
-                  Execution Traceback
+                  Execution traceback
                 </button>
                 <button
                   type="button"
                   onClick={() => setInspectorTab("payload")}
                   className={`pb-1.5 border-b-2 transition ${
                     inspectorTab === "payload"
-                      ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-bold"
-                      : "border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                      ? "border-red text-ink font-bold"
+                      : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
-                  Payload & Arguments
+                  Payload & arguments
                 </button>
                 <button
                   type="button"
                   onClick={() => setInspectorTab("headers")}
                   className={`pb-1.5 border-b-2 transition ${
                     inspectorTab === "headers"
-                      ? "border-indigo-600 text-indigo-600 dark:text-indigo-400 font-bold"
-                      : "border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                      ? "border-red text-ink font-bold"
+                      : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
-                  AMQP Envelope
+                  AMQP envelope
                 </button>
               </div>
             </div>
@@ -786,19 +787,19 @@ export default function QueuesPage() {
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               {inspectorTab === "traceback" && (
                 <div className="space-y-3">
-                  <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-800 dark:text-rose-200">
+                  <div className="p-3 rounded-control bg-surface-raised border border-line text-xs text-ink-muted">
                     <div className="font-bold">{selectedMessage.exception_class}</div>
-                    <div className="text-[11px] mt-0.5">{selectedMessage.exception_message}</div>
+                    <div className="text-caption mt-0.5">{selectedMessage.exception_message}</div>
                   </div>
 
-                  <div className="relative rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 p-4 font-mono text-[11px] text-slate-200 overflow-x-auto shadow-inner">
+                  <div className="relative rounded-control bg-surface border border-line p-4 font-mono text-caption text-ink overflow-x-auto">
                     <button
                       type="button"
                       onClick={() => copyToClipboard(selectedMessage.traceback)}
-                      className="absolute top-3 right-3 p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                      className="absolute top-3 right-3 p-1.5 rounded-sm bg-surface-raised hover:bg-surface-overlay text-ink transition"
                       title="Copy traceback"
                     >
-                      {copiedText ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedText ? <Check className="h-3.5 w-3.5 text-success-text" /> : <Copy className="h-3.5 w-3.5" />}
                     </button>
                     <pre className="leading-relaxed whitespace-pre-wrap">{selectedMessage.traceback}</pre>
                   </div>
@@ -808,10 +809,10 @@ export default function QueuesPage() {
               {inspectorTab === "payload" && (
                 <div className="space-y-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                      JSON Payload
+                    <span className="type-overline text-ink-muted block mb-1">
+                      JSON payload
                     </span>
-                    <div className="relative rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 p-4 font-mono text-[11px] text-slate-200 overflow-x-auto shadow-inner">
+                    <div className="relative rounded-control bg-surface border border-line p-4 font-mono text-caption text-ink overflow-x-auto">
                       <pre className="leading-relaxed">
                         {JSON.stringify(selectedMessage.payload, null, 2)}
                       </pre>
@@ -819,15 +820,15 @@ export default function QueuesPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-                      <span className="text-[10px] font-mono uppercase text-slate-400 block">Positional Args</span>
-                      <pre className="font-mono text-[11px] mt-1 text-slate-700 dark:text-slate-300">
+                    <div className="p-3 rounded-control border border-line bg-surface">
+                      <span className="type-overline text-ink-muted block">Positional args</span>
+                      <pre className="font-mono text-caption mt-1 text-ink">
                         {JSON.stringify(selectedMessage.args)}
                       </pre>
                     </div>
-                    <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-                      <span className="text-[10px] font-mono uppercase text-slate-400 block">Keyword Args</span>
-                      <pre className="font-mono text-[11px] mt-1 text-slate-700 dark:text-slate-300">
+                    <div className="p-3 rounded-control border border-line bg-surface">
+                      <span className="type-overline text-ink-muted block">Keyword args</span>
+                      <pre className="font-mono text-caption mt-1 text-ink">
                         {JSON.stringify(selectedMessage.kwargs)}
                       </pre>
                     </div>
@@ -836,41 +837,41 @@ export default function QueuesPage() {
               )}
 
               {inspectorTab === "headers" && (
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 space-y-3 text-xs">
-                  <div className="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-slate-800/60">
-                    <span className="text-slate-500">Destination Queue</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white">{selectedMessage.queue_name}</span>
+                <div className="rounded-control border border-line bg-surface p-4 space-y-3 text-xs">
+                  <div className="flex justify-between py-1.5 border-b border-line">
+                    <span className="text-ink-muted">Destination queue</span>
+                    <span className="font-mono font-semibold text-ink">{selectedMessage.queue_name}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-slate-800/60">
-                    <span className="text-slate-500">Exchange</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white">{selectedMessage.exchange || "teamflow.direct"}</span>
+                  <div className="flex justify-between py-1.5 border-b border-line">
+                    <span className="text-ink-muted">Exchange</span>
+                    <span className="font-mono font-semibold text-ink">{selectedMessage.exchange || "teamflow.direct"}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-slate-800/60">
-                    <span className="text-slate-500">Routing Key</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white">{selectedMessage.routing_key}</span>
+                  <div className="flex justify-between py-1.5 border-b border-line">
+                    <span className="text-ink-muted">Routing key</span>
+                    <span className="font-mono font-semibold text-ink">{selectedMessage.routing_key}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-slate-800/60">
-                    <span className="text-slate-500">Attempt Count</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white">{selectedMessage.retry_count} of 3</span>
+                  <div className="flex justify-between py-1.5 border-b border-line">
+                    <span className="text-ink-muted">Attempt count</span>
+                    <span className="font-mono font-semibold text-ink">{selectedMessage.retry_count} of 3</span>
                   </div>
                   <div className="flex justify-between py-1.5">
-                    <span className="text-slate-500">Original Dispatch</span>
-                    <span className="font-mono text-slate-900 dark:text-white">{new Date(selectedMessage.created_at).toUTCString()}</span>
+                    <span className="text-ink-muted">Original dispatch</span>
+                    <span className="font-mono text-ink">{new Date(selectedMessage.created_at).toUTCString()}</span>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Drawer Action Footer */}
-            <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 font-mono">
-                Press <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">R</kbd> to replay
+            <div className="p-4 border-t border-line bg-bg flex items-center justify-between">
+              <span className="text-caption text-ink-muted font-mono">
+                Press <kbd className="px-1 py-0.5 rounded-sm bg-surface-raised">R</kbd> to replay
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedMessage(null)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
                 >
                   Dismiss
                 </button>
@@ -878,7 +879,7 @@ export default function QueuesPage() {
                   <button
                     type="button"
                     onClick={() => handleReplaySingle(selectedMessage.id)}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs active:scale-[0.98] transition cursor-pointer"
+                    className={buttonVariants({ size: "sm" })}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Replay to Celery</span>

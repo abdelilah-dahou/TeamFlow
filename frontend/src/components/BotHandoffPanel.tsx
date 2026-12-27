@@ -64,7 +64,7 @@ export function BotHandoffPanel({ taskId, agentName, commentCount }: BotHandoffP
   const active = handoff !== null && ACTIVE.includes(handoff.status);
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-600 dark:text-slate-300">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink">
       <div className="min-w-0" aria-live="polite">
         {handoff ? (
           <p>

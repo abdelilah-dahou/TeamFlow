@@ -1,0 +1,78 @@
+/* Carmin brand chart: colour and shadow tokens, copied from the chart's tokens.json.
+   Change a value here only when the chart changes. Components never use these variables directly:
+   they use the Tailwind names that globals.css builds from them (bg-surface, text-ink, bg-red). */
+
+:root,
+.light {
+  color-scheme: light;
+  --cm-bg: #fafafa;
+  --cm-surface: #ffffff;
+  --cm-surface-raised: #f3f3f4;
+  --cm-surface-overlay: #ffffff;
+  --cm-surface-sunken: #ededee;
+  --cm-line: #e4e4e7;
+  --cm-line-strong: #85858e;
+  --cm-ink: #0b0b0c;
+  --cm-ink-muted: #52525b;
+  --cm-ink-disabled: #a1a1aa;
+  --cm-red: #d90f1a;
+  --cm-red-hover: #bd0c16;
+  --cm-red-press: #9a0911;
+  --cm-red-text: #c40d17;
+  --cm-red-soft: #fde8e9;
+  --cm-red-line: #f3b4b8;
+  --cm-on-red: #ffffff;
+  --cm-success-text: #0f766e;
+  --cm-success-soft: #e3f5f2;
+  --cm-warning-text: #8a5300;
+  --cm-warning-soft: #fdf3dc;
+  --cm-info-text: #1d4ed8;
+  --cm-info-soft: #e8effd;
+  --cm-danger-text: var(--cm-red-text);
+  --cm-danger-soft: var(--cm-red-soft);
+  --cm-focus: var(--cm-red-text);
+  --cm-inverse: var(--cm-ink);
+  --cm-on-inverse: var(--cm-surface);
+  --cm-overlay: rgba(10, 10, 11, 0.48);
+  --cm-shadow-sm: 0 1px 2px rgba(10, 10, 11, 0.08);
+  --cm-shadow-md: 0 8px 24px rgba(10, 10, 11, 0.10), 0 0 0 1px rgba(10, 10, 11, 0.05);
+  --cm-shadow-lg: 0 24px 64px rgba(10, 10, 11, 0.18), 0 0 0 1px rgba(10, 10, 11, 0.05);
+  --cm-shadow-red: 0 6px 18px rgba(196, 13, 23, 0.22);
+}
+
+.dark {
+  color-scheme: dark;
+  --cm-bg: #0a0a0b;
+  --cm-surface: #131315;
+  --cm-surface-raised: #1b1b1e;
+  --cm-surface-overlay: #1f1f23;
+  --cm-surface-sunken: #070708;
+  --cm-line: #26262b;
+  --cm-line-strong: #6b6b74;
+  --cm-ink: #f5f5f6;
+  --cm-ink-muted: #a1a1aa;
+  --cm-ink-disabled: #5c5c64;
+  --cm-red: #d90f1a;
+  --cm-red-hover: #e4141f;
+  --cm-red-press: #a50a12;
+  --cm-red-text: #ff5a61;
+  --cm-red-soft: #2a0b0d;
+  --cm-red-line: #5c1418;
+  --cm-on-red: #ffffff;
+  --cm-success-text: #2dd4bf;
+  --cm-success-soft: #0b2a27;
+  --cm-warning-text: #fbbf24;
+  --cm-warning-soft: #2b2108;
+  --cm-info-text: #7cb4ff;
+  --cm-info-soft: #0d1b33;
+  --cm-danger-text: var(--cm-red-text);
+  --cm-danger-soft: var(--cm-red-soft);
+  --cm-focus: var(--cm-red-text);
+  --cm-inverse: var(--cm-ink);
+  --cm-on-inverse: var(--cm-surface);
+  --cm-overlay: rgba(0, 0, 0, 0.72);
+  --cm-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --cm-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --cm-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --cm-shadow-red: 0 8px 24px rgba(217, 15, 26, 0.35);
+}

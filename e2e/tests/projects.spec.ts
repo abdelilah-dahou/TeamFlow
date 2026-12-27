@@ -26,7 +26,7 @@ test.describe('Projects', () => {
       const outsider = await registerAccount(context.request);
       await signIn(outsiderPage, outsider);
       await outsiderPage.goto('/projects');
-      await expect(outsiderPage.getByRole('heading', { name: 'Projects Portfolio' })).toBeVisible();
+      await expect(outsiderPage.getByRole('heading', { name: 'Projects portfolio' })).toBeVisible();
       await expect(outsiderPage.getByText(name)).toHaveCount(0);
     } finally {
       await context.close();

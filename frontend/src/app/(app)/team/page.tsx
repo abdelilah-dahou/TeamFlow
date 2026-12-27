@@ -20,8 +20,9 @@ import {
 } from "@/lib/ui";
 import { isCustomAgent } from "@/lib/custom-agents";
 import { CustomAgentModal } from "@/components/CustomAgentModal";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Bot, UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
+import { fieldClasses } from "@/components/ui/input";
 
 export default function TeamPage() {
   const { user } = useAuth();
@@ -105,34 +106,31 @@ export default function TeamPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-              People & AI Agents
+            <h1 className="text-2xl sm:text-3xl font-bold text-ink">
+              People & AI agents
             </h1>
-            <span className="text-xs font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2.5 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800/50">
-              {peopleCount} {peopleCount === 1 ? "Person" : "People"} · {aiAgentsCount} AI Agent{aiAgentsCount !== 1 ? "s" : ""}
+            <span className="text-xs font-bold text-ink-muted bg-surface-raised px-2.5 py-0.5 rounded-sm border border-line">
+              {peopleCount} {peopleCount === 1 ? "person" : "people"} · {aiAgentsCount} AI agent{aiAgentsCount !== 1 ? "s" : ""}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-ink-muted">
             People join this workspace by invitation. AI agents work on the tickets you assign and run.
           </p>
         </div>
 
         {canManage && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" className="h-10" onClick={() => setAgentDialog("new")}>
+            <Button variant="secondary" onClick={() => setAgentDialog("new")}>
               <Bot className="h-4 w-4" aria-hidden="true" />
-              <span>Add an AI Agent</span>
+              <span>Add an AI agent</span>
             </Button>
-            <button
-              onClick={() => setShowInviteModal(true)}
-              className="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 transition flex items-center gap-1.5 cursor-pointer"
-            >
-              <UserPlus className="h-4 w-4" />
-              <span>Invite a Person</span>
-            </button>
+            <Button onClick={() => setShowInviteModal(true)}>
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <span>Invite a person</span>
+            </Button>
           </div>
         )}
       </div>
@@ -147,10 +145,10 @@ export default function TeamPage() {
           return (
             <div
               key={m.id}
-              className={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition hover:-translate-y-0.5 ${
+              className={`flex flex-col justify-between rounded-card border p-5 transition hover:-translate-y-0.5 ${
                 isAi
-                  ? "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-slate-300 dark:hover:border-slate-700"
-                  : "border-purple-200 dark:border-purple-800/60 bg-gradient-to-b from-purple-50 to-white dark:from-purple-950/30 dark:to-slate-900"
+                  ? "border-line bg-surface hover:border-line-strong"
+                  : "bg-surface border-line "
               }`}
             >
               <div>
@@ -159,66 +157,66 @@ export default function TeamPage() {
                     <Avatar name={m.name} email={m.email} size={42} showStatus={!isInvited} status={m.user_status} />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate font-bold text-slate-900 dark:text-white text-sm">{m.name || m.email}</span>
+                        <span className="truncate font-bold text-ink text-sm">{m.name || m.email}</span>
                       </div>
-                      <div className="truncate text-xs text-slate-500 dark:text-slate-400 font-mono">{m.email}</div>
+                      <div className="truncate text-xs text-ink-muted font-mono">{m.email}</div>
                     </div>
                   </div>
                   <AgentTypeBadge role={m.role} isAi={isAi} />
                 </div>
 
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className={`inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${ROLE_COLORS[m.role] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"}`}>
+                  <span className={`inline-block text-caption font-bold px-2 py-0.5 rounded-sm border ${ROLE_COLORS[m.role] || "bg-surface-raised text-ink border-line"}`}>
                     {roleLabel(m.role, isAi)}
                   </span>
                   {isInvited && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
-                      <MailPlus className="h-3 w-3" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1 text-caption font-bold text-warning-text bg-warning-soft px-2 py-0.5 rounded-sm border border-warning-text/35">
+                      <MailPlus className="h-3.5 w-3.5" aria-hidden="true" />
                       Invitation pending
                     </span>
                   )}
                 </div>
 
                 {m.bio && (
-                  <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-3 leading-relaxed">
+                  <p className="text-xs text-ink-muted line-clamp-2 mb-3 leading-relaxed">
                     {m.bio}
                   </p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+              <div className="pt-3 border-t border-line flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   {isInvited ? (
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Not joined yet</span>
+                    <span className="text-caption font-semibold text-ink-muted">Not joined yet</span>
                   ) : (
                     <>
                       <span className={`h-2 w-2 rounded-full ${statusInfo.dot}`} />
-                      <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">{statusInfo.label}</span>
+                      <span className="text-caption font-semibold text-ink">{statusInfo.label}</span>
                     </>
                   )}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
-                    <Target className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
-                    <span><strong className="text-slate-900 dark:text-white">{m.open_tasks_count ?? 0}</strong> open</span>
+                  <span className="text-caption text-ink-muted font-medium flex items-center gap-1">
+                    <Target className="h-3.5 w-3.5 text-ink-muted" />
+                    <span><strong className="text-ink">{m.open_tasks_count ?? 0}</strong> open</span>
                   </span>
                   {canManage && isCustomAgent(m) && (
                     <button
                       onClick={() => setAgentDialog(m.id)}
                       aria-label={`Edit ${m.name}`}
-                      className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-bold ml-1 cursor-pointer flex items-center gap-1"
+                      className="text-caption text-ink hover:underline font-bold ml-1 cursor-pointer flex items-center gap-1"
                     >
-                      <Edit2 className="h-2.5 w-2.5" aria-hidden="true" />
+                      <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Edit</span>
                     </button>
                   )}
                   {canEdit(m) && (
                     <button
                       onClick={() => openEditor(m)}
-                      className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline font-bold ml-1 cursor-pointer flex items-center gap-1"
+                      className="text-caption text-ink hover:underline font-bold ml-1 cursor-pointer flex items-center gap-1"
                     >
-                      <Edit2 className="h-2.5 w-2.5" />
+                      <Edit2 className="h-3.5 w-3.5" />
                       <span>Manage</span>
                     </button>
                   )}
@@ -238,44 +236,44 @@ export default function TeamPage() {
 
       {/* Invite Member Modal */}
       {showInviteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <UserPlus className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                <span>Invite a Person</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
+          <div className="w-full max-w-md rounded-modal bg-surface-overlay p-6 shadow-modal border border-line animate-in fade-in zoom-in-95 duration-150 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                <UserPlus className="h-4 w-4 text-ink-muted" />
+                <span>Invite a person</span>
               </h2>
-              <button onClick={() => setShowInviteModal(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+              <button onClick={() => setShowInviteModal(false)} className="text-ink-muted hover:text-ink cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleInvite} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email Address *</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Email address *</label>
                 <input
                   required
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   placeholder="member@company.com"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Full name</label>
                 <input
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g. Sarah Connor"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workspace Role *</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Workspace role *</label>
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as HumanRole)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none cursor-pointer"
+                  className={fieldClasses}
                 >
                   {HUMAN_ROLE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value} disabled={option.value !== "member" && !isOwner}>
@@ -283,25 +281,25 @@ export default function TeamPage() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-caption text-ink-muted">
                   They see the invitation after signing in with this email, and join once they accept it.
                 </p>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setShowInviteModal(false)}
-                  className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                  className={buttonVariants({ variant: "ghost" })}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={inviteMember.isPending}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className={buttonVariants()}
                 >
                   {inviteMember.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>Send Invitation</span>
+                  <span>Send invitation</span>
                 </button>
               </div>
             </form>
@@ -311,25 +309,25 @@ export default function TeamPage() {
 
       {/* Manage Member Modal */}
       {editingMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
+          <div className="w-full max-w-sm rounded-modal bg-surface-overlay p-6 shadow-modal border border-line space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-ink">
                 {editingMember.name || editingMember.email}
               </h3>
-              <button onClick={() => setEditingMember(null)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
+              <button onClick={() => setEditingMember(null)} className="text-ink-muted hover:text-ink cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{editingMember.email}</p>
+            <p className="text-xs text-ink-muted">{editingMember.email}</p>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Role in this workspace</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Role in this workspace</label>
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value as HumanRole)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none cursor-pointer"
+                  className={fieldClasses}
                 >
                   {HUMAN_ROLE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value} disabled={option.value !== "member" && !isOwner}>
@@ -339,14 +337,14 @@ export default function TeamPage() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-line">
                 <button
                   onClick={handleRemove}
                   disabled={removeMember.isPending}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50 ${
+                  className={`rounded-control px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50 ${
                     confirmRemoval
-                      ? "bg-rose-600 text-white hover:bg-rose-500"
-                      : "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      ? "bg-red text-on-red hover:bg-red-hover"
+                      : "text-red-text hover:bg-red-soft"
                   }`}
                 >
                   {confirmRemoval
@@ -358,16 +356,16 @@ export default function TeamPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setEditingMember(null)}
-                    className="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleUpdateRole}
                     disabled={updateRole.isPending || editRole === editingMember.role}
-                    className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
+                    className={buttonVariants({ size: "sm" })}
                   >
-                    Save Role
+                    Save role
                   </button>
                 </div>
               </div>

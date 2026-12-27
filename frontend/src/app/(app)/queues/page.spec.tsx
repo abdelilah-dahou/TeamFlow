@@ -43,11 +43,11 @@ import QueuesPage from "./page";
 describe("QueuesPage Component", () => {
   it("renders the RabbitMQ & DLQ dashboard structure", () => {
     const html = renderToStaticMarkup(createElement(QueuesPage));
-    expect(html).toContain("RabbitMQ &amp; Dead Letter Queue");
-    expect(html).toContain("Broker Topology");
+    expect(html).toContain("RabbitMQ &amp; dead letter queue");
+    expect(html).toContain("Broker topology");
     expect(html).toContain("teamflow.tasks");
     expect(html).toContain("AMQP 0-9-1");
-    expect(html).toContain("Simulate Failure");
-    expect(html).toContain("Replay All");
+    expect(html).toContain("Simulate failure");
+    expect(html).toContain("Replay all");
   });
 });

@@ -1,6 +1,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/** The chart's text field, for inputs, selects and textareas. */
+export const fieldClasses =
+  "h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-muted transition-colors hover:border-ink-muted focus-visible:outline-none focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus aria-invalid:border-danger-text disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-raised disabled:text-ink-disabled";
+
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: boolean;
@@ -14,11 +18,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         aria-invalid={error ? true : undefined}
         className={cn(
-          "flex h-9 w-full rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors",
-          "border-slate-300 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-700",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:border-indigo-500",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          error && "border-rose-500/80 focus-visible:ring-rose-500 focus-visible:border-rose-500",
+          fieldClasses,
+          error && "border-danger-text",
           className
         )}
         {...props}

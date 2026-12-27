@@ -2,21 +2,11 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { UserStatus } from "@/lib/types";
 
-const AVATAR_GRADIENTS = [
-  "from-indigo-600 to-indigo-800",
-  "from-emerald-600 to-teal-700",
-  "from-rose-600 to-pink-700",
-  "from-amber-600 to-orange-700",
-  "from-sky-600 to-blue-800",
-  "from-violet-600 to-purple-800",
-  "from-teal-600 to-emerald-800",
-];
-
 const STATUS_DOTS: Record<UserStatus, string> = {
-  active: "bg-emerald-500",
-  offline: "bg-slate-500",
-  pending: "bg-amber-400",
-  disabled: "bg-rose-500",
+  active: "bg-success-text",
+  offline: "bg-ink-disabled",
+  pending: "bg-warning-text",
+  disabled: "bg-red",
 };
 
 export function getInitials(name: string, email = ""): string {
@@ -44,16 +34,10 @@ export function Avatar({
   status = "active",
   className,
 }: AvatarProps) {
-  const seed = (name || email || "?").charCodeAt(0) || 0;
-  const gradient = AVATAR_GRADIENTS[seed % AVATAR_GRADIENTS.length];
-
   return (
     <div className={cn("relative inline-block shrink-0", className)}>
       <span
-        className={cn(
-          "inline-flex items-center justify-center rounded-full text-white font-bold bg-gradient-to-br shadow-xs ring-1 ring-slate-800 select-none",
-          gradient
-        )}
+        className="inline-flex items-center justify-center rounded-full border border-line-strong bg-surface-raised font-bold tracking-[0.02em] text-ink select-none"
         style={{ width: size, height: size, fontSize: Math.max(9, size * 0.38) }}
         title={name || email}
         aria-label={name || email || "User avatar"}
@@ -63,8 +47,8 @@ export function Avatar({
       {showStatus && (
         <span
           className={cn(
-            "absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-slate-950",
-            STATUS_DOTS[status] || "bg-emerald-500"
+            "absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-bg",
+            STATUS_DOTS[status] || "bg-success-text"
           )}
           aria-hidden="true"
         />

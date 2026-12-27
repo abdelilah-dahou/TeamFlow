@@ -79,9 +79,9 @@ from teamflow.admin_operations import (
 )
 
 # Customize Django Admin branding
-admin.site.site_header = "TeamFlow Platform Administration"
-admin.site.site_title = "TeamFlow Admin"
-admin.site.index_title = "Virtual Tech Company Command & Swarm Console"
+admin.site.site_header = "TeamFlow platform administration"
+admin.site.site_title = "TeamFlow admin"
+admin.site.index_title = "Virtual tech company console"
 
 urlpatterns = [
     path("admin/operations/clear-cache/", admin_clear_cache, name="admin-clear-cache"),
