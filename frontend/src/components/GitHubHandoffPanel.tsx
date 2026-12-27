@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Loader2, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,15 +24,23 @@ const STATUS_TEXT = {
   expired: "did not answer on GitHub within 24 hours.",
 };
 
+interface GitHubHandoffPanelProps {
+  taskId: number;
+  agentName: string;
+  /** An answer arrives as a comment, so a new count reloads the handoff's status. */
+  commentCount: number;
+}
+
 /** Sends a ticket to its bot as a GitHub issue. Shows nothing where the feature is off. */
-export function GitHubHandoffPanel({ taskId, agentName }: { taskId: number; agentName: string }) {
+export function GitHubHandoffPanel({ taskId, agentName, commentCount }: GitHubHandoffPanelProps) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
-  const queryKey = ["github-handoff", taskId];
+  const queryKey = ["github-handoff", taskId, commentCount];
   const path = `/agents/github/${taskId}/`;
   const { data } = useQuery({
     queryKey,
     queryFn: () => apiFetch<GitHubHandoff>(path),
+    placeholderData: keepPreviousData,
     refetchInterval: (query) => (query.state.data?.handoff?.status === "waiting" ? 30_000 : false),
   });
 

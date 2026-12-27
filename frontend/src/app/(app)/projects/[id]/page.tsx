@@ -1567,7 +1567,14 @@ function TaskDetailPanel({
               </div>
             </div>
 
-            {customAgent && <GitHubHandoffPanel taskId={detail.id} agentName={customAgent.name} />}
+            {customAgent && (
+              <GitHubHandoffPanel
+                key={detail.id}
+                taskId={detail.id}
+                agentName={customAgent.name}
+                commentCount={detail.comments?.length ?? 0}
+              />
+            )}
 
             {/* Live Streaming Indicator inside Banner */}
             {isStreaming && (
