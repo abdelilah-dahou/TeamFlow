@@ -3,10 +3,14 @@ import hmac
 import time
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from .models import SlackIntegration
+from agents.git_service import _resolve_project_repo_and_token
+from projects.models import Project
+
+from .models import GitHubIntegration, SlackIntegration
 from organizations.models import Organization
 
 
@@ -136,6 +140,21 @@ class GitHubIntegrationSecurityTests(APITestCase):
         self.assertTrue(res.data["github_token_configured"])
         self.assertEqual(res.data["github_org"], "Asta-Builds")
         self.assertTrue(res.data["github_token_preview"].startswith("gho_"))
+
+    def test_token_is_encrypted_at_rest_and_agents_read_it_back(self):
+        token = "gho_superSecretToken1234567890AAJE"
+        GitHubIntegration.objects.update_or_create(
+            organization=self.organization, defaults={"github_token": token, "is_enabled": True}
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT github_token FROM integrations_githubintegration WHERE organization_id = %s", [self.organization.id]
+            )
+            stored = cursor.fetchone()[0]
+        self.assertTrue(stored.startswith("enc:v1:"))
+        self.assertNotIn(token, stored)
+        project = Project.objects.create(name="Encrypted", organization=self.organization)
+        self.assertEqual(_resolve_project_repo_and_token("", project)[1], token)
 
     def test_github_test_connection_endpoint(self):
         self.authenticate(self.admin)

@@ -35,7 +35,7 @@ class RabbitMQServiceTests(TestCase):
     def setUp(self):
         self.msg = DeadLetterMessage.objects.create(
             task_id="task-uuid-5678",
-            task_name="agents.tasks.execute_prompt_run",
+            task_name="agents.execute_prompt_run",
             queue_name="teamflow.tasks",
             args=[42],
             kwargs={"prompt": "build feature"},
@@ -58,11 +58,19 @@ class RabbitMQServiceTests(TestCase):
         self.assertEqual(self.msg.retry_count, 1)
         self.assertIsNotNone(self.msg.last_replayed_at)
         mock_send_task.assert_called_once_with(
-            "agents.tasks.execute_prompt_run",
+            "agents.execute_prompt_run",
             args=[42],
             kwargs={"prompt": "build feature"},
             queue="teamflow.tasks",
         )
+
+    @patch("queues.service.current_app.send_task")
+    def test_replay_refuses_unregistered_and_internal_tasks(self, mock_send_task):
+        for name in ("agents.no_such_task", "celery.backend_cleanup"):
+            self.msg.task_name = name
+            self.msg.save()
+            self.assertFalse(RabbitMQService.replay_message(self.msg.id)["success"])
+        mock_send_task.assert_not_called()
 
     def test_replay_nonexistent_message(self):
         result = RabbitMQService.replay_message(99999)
@@ -76,7 +84,7 @@ class RabbitMQServiceTests(TestCase):
 
         DeadLetterMessage.objects.create(
             task_id="task-uuid-2",
-            task_name="tasks.debug_task",
+            task_name="agents.execute_chain_run",
             status=DeadLetterMessage.Status.PENDING,
         )
 
@@ -130,14 +138,25 @@ class QueueAPITests(TestCase):
         self.user = User.objects.create_user(
             email="developer@teamflow.dev",
             password="securepassword123",
+            is_staff=True,
         )
         self.client.force_authenticate(user=self.user)
         self.dlq_msg = DeadLetterMessage.objects.create(
             task_id="api-task-uuid",
-            task_name="agents.tasks.execute_graph_run",
+            task_name="agents.execute_graph_run",
             exception_class="TimeoutError",
             exception_message="RAG database unreachable",
             status=DeadLetterMessage.Status.PENDING,
+        )
+
+    def test_people_who_are_not_staff_are_refused(self):
+        self.client.force_authenticate(
+            user=User.objects.create_user(email="member@teamflow.dev", password="securepassword123")
+        )
+        for name in ("queue-metrics", "dead-letter-list", "outbox-list"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(
+            self.client.post(reverse("dead-letter-purge-all")).status_code, status.HTTP_403_FORBIDDEN
         )
 
     def test_get_queue_metrics(self):
@@ -196,6 +215,7 @@ class TransactionalOutboxTests(TestCase):
             email="outbox_tester@teamflow.dev",
             password="test-password-123",
             role=User.Role.TECH_LEAD,
+            is_staff=True,
         )
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)

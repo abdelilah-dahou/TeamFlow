@@ -15,14 +15,21 @@ def _derive_integration_key() -> bytes:
     return hashlib.sha256(raw).digest()
 
 
+def _b64(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _unb64(text: str) -> bytes:
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
 def encrypt_integration_secret(plaintext: str) -> str:
     if not plaintext or plaintext.startswith(_ENC_PREFIX):
         return plaintext
     iv = os.urandom(12)
     ct_and_tag = AESGCM(_derive_integration_key()).encrypt(iv, plaintext.encode("utf-8"), None)
     ct, tag = ct_and_tag[:-16], ct_and_tag[-16:]
-    b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
-    return f"{_ENC_PREFIX}{b64(iv)}.{b64(tag)}.{b64(ct)}"
+    return _ENC_PREFIX + ".".join(_b64(part) for part in (iv, tag, ct))
 
 
 def decrypt_integration_secret(stored: str) -> str:
@@ -31,8 +38,7 @@ def decrypt_integration_secret(stored: str) -> str:
     parts = stored[len(_ENC_PREFIX):].split(".")
     if len(parts) != 3:
         raise ValueError("Malformed encrypted integration secret")
-    unb64 = lambda s: base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
-    iv, tag, ct = unb64(parts[0]), unb64(parts[1]), unb64(parts[2])
+    iv, tag, ct = (_unb64(part) for part in parts)
     if len(iv) != 12 or len(tag) != 16:
         raise ValueError("Invalid IV or authentication tag length in encrypted secret")
     return AESGCM(_derive_integration_key()).decrypt(iv, ct + tag, None).decode("utf-8")

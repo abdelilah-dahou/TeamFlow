@@ -65,7 +65,7 @@ class AuthenticationSecurityTests(APITestCase):
 
     @patch("accounts.views.verify_keycloak_token")
     def test_verified_keycloak_claims_create_user_without_request_role_escalation(self, verify):
-        Organization.objects.create(name="Secure Org")
+        claimed = Organization.objects.create(name="Secure Org")
         verify.return_value = {
             "sub": "keycloak-user-1",
             "email": "verified@example.com",
@@ -80,7 +80,10 @@ class AuthenticationSecurityTests(APITestCase):
         )
         self.assertEqual(response.status_code, 200, response.content)
         user = User.objects.get(email="verified@example.com")
-        self.assertEqual(user.role, User.Role.MEMBER)
+        # A workspace named in the token is not joined: the person owns a new one and nothing else.
+        self.assertNotEqual(user.organization_id, claimed.id)
+        self.assertFalse(user.memberships.filter(organization=claimed).exists())
+        self.assertFalse(user.is_staff or user.is_superuser)
 
     def test_profile_update_cannot_change_role_or_status(self):
         organization = Organization.objects.create(name="Secure Org")
@@ -173,10 +176,12 @@ class KeycloakWorkspaceTests(APITestCase):
     @patch("accounts.views.verify_keycloak_token")
     def test_provider_roles_map_to_workspace_roles(self, verify):
         org = Organization.objects.create(name="Acme")
+        member = User.objects.create_user(email="kc@acme.test", password=None, organization=org, role="admin")
+        member.memberships.update_or_create(organization=org, defaults={"role": "admin"})
         response = self._sign_in(verify, {"organization": "Acme", "realm_access": {"roles": ["backend"]}})
         self.assertEqual(response.status_code, 200, response.content)
         user = User.objects.get(email="kc@acme.test")
-        self.assertEqual((user.organization_id, user.role), (org.id, "member"))
+        self.assertEqual(user.organization_id, org.id)
         self.assertTrue(user.memberships.filter(organization=org, role="member").exists())
 
     @patch("accounts.views.verify_keycloak_token")

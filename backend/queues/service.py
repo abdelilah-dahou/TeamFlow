@@ -135,6 +135,8 @@ class RabbitMQService:
 
             # 1. If it's a known registered Celery task, re-send using Celery current_app
             if dl_msg.task_name:
+                # The web process loads task modules lazily, unlike a worker.
+                current_app.loader.import_default_modules()
                 if dl_msg.task_name.startswith("celery.") or dl_msg.task_name not in current_app.tasks:
                     return {"success": False, "error": f"Unregistered or restricted Celery task: {dl_msg.task_name}"}
                 async_res = current_app.send_task(
