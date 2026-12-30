@@ -75,7 +75,7 @@ class State:
     def __init__(self, path: Path):
         self._path = path
         try:
-            self._data = json.loads(path.read_text(encoding="utf-8"))
+            self._data = json.loads(path.read_text(encoding="utf-8-sig"))
         except FileNotFoundError:
             self._data = {"relay_id": str(uuid.uuid4()), "run_id": "", "last_sequence": 0, "handoffs": {}}
         except (OSError, ValueError) as exc:
@@ -206,7 +206,10 @@ class Relay:
         self._api, self._line, self._state, self._log = api, line, state, log
 
     def start(self) -> None:
-        self._state.run_id = self._line.open_mailbox(self._state.run_id)
+        previous_run_id = self._state.run_id
+        self._state.run_id = self._line.open_mailbox(previous_run_id)
+        if self._state.run_id != previous_run_id:
+            self._state.last_sequence = 0
         self._state.save()
 
     def tick(self) -> None:

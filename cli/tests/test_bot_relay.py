@@ -253,6 +253,26 @@ class RelayTests(unittest.TestCase):
         self.assertNotEqual(reloaded.run_id, "run_old")
         self.assertEqual(reloaded.last_sequence, 0)
 
+    def test_state_reads_utf8_bom_file(self):
+        payload = {"relay_id": "relay-1", "run_id": "run-1", "last_sequence": 5, "handoffs": {}}
+        self.state_path.write_text(json.dumps(payload), encoding="utf-8-sig")
+        loaded = State(self.state_path)
+        self.assertEqual((loaded.relay_id, loaded.run_id, loaded.last_sequence), ("relay-1", "run-1", 5))
+
+    def test_start_resets_sequence_when_mailbox_changes(self):
+        state = State(self.state_path)
+        state.run_id = "run_gone"
+        state.last_sequence = 42
+        state.handoffs["key-1"] = {"stage": "sent", "ticket": 7, "at": time.time(), "message_id": "m1", "replies": []}
+        state.save()
+        self.bots.open_mailbox = lambda _run_id: "run_fresh"
+        server = FakeTeamFlow()
+        self._relay(server)
+        reloaded = State(self.state_path)
+        self.assertEqual(reloaded.run_id, "run_fresh")
+        self.assertEqual(reloaded.last_sequence, 0)
+        self.assertIn("key-1", reloaded.handoffs)
+
 
 class MessageTests(unittest.TestCase):
     def test_the_ticket_cannot_leave_its_block(self):
@@ -439,6 +459,18 @@ class OrcaTests(unittest.TestCase):
         self._script(ok(runId="run_1"))
         self.assertEqual(self.orca.open_mailbox("run_1"), "run_1")
         self.assertEqual(self._calls()[0]["args"][:4], ["orchestration", "run-use", "--id", "run_1"])
+
+    def test_a_missing_saved_mailbox_opens_a_fresh_one(self):
+        self._script({"ok": False, "error": {"code": "run_not_found"}}, ok(runId="run_fresh"))
+        self.assertEqual(self.orca.open_mailbox("run_gone"), "run_fresh")
+        self.assertEqual(self._calls()[0]["args"][:4], ["orchestration", "run-use", "--id", "run_gone"])
+        self.assertEqual(self._calls()[1]["args"][:4], ["orchestration", "run-create", "--objective", "TeamFlow bot relay"])
+
+    def test_other_mailbox_errors_do_not_open_a_new_mailbox(self):
+        self._script({"ok": False, "error": {"code": "runtime_unavailable"}})
+        with self.assertRaisesRegex(CliError, "runtime_unavailable"):
+            self.orca.open_mailbox("run_1")
+        self.assertEqual(len(self._calls()), 1)
 
 
 class TerminalTests(unittest.TestCase):

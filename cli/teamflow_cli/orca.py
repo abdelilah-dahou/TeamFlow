@@ -85,9 +85,13 @@ class Orca:
         """Continue with the Run of an earlier start, or open one. Returns its id."""
         try:
             if run_id:
-                self._result("orchestration", "run-use", "--id", run_id)
-            else:
-                run_id = self._result("orchestration", "run-create", "--objective", "TeamFlow bot relay")["runId"]
+                answer = self._call("orchestration", "run-use", "--id", run_id)
+                if answer.get("ok"):
+                    self._run_id = run_id
+                    return run_id
+                if _error_code(answer) != "run_not_found":
+                    raise ValueError(f"Orca refused: {_error_code(answer)}")
+            run_id = self._result("orchestration", "run-create", "--objective", "TeamFlow bot relay")["runId"]
         except (ValueError, KeyError) as exc:
             raise CliError(f"Orca did not open a mailbox for the relay. {exc}") from exc
         self._run_id = run_id
