@@ -218,6 +218,10 @@ Launch the entire stack with:
 docker compose up --build -d
 ```
 
+To run a single copy that listens on this computer only, at [http://localhost:3100](http://localhost:3100),
+add the three `COMPOSE_` lines from the top of [docker-compose.local.yml](docker-compose.local.yml) to `.env`.
+The same command then starts it, and `docker compose stop` stops it without touching the data.
+
 ### Accessing Services
 
 | Service | Port / URL | Description |
