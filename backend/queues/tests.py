@@ -1,5 +1,5 @@
 from unittest.mock import patch, MagicMock
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -168,6 +168,13 @@ class QueueAPITests(TestCase):
         self.assertIn("dlq_summary", data)
         self.assertEqual(data["dlq_summary"]["total"], 1)
         self.assertEqual(data["dlq_summary"]["pending"], 1)
+
+    @override_settings(RABBITMQ_MANAGEMENT_URL="")
+    def test_metrics_work_without_rabbitmq(self):
+        response = self.client.get(reverse("queue-metrics"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        depths = {queue["name"]: queue["messages"] for queue in response.json()["queues"]}
+        self.assertEqual(depths, {"teamflow.tasks": "N/A", "teamflow.dlq": 1})
 
     def test_get_dead_letter_list(self):
         response = self.client.get(reverse("dead-letter-list"))

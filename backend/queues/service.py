@@ -237,11 +237,11 @@ class RabbitMQService:
         password = getattr(settings, "RABBITMQ_MANAGEMENT_PASS", "teamflow_password")
 
         api_endpoint = f"{mgmt_url}/api/queues"
-        req = urllib.request.Request(api_endpoint)
         auth_header = base64.b64encode(f"{user}:{password}".encode("utf-8")).decode("ascii")
-        req.add_header("Authorization", f"Basic {auth_header}")
 
         try:
+            # An empty address (no RabbitMQ) makes Request itself raise.
+            req = urllib.request.Request(api_endpoint, headers={"Authorization": f"Basic {auth_header}"})
             with urllib.request.urlopen(req, timeout=3.0) as resp:
                 if resp.status == 200:
                     data = json.loads(resp.read().decode("utf-8"))
