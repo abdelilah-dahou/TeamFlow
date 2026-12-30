@@ -12,7 +12,7 @@ from rich.text import Text
 from typer.core import TyperGroup
 
 from . import __version__
-from .commands import agents, approvals, deployments, projects, tasks
+from .commands import agents, approvals, bot_relay, deployments, projects, tasks
 from .config import Session
 from .errors import CliError, NotLoggedInError
 from .output import console, details, error_console, label, print_json, say
@@ -44,6 +44,7 @@ app.add_typer(tasks.app, name="tasks")
 app.add_typer(agents.app, name="agents")
 app.add_typer(approvals.app, name="approvals")
 app.add_typer(deployments.app, name="deployments")
+app.command("bot-relay")(bot_relay.bot_relay)
 
 
 def _show_version(value: bool) -> None:

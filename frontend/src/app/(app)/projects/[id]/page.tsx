@@ -24,6 +24,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
 import { useAgentClusterStatus } from "@/lib/queries";
+import { BotHandoffPanel } from "@/components/BotHandoffPanel";
 import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
 import type {
   AgentExecutionTrace,
@@ -1565,6 +1566,17 @@ function TaskDetailPanel({
                 </button>
               </div>
             </div>
+
+            {customAgent && (
+              <BotHandoffPanel
+                key={detail.id}
+                taskId={detail.id}
+                agentName={customAgent.name}
+                commentCount={detail.comments?.length ?? 0}
+                ticketTitle={detail.title}
+                ticketDescription={detail.description ?? ""}
+              />
+            )}
 
             {/* Live Streaming Indicator inside Banner */}
             {isStreaming && (

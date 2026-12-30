@@ -133,3 +133,5 @@ What a run does:
 
 Runs need a language model: set `GEMINI_API_KEY` or `OPENAI_API_KEY` in the root `.env`, then recreate the
 `backend` and `celery_worker` containers. Without one, running a ticket returns 503 and queues nothing.
+
+To send tickets to Orca bots on a computer instead, see [Sending tickets to the Orca bots](BOT_RELAY.md).

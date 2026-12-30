@@ -1,4 +1,5 @@
 from django.urls import path
+from .bot_relay_views import BotHandoffView, BotRelayClaimView, BotRelayReportView
 from .custom_agent_views import CustomAgentDetailView, CustomAgentsView
 from .views import (
     AgentDispatchView,
@@ -23,6 +24,9 @@ urlpatterns = [
     path("ingest-rag/", AgentIngestRAGView.as_view(), name="agent-ingest-rag"),
     path("custom/", CustomAgentsView.as_view(), name="custom-agents-list"),
     path("custom/<int:agent_id>/", CustomAgentDetailView.as_view(), name="custom-agents-detail"),
+    path("bots/<int:task_id>/", BotHandoffView.as_view(), name="bot-handoff"),
+    path("bot-relay/claim/", BotRelayClaimView.as_view(), name="bot-relay-claim"),
+    path("bot-relay/<uuid:key>/", BotRelayReportView.as_view(), name="bot-relay-report"),
     path("status/", AgentStatusView.as_view(), name="agent-status"),
     path("antigravity/run/", AntigravityAgentRunView.as_view(), name="agent-antigravity-run"),
     path("swarm-chain/<int:task_id>/", SwarmChainExecuteView.as_view(), name="agent-swarm-chain"),
