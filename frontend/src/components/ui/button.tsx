@@ -3,30 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
-export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950 focus-visible:ring-indigo-500",
+const styles = cva(
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control border border-transparent font-semibold transition-colors duration-150 cursor-pointer active:translate-y-px disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-raised disabled:text-ink-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:ring-focus",
   {
     variants: {
       variant: {
-        default:
-          "bg-indigo-600 text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 active:translate-y-0.5",
-        secondary:
-          "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-950 dark:hover:text-white",
-        outline:
-          "border border-slate-300 dark:border-slate-800 bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-700 hover:text-slate-950 dark:hover:text-white",
-        ghost:
-          "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-slate-200",
-        danger:
-          "bg-rose-50 dark:bg-rose-600/20 border border-rose-200 dark:border-rose-700/60 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-600/30 hover:text-rose-700 dark:hover:text-rose-100",
-        success:
-          "bg-emerald-50 dark:bg-emerald-600/20 border border-emerald-200 dark:border-emerald-700/60 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 hover:text-emerald-700 dark:hover:text-emerald-100",
-        purple:
-          "bg-purple-50 dark:bg-purple-600/20 border border-purple-200 dark:border-purple-700/60 text-purple-600 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-600/30 hover:text-purple-700 dark:hover:text-purple-100",
+        default: "bg-red text-on-red hover:bg-red-hover hover:shadow-red active:bg-red-press active:shadow-none",
+        secondary: "bg-surface-raised border-line text-ink hover:border-line-strong",
+        outline: "bg-transparent border-line-strong text-ink hover:bg-surface-raised",
+        ghost: "bg-transparent text-ink hover:bg-surface-raised",
+        inverse: "bg-inverse text-on-inverse hover:bg-ink-muted",
+        danger: "bg-red-soft border-red-line text-red-text hover:bg-red hover:border-red hover:text-on-red",
       },
       size: {
         sm: "h-8 px-3 text-xs",
-        md: "h-9 px-4 py-2 text-xs",
-        lg: "h-11 px-5 text-sm",
+        md: "h-10 px-4 text-sm",
+        lg: "h-12 px-5 text-[16px]",
         icon: "h-8 w-8 p-0 shrink-0",
       },
     },
@@ -37,9 +29,17 @@ export const buttonVariants = cva(
   }
 );
 
+/** Button classes for a link or a plain button; `className` wins over the defaults. */
+export function buttonVariants({
+  className,
+  ...variants
+}: VariantProps<typeof styles> & { className?: string } = {}): string {
+  return cn(styles(variants), className);
+}
+
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+    VariantProps<typeof styles> {
   isLoading?: boolean;
 }
 
@@ -48,7 +48,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={buttonVariants({ variant, size, className })}
         disabled={disabled || isLoading}
         {...props}
       >

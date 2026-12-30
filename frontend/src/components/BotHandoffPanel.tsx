@@ -88,7 +88,7 @@ export function BotHandoffPanel({
   const active = handoff !== null && ACTIVE.includes(handoff.status);
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-600 dark:text-slate-300">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink">
       <div className="min-w-0" aria-live="polite">
         {handoff ? (
           <p>
@@ -130,9 +130,9 @@ export function BotHandoffPanel({
               The bot{confirmed.bot ? ` (${confirmed.bot})` : ""} gets the exact title and description shown below.
               Comments stay in TeamFlow. Its answer comes back as a comment for you to review.
             </p>
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 space-y-1.5">
-              <p className="font-bold text-slate-900 dark:text-white break-words">{confirmed.title}</p>
-              <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-slate-600 dark:text-slate-300">
+            <div className="rounded-control border border-line bg-bg p-3 space-y-1.5">
+              <p className="font-bold text-ink break-words">{confirmed.title}</p>
+              <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-ink-muted">
                 {confirmed.description || "No description."}
               </p>
             </div>

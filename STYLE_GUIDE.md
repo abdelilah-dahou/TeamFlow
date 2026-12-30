@@ -1,62 +1,63 @@
-# TeamFlow — SuperDesign System & Style Guide
+# TeamFlow — Style Guide
 
-**Version:** 2.0 (Modernized Next.js 16 + Tailwind v4 + Antigravity)  
-**Target:** Dark theme-first, WCAG 2.1 AA accessible, ergonomic virtual workspace.
+**Version:** 3.0 (Carmin brand chart, Next.js 16, Tailwind v4)  
+**Target:** Dark first with an exact light mirror, WCAG 2.1 AA accessible.
 
----
-
-## 1. Design Principles & Guidelines
-
-1. **Dark Canvas First (`#020617` / `slate-950`)**  
-   Deep slate background reduces eye strain during prolonged development, pairing subtle card elevations (`slate-900/90`) and hairline borders (`slate-800`).
-2. **Lucide React Vector Icons Only**  
-   **Strict prohibition against raw emojis in production code or UI elements.** Every icon must be imported from `lucide-react` with descriptive vector graphics and `aria-hidden="true"` when accompanying text.
-3. **Sonner Toasts for Interactive Feedback**  
-   Replace browser `alert()` or raw dialogs with non-blocking Sonner toasts (`toast.success()`, `toast.error()`, `toast.promise()`).
-4. **Accessible Landmarks & Keyboard Traversal**  
-   Every interactive element provides visible focus rings (`focus-visible:ring-2 focus-visible:ring-indigo-500`), skip-to-content links, and ARIA landmarks. Respect `prefers-reduced-motion` with `motion-reduce:animate-none`.
+TeamFlow follows the Carmin brand chart. Its values live in one file, `frontend/src/styles/carmin-tokens.css`;
+`frontend/src/app/globals.css` turns them into Tailwind names. `src/styles/carmin.spec.ts` checks contrast in both
+themes and fails on a hard-coded colour.
 
 ---
 
-## 2. Color Palette & WCAG AA Contrast Pairs
+## 1. Principles
 
-### Surface & Border Tokens
-
-| Token | Class | Hex / Alpha | Usage |
-|---|---|---|---|
-| Background Root | `bg-slate-950` | `#020617` | Root application viewport |
-| Surface Card | `bg-slate-900/90` | `#0f172a / 90%` | Cards, sidebars, modals |
-| Surface Inset | `bg-slate-950/60` | `#020617 / 60%` | Nested panels, feed containers |
-| Border Default | `border-slate-800` | `#1e293b` | Structural dividers, card borders |
-| Border Subtle | `border-slate-800/80` | `#1e293b / 80%` | List item rows, sub-elements |
-| Border Hover | `hover:border-slate-700` | `#334155` | Hover feedback |
-
-### Text & Contrast Hierarchy
-
-| Level | Class | Contrast on `bg-slate-950` | Notes |
-|---|---|---|---|
-| Primary Text | `text-white` / `text-slate-100` | > 15:1 (AAA) | Page headers, metric values |
-| Secondary Text | `text-slate-300` | > 9:1 (AAA) | Body copy, card descriptions |
-| Muted Text | `text-slate-400` | > 5.5:1 (AA) | Labels, timestamps, hints |
-| Subdued Text | `text-slate-500` | > 3.5:1 (AA Large) | Non-essential metadata |
+1. **Red is a pointer, not a paint.** It marks the primary action, the active item and live state. If more than about
+   10% of a screen is red, something else should be `ink` or `surface-raised`.
+2. **One primary button per view.** The others are `secondary`, `outline` or `ghost`.
+3. **Flat by default.** Hairline `line` borders; shadows only on things that float. No gradients. The only glow is the
+   primary button's hover.
+4. **Lucide icons only, never emoji.** Use `aria-hidden="true"` when text accompanies the icon.
+5. **Sonner toasts for feedback**, never `alert()`.
+6. **Visible focus.** `focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg`,
+   skip links and ARIA landmarks. Respect `prefers-reduced-motion` with `motion-reduce:animate-none`.
+7. **Sentence case** for buttons, titles, menus and tabs. Only the overline style is uppercase.
 
 ---
 
-## 3. Role-Based Semantic Color Tokens
+## 2. Colour tokens
 
-Every agent specialist in the virtual tech company has a signature semantic color token:
+Each token carries its dark and light value, so a class needs no `dark:` twin.
 
-| Role | Label | Badge Style | Accent Color |
-|---|---|---|---|
-| `ceo` | Human Founder | `bg-purple-950/60 text-purple-300 border-purple-800/50` | Purple (`#a855f7`) |
-| `pm` | AI Product Manager | `bg-violet-950/60 text-violet-300 border-violet-800/50` | Violet (`#8b5cf6`) |
-| `tech_lead` | AI Tech Lead | `bg-indigo-950/60 text-indigo-300 border-indigo-800/50` | Indigo (`#6366f1`) |
-| `backend` | AI Senior Backend | `bg-blue-950/60 text-blue-300 border-blue-800/50` | Blue (`#3b82f6`) |
-| `frontend` | AI Senior Frontend | `bg-cyan-950/60 text-cyan-300 border-cyan-800/50` | Cyan (`#06b6d4`) |
-| `qa` | AI QA Engineer | `bg-emerald-950/60 text-emerald-300 border-emerald-800/50` | Emerald (`#10b981`) |
-| `devops` | AI DevOps Engineer | `bg-orange-950/60 text-orange-300 border-orange-800/50` | Orange (`#f97316`) |
-| `designer` | AI UI/UX Designer | `bg-pink-950/60 text-pink-300 border-pink-800/50` | Pink (`#ec4899`) |
-| `seo` | AI Technical SEO | `bg-teal-950/60 text-teal-300 border-teal-800/50` | Teal (`#14b8a6`) |
+| Role | Classes |
+|---|---|
+| Page | `bg-bg` |
+| Panels, cards, inputs | `bg-surface` |
+| Hover, secondary fills, neutral badges | `bg-surface-raised` |
+| Menus, modals, toasts | `bg-surface-overlay` |
+| Wells, tracks, skeletons | `bg-surface-sunken` |
+| Dividers and card outlines | `border-line` |
+| Borders of controls | `border-line-strong` |
+| Primary text / secondary text / disabled labels | `text-ink` / `text-ink-muted` / `text-ink-disabled` |
+| Red fill and the text on it | `bg-red hover:bg-red-hover active:bg-red-press text-on-red` |
+| Red text or icon | `text-red-text` |
+| Quiet red container (selected item, danger) | `bg-red-soft border-red-line text-red-text` |
+| Status | `bg-success-soft text-success-text`, and the same for `warning`, `info`, `danger` |
+| Flipped ground (tooltips, inverse button) | `bg-inverse text-on-inverse` |
+| Scrim behind a modal | `bg-overlay` |
+
+Success is teal, so it never relies on hue alone next to red. Danger shares the brand red, so it always comes with an
+icon and a word. Text on a solid status fill uses `text-bg`.
+
+### Stock palette names
+
+There are none: `bg-slate-900` or `text-indigo-600` fails `src/styles/carmin.spec.ts`, and so does a `dark:` colour pair,
+since each token already carries both themes. The Django admin reads the same tokens from
+`backend/static/admin/css/carmin_tokens.css`, a copy that `accounts/test_admin.py` keeps equal to the web app's file.
+
+## 3. Roles and categories
+
+A role is a category, not a status, so every role badge is neutral and its label tells it apart. Use `ROLE_COLORS` and
+`AgentTypeBadge` from `src/lib/ui.tsx`.
 
 ---
 
@@ -98,10 +99,12 @@ import { Sparkles, Trash2 } from "lucide-react";
 ```tsx
 import { Badge } from "@/components/ui";
 
-<Badge variant="indigo">Tech Lead</Badge>
-<Badge variant="success">Passed Gate</Badge>
-<Badge variant="warning">In Review</Badge>
-<Badge variant="danger">High Priority</Badge>
+<Badge>Tech lead</Badge>
+<Badge variant="red">Live</Badge>
+<Badge variant="info">Queued</Badge>
+<Badge variant="success">Passed gate</Badge>
+<Badge variant="warning">In review</Badge>
+<Badge variant="danger">High priority</Badge>
 ```
 
 ### 4.3 Card (`src/components/ui/card.tsx`)
@@ -122,7 +125,7 @@ import {
     <CardDescription>Continuous delivery to AWS ECS / Staging</CardDescription>
   </CardHeader>
   <CardContent>
-    <p className="text-xs text-slate-300">Container health: 100%</p>
+    <p className="text-xs text-ink-muted">Container health: 100%</p>
   </CardContent>
   <CardFooter>
     <Button size="sm">Deploy</Button>
@@ -145,7 +148,7 @@ import { Modal, Button } from "@/components/ui";
   maxWidth="lg"
 >
   <div className="space-y-4">
-    <p className="text-xs text-slate-300">Select documents to ingest...</p>
+    <p className="text-xs text-ink-muted">Select documents to ingest...</p>
     <div className="flex justify-end gap-2 pt-4">
       <Button variant="secondary" onClick={() => setIsOpen(false)}>Cancel</Button>
       <Button variant="default" onClick={handleConfirm}>Ingest Knowledge</Button>
@@ -156,7 +159,7 @@ import { Modal, Button } from "@/components/ui";
 
 ### 4.5 StatCard (`src/components/ui/stat-card.tsx`)
 
-Memoized KPI metric card with icon container, trend tag, and hover animation:
+Memoized KPI metric card with icon container and trend tag; the value is set in JetBrains Mono:
 
 ```tsx
 import { StatCard } from "@/components/ui";
@@ -173,7 +176,7 @@ import { Rocket } from "lucide-react";
 
 ### 4.6 Avatar (`src/components/ui/avatar.tsx`)
 
-Deterministic color gradient based on user/agent name seed, with live status indicator dot:
+Neutral initials (`surface-raised`, `line-strong` border), with live status indicator dot:
 
 ```tsx
 import { Avatar } from "@/components/ui";
@@ -189,17 +192,28 @@ import { Avatar } from "@/components/ui";
 
 ---
 
-## 5. Spacing & Typography Scale
+## 5. Type, radius and elevation
 
-- **Base Font**: Inter (`var(--font-inter)`), font smoothing `antialiased`.
-- **Headers**:
-  - `h1`: `text-2xl sm:text-3xl font-black tracking-tight text-white`
-  - `h2`: `text-lg sm:text-xl font-bold tracking-tight text-white`
-  - `h3`: `text-base sm:text-lg font-bold text-white`
-- **Body**: `text-xs sm:text-sm text-slate-300 leading-relaxed`
-- **Microcopy**: `text-[11px] text-slate-400 font-medium`
-- **Badges/Tags**: `text-[10px] uppercase font-bold tracking-wider`
-- **Radii Tokens**:
-  - Cards & Modals: `rounded-2xl`
-  - Buttons & Inputs: `rounded-xl`
-  - Badges & Micro-tags: `rounded-md` or `rounded-full`
+- **Families**: Archivo (`font-display`) for headings, Instrument Sans (`font-sans`) for everything else, JetBrains Mono
+  (`font-mono`) for code and figures. `h1` to `h4` use Archivo automatically.
+- **Sizes** (Tailwind's names, the chart's values):
+
+| Class | Size / line | Chart style |
+|---|---|---|
+| `type-overline` | 11 / 16, bold, 0.12em, uppercase | overline: section titles only |
+| `type-numeric` | 28 / 32, JetBrains Mono 500, tabular | large figures |
+| `text-caption` | 12 / 16 | caption |
+| `text-xs` | 13 / 20 | body-sm, label |
+| `text-sm` | 15 / 22 | body |
+| `text-base` | 17 / 26 | body-lg |
+| `text-lg` | 18 / 24 | h4 |
+| `text-xl` | 22 / 28 | h3 |
+| `text-2xl` | 28 / 34 | h2, numeric |
+| `text-3xl` | 36 / 40 | h1 |
+| `text-4xl`, `text-6xl` | 48 / 52, 64 / 64 | display |
+
+- **Radius**: `rounded-sm` (4px) for badges, `rounded-control` (6px) for buttons and inputs, `rounded-card` (10px) for
+  cards, `rounded-modal` (16px) for modals, `rounded-full` for avatars, dots and switches.
+- **Elevation**: `shadow-float` for menus, tooltips and toasts, `shadow-modal` for modals, `hover:shadow-red` for the primary
+  button only.
+- **Logo**: the `Wordmark` component (`src/components/Wordmark.tsx`), or `BrandMark` alone where the name is nearby.

@@ -14,25 +14,23 @@ export function AppToaster() {
   return (
     <SonnerToaster
       position="top-right"
-      richColors
       theme={activeTheme}
       closeButton
       toastOptions={{
-        className: "font-sans text-xs font-semibold rounded-xl",
-        style:
-          activeTheme === "light"
-            ? {
-                background: "#ffffff",
-                border: "1px solid #e2e8f0",
-                color: "#0f172a",
-                boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.08)",
-              }
-            : {
-                background: "#0f172a",
-                border: "1px solid #1e293b",
-                color: "#f8fafc",
-                boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
-              },
+        className: "font-sans",
+        classNames: {
+          success: "[&_[data-icon]]:text-success-text",
+          warning: "[&_[data-icon]]:text-warning-text",
+          info: "[&_[data-icon]]:text-info-text",
+          error: "[&_[data-icon]]:text-danger-text",
+        },
+        style: {
+          background: "var(--cm-surface-overlay)",
+          border: "1px solid var(--cm-line)",
+          borderRadius: "var(--radius-card)",
+          boxShadow: "var(--cm-shadow-md)",
+          color: "var(--cm-ink)",
+        },
       }}
     />
   );

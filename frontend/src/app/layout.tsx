@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import { QueryProvider } from "@/lib/providers/query-provider";
@@ -8,16 +8,17 @@ import { ClerkSyncProvider } from "@/lib/providers/clerk-sync";
 import { ThemeProvider } from "@/lib/providers/theme-provider";
 import { AppToaster } from "@/components/AppToaster";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+// The brand chart's three families: headings, everything else, code and figures.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
+const instrumentSans = Instrument_Sans({ variable: "--font-instrument-sans", subsets: ["latin"] });
+const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
+
 const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
 export const metadata: Metadata = {
   ...(appUrl ? { metadataBase: new URL(appUrl) } : {}),
   title: {
-    default: "TeamFlow — Enterprise Multi-Agent Virtual Tech Management",
+    default: "TeamFlow — Enterprise multi-agent virtual tech management",
     template: "%s | TeamFlow",
   },
   description:
@@ -31,9 +32,9 @@ export const metadata: Metadata = {
     "software engineering",
     "autonomous devops",
   ],
-  authors: [{ name: "TeamFlow Core Architecture Guild" }],
+  authors: [{ name: "TeamFlow core architecture guild" }],
   openGraph: {
-    title: "TeamFlow — Enterprise Multi-Agent Virtual Tech Management",
+    title: "TeamFlow — Enterprise multi-agent virtual tech management",
     description:
       "Autonomous software engineering management platform with LangGraph orchestration, pgvector RAG, and Langfuse tracing.",
     ...(appUrl ? { url: appUrl } : {}),
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "TeamFlow — Enterprise Multi-Agent Virtual Tech Management",
+    title: "TeamFlow — Enterprise multi-agent virtual tech management",
     description:
       "Autonomous software engineering management platform with LangGraph orchestration, pgvector RAG, and Langfuse tracing.",
   },
@@ -59,11 +60,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
-      <body className="min-h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
+    <html lang="en" className={`${archivo.variable} ${instrumentSans.variable} ${jetbrainsMono.variable} h-full antialiased`} suppressHydrationWarning>
+      <body className="min-h-full bg-bg text-ink transition-colors duration-150">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-indigo-600 focus:text-white focus:rounded-lg focus:shadow-xl focus:ring-2 focus:ring-indigo-400 font-bold text-sm focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-red focus:text-on-red focus:rounded-control focus:shadow-float focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-bg font-bold text-sm focus:outline-none"
         >
           Skip to main content
         </a>

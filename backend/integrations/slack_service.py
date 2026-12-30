@@ -46,12 +46,13 @@ def send_slack_notification(
     target_channel = channel_map.get(event_type, integration.default_channel)
 
     # Format Block Kit Payload
+    # Slack needs plain hex values: the Carmin light-theme colours.
     color_map = {
-        "ticket_assigned": "#6366F1",  # Indigo
-        "deployment": "#10B981",       # Emerald
-        "qa_rejection": "#EF4444",     # Rose/Red
-        "seo_drop": "#F59E0B",         # Amber
-        "agent_response": "#8B5CF6",   # Purple
+        "ticket_assigned": "#52525b",  # ink-muted
+        "deployment": "#0f766e",       # success
+        "qa_rejection": "#d90f1a",     # red
+        "seo_drop": "#8a5300",         # warning
+        "agent_response": "#1d4ed8",   # info
     }
 
     blocks = [
@@ -104,7 +105,7 @@ def send_slack_notification(
         "username": "TeamFlow Swarm Bot",
         "attachments": [
             {
-                "color": color_map.get(event_type, "#6366F1"),
+                "color": color_map.get(event_type, "#52525b"),
                 "blocks": blocks
             }
         ]

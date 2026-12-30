@@ -118,7 +118,7 @@ AGENT_SEATS: dict[str, dict[str, Any]] = {
         "name": "Alexander (AI)",
         "email_local": "frontend2",
         "title": "UI Design System Engineer (Components & Tokens)",
-        "specialty": "Shared component libraries, Tailwind CSS v4 design tokens, Lucide icon standardization, SuperDesign dark styling, and cross-browser consistency.",
+        "specialty": "Shared component libraries, Tailwind CSS v4 design tokens, Lucide icon standardization, the Carmin brand chart, and cross-browser consistency.",
         "persona_voice": "Disciplined, systematic, passionate about clean component APIs, token reusability, and elimination of styling inconsistencies.",
         "capabilities": [
             "design_tokens",

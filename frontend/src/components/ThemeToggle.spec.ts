@@ -25,54 +25,37 @@ describe("Theme System & Light Mode (Mode Clair) Tokens", () => {
   });
 
   describe("Dual Mode Design Tokens", () => {
-    it("includes light mode and dark mode classes in buttonVariants", () => {
-      const secondary = buttonVariants({ variant: "secondary" });
-      expect(secondary).toContain("bg-slate-100");
-      expect(secondary).toContain("dark:bg-slate-800");
-
-      const outline = buttonVariants({ variant: "outline" });
-      expect(outline).toContain("border-slate-300");
-      expect(outline).toContain("dark:border-slate-800");
-
-      const ghost = buttonVariants({ variant: "ghost" });
-      expect(ghost).toContain("text-slate-600");
-      expect(ghost).toContain("dark:text-slate-400");
+    it("styles the primitives with chart tokens, which carry both themes", () => {
+      const classes = [
+        ...(["default", "secondary", "outline", "ghost", "inverse", "danger"] as const).map((variant) =>
+          buttonVariants({ variant })
+        ),
+        selectVariants(),
+        tabsTriggerVariants({ active: true }),
+        tabsTriggerVariants({ active: false }),
+      ];
+      classes.forEach((value) => {
+        expect(value).toMatch(/\btext-(ink|on-red|red-text|on-inverse)/);
+        expect(value).not.toContain("dark:");
+        expect(value).not.toMatch(/-(slate|indigo|rose)-\d/);
+      });
     });
 
-    it("includes light mode and dark mode classes in selectVariants", () => {
-      const select = selectVariants();
-      expect(select).toContain("bg-white");
-      expect(select).toContain("dark:bg-slate-900/90");
-      expect(select).toContain("text-slate-900");
-      expect(select).toContain("dark:text-white");
-    });
-
-    it("includes light mode and dark mode classes in tabsTriggerVariants", () => {
-      const activeTab = tabsTriggerVariants({ active: true });
-      expect(activeTab).toContain("bg-white");
-      expect(activeTab).toContain("dark:bg-slate-800");
-      expect(activeTab).toContain("text-slate-900");
-      expect(activeTab).toContain("dark:text-white");
-
-      const inactiveTab = tabsTriggerVariants({ active: false });
-      expect(inactiveTab).toContain("text-slate-600");
-      expect(inactiveTab).toContain("dark:text-slate-400");
-    });
-
-    it("provides accessible light and dark contrast classes for all roles", () => {
+    it("keeps every role badge neutral, since a role is not a status", () => {
       Object.values(ROLE_COLORS).forEach((classes) => {
-        expect(classes).toContain("dark:");
+        expect(classes).toContain("bg-surface-raised");
         expect(classes).toContain("border-");
         expect(classes).toContain("text-");
       });
     });
 
-    it("provides dual-mode colors for user statuses and task types", () => {
-      expect(USER_STATUS_STYLES.active.badge).toContain("dark:");
-      expect(USER_STATUS_STYLES.offline.badge).toContain("dark:");
-      expect(TASK_TYPE_STYLES.feature.style).toContain("dark:");
-      expect(TASK_TYPE_STYLES.bug.style).toContain("dark:");
-      expect(PRIORITY_STYLES.urgent.style).toContain("dark:");
+    it("colours statuses and task types with chart tokens", () => {
+      expect(USER_STATUS_STYLES.active.badge).toContain("success-text");
+      expect(USER_STATUS_STYLES.offline.badge).toContain("ink-muted");
+      // Red is kept for bugs, so a feature is neutral.
+      expect(TASK_TYPE_STYLES.feature.style).toContain("bg-surface-raised");
+      expect(TASK_TYPE_STYLES.bug.style).toContain("red-text");
+      expect(PRIORITY_STYLES.urgent.style).toContain("red-text");
     });
   });
 });

@@ -9,6 +9,8 @@ import { executeSwarmChain, apiErrorDetail } from "@/lib/api";
 import { useAgentStream } from "@/lib/useAgentStream";
 import { AgentReasoningTerminal } from "./generative/AgentReasoningTerminal";
 import type { AgentExecutionTrace } from "@/lib/types";
+import { fieldClasses } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 export interface SwarmRunnerModalProps {
   isOpen: boolean;
@@ -63,7 +65,7 @@ export function SwarmRunnerModal({
     try {
       const res = await executeSwarmChain(Number(selectedTaskId), instruction);
       setResultTrace(res.trace);
-      toast.success(res.message || "Agent swarm completed successfully!");
+      toast.success(res.message || "Agent swarm completed");
       if (onSwarmCompleted) onSwarmCompleted(Number(selectedTaskId));
     } catch (err) {
       const msg = apiErrorDetail(err, "The agent swarm could not start");
@@ -84,7 +86,7 @@ export function SwarmRunnerModal({
     >
       <div className="space-y-6">
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="swarm-ticket">
+          <label className="mb-1.5 block text-xs font-semibold text-ink" htmlFor="swarm-ticket">
             Ticket
           </label>
           <select
@@ -92,7 +94,7 @@ export function SwarmRunnerModal({
             value={selectedTaskId}
             onChange={(e) => setSelectedTaskId(e.target.value ? Number(e.target.value) : "")}
             disabled={isRunning}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
+            className={fieldClasses}
           >
             <option value="">Select a ticket...</option>
             {availableTasks.length === 0 ? (
@@ -100,7 +102,7 @@ export function SwarmRunnerModal({
             ) : (
               availableTasks.map((t) => (
                 <option key={t.id} value={t.id}>
-                  #{t.id} — {t.title} — {t.project_name || t.project || "Unknown Project"}
+                  #{t.id} — {t.title} — {t.project_name || t.project || "Unknown project"}
                 </option>
               ))
             )}
@@ -108,7 +110,7 @@ export function SwarmRunnerModal({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="swarm-instruction">
+          <label className="mb-1.5 block text-xs font-semibold text-ink" htmlFor="swarm-instruction">
             Instruction (Optional)
           </label>
           <div className="flex gap-2 items-start">
@@ -119,7 +121,7 @@ export function SwarmRunnerModal({
               disabled={isRunning}
               placeholder="Any specific instructions for the agent swarm..."
               rows={2}
-              className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60 resize-none"
+              className={cn(fieldClasses, "h-auto py-2 flex-1 resize-none")}
             />
             <Button
               variant="default"
@@ -135,7 +137,7 @@ export function SwarmRunnerModal({
         </div>
 
         {resultTrace && "error" in resultTrace && (
-          <div className="p-3 text-xs text-rose-500 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl">
+          <div className="p-3 text-xs text-red-text bg-red-soft border border-red-line rounded-control">
             {resultTrace.error}
           </div>
         )}
@@ -155,17 +157,17 @@ export function SwarmRunnerModal({
         )}
 
         {resultTrace && !("error" in resultTrace) && (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2 text-xs">
-            <div className="font-bold text-slate-900 dark:text-white">Execution Trace</div>
-            <div className="grid grid-cols-2 gap-2 text-slate-600 dark:text-slate-400">
-              <div>Status: <span className="font-medium text-slate-900 dark:text-white">{resultTrace.status}</span></div>
-              <div>Tokens used: <span className="font-medium text-slate-900 dark:text-white">{resultTrace.tokens_used}</span></div>
-              <div>Duration: <span className="font-medium text-slate-900 dark:text-white">{resultTrace.duration_seconds}s</span></div>
-              <div>Cost: <span className="font-medium text-slate-900 dark:text-white">${resultTrace.cost_usd}</span></div>
+          <div className="rounded-control border border-line bg-bg p-4 space-y-2 text-xs">
+            <div className="font-bold text-ink">Execution trace</div>
+            <div className="grid grid-cols-2 gap-2 text-ink-muted">
+              <div>Status: <span className="font-medium text-ink">{resultTrace.status}</span></div>
+              <div>Tokens used: <span className="font-medium text-ink">{resultTrace.tokens_used}</span></div>
+              <div>Duration: <span className="font-medium text-ink">{resultTrace.duration_seconds}s</span></div>
+              <div>Cost: <span className="font-medium text-ink">${resultTrace.cost_usd}</span></div>
             </div>
             {resultTrace.langfuse_url && (
               <div className="pt-2">
-                <a href={resultTrace.langfuse_url} target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                <a href={resultTrace.langfuse_url} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink">
                   View full trace on Langfuse
                 </a>
               </div>
@@ -173,9 +175,9 @@ export function SwarmRunnerModal({
           </div>
         )}
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between pt-2 border-t border-line">
           <div className="flex items-center gap-2">
-            <Badge variant="indigo">LangGraph</Badge>
+            <Badge variant="default">LangGraph</Badge>
           </div>
 
           <div className="flex items-center gap-2">

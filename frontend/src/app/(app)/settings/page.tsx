@@ -43,6 +43,9 @@ import {
   useLeaveOrganizationMutation,
   useInviteMemberMutation,
 } from "@/lib/queries";
+import { buttonVariants } from "@/components/ui/button";
+import { fieldClasses } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface SlackIntegrationResponse {
   webhook_configured?: boolean;
@@ -260,7 +263,7 @@ export default function SettingsPage() {
         body: { name, avatar_url: avatarUrl, bio },
       });
       await refreshUser();
-      toast.success("Profile updated successfully!");
+      toast.success("Profile updated");
     } catch {
       toast.error("Failed to update profile.");
     } finally {
@@ -309,7 +312,7 @@ export default function SettingsPage() {
       });
       setSlackWebhookConfigured(Boolean(slackWebhook.trim()) || slackWebhookConfigured);
       setSlackWebhook("");
-      toast.success("Slack integration settings saved!");
+      toast.success("Slack integration settings saved");
     } catch {
       toast.error("Failed to save Slack settings.");
     } finally {
@@ -322,7 +325,7 @@ export default function SettingsPage() {
     try {
       const res = await apiFetch<SlackTestResponse>("/integrations/slack/test/", { method: "POST" });
       if (res.ok) {
-        toast.success(res.message || "Test Slack message delivered!");
+        toast.success(res.message || "Test Slack message delivered");
       } else {
         toast.error("Slack test failed: " + (res.detail || "Unable to deliver"));
       }
@@ -364,7 +367,7 @@ export default function SettingsPage() {
         });
       }
       setGithubToken("");
-      toast.success("GitHub workspace integration saved successfully!");
+      toast.success("GitHub workspace integration saved");
     } catch (err) {
       toast.error((err instanceof Error && err.message) || "Failed to save GitHub settings.");
     } finally {
@@ -413,34 +416,34 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-          Account & Workspace Settings
+      <div className="border-b border-line pb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink">
+          Account & workspace settings
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs text-ink-muted mt-1">
           Manage your personal profile, appearance, authentication credentials, and workspace preferences.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-2 border-b border-line">
         <button
           onClick={() => setActiveTab("profile")}
           className={`pb-3 px-3 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
             activeTab === "profile"
-              ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              ? "border-b-2 border-red text-ink font-bold"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           <User className="h-3.5 w-3.5" />
-          <span>Profile & Appearance</span>
+          <span>Profile & appearance</span>
         </button>
         <button
           onClick={() => setActiveTab("security")}
           className={`pb-3 px-3 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
             activeTab === "security"
-              ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              ? "border-b-2 border-red text-ink font-bold"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           <Shield className="h-3.5 w-3.5" />
@@ -450,8 +453,8 @@ export default function SettingsPage() {
           onClick={() => setActiveTab("workspace")}
           className={`pb-3 px-3 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
             activeTab === "workspace"
-              ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              ? "border-b-2 border-red text-ink font-bold"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           <Building2 className="h-3.5 w-3.5" />
@@ -461,23 +464,23 @@ export default function SettingsPage() {
           onClick={() => setActiveTab("integrations")}
           className={`pb-3 px-3 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
             activeTab === "integrations"
-              ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              ? "border-b-2 border-red text-ink font-bold"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           <MessageSquare className="h-3.5 w-3.5" />
-          <span>Slack & Integrations</span>
+          <span>Slack & integrations</span>
         </button>
         <button
           onClick={() => setActiveTab("export")}
           className={`pb-3 px-3 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
             activeTab === "export"
-              ? "border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 font-extrabold"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              ? "border-b-2 border-red text-ink font-bold"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           <Download className="h-3.5 w-3.5" />
-          <span>Data Export</span>
+          <span>Data export</span>
         </button>
       </div>
 
@@ -485,13 +488,13 @@ export default function SettingsPage() {
       {activeTab === "profile" && (
         <div className="space-y-6">
           {/* Theme & Appearance Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
-              <Sun className="h-4 w-4 text-amber-500" />
-              <span>Apparence & Mode d&apos;affichage (Thème)</span>
+          <div className="rounded-card border border-line bg-surface p-6">
+            <h3 className="text-sm font-bold text-ink mb-1 flex items-center gap-2">
+              <Sun className="h-4 w-4 text-warning-text" />
+              <span>Apparence et mode d&apos;affichage</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Basculez entre le Mode Clair et le Mode Sombre. L&apos;interface SuperDesign adapte instantanément ses contrastes.
+            <p className="text-xs text-ink-muted mb-4">
+              Basculez entre le mode clair et le mode sombre. L&apos;interface adapte instantanément ses contrastes.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl">
@@ -501,17 +504,17 @@ export default function SettingsPage() {
                   setTheme("light");
                   toast.success("Mode clair activé");
                 }}
-                className={`p-4 rounded-xl border flex flex-col items-start gap-2 text-left transition-all cursor-pointer ${
+                className={`p-4 rounded-control border flex flex-col items-start gap-2 text-left transition-all cursor-pointer ${
                   theme === "light"
-                    ? "border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 ring-2 ring-indigo-500/20 shadow-sm"
-                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900"
+                    ? "border-red bg-surface-raised text-ink"
+                    : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Sun className="h-4 w-4 text-amber-500" />
-                  <span className="text-xs font-bold">Mode Clair</span>
+                  <Sun className="h-4 w-4 text-warning-text" />
+                  <span className="text-xs font-bold">Mode clair</span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Palette claire SuperDesign épurée</span>
+                <span className="text-caption text-ink-muted">Palette claire Carmin</span>
               </button>
 
               <button
@@ -520,17 +523,17 @@ export default function SettingsPage() {
                   setTheme("dark");
                   toast.success("Mode sombre activé");
                 }}
-                className={`p-4 rounded-xl border flex flex-col items-start gap-2 text-left transition-all cursor-pointer ${
+                className={`p-4 rounded-control border flex flex-col items-start gap-2 text-left transition-all cursor-pointer ${
                   theme === "dark"
-                    ? "border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 ring-2 ring-indigo-500/20 shadow-sm"
-                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900"
+                    ? "border-red bg-surface-raised text-ink"
+                    : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Moon className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-                  <span className="text-xs font-bold">Mode Sombre</span>
+                  <Moon className="h-4 w-4 text-ink-muted" />
+                  <span className="text-xs font-bold">Mode sombre</span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Palette sombre SuperDesign pro</span>
+                <span className="text-caption text-ink-muted">Palette sombre Carmin</span>
               </button>
 
               <button
@@ -539,81 +542,81 @@ export default function SettingsPage() {
                   setTheme("system");
                   toast.success("Thème système synchronisé");
                 }}
-                className={`p-4 rounded-xl border flex flex-col items-start gap-2 text-left transition-all cursor-pointer ${
+                className={`p-4 rounded-control border flex flex-col items-start gap-2 text-left transition-all cursor-pointer ${
                   theme === "system"
-                    ? "border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 ring-2 ring-indigo-500/20 shadow-sm"
-                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900"
+                    ? "border-red bg-surface-raised text-ink"
+                    : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Laptop className="h-4 w-4 text-slate-500" />
+                  <Laptop className="h-4 w-4 text-ink-muted" />
                   <span className="text-xs font-bold">Système</span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Suit la préférence du système</span>
+                <span className="text-caption text-ink-muted">Suit la préférence du système</span>
               </button>
             </div>
           </div>
 
           {/* Profile Form Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm">
+          <div className="rounded-card border border-line bg-surface p-6">
             <form onSubmit={handleSaveProfile} className="space-y-5">
-              <div className="flex items-center gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-4 pb-4 border-b border-line">
                 <Avatar name={user?.name || ""} email={user?.email} size={54} showStatus={true} status="active" />
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{user?.name || user?.email}</h3>
-                  <span className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-md border mt-1 ${ROLE_COLORS[user?.role || "member"]}`}>
+                  <h3 className="text-sm font-bold text-ink">{user?.name || user?.email}</h3>
+                  <span className={`inline-block text-caption font-bold px-2.5 py-0.5 rounded-sm border mt-1 ${ROLE_COLORS[user?.role || "member"]}`}>
                     {ROLE_LABELS[user?.role || "member"]}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Full name</label>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full max-w-md rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={cn(fieldClasses, "max-w-md")}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Email address</label>
                 <input
                   disabled
                   value={user?.email || ""}
-                  className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 px-3 py-2 text-xs text-slate-500 cursor-not-allowed font-mono"
+                  className={cn(fieldClasses, "max-w-md font-mono")}
                 />
-                <span className="text-[10px] text-slate-500 mt-1 block">Email is your primary workspace login identifier.</span>
+                <span className="text-caption text-ink-muted mt-1 block">Email is your primary workspace login identifier.</span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Avatar Image URL</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Avatar image URL</label>
                 <input
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
                   placeholder="https://example.com/photo.jpg"
-                  className="w-full max-w-md rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={cn(fieldClasses, "max-w-md")}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bio / Mission</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Bio / mission</label>
                 <textarea
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Brief description of your role responsibilities..."
-                  className="w-full max-w-md rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={cn(fieldClasses, "h-auto py-2 max-w-md")}
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-60 transition cursor-pointer"
+                className={buttonVariants()}
               >
-                {savingProfile ? "Saving..." : "Save Profile"}
+                {savingProfile ? "Saving..." : "Save profile"}
               </button>
             </form>
           </div>
@@ -622,40 +625,40 @@ export default function SettingsPage() {
 
       {/* Security Tab */}
       {activeTab === "security" && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm">
+        <div className="rounded-card border border-line bg-surface p-6">
           <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-              <Key className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-              <span>Change Password</span>
+            <h3 className="text-sm font-bold text-ink mb-2 flex items-center gap-2">
+              <Key className="h-4 w-4 text-ink-muted" />
+              <span>Change password</span>
             </h3>
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
+              <label className="mb-1.5 block text-xs font-semibold text-ink">Current password</label>
               <input
                 type="password"
                 required
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                className={fieldClasses}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Password</label>
+              <label className="mb-1.5 block text-xs font-semibold text-ink">New password</label>
               <input
                 type="password"
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                className={fieldClasses}
               />
             </div>
 
             <button
               type="submit"
               disabled={savingPassword}
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-60 transition cursor-pointer"
+              className={buttonVariants()}
             >
-              {savingPassword ? "Updating..." : "Update Password"}
+              {savingPassword ? "Updating..." : "Update password"}
             </button>
           </form>
         </div>
@@ -665,22 +668,22 @@ export default function SettingsPage() {
       {activeTab === "workspace" && (
         <div className="space-y-6">
           {/* Workspace Info & Rename Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div className="rounded-card border border-line bg-surface p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-600/20 border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+                <div className="flex h-12 w-12 items-center justify-center rounded-control bg-surface-raised border border-line text-ink-muted">
                   <Building2 className="h-6 w-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                      {currentOrg?.name || user?.organization_name || "TeamFlow Workspace"}
+                    <h3 className="text-base font-bold text-ink">
+                      {currentOrg?.name || user?.organization_name || "TeamFlow workspace"}
                     </h3>
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
-                      Active Workspace
+                    <span className="text-caption font-bold px-2 py-0.5 rounded-sm bg-success-soft text-success-text border border-success-text/35">
+                      Active workspace
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     Tenant ID #{currentOrg?.id || user?.organization_id || "1"} • Created on{" "}
                     {currentOrg?.created_at ? new Date(currentOrg.created_at).toLocaleDateString() : "Active"}
                   </p>
@@ -690,30 +693,30 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/billing"
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white transition flex items-center gap-1.5"
+                  className={buttonVariants({ variant: "secondary" })}
                 >
-                  <CreditCard className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-                  <span>Manage Subscription</span>
+                  <CreditCard className="h-3.5 w-3.5 text-ink-muted" />
+                  <span>Manage subscription</span>
                 </Link>
               </div>
             </div>
 
             <form onSubmit={handleUpdateWorkspaceName} className="mt-5 space-y-4 max-w-md">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Company / Workspace Name</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">Company / workspace name</label>
                 <div className="flex items-center gap-2">
                   <input
                     disabled={!canManageWorkspace || updateOrgMutation.isPending}
                     value={workspaceName}
                     onChange={(e) => setWorkspaceName(e.target.value)}
                     placeholder="Enter workspace name"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none disabled:opacity-60"
+                    className={fieldClasses}
                   />
                   {canManageWorkspace && (
                     <button
                       type="submit"
                       disabled={updateOrgMutation.isPending || !workspaceName.trim() || workspaceName === (currentOrg?.name || user?.organization_name)}
-                      className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                      className={buttonVariants({ className: "shrink-0" })}
                     >
                       {updateOrgMutation.isPending ? (
                         <>
@@ -727,8 +730,8 @@ export default function SettingsPage() {
                   )}
                 </div>
                 {!canManageWorkspace && (
-                  <p className="text-[11px] text-slate-500 mt-1">
-                    Only CEO, Tech Lead, or Admin can rename this workspace.
+                  <p className="text-caption text-ink-muted mt-1">
+                    Only CEO, tech lead, or admin can rename this workspace.
                   </p>
                 )}
               </div>
@@ -736,37 +739,37 @@ export default function SettingsPage() {
           </div>
 
           {/* Live Quotas & Resource Usage Grid */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-                  <span>Tenant Resources & Quotas</span>
+                <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-ink-muted" />
+                  <span>Tenant resources & quotas</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Live resource consumption for <span className="text-slate-900 dark:text-white font-medium">{currentOrg?.name || user?.organization_name}</span>.
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Live resource consumption for <span className="text-ink font-medium">{currentOrg?.name || user?.organization_name}</span>.
                 </p>
               </div>
-              <span className="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/50">
+              <span className="text-caption font-bold px-2.5 py-1 rounded-sm bg-surface-raised text-ink-muted border border-line capitalize">
                 {currentOrg?.subscription_tier || user?.organization_tier || "growth"} Plan
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Seats Metric */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                  <span className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-300">
-                    <Users className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-                    <span>Team Seats</span>
+              <div className="p-4 rounded-control border border-line bg-bg space-y-2">
+                <div className="flex items-center justify-between text-xs text-ink-muted">
+                  <span className="flex items-center gap-1.5 font-bold text-ink">
+                    <Users className="h-3.5 w-3.5 text-ink-muted" />
+                    <span>Team seats</span>
                   </span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300">
+                  <span className="font-mono text-ink">
                     {currentOrg?.metrics?.members_count ?? 1} / {currentOrg?.limits?.max_seats ?? 10}
                   </span>
                 </div>
-                <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div className="w-full bg-surface-raised h-1.5 rounded-full overflow-hidden">
                   <div
-                    className="bg-indigo-500 h-full rounded-full transition-all duration-500"
+                    className="bg-red-hover h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${Math.min(
                         100,
@@ -782,19 +785,19 @@ export default function SettingsPage() {
               </div>
 
               {/* Projects Metric */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                  <span className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-300">
-                    <FolderGit2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+              <div className="p-4 rounded-control border border-line bg-bg space-y-2">
+                <div className="flex items-center justify-between text-xs text-ink-muted">
+                  <span className="flex items-center gap-1.5 font-bold text-ink">
+                    <FolderGit2 className="h-3.5 w-3.5 text-success-text" />
                     <span>Projects</span>
                   </span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300">
+                  <span className="font-mono text-ink">
                     {currentOrg?.metrics?.projects_count ?? 0} / {currentOrg?.limits?.max_projects ?? 20}
                   </span>
                 </div>
-                <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div className="w-full bg-surface-raised h-1.5 rounded-full overflow-hidden">
                   <div
-                    className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+                    className="bg-success-text h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${Math.min(
                         100,
@@ -810,79 +813,79 @@ export default function SettingsPage() {
               </div>
 
               {/* Tasks Metric */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                  <span className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-300">
-                    <CheckSquare className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
-                    <span>Tasks in Flight</span>
+              <div className="p-4 rounded-control border border-line bg-bg space-y-2">
+                <div className="flex items-center justify-between text-xs text-ink-muted">
+                  <span className="flex items-center gap-1.5 font-bold text-ink">
+                    <CheckSquare className="h-3.5 w-3.5 text-warning-text" />
+                    <span>Tasks in flight</span>
                   </span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300">
+                  <span className="font-mono text-ink">
                     {currentOrg?.metrics?.open_tasks_count ?? 0} open
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-caption text-ink-muted">
                   {currentOrg?.metrics?.tasks_count ?? 0} total tickets tracked
                 </p>
               </div>
 
               {/* Deployments & SEO */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                  <span className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-300">
-                    <Rocket className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
+              <div className="p-4 rounded-control border border-line bg-bg space-y-2">
+                <div className="flex items-center justify-between text-xs text-ink-muted">
+                  <span className="flex items-center gap-1.5 font-bold text-ink">
+                    <Rocket className="h-3.5 w-3.5 text-info-text" />
                     <span>Deployments</span>
                   </span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300">
+                  <span className="font-mono text-ink">
                     {currentOrg?.metrics?.deployments_count ?? 0}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-caption text-ink-muted">
                   {currentOrg?.metrics?.seo_audits_count ?? 0} automated SEO audits
                 </p>
               </div>
             </div>
 
             {/* Plan Feature Badges */}
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2 text-xs">
-              <span className={`px-2.5 py-1 rounded-lg border flex items-center gap-1.5 ${
+            <div className="pt-2 border-t border-line flex flex-wrap gap-2 text-xs">
+              <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
                 currentOrg?.limits?.ai_agent_swarm
-                  ? "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300"
-                  : "bg-slate-100 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500"
+                  ? "bg-red-soft border-red-line text-red-text"
+                  : "bg-surface-raised border-line text-ink-muted"
               }`}>
-                <Sparkles className="h-3 w-3" />
-                <span>AI Agent Swarm: {currentOrg?.limits?.ai_agent_swarm ? "Enabled" : "Upgrade Required"}</span>
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>AI agent swarm: {currentOrg?.limits?.ai_agent_swarm ? "Enabled" : "Upgrade required"}</span>
               </span>
 
-              <span className={`px-2.5 py-1 rounded-lg border flex items-center gap-1.5 ${
+              <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
                 currentOrg?.limits?.dedicated_clerk_sso
-                  ? "bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800/60 text-purple-700 dark:text-purple-300"
-                  : "bg-slate-100 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500"
+                  ? "bg-surface-raised border-line text-ink-muted"
+                  : "bg-surface-raised border-line text-ink-muted"
               }`}>
-                <Shield className="h-3 w-3" />
-                <span>SSO Identity Sync: {currentOrg?.limits?.dedicated_clerk_sso ? "Active" : "Disabled"}</span>
+                <Shield className="h-3.5 w-3.5" />
+                <span>SSO identity sync: {currentOrg?.limits?.dedicated_clerk_sso ? "Active" : "Disabled"}</span>
               </span>
 
-              <span className={`px-2.5 py-1 rounded-lg border flex items-center gap-1.5 ${
+              <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
                 currentOrg?.limits?.unlimited_traces
-                  ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300"
-                  : "bg-slate-100 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-500"
+                  ? "bg-success-soft border-success-text/35 text-success-text"
+                  : "bg-surface-raised border-line text-ink-muted"
               }`}>
-                <CheckCircle2 className="h-3 w-3" />
-                <span>Langfuse Tracing: {currentOrg?.limits?.unlimited_traces ? "Unlimited" : "Standard"}</span>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Langfuse tracing: {currentOrg?.limits?.unlimited_traces ? "Unlimited" : "Standard"}</span>
               </span>
             </div>
           </div>
 
           {/* Multi-Tenant Switcher (All Workspaces) */}
           {/* Multi-Tenant Switcher (All Workspaces) */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <ArrowRightLeft className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-                  <span>Workspaces & Tenant Switching</span>
+                <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                  <ArrowRightLeft className="h-4 w-4 text-ink-muted" />
+                  <span>Workspaces & tenant switching</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Switch context between different client or team workspaces without logging out.
                 </p>
               </div>
@@ -890,30 +893,30 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateOrg(!showCreateOrg)}
-                className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-500 transition cursor-pointer flex items-center gap-1.5 shadow-xs"
+                className={buttonVariants({ size: "sm" })}
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>New Workspace</span>
+                <span>New workspace</span>
               </button>
             </div>
 
             {/* Create Workspace Form (Toggleable) */}
             {showCreateOrg && (
-              <form onSubmit={handleCreateOrg} className="p-4 rounded-xl border border-indigo-200 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-4 animate-in fade-in duration-200">
-                <h4 className="text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+              <form onSubmit={handleCreateOrg} className="p-4 rounded-control border border-line bg-bg space-y-4 animate-in fade-in duration-200">
+                <h4 className="text-xs font-bold flex items-center gap-1.5 text-ink">
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Create a New Multi-Tenant Workspace</span>
+                  <span>Create a new multi-tenant workspace</span>
                 </h4>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workspace Name</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">Workspace name</label>
                   <input
                     required
                     value={newOrgName}
                     onChange={(e) => setNewOrgName(e.target.value)}
                     placeholder="e.g. Acme Studio, Beta Launch, etc."
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                    className={fieldClasses}
                   />
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-caption text-ink-muted">
                     You become its CEO and keep your other workspaces. New workspaces start on the Starter plan; upgrade from Billing.
                   </p>
                 </div>
@@ -921,31 +924,31 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setShowCreateOrg(false)}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900 transition cursor-pointer"
+                    className="rounded-control border border-line bg-surface px-3 py-1.5 text-xs text-ink-muted hover:text-ink hover:bg-surface transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={createOrgMutation.isPending || !newOrgName.trim()}
-                    className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                    className={buttonVariants({ size: "sm" })}
                   >
                     {createOrgMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                    <span>Create & Switch</span>
+                    <span>Create & switch</span>
                   </button>
                 </div>
               </form>
             )}
 
             {/* Organizations List */}
-            <div className="divide-y divide-slate-200 dark:divide-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden">
+            <div className="divide-y divide-line rounded-control border border-line bg-surface overflow-hidden">
               {orgsLoading ? (
-                <div className="p-6 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-indigo-500 dark:text-indigo-400" />
+                <div className="p-6 text-center text-xs text-ink-muted flex items-center justify-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-ink-muted" />
                   <span>Loading available workspaces…</span>
                 </div>
               ) : orgsList.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500">
+                <div className="p-6 text-center text-xs text-ink-muted">
                   No other workspaces found.
                 </div>
               ) : (
@@ -955,24 +958,24 @@ export default function SettingsPage() {
                   return (
                     <div
                       key={org.id}
-                      className="p-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-900/50 transition gap-4"
+                      className="p-3.5 flex items-center justify-between hover:bg-surface transition gap-4"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-black shrink-0 ${
+                        <div className={`flex h-9 w-9 items-center justify-center rounded-control border text-xs font-bold shrink-0 ${
                           isCurrent
-                            ? "bg-indigo-50 dark:bg-indigo-600/20 border-indigo-200 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-400"
-                            : "bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                            ? "bg-red-soft border-red-line text-red-text"
+                            : "bg-surface-raised border-line text-ink-muted"
                         }`}>
                           {org.name.slice(0, 2).toUpperCase()}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{org.name}</span>
-                            <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
+                            <span className="text-xs font-bold text-ink truncate">{org.name}</span>
+                            <span className="text-caption font-bold px-1.5 py-0.2 rounded-sm bg-surface-raised text-ink-muted border border-line capitalize">
                               {org.subscription_tier}
                             </span>
                           </div>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-caption text-ink-muted">
                             {org.role ? `You: ${roleLabel(org.role)}` : "No seat (platform staff)"}
                             {isInvitation && org.invited_by ? ` · invited by ${org.invited_by}` : ""}
                           </span>
@@ -985,14 +988,14 @@ export default function SettingsPage() {
                             type="button"
                             onClick={() => handleLeaveOrg(org.id)}
                             disabled={leaveOrgMutation.isPending}
-                            className="rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-50 transition cursor-pointer"
+                            className={buttonVariants({ variant: "ghost", size: "sm" })}
                           >
                             {isInvitation ? "Decline" : "Leave"}
                           </button>
                         )}
                         {isCurrent ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-3 py-1 rounded-xl">
-                            <CheckCircle2 className="h-3 w-3" />
+                          <span className="inline-flex items-center gap-1 text-caption font-bold text-success-text bg-success-soft border border-success-text/35 px-3 py-1 rounded-control">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
                             <span>Current</span>
                           </span>
                         ) : (
@@ -1000,9 +1003,9 @@ export default function SettingsPage() {
                             type="button"
                             onClick={() => handleSwitchOrg(org.id)}
                             disabled={switchOrgMutation.isPending}
-                            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                            className={buttonVariants({ variant: "secondary", size: "sm" })}
                           >
-                            <ArrowRightLeft className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
+                            <ArrowRightLeft className="h-3.5 w-3.5 text-ink-muted" />
                             <span>{isInvitation ? "Accept" : "Switch"}</span>
                           </button>
                         )}
@@ -1016,25 +1019,25 @@ export default function SettingsPage() {
 
           {/* Invite Team Member Form */}
           {canManageWorkspace && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div className="rounded-card border border-line bg-surface p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-line pb-4">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <UserPlus className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-                    <span>Invite Team Member</span>
+                  <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                    <UserPlus className="h-4 w-4 text-ink-muted" />
+                    <span>Invite team member</span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Invite people to <span className="text-slate-900 dark:text-white font-medium">{currentOrg?.name || user?.organization_name}</span>. AI agents are provided by the workspace.
+                  <p className="text-xs text-ink-muted mt-0.5">
+                    Invite people to <span className="text-ink font-medium">{currentOrg?.name || user?.organization_name}</span>. AI agents are provided by the workspace.
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setShowInviteForm(!showInviteForm)}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white transition cursor-pointer flex items-center gap-1.5"
+                  className={buttonVariants({ variant: "secondary", size: "sm" })}
                 >
                   <UserPlus className="h-3.5 w-3.5" />
-                  <span>{showInviteForm ? "Close Form" : "Invite"}</span>
+                  <span>{showInviteForm ? "Close form" : "Invite"}</span>
                 </button>
               </div>
 
@@ -1042,33 +1045,33 @@ export default function SettingsPage() {
                 <form onSubmit={handleInviteMember} className="space-y-4 pt-1 animate-in fade-in duration-200 max-w-xl">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">Email address</label>
                       <input
                         required
                         type="email"
                         value={inviteEmail}
                         onChange={(e) => setInviteEmail(e.target.value)}
                         placeholder="colleague@company.example"
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                        className={fieldClasses}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">Full name</label>
                       <input
                         value={inviteName}
                         onChange={(e) => setInviteName(e.target.value)}
                         placeholder="e.g. Alex Morgan"
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                        className={fieldClasses}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Workspace Role</label>
+                    <label className="mb-1.5 block text-xs font-semibold text-ink">Workspace role</label>
                     <select
                       value={inviteRole}
                       onChange={(e) => setInviteRole(e.target.value as HumanRole)}
-                      className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none cursor-pointer"
+                      className={fieldClasses}
                     >
                       {HUMAN_ROLE_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value} disabled={option.value !== "member" && !isWorkspaceOwner}>
@@ -1076,7 +1079,7 @@ export default function SettingsPage() {
                         </option>
                       ))}
                     </select>
-                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-caption text-ink-muted">
                       They join once they sign in with this email and accept the invitation.
                     </p>
                   </div>
@@ -1085,14 +1088,14 @@ export default function SettingsPage() {
                     <button
                       type="submit"
                       disabled={inviteMemberMutation.isPending || !inviteEmail.trim()}
-                      className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                      className={buttonVariants()}
                     >
                       {inviteMemberMutation.isPending ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <Send className="h-3.5 w-3.5" />
                       )}
-                      <span>Send Invitation</span>
+                      <span>Send invitation</span>
                     </button>
                   </div>
                 </form>
@@ -1106,62 +1109,62 @@ export default function SettingsPage() {
       {activeTab === "integrations" && (
         <div className="space-y-6 max-w-3xl">
           {/* GitHub Workspace & DevOps Agent Integration */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-800/40 text-orange-600 dark:text-orange-400">
+                <div className="p-2.5 rounded-control bg-warning-soft border border-warning-text/35 text-warning-text">
                   <FolderGit2 className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span>GitHub & Autonomous DevOps Integration</span>
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-orange-50 dark:bg-orange-950/80 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-700/50">
+                  <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                    <span>GitHub & autonomous DevOps integration</span>
+                    <span className="text-caption font-bold px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text border border-warning-text/35">
                       DevOps agent
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     Empowers the DevOps agent to autonomously provision GitHub repositories, bootstrap CI/CD pipelines, and push branches.
                   </p>
                 </div>
               </div>
 
               {githubAccount ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-control bg-success-soft border border-success-text/35 text-success-text text-xs font-bold shrink-0">
                   {githubAccount.avatar_url && (
                     <Image src={githubAccount.avatar_url} alt={githubAccount.login} width={20} height={20} className="h-5 w-5 rounded-full" />
                   )}
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text" />
                   <span>@{githubAccount.login}</span>
                 </div>
               ) : githubTokenConfigured ? (
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">
-                  <Key className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-                  <span>{githubTokenPreview || "Token Active"}</span>
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-surface-raised border border-line text-ink-muted text-xs font-bold shrink-0">
+                  <Key className="h-3.5 w-3.5 text-ink-muted" />
+                  <span>{githubTokenPreview || "Token active"}</span>
                 </div>
               ) : (
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full shrink-0">
-                  Not Connected
+                <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2.5 py-0.5 rounded-sm shrink-0">
+                  Not connected
                 </span>
               )}
             </div>
 
             {/* Live Verified Account Pill */}
             {githubAccount && (
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="p-4 rounded-control border border-line bg-bg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-3">
                   {githubAccount.avatar_url && (
-                    <Image src={githubAccount.avatar_url} alt="" width={40} height={40} className="h-10 w-10 rounded-xl border border-slate-200 dark:border-slate-700" />
+                    <Image src={githubAccount.avatar_url} alt="" width={40} height={40} className="h-10 w-10 rounded-control border border-line" />
                   )}
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900 dark:text-white text-sm">{githubAccount.name}</span>
-                      <span className="font-mono text-slate-500 dark:text-slate-400">@{githubAccount.login}</span>
-                      <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      <span className="font-bold text-ink text-sm">{githubAccount.name}</span>
+                      <span className="font-mono text-ink-muted">@{githubAccount.login}</span>
+                      <span className="text-caption font-bold px-1.5 py-0.2 rounded-sm bg-surface-raised text-ink border border-line capitalize">
                         {githubAccount.type}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      {githubAccount.public_repos} public repositories • Authenticated via Personal Access Token
+                    <p className="text-caption text-ink-muted mt-0.5">
+                      {githubAccount.public_repos} public repositories • authenticated via personal access token
                     </p>
                   </div>
                 </div>
@@ -1170,18 +1173,18 @@ export default function SettingsPage() {
                   href={githubAccount.html_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white flex items-center gap-1 shrink-0 self-start sm:self-auto transition"
+                  className={buttonVariants({ variant: "secondary", size: "sm", className: "shrink-0 self-start sm:self-auto" })}
                 >
-                  <span>View GitHub Profile</span>
-                  <ExternalLink className="h-3 w-3 text-slate-400" />
+                  <span>View GitHub profile</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
                 </a>
               </div>
             )}
 
             <form onSubmit={handleSaveGithub} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  GitHub Personal Access Token (PAT)
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  GitHub personal access token (PAT)
                 </label>
                 <input
                   type="password"
@@ -1192,55 +1195,55 @@ export default function SettingsPage() {
                       ? `Token configured (${githubTokenPreview}) — enter new token to rotate`
                       : "ghp_... or gho_... (requires repo, workflow scopes)"
                   }
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Configure a token with <code className="text-slate-700 dark:text-slate-400">repo</code> and <code className="text-slate-700 dark:text-slate-400">workflow</code> scopes so the DevOps agent can create repositories and push CI/CD configurations.
+                <p className="text-caption text-ink-muted mt-1">
+                  Configure a token with <code className="text-ink-muted">repo</code> and <code className="text-ink-muted">workflow</code> scopes so the DevOps agent can create repositories and push CI/CD configurations.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Default GitHub Account or Organization
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
+                    Default GitHub account or organization
                   </label>
                   <input
                     type="text"
                     value={githubOrg}
                     onChange={(e) => setGithubOrg(e.target.value)}
                     placeholder="Organization or user"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                    className={fieldClasses}
                   />
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-caption text-ink-muted mt-0.5">
                     Target account/organization where repositories will be created.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Default Repository Visibility
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
+                    Default repository visibility
                   </label>
                   <select
                     value={githubVisibility}
                     onChange={(e) => setGithubVisibility(e.target.value as "public" | "private")}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none cursor-pointer"
+                    className={fieldClasses}
                   >
-                    <option value="public">Public (Open Source)</option>
-                    <option value="private">Private (Restricted Access)</option>
+                    <option value="public">Public (open source)</option>
+                    <option value="private">Private (restricted access)</option>
                   </select>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-caption text-ink-muted mt-0.5">
                     New repositories will inherit this visibility by default.
                   </p>
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex flex-wrap gap-4 text-xs text-slate-700 dark:text-slate-300">
+              <div className="border-t border-line pt-3 flex flex-wrap gap-4 text-xs text-ink">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={githubAutoInit}
                     onChange={(e) => setGithubAutoInit(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded-sm border-line-strong accent-red focus:ring-focus"
                   />
                   <span>Auto-initialize README.md & .gitignore</span>
                 </label>
@@ -1250,192 +1253,192 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={githubIncludeCi}
                     onChange={(e) => setGithubIncludeCi(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 text-orange-600 focus:ring-orange-500"
+                    className="rounded-sm border-line-strong text-warning-text focus:ring-focus"
                   />
-                  <span>Inject DevOps GitHub Actions CI workflow (<code className="text-orange-600 dark:text-orange-300">ci.yml</code>)</span>
+                  <span>Inject DevOps GitHub Actions CI workflow (<code className="text-warning-text">ci.yml</code>)</span>
                 </label>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between pt-4 border-t border-line">
                 <button
                   type="button"
                   onClick={handleTestGithub}
                   disabled={testingGithub || (!githubToken.trim() && !githubTokenConfigured)}
-                  className="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                  className={buttonVariants({ variant: "secondary" })}
                 >
                   {testingGithub ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-orange-500 dark:text-orange-400" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-warning-text" />
                   ) : (
-                    <Rocket className="h-3.5 w-3.5 text-orange-500 dark:text-orange-400" />
+                    <Rocket className="h-3.5 w-3.5 text-warning-text" />
                   )}
-                  <span>{testingGithub ? "Verifying…" : "Test GitHub Connection"}</span>
+                  <span>{testingGithub ? "Verifying…" : "Test GitHub connection"}</span>
                 </button>
 
                 <button
                   type="submit"
                   disabled={savingGithub}
-                  className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                  className={buttonVariants()}
                 >
                   {savingGithub ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
                     <CheckCircle2 className="h-3.5 w-3.5" />
                   )}
-                  <span>{savingGithub ? "Saving…" : "Save GitHub Settings"}</span>
+                  <span>{savingGithub ? "Saving…" : "Save GitHub settings"}</span>
                 </button>
               </div>
             </form>
           </div>
 
           {/* Slack Workspace Integration Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="rounded-card border border-line bg-surface p-6 space-y-6">
+            <div className="flex items-center justify-between border-b border-line pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/40 text-purple-600 dark:text-purple-400">
+              <div className="p-2.5 rounded-control bg-surface-raised border border-line text-ink-muted">
                 <Send className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Slack Workspace Integration</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <h3 className="text-sm font-bold text-ink">Slack workspace integration</h3>
+                <p className="text-xs text-ink-muted">
                   Receive live alerts in Slack channels for ticket assignments, deployments, QA gates, and SEO drops.
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/40 px-2.5 py-0.5 rounded-full">
-              Incoming Webhooks & Events API
+            <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2.5 py-0.5 rounded-sm">
+              Incoming webhooks & events API
             </span>
           </div>
 
           <form onSubmit={handleSaveSlack} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Slack Incoming Webhook URL
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
+                Slack incoming webhook URL
               </label>
               <input
                 type="url"
                 value={slackWebhook}
                 onChange={(e) => setSlackWebhook(e.target.value)}
                 placeholder={slackWebhookConfigured ? "Webhook configured — enter a new URL to replace it" : "https://hooks.slack.com/services/T000/B000/XXXXXX"}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"
+                className={fieldClasses}
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-caption text-ink-muted mt-1">
                 {slackWebhookConfigured
                   ? "A webhook is configured. Enter a new URL only when you need to rotate it."
-                  : "Create an Incoming Webhook in your Slack App to receive notifications."}
+                  : "Create an incoming webhook in your Slack app to receive notifications."}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Default Channel
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  Default channel
                 </label>
                 <input
                   type="text"
                   value={slackDefaultChannel}
                   onChange={(e) => setSlackDefaultChannel(e.target.value)}
                   placeholder="#general"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  DevOps / Deployments Channel
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  DevOps / deployments channel
                 </label>
                 <input
                   type="text"
                   value={slackDevopsChannel}
                   onChange={(e) => setSlackDevopsChannel(e.target.value)}
                   placeholder="#devops"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  QA Alerts Channel
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  QA alerts channel
                 </label>
                 <input
                   type="text"
                   value={slackQaChannel}
                   onChange={(e) => setSlackQaChannel(e.target.value)}
                   placeholder="#qa"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  SEO & Performance Channel
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  SEO & performance channel
                 </label>
                 <input
                   type="text"
                   value={slackSeoChannel}
                   onChange={(e) => setSlackSeoChannel(e.target.value)}
                   placeholder="#seo"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                  className={fieldClasses}
                 />
               </div>
             </div>
 
-            <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2.5">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Notification Triggers</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
-                <label className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div className="border-t border-line pt-4 space-y-2.5">
+              <label className="mb-1.5 block text-xs font-semibold text-ink">Notification triggers</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-ink">
+                <label className="flex items-center gap-2 p-2 rounded-control bg-bg border border-line">
                   <input
                     type="checkbox"
                     checked={notifyTicket}
                     onChange={(e) => setNotifyTicket(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded-sm border-line-strong accent-red focus:ring-focus"
                   />
-                  <span>Ticket Assigned</span>
+                  <span>Ticket assigned</span>
                 </label>
-                <label className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <label className="flex items-center gap-2 p-2 rounded-control bg-bg border border-line">
                   <input
                     type="checkbox"
                     checked={notifyDeploy}
                     onChange={(e) => setNotifyDeploy(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded-sm border-line-strong accent-red focus:ring-focus"
                   />
-                  <span>Deployments & Releases</span>
+                  <span>Deployments & releases</span>
                 </label>
-                <label className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <label className="flex items-center gap-2 p-2 rounded-control bg-bg border border-line">
                   <input
                     type="checkbox"
                     checked={notifyQa}
                     onChange={(e) => setNotifyQa(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded-sm border-line-strong accent-red focus:ring-focus"
                   />
-                  <span>QA Decision Gate Rejections</span>
+                  <span>QA decision gate rejections</span>
                 </label>
-                <label className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <label className="flex items-center gap-2 p-2 rounded-control bg-bg border border-line">
                   <input
                     type="checkbox"
                     checked={notifySeo}
                     onChange={(e) => setNotifySeo(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded-sm border-line-strong accent-red focus:ring-focus"
                   />
-                  <span>SEO Score Anomalies</span>
+                  <span>SEO score anomalies</span>
                 </label>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-between pt-4 border-t border-line">
               <button
                 type="button"
                 onClick={handleTestSlack}
                 disabled={testingSlack || (!slackWebhook.trim() && !slackWebhookConfigured)}
-                className="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                className={buttonVariants({ variant: "secondary" })}
               >
-                <Send className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-                <span>{testingSlack ? "Sending…" : "Send Test Notification"}</span>
+                <Send className="h-3.5 w-3.5 text-ink-muted" />
+                <span>{testingSlack ? "Sending…" : "Send test notification"}</span>
               </button>
 
               <button
                 type="submit"
                 disabled={savingSlack}
-                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer flex items-center gap-1.5"
+                className={buttonVariants()}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>{savingSlack ? "Saving…" : "Save Slack Settings"}</span>
+                <span>{savingSlack ? "Saving…" : "Save Slack settings"}</span>
               </button>
             </div>
           </form>
@@ -1445,26 +1448,26 @@ export default function SettingsPage() {
 
       {/* Export Tab */}
       {activeTab === "export" && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-6 shadow-sm space-y-4 max-w-md">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Download className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-            <span>Export Workspace Data</span>
+        <div className="rounded-card border border-line bg-surface p-6 space-y-4 max-w-md">
+          <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <Download className="h-4 w-4 text-ink-muted" />
+            <span>Export workspace data</span>
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-ink-muted leading-relaxed">
             Download your full project records, ticket logs, comments, and audit histories in standard portable formats.
           </p>
 
           <div className="flex items-center gap-3 pt-2">
             <button
               onClick={() => handleExportData("json")}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition cursor-pointer flex items-center gap-1.5"
+              className={buttonVariants()}
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export as JSON</span>
             </button>
             <button
               onClick={() => handleExportData("csv")}
-              className="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white transition cursor-pointer flex items-center gap-1.5"
+              className={buttonVariants({ variant: "secondary" })}
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export as CSV</span>

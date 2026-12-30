@@ -63,7 +63,7 @@ export function TabsList({ className, children, ...props }: TabsListProps) {
     <div
       role="tablist"
       className={cn(
-        "inline-flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-1 text-slate-600 dark:text-slate-400",
+        "inline-flex items-center gap-1 rounded-control bg-surface-sunken border border-line p-1 text-ink-muted",
         className
       )}
       {...props}
@@ -74,12 +74,12 @@ export function TabsList({ className, children, ...props }: TabsListProps) {
 }
 
 export const tabsTriggerVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:text-ink-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
   {
     variants: {
       active: {
-        true: "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold border border-slate-200 dark:border-slate-700/60",
-        false: "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40",
+        true: "bg-surface-overlay text-ink border-line-strong shadow-sm",
+        false: "border-transparent text-ink-muted hover:text-ink",
       },
     },
     defaultVariants: {
@@ -135,7 +135,7 @@ export function TabsContent({
       role="tabpanel"
       tabIndex={0}
       className={cn(
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-control",
         className
       )}
       {...props}
