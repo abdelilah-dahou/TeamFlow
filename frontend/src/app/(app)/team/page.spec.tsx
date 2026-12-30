@@ -112,6 +112,31 @@ describe("Team page", () => {
   });
 });
 
+describe("Custom AI agents", () => {
+  const notes = person(6, "Notes Writer", "member", { is_ai_agent: true, agent_key: "custom-notes-writer", membership_status: null });
+
+  beforeEach(() => {
+    state.members = [owner, admin, member, athena, notes];
+  });
+
+  it.each([owner, admin])("lets $name add agents and edit the custom ones", (manager) => {
+    state.user = manager;
+    const markup = renderToStaticMarkup(createElement(TeamPage));
+    expect(text(markup)).toContain("Add an AI Agent");
+    expect(cardFor(markup, "Notes Writer")).toContain("Edit");
+    expect(cardFor(markup, "Notes Writer")).toContain("AI Agent");
+    expect(cardFor(markup, "Athena")).not.toContain("Edit");
+  });
+
+  it("keeps members from adding or editing agents", () => {
+    state.user = member;
+    const page = text(renderToStaticMarkup(createElement(TeamPage)));
+    expect(page).toContain("Notes Writer");
+    expect(page).not.toContain("Add an AI Agent");
+    expect(page).not.toContain("Edit");
+  });
+});
+
 describe("Workspace invitations", () => {
   it("shows pending invitations with accept and decline", () => {
     state.workspaces = [

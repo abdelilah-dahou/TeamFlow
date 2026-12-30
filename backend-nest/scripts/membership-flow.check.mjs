@@ -85,6 +85,8 @@ try {
     [
       [email('alice'), 'ceo', 'active'],
       [email('bob'), 'member', 'invited'],
+      // Every AI agent of the workspace is listed, without a membership.
+      [`qa+organization-${a.organizationId}@${agentDomain}`, 'qa', null],
     ],
   );
   await rejects(requireTenantUsers(prisma, [b.id], a), /must belong/);

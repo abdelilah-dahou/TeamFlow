@@ -228,13 +228,20 @@ export class AgentsService {
         throw new Error('Unexpected dispatch response');
       return response.data;
     } catch (error) {
-      const status = (error as { response?: { status?: number } }).response
-        ?.status;
+      const upstream = (
+        error as { response?: { status?: number; data?: { detail?: unknown } } }
+      ).response;
+      const status = upstream?.status;
       if (status === 403 || status === 404) {
         throw new HttpException(
           'Agent dispatch denied by Python service',
           status,
         );
+      }
+      // Django refused before queueing anything, and says why (no model, agent off).
+      const detail = [upstream?.data?.detail].flat()[0];
+      if ((status === 400 || status === 503) && typeof detail === 'string') {
+        throw new HttpException({ detail }, status);
       }
       // A timeout may occur after acceptance. Do not retry or fabricate a trace.
       throw new ServiceUnavailableException(

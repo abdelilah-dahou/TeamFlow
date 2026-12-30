@@ -74,6 +74,17 @@ it.each([401, 403, 404, 500, 503, undefined])(
     expect(prisma.agentExecutionTrace.create).not.toHaveBeenCalled();
   },
 );
+it.each([
+  [503, 'No language model is configured.'],
+  [400, ['Notes is turned off.']],
+])('explains why Django refused the dispatch (%s)', async (status, detail) => {
+  const { service, http } = setup();
+  http.axiosRef.post.mockRejectedValue({ response: { status, data: { detail } } });
+  await expect(service.dispatch(11, user)).rejects.toMatchObject({
+    status,
+    response: { detail: [detail].flat()[0] },
+  });
+});
 it('does not claim runtime health when Python is unavailable', async () => {
   const { service, http } = setup();
   http.axiosRef.get.mockRejectedValue(new Error('offline'));

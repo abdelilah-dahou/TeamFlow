@@ -59,10 +59,21 @@ export async function bridgePost<T = any>(
   return bridgeRequest<T>(http, user, 'post', path, body ?? {}, timeoutMs);
 }
 
+/** PATCH to Django with the same error mapping as `bridgePost`. */
+export async function bridgePatch<T = any>(
+  http: HttpService,
+  user: { id: number },
+  path: string,
+  body: unknown,
+  timeoutMs = 20000,
+): Promise<BridgeResponse<T>> {
+  return bridgeRequest<T>(http, user, 'patch', path, body ?? {}, timeoutMs);
+}
+
 async function bridgeRequest<T>(
   http: HttpService,
   user: { id: number },
-  method: 'get' | 'post',
+  method: 'get' | 'post' | 'patch',
   path: string,
   body: unknown,
   timeoutMs: number,
@@ -84,7 +95,7 @@ async function bridgeRequest<T>(
     response =
       method === 'get'
         ? await http.axiosRef.get(`${baseUrl}${path}`, options)
-        : await http.axiosRef.post(`${baseUrl}${path}`, body, options);
+        : await http.axiosRef[method](`${baseUrl}${path}`, body, options);
   } catch {
     throw new ServiceUnavailableException(
       'The TeamFlow execution service is unreachable',

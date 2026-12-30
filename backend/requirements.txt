@@ -21,7 +21,8 @@ gunicorn==23.0.0
 psycopg2-binary==2.9.10
 whitenoise==6.9.0
 celery==5.4.0
-kombu>=5.3.5
+# kombu 5.7 rejects the pinned redis 5.2.1, which stops every Celery worker at startup
+kombu>=5.3.5,<5.5
 amqp>=5.2.0
 pika>=1.3.2
 redis==5.2.1

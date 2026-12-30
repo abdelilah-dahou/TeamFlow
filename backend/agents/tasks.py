@@ -52,6 +52,22 @@ def execute_graph_run(trace_id: int):
     return execute_ticket_swarm(trace.task, trace=trace)
 
 
+@shared_task(name="agents.execute_custom_agent_run")
+def execute_custom_agent_run(trace_id: int):
+    from .custom_agent_runner import CustomAgentBlocked, run_custom_agent
+
+    trace = _load_trace(trace_id)
+    try:
+        return run_custom_agent(trace)
+    except CustomAgentBlocked as exc:
+        # An expected stop, such as an unreachable model: record it without a task failure.
+        _fail_trace(trace, exc)
+        return {"ok": False, "trace_id": trace.id, "error": str(exc)}
+    except Exception as exc:
+        _fail_trace(trace, exc)
+        raise
+
+
 @shared_task(name="agents.execute_chain_run")
 def execute_chain_run(trace_id: int, instruction: str = ""):
     from .swarm_chain import SwarmBlocked, execute_full_swarm_chain

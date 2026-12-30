@@ -12,6 +12,10 @@ from .registry import AGENT_SEATS, get_agent_spec, resolve_agent_key
 
 User = get_user_model()
 
+# Agents a workspace created itself (models.CustomAgent) use this agent_key prefix,
+# which no seat or alias in the registry has.
+CUSTOM_AGENT_PREFIX = "custom-"
+
 
 def _scoped_email(agent_key: str, organization_id: int) -> str:
     domain = getattr(settings, "AGENT_EMAIL_DOMAIN", "").strip() or "teamflow.dev"
@@ -25,6 +29,13 @@ def get_or_create_agent_user(agent_key: str, organization):
     """Return one explicit agent seat owned by the supplied organization."""
     if organization is None:
         raise ValueError("Agent users require an organization.")
+
+    if agent_key.startswith(CUSTOM_AGENT_PREFIX):
+        # Never fall back to another agent: its name would be on work it did not do.
+        seat = User.objects.filter(organization=organization, agent_key=agent_key).first()
+        if seat is None:
+            raise ValueError(f"This workspace has no agent {agent_key!r}.")
+        return seat
 
     canonical_key = resolve_agent_key(agent_key)
     spec = get_agent_spec(canonical_key)
@@ -59,6 +70,8 @@ def get_or_create_agent_user(agent_key: str, organization):
 def agent_key_from_identifier(identifier: str) -> str:
     """Resolve a registry key from a canonical key, alias, or scoped agent email."""
     normalized = (identifier or "pm").strip().lower()
+    if normalized.startswith(CUSTOM_AGENT_PREFIX):
+        return normalized.split("@", 1)[0].split("+", 1)[0]
     for key, spec in AGENT_SEATS.items():
         email_local = spec["email_local"].lower()
         if normalized == email_local or normalized.split("@", 1)[0].split("+", 1)[0] == email_local:

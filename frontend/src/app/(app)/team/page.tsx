@@ -18,7 +18,10 @@ import {
   HUMAN_ROLE_OPTIONS,
   roleLabel,
 } from "@/lib/ui";
-import { UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
+import { isCustomAgent } from "@/lib/custom-agents";
+import { CustomAgentModal } from "@/components/CustomAgentModal";
+import { Button } from "@/components/ui/button";
+import { Bot, UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
 
 export default function TeamPage() {
   const { user } = useAuth();
@@ -30,6 +33,8 @@ export default function TeamPage() {
   const [editingMember, setEditingMember] = useState<User | null>(null);
   const [editRole, setEditRole] = useState<HumanRole>("member");
   const [confirmRemoval, setConfirmRemoval] = useState(false);
+  // "new", or the user id of the agent being edited
+  const [agentDialog, setAgentDialog] = useState<"new" | number | null>(null);
 
   // Invite Form state
   const [newEmail, setNewEmail] = useState("");
@@ -111,18 +116,24 @@ export default function TeamPage() {
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            People join this workspace by invitation. AI agents are provided by the workspace and pick up dispatched work.
+            People join this workspace by invitation. AI agents work on the tickets you assign and run.
           </p>
         </div>
 
         {canManage && (
-          <button
-            onClick={() => setShowInviteModal(true)}
-            className="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 transition flex items-center gap-1.5 cursor-pointer"
-          >
-            <UserPlus className="h-4 w-4" />
-            <span>Invite a Person</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" className="h-10" onClick={() => setAgentDialog("new")}>
+              <Bot className="h-4 w-4" aria-hidden="true" />
+              <span>Add an AI Agent</span>
+            </Button>
+            <button
+              onClick={() => setShowInviteModal(true)}
+              className="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500 transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>Invite a Person</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -192,6 +203,16 @@ export default function TeamPage() {
                     <Target className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
                     <span><strong className="text-slate-900 dark:text-white">{m.open_tasks_count ?? 0}</strong> open</span>
                   </span>
+                  {canManage && isCustomAgent(m) && (
+                    <button
+                      onClick={() => setAgentDialog(m.id)}
+                      aria-label={`Edit ${m.name}`}
+                      className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-bold ml-1 cursor-pointer flex items-center gap-1"
+                    >
+                      <Edit2 className="h-2.5 w-2.5" aria-hidden="true" />
+                      <span>Edit</span>
+                    </button>
+                  )}
                   {canEdit(m) && (
                     <button
                       onClick={() => openEditor(m)}
@@ -207,6 +228,13 @@ export default function TeamPage() {
           );
         })}
       </div>
+
+      {agentDialog !== null && (
+        <CustomAgentModal
+          userId={agentDialog === "new" ? undefined : agentDialog}
+          onClose={() => setAgentDialog(null)}
+        />
+      )}
 
       {/* Invite Member Modal */}
       {showInviteModal && (

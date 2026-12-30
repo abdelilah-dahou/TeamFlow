@@ -6,7 +6,12 @@ from django.utils import timezone
 
 from .events import create_pending_trace, emit_agent_event
 from .models import AgentExecutionTrace
-from .tasks import execute_chain_run, execute_graph_run, execute_prompt_run
+from .tasks import (
+    execute_chain_run,
+    execute_custom_agent_run,
+    execute_graph_run,
+    execute_prompt_run,
+)
 
 
 class AgentQueueError(RuntimeError):
@@ -90,6 +95,36 @@ def queue_graph_run(task):
         remaining_work=["ticket analysis", "specialist work", "review", "QA", "release handoff"],
     )
     return _dispatch(trace, execute_graph_run)
+
+
+def queue_custom_agent_run(task, agent):
+    """Queue one ticket for the custom agent it is assigned to."""
+    active_trace = get_active_trace(task)
+    if active_trace:
+        return active_trace
+
+    from .llm import ModelUnavailable, model_available
+
+    if not model_available():
+        raise ModelUnavailable()
+
+    trace = create_pending_trace(task, "custom")
+    trace.graph_state = {
+        **trace.graph_state,
+        "custom_agent_id": agent.id,
+        "agents": [agent.user.agent_key],
+    }
+    trace.save(update_fields=["graph_state"])
+    emit_agent_event(
+        task=task,
+        trace=trace,
+        session_id=trace.session_id,
+        event_type="queued",
+        message=f"The ticket is queued for {agent.user.name}.",
+        current_work="Waiting for worker capacity",
+        remaining_work=["read the ticket", "do the work", "report back"],
+    )
+    return _dispatch(trace, execute_custom_agent_run)
 
 
 def queue_chain_run(task, instruction: str = ""):

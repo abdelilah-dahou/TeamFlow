@@ -18,6 +18,7 @@ from tasks.models import Comment, Task
 from teamflow.permissions import visible_projects_for, visible_tasks_for
 
 from .approvals import ApprovalConflictError, approve, can_decide, reject
+from .custom_agents import custom_agent_for
 from .models import AgentEvent, AgentExecutionTrace, ApprovalRequest, CodebaseEmbedding
 
 from .ollama_service import is_ollama_available
@@ -25,6 +26,7 @@ from .queue import (
     AgentQueueError,
     is_worker_available,
     queue_chain_run,
+    queue_custom_agent_run,
     queue_graph_run,
     queue_prompt_run,
 )
@@ -83,7 +85,10 @@ def require_orchestration_access(request):
 
 
 class AgentDispatchView(views.APIView):
-    """Queue a LangGraph run for an organization-owned ticket."""
+    """
+    Queue agent work on an organization-owned ticket: the custom agent it is assigned to
+    when there is one, otherwise the LangGraph swarm.
+    """
 
     permission_classes = [permissions.IsAuthenticated]
 
@@ -91,12 +96,13 @@ class AgentDispatchView(views.APIView):
         require_orchestration_access(request)
         task = _organization_task(request, task_id)
         try:
-            trace = queue_graph_run(task)
+            agent = custom_agent_for(task)
+            trace = queue_custom_agent_run(task, agent) if agent else queue_graph_run(task)
         except AgentQueueError as exc:
             return _queue_error_response(exc)
         return Response(
             {
-                "message": "Multi-agent swarm queued.",
+                "message": f"{agent.user.name} queued." if agent else "Multi-agent swarm queued.",
                 "trace": AgentExecutionTraceSerializer(trace).data,
                 "task_status": task.status,
             },

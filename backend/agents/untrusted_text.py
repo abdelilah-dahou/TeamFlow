@@ -29,6 +29,9 @@ def neutralize_untrusted_markdown(text: Optional[str]) -> str:
     res = re.sub(r'`{3,}', lambda m: "'" * len(m.group(0)), text)
 
     # 2. Remove markers json:teamflow- and json:generative- (case-insensitive)
-    res = re.sub(r'(?i)json:(?:teamflow|generative)-', '', res)
+    return strip_card_markers(res)
 
-    return res
+
+def strip_card_markers(text: str) -> str:
+    """Remove the UI card markers only, keeping code fences readable."""
+    return re.sub(r'(?i)json:(?:teamflow|generative)-', '', text)

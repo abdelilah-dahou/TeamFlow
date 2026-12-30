@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from organizations.models import Organization
@@ -91,6 +92,39 @@ class AgentExecutionTrace(models.Model):
 
     def __str__(self):
         return f"Agent Trace #{self.id} — Task #{self.task_id} ({self.status})"
+
+
+class CustomAgent(models.Model):
+    """
+    An AI agent a workspace defined itself, next to the seats in registry.py.
+
+    The linked user is the agent's seat: its name, workspace, ``custom-<slug>`` agent_key
+    and on/off state live there, so tickets, comments and events treat it like any agent.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="custom_agent",
+    )
+    title = models.CharField(max_length=120)
+    instructions = models.TextField()
+    can_write_code = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="custom_agents_created",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["user__name", "id"]
+
+    def __str__(self):
+        return f"{self.user} ({self.title})"
 
 
 class AgentEvent(models.Model):
