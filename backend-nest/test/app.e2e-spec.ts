@@ -64,6 +64,22 @@ describe('HTTP authentication and tenant boundaries', () => {
     await request(app.getHttpServer()).get('/api/comments').expect(401);
     expect(prisma.comment.findMany).not.toHaveBeenCalled();
   });
+  it('keeps queues from signed-out visitors and from people who are not staff', async () => {
+    const routes = [
+      ['get', 'metrics'],
+      ['get', 'dlq'],
+      ['get', 'dlq/1'],
+      ['post', 'dlq/1/replay'],
+      ['post', 'dlq/replay-all'],
+      ['post', 'dlq/purge-all'],
+      ['post', 'simulate-failure'],
+    ] as const;
+    for (const [method, path] of routes) {
+      const url = `/api/queues/${path}`;
+      await request(app.getHttpServer())[method](url).expect(401);
+      await request(app.getHttpServer())[method](url).auth(access, { type: 'bearer' }).expect(403);
+    }
+  });
   it('passes the authenticated user into comment scoping', async () => {
     await request(app.getHttpServer())
       .get('/api/comments')

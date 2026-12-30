@@ -14,6 +14,7 @@ import { AgentsModule } from './agents/agents.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
 import { McpModule } from './mcp/mcp.module.js';
 import { IntegrationsModule } from './integrations/integrations.module.js';
+import { QueuesModule } from './queues/queues.module.js';
 import { AppController } from './app.controller.js';
 
 @Module({
@@ -35,6 +36,7 @@ import { AppController } from './app.controller.js';
     AgentsModule,
     OrganizationsModule,
     IntegrationsModule,
+    QueuesModule,
     McpModule,
   ],
   controllers: [AppController],

@@ -233,6 +233,7 @@ export class AuthService {
       avatar_url: user.avatarUrl,
       bio: user.bio,
       is_active: user.isActive,
+      is_staff: user.isStaff,
       date_joined: user.dateJoined.toISOString(),
       organization: user.organizationId,
       organization_name: user.organization?.name,
