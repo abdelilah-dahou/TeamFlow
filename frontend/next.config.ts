@@ -25,6 +25,11 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
+  {
+    key: "Content-Security-Policy",
+    value:
+      "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://img.clerk.com; font-src 'self' data:; connect-src 'self' https: wss:; frame-src 'self' https://*.clerk.accounts.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  },
 ];
 
 const nextConfig: NextConfig = {
@@ -49,7 +54,7 @@ const nextConfig: NextConfig = {
         ? `https://${process.env.RAILWAY_SERVICE_TEAMFLOW_BACKEND_URL}`
         : "") ||
       process.env.NEXT_PUBLIC_BACKEND_URL ||
-      "https://teamflow-backend-production-830a.up.railway.app";
+      "http://localhost:8001";
 
     const backendUrl = rawBackendUrl.replace(/\/$/, "");
 

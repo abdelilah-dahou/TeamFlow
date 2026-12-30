@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { safeExternalHref } from "@/lib/safe-url";
 
 export interface LangfuseSessionData {
   session_id: string;
@@ -33,13 +34,14 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
 
   const langfuseHost = process.env.NEXT_PUBLIC_LANGFUSE_URL?.replace(/\/$/, "");
   const langfuseProjectId = process.env.NEXT_PUBLIC_LANGFUSE_PROJECT_ID;
-  const hostUrl =
+  const hostUrl = safeExternalHref(
     data.langfuse_url ||
-    (langfuseHost && langfuseProjectId
-      ? `${langfuseHost}/project/${langfuseProjectId}/traces?search=${encodeURIComponent(
-          data.session_id
-        )}`
-      : "");
+      (langfuseHost && langfuseProjectId
+        ? `${langfuseHost}/project/${langfuseProjectId}/traces?search=${encodeURIComponent(
+            data.session_id
+          )}`
+        : "")
+  );
 
   return (
     <div className="rounded-card border border-line bg-surface shadow-float overflow-hidden">

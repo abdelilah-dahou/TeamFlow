@@ -107,11 +107,27 @@ export class BillingService {
     if (!url) {
       throw new BadRequestException(`${field} must be provided by the client`);
     }
+    let parsed: URL;
     try {
-      return new URL(url).toString();
+      parsed = new URL(url);
     } catch {
       throw new BadRequestException(`${field} must be an absolute URL`);
     }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new BadRequestException(`${field} must use http or https`);
+    }
+    const allowedOrigins = (
+      process.env.CORS_ALLOWED_ORIGINS ||
+      process.env.FRONTEND_URL ||
+      ''
+    )
+      .split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean);
+    if (allowedOrigins.length > 0 && !allowedOrigins.includes(parsed.origin)) {
+      throw new BadRequestException(`${field} origin is not allowed`);
+    }
+    return parsed.toString();
   }
 
   async createCheckoutSession(

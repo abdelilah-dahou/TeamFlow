@@ -16,6 +16,10 @@ else
     for cidr in ${ADMIN_ALLOWED_IPS}; do
         clean_cidr=$(echo "$cidr" | tr -d '[:space:]')
         if [ -n "$clean_cidr" ]; then
+            if ! printf '%s\n' "$clean_cidr" | grep -Eq '^[0-9A-Fa-f:.]+(/[0-9]{1,3})?$'; then
+                echo "Invalid CIDR/IP in ADMIN_ALLOWED_IPS: $clean_cidr" >&2
+                exit 1
+            fi
             RULES="${RULES}        allow ${clean_cidr};
 "
         fi

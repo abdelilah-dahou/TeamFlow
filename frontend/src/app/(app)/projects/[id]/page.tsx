@@ -90,6 +90,7 @@ import {
   AgentToolConfirmationModal,
   GenerativeMessageRenderer,
 } from "@/components/generative";
+import { safeExternalHref } from "@/lib/safe-url";
 import type { ValidationItem } from "@/components/generative/ValidationContractCard";
 import { type ToolConfirmationRequest } from "@/lib/useAgentStream";
 import { buttonVariants } from "@/components/ui/button";
@@ -226,17 +227,18 @@ export default function ProjectBoardPage() {
         },
       });
 
-      if (res.ok && res.html_url) {
+      const safeRepoUrl = safeExternalHref(res.html_url);
+      if (res.ok && safeRepoUrl) {
         toast.success(
           <div className="flex flex-col gap-1">
             <span className="font-bold text-on-red">DevOps agent provisioned GitHub repo</span>
             <a
-              href={res.html_url}
+              href={safeRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-info-text hover:underline inline-flex items-center gap-1 font-mono"
             >
-              {res.repo_name || res.html_url}
+              {res.repo_name || safeRepoUrl}
               <ExternalLink className="h-3.5 w-3.5 inline" />
             </a>
           </div>
@@ -1691,13 +1693,13 @@ function TaskDetailPanel({
               </div>
             )}
 
-            {detail.pr_url && (
+            {safeExternalHref(detail.pr_url) && (
               <div>
                 <span className="text-ink-muted block font-semibold mb-0.5">Pull request</span>
                 <a
-                  href={detail.pr_url}
+                  href={safeExternalHref(detail.pr_url)!}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink inline-flex items-center gap-1"
                 >
                   <GitPullRequest className="h-3.5 w-3.5" />
@@ -1911,12 +1913,12 @@ function TaskDetailPanel({
                               {step.message}
                             </p>
 
-                            {step.pr_url && (
+                            {safeExternalHref(step.pr_url) && (
                               <div className="pt-1">
                                 <a
-                                  href={step.pr_url}
+                                  href={safeExternalHref(step.pr_url)!}
                                   target="_blank"
-                                  rel="noreferrer"
+                                  rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 text-caption font-bold text-ink bg-surface-raised border border-line px-2 py-0.5 rounded-sm hover:border-line-strong"
                                 >
                                   <GitPullRequest className="h-3.5 w-3.5" />

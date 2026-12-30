@@ -300,16 +300,10 @@ export class AuthService {
     }
 
     const claims = await this.keycloakService.verifyKeycloakToken(token);
-    const email = (claims.email || claims.preferred_username!).toLowerCase();
+    const email = claims.email!.toLowerCase();
     const name = claims.name || claims.given_name || email.split('@')[0];
     // Identity-provider roles are mapped onto the roles a person can hold.
     const idpRole = this.keycloakService.extractRole(claims);
-
-    const orgNameClaim =
-      claims.organization || claims.org || claims.tenant || claims.workspace;
-    // Only an explicit organization claim from the trusted identity provider selects a
-    // shared tenant. Without one, a new account gets its own workspace.
-    const orgName = typeof orgNameClaim === 'string' ? orgNameClaim.trim() : '';
 
     const user = await this.prisma.$transaction(async (tx) => {
       const existingUser = await tx.user.findUnique({ where: { email } });
@@ -320,44 +314,36 @@ export class AuthService {
         throw new UnauthorizedException('This email address is reserved for AI agent seats');
       }
 
-      let org = orgName
-        ? await tx.organization.findFirst({ where: { name: orgName }, orderBy: { id: 'asc' } })
-        : null;
-      const createOrg = !org && Boolean(orgName || !existingUser);
-      if (createOrg) {
-        org = await tx.organization.create({
-          data: { name: orgName || personalWorkspaceName(name, email) },
-        });
-      }
-      const role = createOrg ? 'ceo' : humanRoleFor(idpRole);
-
       if (!existingUser) {
+        const org = await tx.organization.create({
+          data: { name: personalWorkspaceName(name, email) },
+        });
         return tx.user.create({
           data: {
             email,
             password: `!sso_keycloak_${randomUUID()}`,
             name,
-            role,
-            organizationId: org!.id,
-            memberships: { create: { organizationId: org!.id, role } },
+            role: 'ceo',
+            organizationId: org.id,
+            memberships: { create: { organizationId: org.id, role: 'ceo' } },
           },
         });
       }
 
-      if (org) {
-        const setRole = createOrg || idpRole !== null;
-        const seat = await tx.membership.upsert({
-          where: { userId_organizationId: { userId: existingUser.id, organizationId: org.id } },
-          create: { userId: existingUser.id, organizationId: org.id, role },
-          update: { status: 'active', ...(setRole && { role }) },
+      if (idpRole !== null && existingUser.organizationId !== null) {
+        const existingSeat = await tx.membership.findUnique({
+          where: {
+            userId_organizationId: {
+              userId: existingUser.id,
+              organizationId: existingUser.organizationId,
+            },
+          },
         });
-        if (existingUser.organizationId === null) {
-          await tx.user.update({
-            where: { id: existingUser.id },
-            data: { organizationId: org.id, role: seat.role },
+        if (existingSeat && existingSeat.status === 'active') {
+          await tx.membership.update({
+            where: { id: existingSeat.id },
+            data: { role: humanRoleFor(idpRole) },
           });
-          existingUser.organizationId = org.id;
-          existingUser.role = seat.role;
         }
       }
       return ensureActiveWorkspace(tx, existingUser);

@@ -33,15 +33,27 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      // 2. Extract code from query params OR token from hash/query
+      // 2. Verify OAuth state parameter when stored in sessionStorage
+      const expectedState = window.sessionStorage.getItem("keycloak_oauth_state");
+      const returnedState =
+        searchParams.get("state") ||
+        new URLSearchParams(window.location.hash.substring(1)).get("state");
+      if (expectedState) {
+        window.sessionStorage.removeItem("keycloak_oauth_state");
+        if (!returnedState || returnedState !== expectedState) {
+          setError("Invalid OAuth state parameter. Please start sign-in again.");
+          return;
+        }
+      }
+
+      // 3. Extract authorization code from query params OR fragment token (never query-string bearer tokens)
       const code = searchParams.get("code");
       const hash = window.location.hash.substring(1);
       const hashParams = new URLSearchParams(hash);
-      const token =
-        hashParams.get("access_token") ||
-        hashParams.get("id_token") ||
-        searchParams.get("token") ||
-        searchParams.get("access_token");
+      const token = hashParams.get("access_token") || hashParams.get("id_token");
+      if (window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
 
       if (!code && !token) {
         setError(

@@ -152,6 +152,25 @@ describe('KeycloakService', () => {
         'does not contain a valid email',
       );
     });
+
+    it('rejects tokens minted for the generic Keycloak account audience or unverified emails', async () => {
+      const accountAudToken = createSignedToken(validHeader, {
+        ...validPayload,
+        aud: 'account',
+        azp: 'other-client',
+      });
+      await expect(service.verifyKeycloakToken(accountAudToken)).rejects.toThrow(
+        'Invalid Keycloak token audience',
+      );
+
+      const unverifiedEmailToken = createSignedToken(validHeader, {
+        ...validPayload,
+        email_verified: false,
+      });
+      await expect(service.verifyKeycloakToken(unverifiedEmailToken)).rejects.toThrow(
+        'not verified',
+      );
+    });
   });
 
   describe('extractRole', () => {

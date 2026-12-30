@@ -125,7 +125,7 @@ export class ClerkService {
         );
       }
       const verification = primaryEmail?.verification?.status;
-      if (verification && verification !== 'verified') {
+      if (verification !== 'verified') {
         throw new UnauthorizedException(
           'Clerk user primary email address is not verified',
         );
@@ -274,8 +274,8 @@ export class ClerkService {
     }
     if (
       this.authorizedParties.length > 0 &&
-      payload.azp &&
-      !this.authorizedParties.includes(String(payload.azp).replace(/\/+$/, ''))
+      (!payload.azp ||
+        !this.authorizedParties.includes(String(payload.azp).replace(/\/+$/, '')))
     ) {
       throw new UnauthorizedException('Clerk token was issued for another origin');
     }
@@ -297,6 +297,9 @@ export class ClerkService {
       return this.getUserProfile(claims.sub);
     }
 
+    if (claims.email_verified === false) {
+      throw new UnauthorizedException('Clerk session email is not verified');
+    }
     const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
     if (!email) {
       throw new UnauthorizedException(

@@ -5,11 +5,13 @@ import {
   GitPullRequest,
   GitMerge,
   GitBranch,
+  ArrowRight,
   ExternalLink,
   FileCode,
   Sparkles,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { safeExternalHref } from "@/lib/safe-url";
 
 export interface PullRequestData {
   pr_url?: string;
@@ -76,7 +78,9 @@ export function PullRequestCard({
                     {data.branch}
                   </span>
                 )}
-                {data.branch && data.target_branch && <span>➔</span>}
+                {data.branch && data.target_branch && (
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
                 {data.target_branch && (
                   <span className="text-ink">{data.target_branch}</span>
                 )}
@@ -120,9 +124,9 @@ export function PullRequestCard({
         </div>
 
         <div className="flex items-center gap-2">
-          {data.pr_url && (
+          {safeExternalHref(data.pr_url) && (
             <a
-              href={data.pr_url}
+              href={safeExternalHref(data.pr_url)!}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonVariants({ variant: "secondary", size: "sm" })}
