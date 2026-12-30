@@ -31,6 +31,8 @@ export interface User {
   avatar_url: string;
   bio?: string;
   is_active: boolean;
+  /** Runs TeamFlow itself; not a workspace role. Only on your own profile. */
+  is_staff?: boolean;
   date_joined?: string;
   organization?: number;
   organization_id?: number;
@@ -440,13 +442,13 @@ export interface DeadLetterMessage {
 export interface BrokerStatus {
   connected: boolean;
   broker_type: string;
-  broker_url: string;
-  error?: string | null;
+  message: string;
 }
 
 export interface QueueStat {
   name: string;
-  messages: number;
+  /** "N/A" when the broker does not report queue depths (Redis). */
+  messages: number | "N/A";
   consumers: number;
   state: string;
 }

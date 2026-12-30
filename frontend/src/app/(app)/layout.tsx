@@ -102,7 +102,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const unreadCount = notifications.filter((n) => !n.is_read).length;
   const isAi = Boolean(user.is_ai_agent);
 
-  const navItems = [...NAV];
+  // The server refuses everyone else; this only hides a link that would lead nowhere.
+  const navItems = NAV.filter((item) => item.href !== "/queues" || user.is_staff);
   if (user.role === "admin" || user.role === "ceo") {
     navItems.push({ href: "/billing", label: "Billing & plans", icon: CreditCard });
   }

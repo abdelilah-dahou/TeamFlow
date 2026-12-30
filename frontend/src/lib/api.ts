@@ -549,19 +549,19 @@ export async function getDeadLetterDetail(id: number) {
 }
 
 export async function replayDeadLetterMessage(id: number) {
-  return apiFetch<{ success: boolean; message: string }>(`/queues/dlq/${id}/replay/`, {
+  return apiFetch<{ success: boolean; replayed_task_id: string | null; queue: string }>(`/queues/dlq/${id}/replay/`, {
     method: "POST",
   });
 }
 
 export async function replayAllDeadLetters() {
-  return apiFetch<{ message: string; replayed_count: number }>(`/queues/dlq/replay-all/`, {
+  return apiFetch<{ total_pending: number; replayed_count: number; errors: string[] }>(`/queues/dlq/replay-all/`, {
     method: "POST",
   });
 }
 
 export async function purgeAllDeadLetters() {
-  return apiFetch<{ message: string; purged_count: number; broker_purged: boolean }>(
+  return apiFetch<{ db_records_purged: number; amqp_messages_purged: number }>(
     `/queues/dlq/purge-all/`,
     { method: "POST" }
   );

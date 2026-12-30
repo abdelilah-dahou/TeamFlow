@@ -20,11 +20,13 @@ These are the paths that must never break. A change that breaks one is a release
 | 5 | A user creates a project and finds it by search | `projects.spec.ts` | every PR |
 | 6 | Another organization never sees a team's project | `projects.spec.ts` | nightly |
 | 7 | A user adds a ticket to a project and finds it | `tickets.spec.ts` | every PR |
+| 8 | Only platform staff can see or change the queues | `queues.spec.ts` | every PR |
 
 Not covered yet:
 - **The agent swarm and its live reasoning feed (SSE).** These need the Django engine and a language model. They'll be covered once a stub model can stand in for the real one in CI.
 - **Adding a custom AI agent and running a ticket with it.** Agents are created by the Django engine, which this job doesn't run.
 - **Sending a ticket to an Orca bot.** This needs the Django engine and the relay. `teamflow bot-relay --practice` runs the whole path by hand, without a bot.
+- **Replaying and purging failed tasks.** This needs the Django engine, a worker and a staff account.
 - **Billing.** This needs a payment provider in test mode.
 - **Inviting a teammate.** This needs a way to read the invitation email.
 
