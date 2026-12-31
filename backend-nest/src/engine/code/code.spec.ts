@@ -26,6 +26,7 @@ describe('code from an answer', () => {
   });
 
   it.each([
+    '.git :x/config', '.git.:x/config', 'a/.git. ./config', 'src/a.ts:notes', 'src/a\u200Bb.ts', 'src/\u202Ecod.ts',
     '.git', '.GIT/config', '.git./config', '.git /config', 'a/.gi\u200Bt/config', 'git~1/config', '.git::$INDEX_ALLOCATION/config',
     'src/a\0.py', 'src/a\nb.py', '\\\\server\\share', '..\\a', '/', './..',
   ])('refuses the path %j', (path) => {
@@ -37,7 +38,10 @@ describe('code from an answer', () => {
     expect(whyNotForAgents(path)).toBeNull();
   });
 
-  it.each([VERIFICATION_WORKFLOW_PATH, '.github/workflows/deploy.yml', '.GitHub/Workflows/x.yml', '.env', 'web/.env.local'])(
+  it.each([
+    VERIFICATION_WORKFLOW_PATH, '.github/workflows/deploy.yml', '.GitHub/Workflows/x.yml', '.env', 'web/.env.local',
+    '.github', '.GitHub', '.github./workflows /x.yml', 'github~1/workflows/x.yml', '.env .', 'web/.env.local.',
+  ])(
     'does not let an agent write %s',
     (path) => {
       expect(filesToWrite([[path, 'x'], ['a.py', 'x']])).toEqual({
@@ -45,6 +49,11 @@ describe('code from an answer', () => {
         refused: [{ path, reason: expect.any(String) }],
       });
     },
+  );
+
+  it.each(['.github/workflows\u200B/x.yml', '.git\u200Bhub/workflows/x.yml', '.github/workflows:x/y.yml', '.env::$DATA'])(
+    'gives a reason for %j even when the path was not checked before',
+    (path) => expect(whyNotForAgents(path)).toEqual(expect.any(String)),
   );
 
   it('says in the commit when the checks found something', () => {

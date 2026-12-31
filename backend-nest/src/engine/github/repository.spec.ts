@@ -118,6 +118,13 @@ describe('a new repository', () => {
     expect(github.calls.some((call) => call.startsWith('POST'))).toBe(false);
   });
 
+  it('is not made under a protected name in the own account either', async () => {
+    const env = { AGENT_PROTECTED_REPOS: 'parity-owner/core' };
+    const error = await failure(createRepository(depsFor('', TOKEN, env), TOKEN, { name: 'core', org: 'missing-org' }));
+    expect(error).toMatchObject({ problem: 'protected' });
+    expect(github.calls.filter((call) => call.startsWith('POST'))).toEqual([expect.stringContaining('missing-org')]);
+  });
+
   it("gives GitHub's reason when the name is refused", async () => {
     github.before = (call) => (call.startsWith('POST') ? { status: 422, body: { message: 'Repository creation failed.', errors: [{ message: 'name is invalid' }] } } : undefined);
     expect((await failure(create({}))).message).toBe('GitHub returned HTTP 422: Repository creation failed. name is invalid');

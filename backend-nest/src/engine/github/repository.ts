@@ -109,7 +109,10 @@ export async function createRepository(
     private: wanted.isPrivate ?? false,
     auto_init: true,
   };
-  const forUser = () => client.repos.createForAuthenticatedUser(settings);
+  const forUser = () => {
+    refuseProtected(`${login}/${wanted.name}`, deps);
+    return client.repos.createForAuthenticatedUser(settings);
+  };
   let owner = org;
   const create = async () => {
     if (org.toLowerCase() === login.toLowerCase()) return forUser();
