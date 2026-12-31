@@ -31,6 +31,9 @@ function checkFor({ path }: ProjectFile): ((file: ProjectFile) => string | null)
   return null;
 }
 
+/** Whether there is a check for this kind of file. */
+export const canCheck = (path: string) => checkFor({ path, content: '' }) !== null;
+
 /**
  * Quick checks of the files an agent wrote, before they are committed. They can only find
  * mistakes, never approve code. Python is not checked here: GitHub Actions compiles it.

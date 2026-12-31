@@ -24,7 +24,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId, assertMayRunAgents } from './agent-access.js';
 
-const TRACE_INCLUDE = {
+export const TRACE_INCLUDE = {
   task: {
     select: {
       title: true,
@@ -36,7 +36,7 @@ const TRACE_INCLUDE = {
 
 type TraceRow = Prisma.AgentExecutionTraceGetPayload<{ include: typeof TRACE_INCLUDE }>;
 
-function toTrace(t: TraceRow) {
+export function toTrace(t: TraceRow) {
   return {
     id: t.id,
     task: t.taskId,

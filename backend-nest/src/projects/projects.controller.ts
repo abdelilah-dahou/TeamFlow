@@ -12,6 +12,7 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { ProjectAgentsService, type RepositoryOptions } from './project-agents.service.js';
 import { ProjectsService } from './projects.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
@@ -23,7 +24,10 @@ import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 @UseGuards(JwtAuthGuard)
 @Controller('projects')
 export class ProjectsController {
-  constructor(private projectsService: ProjectsService) {}
+  constructor(
+    private projectsService: ProjectsService,
+    private agents: ProjectAgentsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List all accessible projects with progress metrics' })
@@ -93,10 +97,10 @@ export class ProjectsController {
   @ApiOperation({ summary: 'AI Product Manager decomposes plan into sprint tickets' })
   async pmGenerateTasks(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { plan?: string },
+    @Body() body: { plan?: unknown },
     @CurrentUser() user: any,
   ) {
-    return this.projectsService.pmGenerateTasks(id, body?.plan || '', user);
+    return this.agents.generateTasks(id, body?.plan, user);
   }
 
   @Post([
@@ -108,9 +112,9 @@ export class ProjectsController {
   @ApiOperation({ summary: 'DevOps Agent provisions a remote GitHub repository' })
   async devopsCreateRepo(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { repo_name?: string; private?: boolean; org?: string; description?: string },
+    @Body() body: RepositoryOptions,
     @CurrentUser() user: any,
   ) {
-    return this.projectsService.devopsCreateRepo(id, body || {}, user);
+    return this.agents.createRepository(id, body ?? {}, user);
   }
 }

@@ -1,1 +1,608 @@
-[]
+[
+ {
+  "case": "comment: an agent is asked for code",
+  "path": "$.github.branches*.commits*",
+  "step": "12",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "comment: a question for two agents",
+  "path": "$.github.branches*.commits*",
+  "step": "12",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "repository: is created",
+  "path": "$.github.branches*.commits*",
+  "step": "12",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "comment: an agent is asked for code",
+  "path": "$.github.pulls[0].body",
+  "step": "12",
+  "new": "## Autonomous Engineering PR by Athena (AI) (pm)\n\n**Project:** Comment code\n**Ticket:** #<id> - Add an API for totals\n\n### Modified Files\n- `app/totals.py`\n\n### Build & Verification\n- Build Status: PASSED\n- Output: Static checks PASSED (0 files checked, 0 errors)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "comment: an agent is asked for code",
+  "path": "$.tickets[0].comments[1].body",
+  "step": "12",
+  "new": "I added it.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Comment code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Athena (AI) `<pm+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(pm): Add an API for totals](https://github.com/parity-owner/comment-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "comment: an agent is asked for code",
+  "path": "$.tickets[0].ticket.comments[1].body",
+  "step": "12",
+  "new": "I added it.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Comment code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Athena (AI) `<pm+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(pm): Add an API for totals](https://github.com/parity-owner/comment-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "comment: an agent is asked for code",
+  "path": "$.tickets[0].ticket.activities",
+  "step": "12",
+  "new": [
+   {
+    "action": "antigravity_prompt_executed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "pm",
+     "avatar_url": "",
+     "email": "pm+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Athena (AI)",
+     "role": "pm"
+    },
+    "created_at": "<date>",
+    "details": {
+     "agent": "Athena (AI)",
+     "new_status": "in_progress",
+     "session_id": "prompt-task-<id>"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "pm",
+     "avatar_url": "",
+     "email": "pm+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Athena (AI)",
+     "role": "pm"
+    },
+    "created_at": "<date>",
+    "details": {
+     "engine": "google_antigravity_sdk",
+     "from": "todo",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "commented",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "comment_preview": "@pm please add the total"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "Add an API for totals"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "The API has always noted a comment in the history (\"commented\"), but Django's own address, which this run used before, did not. The history names the one run there is, because the extra run per agent is gone."
+ },
+ {
+  "case": "comment: a question for two agents",
+  "path": "$.tickets[0].ticket.activities[0].details.session_id",
+  "step": "12",
+  "new": "prompt-task-<id>",
+  "reason": "The history names the one run there is, because the extra run per agent is gone."
+ },
+ {
+  "case": "comment: a question for two agents",
+  "path": "$.tickets[0].ticket.activities[2].details.session_id",
+  "step": "12",
+  "new": "prompt-task-<id>",
+  "reason": "The history names the one run there is, because the extra run per agent is gone."
+ },
+ {
+  "case": "comment: an agent is asked for code",
+  "path": "$.tickets[0].events",
+  "step": "12",
+  "new": [
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for worker capacity",
+    "event_type": "queued",
+    "id": "<id>",
+    "message": "The prompt is queued for 1 agent seat(s).",
+    "metadata": {
+     "agents": [
+      "pm"
+     ]
+    },
+    "project": "<id>",
+    "project_name": "Comment code",
+    "recipient_key": "",
+    "remaining_work": [
+     "agent analysis",
+     "available tool work",
+     "response"
+    ],
+    "sender_key": "",
+    "sender_name": "",
+    "sender_role": "system",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Responding as Project Manager & Delivery Architect",
+    "event_type": "started",
+    "id": "<id>",
+    "message": "I received the prompt and am starting the Project Manager & Delivery Architect work now.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Comment code",
+    "recipient_key": "",
+    "remaining_work": [
+     "analyze context",
+     "perform available tools",
+     "report result"
+    ],
+    "sender_key": "pm",
+    "sender_name": "Athena (AI)",
+    "sender_role": "pm",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Prompt response completed",
+    "event_type": "completed",
+    "id": "<id>",
+    "message": "I added it.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Comment code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Athena (AI) `<pm+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(pm): Add an API for totals](https://github.com/parity-owner/comment-code/pull/1)",
+    "metadata": {
+     "comment_id": "<id>",
+     "tool_calls": []
+    },
+    "project": "<id>",
+    "project_name": "Comment code",
+    "recipient_key": "",
+    "remaining_work": [],
+    "sender_key": "pm",
+    "sender_name": "Athena (AI)",
+    "sender_role": "pm",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   }
+  ],
+  "reason": "The plan keeps only what is real: queued, started, and the answer. The invented \"thoughts\", the repeated tool lines and the second start and end per agent are gone. What the tools really did is in tool_calls."
+ },
+ {
+  "case": "comment: an agent is asked for code",
+  "path": "$.tickets[0].runs",
+  "step": "12",
+  "new": [
+   {
+    "cost_usd": 0,
+    "created_at": "<date>",
+    "duration_seconds": "<duration>",
+    "finished_at": "<date>",
+    "graph_state": {
+     "agents": [
+      "pm"
+     ],
+     "mode": "prompt",
+     "phase": "completed",
+     "prompt": "@pm please add the total",
+     "responses": 1
+    },
+    "id": "<id>",
+    "langfuse_url": "",
+    "project_id": "<id>",
+    "project_name": "Comment code",
+    "session_id": "prompt-task-<id>",
+    "status": "completed",
+    "steps": [
+     {
+      "action": "prompt_response",
+      "agent_role": "Athena (AI)",
+      "message": "I added it.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Comment code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Athena (AI) `<pm+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(pm): Add an API for totals](https://github.com/parity-owner/comment-code/pull/1)",
+      "node": "pm",
+      "timestamp": "<date>"
+     }
+    ],
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "tokens_used": 0
+   }
+  ],
+  "reason": "One comment is one run now. The extra \"agy-...\" run per agent held the same answer again, with the invented thoughts."
+ },
+ {
+  "case": "comment: a question for two agents",
+  "path": "$.tickets[0].events",
+  "step": "12",
+  "new": [
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for worker capacity",
+    "event_type": "queued",
+    "id": "<id>",
+    "message": "The prompt is queued for 2 agent seat(s).",
+    "metadata": {
+     "agents": [
+      "backend_core",
+      "qa"
+     ]
+    },
+    "project": "<id>",
+    "project_name": "Comment question",
+    "recipient_key": "",
+    "remaining_work": [
+     "agent analysis",
+     "available tool work",
+     "response"
+    ],
+    "sender_key": "",
+    "sender_name": "",
+    "sender_role": "system",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Responding as Senior Backend Engineer (Core Systems)",
+    "event_type": "started",
+    "id": "<id>",
+    "message": "I received the prompt and am starting the Senior Backend Engineer (Core Systems) work now.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Comment question",
+    "recipient_key": "",
+    "remaining_work": [
+     "analyze context",
+     "perform available tools",
+     "report result"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Prompt response completed",
+    "event_type": "completed",
+    "id": "<id>",
+    "message": "Answer 1: use a list. @qa should not start from this.",
+    "metadata": {
+     "comment_id": "<id>",
+     "tool_calls": [
+      {
+       "name": "pgvector_rag_query",
+       "output": "Retrieved 1 chunks from vector store"
+      },
+      {
+       "name": "repository_status",
+       "output": "Linked repository: parity-owner/comment-question."
+      }
+     ]
+    },
+    "project": "<id>",
+    "project_name": "Comment question",
+    "recipient_key": "",
+    "remaining_work": [],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Responding as QA & Test Automation Specialist",
+    "event_type": "started",
+    "id": "<id>",
+    "message": "I received the prompt and am starting the QA & Test Automation Specialist work now.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Comment question",
+    "recipient_key": "",
+    "remaining_work": [
+     "analyze context",
+     "perform available tools",
+     "report result"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Prompt response completed",
+    "event_type": "completed",
+    "id": "<id>",
+    "message": "Answer 2: use a list. @qa should not start from this.",
+    "metadata": {
+     "comment_id": "<id>",
+     "tool_calls": [
+      {
+       "name": "run_static_checks",
+       "output": "On main: Static checks PASSED (0 files checked, 0 errors)."
+      }
+     ]
+    },
+    "project": "<id>",
+    "project_name": "Comment question",
+    "recipient_key": "",
+    "remaining_work": [],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "prompt-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   }
+  ],
+  "reason": "The plan keeps only what is real: queued, started, and the answer. The invented \"thoughts\", the repeated tool lines and the second start and end per agent are gone. What the tools really did is in tool_calls."
+ },
+ {
+  "case": "comment: a question for two agents",
+  "path": "$.tickets[0].runs",
+  "step": "12",
+  "new": [
+   {
+    "cost_usd": 0,
+    "created_at": "<date>",
+    "duration_seconds": "<duration>",
+    "finished_at": "<date>",
+    "graph_state": {
+     "agents": [
+      "backend_core",
+      "qa"
+     ],
+     "mode": "prompt",
+     "phase": "completed",
+     "prompt": "@backend_core and @qa: which type should `items` have?",
+     "responses": 2
+    },
+    "id": "<id>",
+    "langfuse_url": "",
+    "project_id": "<id>",
+    "project_name": "Comment question",
+    "session_id": "prompt-task-<id>",
+    "status": "completed",
+    "steps": [
+     {
+      "action": "prompt_response",
+      "agent_role": "Marcus Aurelius (AI)",
+      "message": "Answer 1: use a list. @qa should not start from this.",
+      "node": "backend_core",
+      "timestamp": "<date>"
+     },
+     {
+      "action": "prompt_response",
+      "agent_role": "Alan Turing (AI)",
+      "message": "Answer 2: use a list. @qa should not start from this.",
+      "node": "qa",
+      "timestamp": "<date>"
+     }
+    ],
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "tokens_used": 0
+   }
+  ],
+  "reason": "One comment is one run now. The extra \"agy-...\" run per agent held the same answer again, with the invented thoughts."
+ },
+ {
+  "case": "graph: a project without a repository",
+  "path": "$.answers",
+  "step": "12",
+  "new": [
+   {
+    "name": "start",
+    "says": "Connect or create a GitHub repository for this project first.",
+    "status": 400
+   }
+  ],
+  "reason": "Agents write code only in projects linked to GitHub, the only place their code is kept. The old version worked in a folder that disappeared, and the ticket went to QA with nothing to test."
+ },
+ {
+  "case": "graph: a project without a repository",
+  "path": "$.model",
+  "step": "12",
+  "new": [],
+  "reason": "Agents write code only in projects linked to GitHub, the only place their code is kept. The old version worked in a folder that disappeared, and the ticket went to QA with nothing to test."
+ },
+ {
+  "case": "graph: a project without a repository",
+  "path": "$.tickets",
+  "step": "12",
+  "new": [
+   {
+    "approvals": [],
+    "comments": [],
+    "events": [],
+    "runs": [],
+    "ticket": {
+     "activities": [
+      {
+       "action": "created",
+       "actor": "<id>",
+       "actor_detail": {
+        "agent_key": "",
+        "avatar_url": "",
+        "email": "owner@example.test",
+        "id": "<id>",
+        "is_ai_agent": false,
+        "name": "owner",
+        "role": "ceo"
+       },
+       "created_at": "<date>",
+       "details": {
+        "status": "todo",
+        "title": "Add an API for totals"
+       },
+       "id": "<id>",
+       "task": "<id>"
+      }
+     ],
+     "assignee": null,
+     "assignee_detail": null,
+     "comments": [],
+     "contract_compliance_score": 0,
+     "created_at": "<date>",
+     "created_by": "<id>",
+     "created_by_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "owner",
+      "role": "ceo"
+     },
+     "description": "Add up the prices. “Déjà vu” 🚀",
+     "due_date": null,
+     "id": "<id>",
+     "order": 0,
+     "pr_url": "",
+     "priority": "high",
+     "project": "<id>",
+     "project_name": "Graph alone",
+     "qa_rejected": false,
+     "qa_rejection_reason": "",
+     "status": "todo",
+     "task_type": "feature",
+     "title": "Add an API for totals",
+     "updated_at": "<date>",
+     "validation_contract": []
+    }
+   }
+  ],
+  "reason": "Agents write code only in projects linked to GitHub, the only place their code is kept. The old version worked in a folder that disappeared, and the ticket went to QA with nothing to test."
+ },
+ {
+  "case": "custom agent: text only",
+  "path": "$.github.branches*.commits*",
+  "step": "10",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "custom agent: text only",
+  "path": "$.tickets[0].runs[0].graph_state.celery_task_id",
+  "step": "10",
+  "new": "<missing>",
+  "reason": "There is no Celery any more. The run keeps the id of its Vercel Workflow in its own column."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.github.branches*.commits*",
+  "step": "10",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.github.pulls[0].body",
+  "step": "10",
+  "new": "## Autonomous Engineering PR by Carl (custom)\n\n**Project:** Custom code\n**Ticket:** #<id> - Add an API for totals\n\n### Modified Files\n- `app/totals.py`\n\n### Build & Verification\n- Build Status: PASSED\n- Output: Static checks PASSED (0 files checked, 0 errors)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].comments[1].body",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].events[2].message",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].runs[0].graph_state.celery_task_id",
+  "step": "10",
+  "new": "<missing>",
+  "reason": "There is no Celery any more. The run keeps the id of its Vercel Workflow in its own column."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].runs[0].steps[0].message",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].ticket.comments[1].body",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ }
+]

@@ -1,14 +1,5 @@
 {
- "12": [
-  "comment: an agent is asked for code",
-  "comment: a question for two agents",
-  "plan: becomes tickets",
-  "plan: the model answers with nonsense",
-  "repository: is created"
- ],
  "14": [
-  "custom agent: text only",
-  "custom agent: writes code",
   "graph: passes, is approved and merged",
   "graph: sent back once, then passes",
   "graph: sent back until it stops",
@@ -18,7 +9,6 @@
   "graph: search engines",
   "graph: nothing to build",
   "graph: the model gives no answer",
-  "graph: a project without a repository",
   "graph: a repository that existed before",
   "graph: the branch moves before the approval",
   "chain: passes, and the release is refused",

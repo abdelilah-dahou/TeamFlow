@@ -9,9 +9,19 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+
+/** Everything `mapTask` shows. */
+export const TASK_DETAILS = {
+  project: true,
+  assignee: true,
+  createdBy: true,
+  comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
+  activities: { include: { actor: true }, orderBy: { createdAt: 'desc' } },
+} satisfies Prisma.TaskInclude;
 
 @Injectable()
 export class TasksService {
@@ -122,16 +132,7 @@ export class TasksService {
 
     const tasks = await this.prisma.task.findMany({
       where,
-      include: {
-        project: true,
-        assignee: true,
-        createdBy: true,
-        comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
-        activities: {
-          include: { actor: true },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      include: TASK_DETAILS,
       orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
     });
 
@@ -141,16 +142,7 @@ export class TasksService {
   async findOne(id: number, currentUser: any) {
     const task = await this.prisma.task.findFirst({
       where: { id, ...visibleTasks(currentUser) },
-      include: {
-        project: true,
-        assignee: true,
-        createdBy: true,
-        comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
-        activities: {
-          include: { actor: true },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      include: TASK_DETAILS,
     });
 
     if (!task) {

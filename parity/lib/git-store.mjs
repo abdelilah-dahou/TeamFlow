@@ -23,7 +23,8 @@ export class GitStore {
     return this.repos.has(name.toLowerCase());
   }
 
-  create(name, { empty = false, files = { 'README.md': '# Parity\n' }, description = '', isPrivate = false } = {}) {
+  /** Without files it gets the README that GitHub writes itself. */
+  create(name, { empty = false, description = '', files = { 'README.md': `# ${name.split('/')[1]}\n${description}\n` }, isPrivate = false } = {}) {
     const dir = join(this.root, `${name}.git`);
     mkdirSync(dir, { recursive: true });
     this.git(dir, ['init', '--bare', '-q', '-b', 'main', '.']);

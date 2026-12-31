@@ -12,7 +12,6 @@ const files = [
   "src/auth/keycloak.service.ts",
   "src/mcp/mcp.service.ts",
   "src/organizations/organizations.service.ts",
-  "src/projects/projects.service.ts",
   "src/pulse/pulse.service.ts",
   "src/seo/seo.service.ts",
   "src/tasks/tasks.service.ts",

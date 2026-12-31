@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
+import { TasksModule } from '../tasks/tasks.module.js';
+import { ProjectAgentsService } from './project-agents.service.js';
 import { ProjectsService } from './projects.service.js';
 import { ProjectsController } from './projects.controller.js';
 
 @Module({
-  imports: [HttpModule],
+  imports: [TasksModule],
   controllers: [ProjectsController],
-  providers: [ProjectsService],
+  providers: [ProjectsService, ProjectAgentsService],
   exports: [ProjectsService],
 })
 export class ProjectsModule {}

@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateDeploymentDto } from './dto/create-deployment.dto.js';
 import { DeploymentNotConfiguredError } from './provider.js';
 import { providerCallback } from './provider-callback.js';
+import { mayDeploy } from './rights.js';
 import { runDeployment, type DeploymentRequest } from './run-deployment.js';
 
 /**
@@ -70,14 +71,6 @@ export class DeploymentsService {
 
   async providerCallback(id: number, body: Buffer, signature: string) {
     return providerCallback(this.deps(), id, body, signature);
-  }
-
-  private isPrivileged(user: any): boolean {
-    return (
-      user.isStaff ||
-      user.isSuperuser ||
-      ['ceo', 'tech_lead', 'admin', 'devops'].includes(user.role)
-    );
   }
 
   private mapDeployment(d: any) {
@@ -146,7 +139,7 @@ export class DeploymentsService {
   }
 
   async create(dto: CreateDeploymentDto, user: any) {
-    if (!this.isPrivileged(user)) {
+    if (!mayDeploy(user)) {
       throw new ForbiddenException(
         'Only DevOps Engineer, Tech Lead or CEO can trigger deployments.',
       );
@@ -163,7 +156,7 @@ export class DeploymentsService {
   }
 
   async rollback(id: number, user: any) {
-    if (!this.isPrivileged(user)) {
+    if (!mayDeploy(user)) {
       throw new ForbiddenException(
         'Only DevOps Engineer, Tech Lead or CEO can trigger rollback.',
       );
