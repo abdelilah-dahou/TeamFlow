@@ -86,15 +86,16 @@ jobs:
           python manage.py test --noinput
 
   workspace-flows:
+    # The name is a required check on main, so it stays although Django no longer makes the schema.
     name: Workspace flows (Django schema + NestJS)
     runs-on: ubuntu-latest
 
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        # The major version of the online database.
+        image: pgvector/pgvector:pg17
         env:
           POSTGRES_DB: test_teamflow
-          POSTGRES_USER: teamflow
           POSTGRES_PASSWORD: test_password
         ports:
           - 5432:5432
@@ -105,11 +106,12 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgres://teamflow:test_password@localhost:5432/test_teamflow
-      SECRET_KEY: "ci-secret-key-minimum-32-characters-length-security"
-      DEBUG: "True"
-      GIT_AUTHOR_NAME: "TeamFlow CI Agent"
-      GIT_AUTHOR_EMAIL: "agents@example.invalid"
+      # Three accounts, as online: "postgres" only prepares, the owner migrates, the app runs.
+      ADMIN_DATABASE_URL: postgresql://postgres:test_password@localhost:5432/test_teamflow
+      TEAMFLOW_OWNER_PASSWORD: "ci-secret-owner-password"
+      TEAMFLOW_APP_PASSWORD: "ci-secret-app-password"
+      DIRECT_URL: postgresql://teamflow_owner:ci-secret-owner-password@localhost:5432/test_teamflow
+      DATABASE_URL: postgresql://teamflow_app:ci-secret-app-password@localhost:5432/test_teamflow
       AGENT_EMAIL_DOMAIN: "example.invalid"
       JWT_SECRET: "ci-secret-jwt-key-minimum-32-characters-length"
       JWT_REFRESH_SECRET: "ci-refresh-secret-jwt-key-minimum-32-chars"
@@ -118,19 +120,6 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Set up Python 3.13
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-          cache: "pip"
-
-      - name: Apply Django migrations
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt
-          cd backend
-          python manage.py migrate --noinput
-
       - name: Set up Node.js 22
         uses: actions/setup-node@v7
         with:
@@ -138,12 +127,42 @@ jobs:
           cache: "npm"
           cache-dependency-path: backend-nest/package-lock.json
 
-      - name: Run membership flows through NestJS against the migrated schema
+      - name: Install NestJS Dependencies
+        working-directory: backend-nest
+        run: npm ci --legacy-peer-deps
+
+      - name: Create the roles and apply the Prisma migrations to an empty database
         working-directory: backend-nest
         run: |
-          npm ci --legacy-peer-deps
-          npx prisma generate
-          npm run test:membership-flow
+          npm run db:api-roles
+          npm run db:setup
+          npm run db:migrate
+
+      - name: Setup and migrations can run again
+        working-directory: backend-nest
+        run: |
+          npm run db:setup
+          npm run db:migrate
+
+      - name: The migrations give exactly the Prisma schema
+        working-directory: backend-nest
+        run: npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: No table is open to Supabase's public API
+        working-directory: backend-nest
+        env:
+          REQUIRE_API_ROLES: "1"
+        run: |
+          npm run db:check-access
+          npm run test:access-check
+
+      - name: Run membership flows through NestJS against the migrated schema
+        working-directory: backend-nest
+        run: npm run test:membership-flow
+
+      - name: Check the rules only the database enforces
+        working-directory: backend-nest
+        run: npm run test:schema-rules
 
   backend-nest:
     name: Backend NestJS (lint, tests, HTTP tests, build)
@@ -260,10 +279,10 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Python lint for backend/ and cli/ (ruff, settings in ruff.toml)
+      - name: Python lint for backend/, cli/ and parity/ (ruff, settings in ruff.toml)
         run: |
           python -m pip install ruff==0.17.4
-          ruff check backend cli
+          ruff check backend cli parity
 
   cli:
     name: CLI (tests, Python ${{ matrix.python-version }})
@@ -341,3 +360,70 @@ jobs:
             NEXT_PUBLIC_API_URL=/api
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
+
+  # The two jobs below prove that NestJS does what the Python version did (parity/README.md).
+  comparison:
+    name: Comparison (NestJS against the recorded Python answers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: backend-nest/package-lock.json
+
+      - name: Install NestJS Dependencies
+        working-directory: backend-nest
+        run: npm ci --legacy-peer-deps
+
+      - name: Function data
+        run: |
+          (cd backend-nest && npx prisma generate)
+          node parity/functions/run.mjs
+
+      - name: Routes
+        run: node parity/routes/run.mjs
+
+      - name: Full runs
+        run: node parity/runs/run.mjs
+
+      - name: A planted difference is noticed
+        env:
+          PARITY_SKIP_BUILD: "1"
+        run: |
+          if node parity/routes/run.mjs --plant > "$RUNNER_TEMP/planted.log" 2>&1; then
+            echo "::error::The planted difference was not noticed"
+            exit 1
+          fi
+          grep -A 3 "tickets: create:" "$RUNNER_TEMP/planted.log"
+
+  reference:
+    name: Comparison (the Python version still gives the recorded answers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Code (all commits, because the old gateway is built from one of them)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Function data
+        run: node parity/functions/run.mjs --reference
+
+      - name: Routes
+        run: node parity/routes/run.mjs --reference
+
+      - name: Full runs
+        run: node parity/runs/run.mjs --reference
