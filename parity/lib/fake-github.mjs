@@ -17,6 +17,8 @@ export class FakeGitHub {
 
   /** Returns [status, body]. */
   handle(method, path, query, body, headers) {
+    // GitHub reads an encoded slash in a branch or file name as a slash; Octokit sends it that way.
+    path = path.replace(/%2F/gi, '/');
     this.calls.push(`${method} ${path}`);
     const token = (headers.authorization ?? '').replace(/^(token|bearer)\s+/i, '');
     const login = ACCOUNTS[token];
@@ -53,6 +55,7 @@ export class FakeGitHub {
       ['POST', /^\/user\/repos$/, ({ login, body }) => this.#createRepo(login, body)],
       ['POST', /^\/orgs\/([^/]+)\/repos$/, ({ args, body }) => (args[0] === 'missing-org' ? [404, { message: 'Not Found' }] : this.#createRepo(args[0], body))],
       ['GET', new RegExp(`^${R}$`), ({ args }) => [200, this.#describe(this.#repo(args[0]))]],
+      ['GET', new RegExp(`^${R}/commits$`), ({ args, query }) => this.#commits(this.#repo(args[0]), query)],
       ['GET', new RegExp(`^${R}/commits/([^/]+)$`), ({ args }) => [200, this.#commit(this.#repo(args[0]), args[1])]],
       ['GET', new RegExp(`^${R}/commits/([^/]+)/check-runs$`), ({ args }) => this.#checkRuns(...args)],
       ['GET', new RegExp(`^${R}/contents/(.+)$`), ({ args, query }) => this.#contents(args, query)],
@@ -69,6 +72,7 @@ export class FakeGitHub {
       ['POST', new RegExp(`^${R}/pulls$`), ({ args, body }) => this.#createPull(this.#repo(args[0]), body)],
       ['GET', new RegExp(`^${R}/pulls/(\\d+)$`), ({ args }) => [200, this.#showPull(this.#repo(args[0]), this.#pull(...args))]],
       ['PUT', new RegExp(`^${R}/pulls/(\\d+)/merge$`), ({ args, body }) => this.#merge(this.#repo(args[0]), this.#pull(...args), body)],
+      ['GET', new RegExp(`^${R}/issues/(\\d+)/comments$`), ({ args }) => [200, this.#pull(...args).comments.map((body, i) => ({ id: i + 1, body }))]],
       ['POST', new RegExp(`^${R}/issues/(\\d+)/comments$`), ({ args, body }) => { this.#pull(...args).comments.push(body.body); return [201, { id: 1, body: body.body }]; }],
       ['GET', new RegExp(`^${R}/actions/runs$`), ({ args, query }) => this.#runs(this.#repo(args[0]), query)],
       ['GET', new RegExp(`^${R}/actions/runs/(\\d+)$`), ({ args }) => [200, this.#runById(...args)]],
@@ -92,9 +96,15 @@ export class FakeGitHub {
     return { sha, commit: this.#gitCommit(repo, sha) };
   }
 
+  #commits(repo, query) {
+    const sha = this.#sha(repo, query.get('sha') ?? 'main');
+    const list = this.store.git(repo.dir, ['rev-list', '--topo-order', `--max-count=${Number(query.get('per_page') ?? 30)}`, sha]).split('\n');
+    return [200, list.map((one) => { const commit = this.#gitCommit(repo, one); return { sha: one, commit, parents: commit.parents }; })];
+  }
+
   #gitCommit(repo, ref) {
     const sha = this.#sha(repo, ref);
-    const [tree, parents, name, email, message] = this.store.git(repo.dir, ['show', '-s', '--format=%T%x00%P%x00%an%x00%ae%x00%B', sha]).split('\0');
+    const [tree, parents, name, email, message] = this.store.about(repo, sha, ['show', '-s', '--format=%T%x00%P%x00%an%x00%ae%x00%B', sha]).split('\0');
     return { sha, tree: { sha: tree }, message: message.trimEnd(), author: { name, email }, parents: parents.split(' ').filter(Boolean).map((parent) => ({ sha: parent })) };
   }
 
@@ -138,7 +148,7 @@ export class FakeGitHub {
   }
 
   #blob(repo, sha) {
-    const content = this.store.git(repo.dir, ['cat-file', 'blob', sha], { allowFailure: true }) ?? fail(404, 'Not Found');
+    const content = this.store.about(repo, sha, ['cat-file', 'blob', sha], { allowFailure: true, exact: true }) ?? fail(404, 'Not Found');
     return [200, { sha, encoding: 'base64', content: Buffer.from(content).toString('base64') }];
   }
 
