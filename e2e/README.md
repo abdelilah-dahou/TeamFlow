@@ -59,6 +59,8 @@ npm run test:smoke                                  # or: npm test
 E2E_BASE_URL=http://localhost:3000 npm test         # if the app runs elsewhere
 ```
 
+On a laptop add `-- --workers=1`. Two browsers drawing at once can slow a sign-in past its 10 seconds.
+
 Every test creates its own throwaway account (`e2e-<id>@example.test`) with a random password, so
 the suite can run against any non-production database without cleanup. Never run it against
 production.
