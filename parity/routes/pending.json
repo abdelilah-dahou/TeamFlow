@@ -1,0 +1,113 @@
+{
+ "4": [
+  "agents: load the sample documents"
+ ],
+ "5": [
+  "agents: status"
+ ],
+ "7": [
+  "GitHub: not connected",
+  "GitHub: test without a token",
+  "GitHub: test a wrong token",
+  "GitHub: connect",
+  "GitHub: unknown visibility",
+  "GitHub: connected, the token is not shown",
+  "GitHub: test",
+  "GitHub: another workspace sees nothing",
+  "Slack: not connected",
+  "Slack: test without an address",
+  "Slack: address of someone else",
+  "Slack: connect",
+  "Slack: test",
+  "Slack events: address check",
+  "Slack events: something happened",
+  "Slack events: wrong signature",
+  "Slack events: not signed",
+  "Slack events: an hour old"
+ ],
+ "8": [
+  {"name": "billing: plans", "after": "billing: buy"},
+  "billing: buy",
+  "billing: portal",
+  "Stripe: paid",
+  {"name": "Stripe: workspace after paying", "after": "Stripe: paid"},
+  "Stripe: paid, the same again",
+  "Stripe: payment is late",
+  "Stripe: wrong signature",
+  {"name": "Stripe: workspace after a late payment", "after": "Stripe: payment is late"},
+  "Stripe: subscription ended",
+  {"name": "Stripe: workspace after the end", "after": "Stripe: subscription ended"}
+ ],
+ "10": [
+  "custom agents: none yet",
+  "custom agents: create",
+  "custom agents: create a bot",
+  "custom agents: name already used",
+  "custom agents: name of a built-in agent",
+  "custom agents: name without letters",
+  "custom agents: change",
+  "custom agents: of another workspace",
+  "custom agents: turn off",
+  "bots: ticket without a bot",
+  "bots: send without a bot",
+  "bots: give the ticket to the bot",
+  "bots: read before sending",
+  "bots: a member cannot send",
+  "bots: send without the fingerprint",
+  "bots: send with an old fingerprint",
+  "bot relay: nothing to do",
+  "bot relay: no secret",
+  "bot relay: wrong secret",
+  "bot relay: no relay id",
+  "bots: send",
+  "bots: send twice",
+  "bot relay: claim",
+  "bot relay: unknown result",
+  "bot relay: answer before it was sent",
+  "bot relay: sent",
+  "bot relay: sent by another relay",
+  "bot relay: answer without a text",
+  "bot relay: answer",
+  "bot relay: the same answer again",
+  "bot relay: failed after an answer",
+  {"name": "bots: ticket after the answer", "after": "bot relay: answer"},
+  "bots: state after the answer",
+  {"name": "agents: feed", "after": "bots: send"},
+  {"name": "agents: events", "after": "bots: send"}
+ ],
+ "12": [
+  "plan: the model gives no answer"
+ ],
+ "13": [
+  "deployments: environment without a provider",
+  "deployments: start",
+  "deployments: one",
+  "deployments: of another workspace",
+  "deployments: roll back one that is not finished",
+  "deployment report: wrong secret",
+  "deployment report: signature of another text",
+  "deployment report: not JSON",
+  "deployment report: unknown status",
+  "deployment report: in progress",
+  "deployment report: success",
+  "deployment report: the same again",
+  "deployments: finished",
+  "deployments: roll back",
+  "deployment report: failure",
+  {"name": "deployments: list", "after": "deployments: start"}
+ ],
+ "14": [
+  "approvals: none",
+  "approvals: unknown",
+  "approvals: approve an unknown one",
+  "approvals: reject an unknown one"
+ ],
+ "15": [
+  "queues: numbers",
+  "queues: failed tasks",
+  "queues: one failed task",
+  "queues: unknown failed task",
+  "queues: discard all",
+  "queues: nothing to run again"
+ ]
+}

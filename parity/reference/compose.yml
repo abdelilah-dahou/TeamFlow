@@ -1,0 +1,80 @@
+# The Python version as it was, only for comparison. Started and removed by parity/lib/stacks.mjs,
+# each time as a new project with an empty database in memory. Never point it at another database.
+x-django: &django
+  image: ${PARITY_BACKEND_IMAGE:?Started by parity/lib/stacks.mjs}
+  env_file: ${PARITY_ENV_FILE:?}
+  environment: &django-env
+    APP_ROLE: web
+    DEBUG: "True"
+    SECRET_KEY: ${PARITY_BRIDGE_SECRET:?}
+    ALLOWED_HOSTS: "*"
+    CSRF_TRUSTED_ORIGINS: http://web.test
+    DATABASE_URL: postgres://parity:parity@db:5432/parity
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - projects:/workspace/generated_projects
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: parity
+      POSTGRES_USER: parity
+      POSTGRES_PASSWORD: parity
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "parity", "-h", "127.0.0.1"]
+      interval: 1s
+      retries: 60
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save ""
+    tmpfs: /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      retries: 60
+
+  django:
+    <<: *django
+    command: gunicorn teamflow.wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120
+    ports: ["127.0.0.1::8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health/')"]
+      interval: 2s
+      retries: 60
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *django
+    command: celery -A teamflow worker --loglevel=warning --concurrency 1
+    environment:
+      <<: *django-env
+      APP_ROLE: worker
+    healthcheck:
+      disable: true
+    depends_on:
+      django: { condition: service_healthy }
+
+  gateway:
+    image: ${PARITY_GATEWAY_IMAGE:?}
+    env_file: ${PARITY_ENV_FILE}
+    environment:
+      PORT: "8001"
+      NODE_ENV: production
+      DATABASE_URL: postgresql://parity:parity@db:5432/parity
+      PYTHON_AI_SERVICE_URL: http://django:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports: ["127.0.0.1::8001"]
+    depends_on:
+      django: { condition: service_healthy }
+
+volumes:
+  projects:

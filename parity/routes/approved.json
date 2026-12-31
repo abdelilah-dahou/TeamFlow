@@ -1,0 +1,27 @@
+[
+ {
+  "case": "people: unknown status", "path": "$", "step": "2",
+  "new": { "status": 400, "body": { "error": "Bad Request", "message": ["user_status must be one of the following values: active, offline, pending, disabled"], "statusCode": 400 } },
+  "reason": "The new database allows only the four known statuses, so the API refuses others with a clear 400 before anything else is checked."
+ },
+ {
+  "case": "projects: unknown status", "path": "$", "step": "2",
+  "new": { "status": 400, "body": { "error": "Bad Request", "message": ["status must be one of the following values: active, on_hold, completed, archived"], "statusCode": 400 } },
+  "reason": "The old API saved any text as a project status, and the board then could not show it. Now it is refused."
+ },
+ {
+  "case": "tickets: delete", "path": "$", "step": "2",
+  "new": { "status": 200, "body": { "message": "Task #<id> deleted", "success": true } },
+  "reason": "Old bug: a ticket with any history answered 500. The new schema deletes the history with it."
+ },
+ {
+  "case": "pulse: take it off the plan", "path": "$", "step": "2",
+  "new": { "status": 200, "body": { "success": true } },
+  "reason": "Old bug: a planned ticket with a timer answered 500. The new schema deletes the timer with it."
+ },
+ {
+  "case": "queues: not for a workspace owner", "path": "$.body.message", "step": "2",
+  "new": "Only TeamFlow platform administrators can do this",
+  "reason": "The same guard now protects more than the queues page, so its text no longer names queues."
+ }
+]
