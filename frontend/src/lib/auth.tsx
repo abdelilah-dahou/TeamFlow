@@ -7,7 +7,8 @@ import {
   useEffect,
   useState,
 } from "react";
-import { apiFetch, clearTokens, getToken, login as apiLogin, logoutSession } from "./api";
+import { toast } from "sonner";
+import { apiErrorDetail, apiFetch, clearTokens, getToken, isTooMany, login as apiLogin, logoutSession } from "./api";
 import type { User } from "./types";
 
 interface AuthState {
@@ -23,6 +24,8 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  /** When to read the account: at once, or later when the server asked to wait. */
+  const [check, setCheck] = useState({ afterSeconds: 0 });
 
   const refreshUser = useCallback(async () => {
     if (!getToken()) {
@@ -33,23 +36,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const me = await apiFetch<User>("/auth/me/");
       setUser(me);
-      return true;
-    } catch {
+    } catch (err) {
+      if (isTooMany(err)) {
+        // The session is still good, so it is kept and tried again.
+        toast.error(apiErrorDetail(err, ""));
+        setCheck({ afterSeconds: err.retryAfter ?? 30 });
+        return false;
+      }
       setUser(null);
       clearTokens();
-      return false;
-    } finally {
       setLoading(false);
+      return false;
     }
+    setLoading(false);
+    return true;
   }, []);
 
   useEffect(() => {
     const refreshTimer = window.setTimeout(() => {
       void refreshUser();
-    }, 0);
+    }, check.afterSeconds * 1000);
 
     return () => window.clearTimeout(refreshTimer);
-  }, [refreshUser]);
+  }, [refreshUser, check]);
 
   const login = useCallback(
     async (email: string, password: string) => {

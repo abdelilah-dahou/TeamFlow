@@ -17,6 +17,20 @@ export type QueueFilter = "all" | Extract<DLQStatus, "pending" | "replayed" | "p
 /** The most failed tasks the server returns at once. */
 export const DEAD_LETTER_LIMIT = 100;
 
+const RUN_NAMES: Record<string, string> = {
+  graph: "Agent swarm",
+  chain: "Swarm chain",
+  custom: "Custom agent",
+  prompt: "Answer to a comment",
+  release: "Release",
+  "test-failure": "Test failure",
+};
+
+/** What a kind of run is called on this page. */
+export function runName(kind: string): string {
+  return RUN_NAMES[kind] ?? kind;
+}
+
 const QUEUES_KEY = ["queues"] as const;
 
 /** The server answered that this account may not manage queues. */
@@ -32,7 +46,7 @@ export function searchDeadLetters(messages: DeadLetterMessage[], search: string)
   const text = search.trim().toLowerCase();
   if (!text) return messages;
   return messages.filter((message) =>
-    [message.task_name, message.task_id, message.exception_class, message.exception_message].some((value) =>
+    [message.task_name, runName(message.task_name), message.task_id, message.exception_class, message.exception_message].some((value) =>
       value?.toLowerCase().includes(text)
     )
   );
@@ -45,10 +59,10 @@ export function countOf(count: number): string {
 /** What a "replay all" really did; some tasks can be refused while others go through. */
 export function replayAllOutcome(result: { replayed_count: number; errors: string[] }) {
   const failed = result.errors.length;
-  if (failed === 0) return { ok: true, message: `${countOf(result.replayed_count)} sent back to the queue` };
+  if (failed === 0) return { ok: true, message: `${countOf(result.replayed_count)} started again` };
   return {
     ok: false,
-    message: `${countOf(result.replayed_count)} sent back, ${failed} could not be replayed`,
+    message: `${countOf(result.replayed_count)} started again, ${failed} could not be replayed`,
     description: result.errors[0],
   };
 }
@@ -72,7 +86,7 @@ export function useQueueActions() {
 
   const replay = useMutation({
     mutationFn: replayDeadLetterMessage,
-    onSuccess: (result) => toast.success("Task sent back to the queue", { description: result.queue }),
+    onSuccess: () => toast.success("The run was started again"),
     onError: (err) => toast.error(apiErrorDetail(err, "The task could not be replayed.")),
     onSettled: refresh,
   });
@@ -95,7 +109,7 @@ export function useQueueActions() {
   const simulate = useMutation({
     mutationFn: () => simulateTaskFailure("Test failure started from the queues page"),
     onSuccess: () => {
-      toast.success("Test failure queued", { description: "It appears here once a worker has run it." });
+      toast.success("Test failure started", { description: "It appears here once it has failed." });
       window.setTimeout(refresh, 2500);
     },
     onError: (err) => toast.error(apiErrorDetail(err, "The test failure could not be started.")),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   apiFetch,
@@ -14,12 +14,12 @@ import {
   ingestRAGKnowledge,
   normalizeList,
   startPulseFocus,
-  streamAgentEvents,
   updatePulseFocus,
   listApprovals,
   approveRelease,
   rejectRelease,
   apiErrorDetail,
+  isTooMany,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
@@ -93,6 +93,8 @@ import {
 import { safeExternalHref } from "@/lib/safe-url";
 import type { ValidationItem } from "@/components/generative/ValidationContractCard";
 import { type ToolConfirmationRequest } from "@/lib/useAgentStream";
+import { followAgentEvents, type AgentFollower } from "@/lib/agent-live";
+import { CONNECT_GITHUB_HREF, RepositoryNotice } from "@/components/RepositoryNotice";
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -108,7 +110,7 @@ interface TaskCommentResponse {
 }
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return apiErrorDetail(error, error instanceof Error ? error.message : String(error));
 }
 
 /** One shape for a release approval, whether it arrived by stream or by fetch. */
@@ -793,6 +795,7 @@ export default function ProjectBoardPage() {
       {selected && (
         <TaskDetailPanel
           task={selected}
+          hasRepository={Boolean(project.github_repo)}
           teamMembers={teamMembers}
           currentUserRole={user?.role}
           onClose={() => setSelected(null)}
@@ -1074,12 +1077,14 @@ export default function ProjectBoardPage() {
 
 function TaskDetailPanel({
   task,
+  hasRepository,
   teamMembers,
   currentUserRole,
   onClose,
   onChanged,
 }: {
   task: Task;
+  hasRepository: boolean;
   teamMembers: User[];
   currentUserRole?: string;
   onClose: () => void;
@@ -1202,10 +1207,11 @@ function TaskDetailPanel({
   const [activeAgent, setActiveAgent] = useState<{ name: string; role: string } | null>(null);
   const [activeTool, setActiveTool] = useState<{ name: string; args?: unknown; status: string } | null>(null);
   const [pendingConfirmation, setPendingConfirmation] = useState<ToolConfirmationRequest | null>(null);
-  const lastEventIdRef = useRef<number>(0);
+  const followerRef = useRef<AgentFollower | null>(null);
 
   const [decisionBusy, setDecisionBusy] = useState(false);
   const { user } = useAuth();
+  const router = useRouter();
 
   // A pending release is shown whether it arrived on the live stream or was waiting
   // before this page was opened.
@@ -1268,9 +1274,10 @@ function TaskDetailPanel({
         toast.success("Release rejected.");
       }
       setPendingConfirmation(null);
+      followerRef.current?.wake();
       refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "The decision could not be recorded.");
+      toast.error(apiErrorDetail(error, "The decision could not be recorded."));
     } finally {
       setDecisionBusy(false);
     }
@@ -1285,98 +1292,74 @@ function TaskDetailPanel({
     refresh();
   }, [refresh]);
 
-  // Fetch initial agent events for this task
+  // Follow the agents at work on this ticket, after the events already recorded
   useEffect(() => {
-    getAgentEvents({ taskId: task.id })
-      .then((res) => {
-        if (res.events && res.events.length > 0) {
-          setLiveEvents(res.events);
-          lastEventIdRef.current = res.last_event_id || res.events[res.events.length - 1].id;
-        }
-      })
-      .catch(() => {});
-  }, [task.id]);
-
-  // Real-time SSE stream subscription for this task
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-
-    async function listen() {
-      while (active && !controller.signal.aborted) {
-        try {
-          await streamAgentEvents(
-            { taskId: task.id, after: lastEventIdRef.current },
-            (event) => {
-              if (!active) return;
-              lastEventIdRef.current = Math.max(lastEventIdRef.current, event.id);
-              setLiveEvents((prev) => {
-                if (prev.some((e) => e.id === event.id)) return prev;
-                return [...prev, event].slice(-100);
-              });
-
-              if (event.sender_name) {
-                setActiveAgent({ name: event.sender_name, role: event.sender_role });
-              }
-
-              if (
-                event.event_type === "thought" ||
-                event.event_type === "tool_call" ||
-                event.event_type === "progress" ||
-                event.event_type === "started"
-              ) {
-                setIsStreaming(true);
-                setStreamingStatus(event.message || "The AI is reasoning...");
-                if (event.event_type === "thought") {
-                  setActiveTokens(event.message);
-                } else if (event.event_type === "tool_call") {
-                  setActiveTool({
-                    name: String(event.metadata?.tool_name || "Tool execution"),
-                    args: event.metadata?.tool_args,
-                    status: "running",
-                  });
-                }
-              }
-              if (event.metadata?.requires_confirmation && event.metadata?.approval_id) {
-                // The release gate emits this as a `blocked` event, not a tool call.
-                setPendingConfirmation(approvalToConfirmation({
-                  id: Number(event.metadata.approval_id),
-                  title: String(event.metadata.confirmation_title || "Approve release"),
-                  description: String(
-                    event.metadata.confirmation_description || event.message || "Human approval required."
-                  ),
-                  danger_level: String(event.metadata.danger_level || "high"),
-                  tool_args: (event.metadata.tool_args as Record<string, unknown>) || {},
-                }));
-              }
-              if (event.event_type === "completed" || event.event_type === "failed") {
-                setIsStreaming(false);
-                setStreamingStatus(null);
-                setActiveTokens("");
-                setActiveTool(null);
-                refresh();
-                if (event.event_type === "completed") {
-                  toast.success(`${event.sender_name || "PM agent"} completed execution.`);
-                }
-              }
-            },
-            controller.signal,
-          );
-        } catch {
-          // Pause briefly before reconnecting
-        }
-        if (active && !controller.signal.aborted) {
-          await new Promise((r) => setTimeout(r, 1000));
-        }
-      }
+    function showNobodyWorks() {
+      setIsStreaming(false);
+      setStreamingStatus(null);
+      setActiveTokens("");
+      setActiveTool(null);
     }
 
-    void listen();
+    const follower = followAgentEvents(
+      { taskId: task.id },
+      {
+        onHistory: (events) => {
+          if (events.length > 0) setLiveEvents(events);
+        },
+        onEvent: (event) => {
+          setLiveEvents((prev) => {
+            if (prev.some((e) => e.id === event.id)) return prev;
+            return [...prev, event].slice(-100);
+          });
 
-    return () => {
-      active = false;
-      controller.abort();
-    };
+          if (event.sender_name) {
+            setActiveAgent({ name: event.sender_name, role: event.sender_role });
+          }
+
+          if (
+            event.event_type === "thought" ||
+            event.event_type === "tool_call" ||
+            event.event_type === "progress" ||
+            event.event_type === "started"
+          ) {
+            setIsStreaming(true);
+            setStreamingStatus(event.message || "The AI is reasoning...");
+            if (event.event_type === "thought") {
+              setActiveTokens(event.message);
+            } else if (event.event_type === "tool_call") {
+              setActiveTool({
+                name: String(event.metadata?.tool_name || "Tool execution"),
+                args: event.metadata?.tool_args,
+                status: "running",
+              });
+            }
+          }
+          if (event.metadata?.requires_confirmation && event.metadata?.approval_id) {
+            // The release gate emits this as a `blocked` event, not a tool call.
+            setPendingConfirmation(approvalToConfirmation({
+              id: Number(event.metadata.approval_id),
+              title: String(event.metadata.confirmation_title || "Approve release"),
+              description: String(
+                event.metadata.confirmation_description || event.message || "Human approval required."
+              ),
+              danger_level: String(event.metadata.danger_level || "high"),
+              tool_args: (event.metadata.tool_args as Record<string, unknown>) || {},
+            }));
+          }
+          if (event.event_type === "completed" || event.event_type === "failed") {
+            showNobodyWorks();
+            refresh();
+            if (event.event_type === "completed") {
+              toast.success(`${event.sender_name || "PM agent"} completed execution.`);
+            }
+          }
+        },
+        onIdle: showNobodyWorks,
+      }
+    );
+    followerRef.current = follower;
+    return () => follower.stop();
   }, [task.id, refresh]);
 
   async function updateField(patch: Partial<Task>) {
@@ -1390,6 +1373,8 @@ function TaskDetailPanel({
 
   // A ticket assigned to a custom agent runs that agent; any other ticket runs the swarm.
   const customAgent = assignedCustomAgent(teamMembers, detail.assignee);
+  // The swarm writes code; a custom agent may not need to, so the server decides for those.
+  const canRun = hasRepository || Boolean(customAgent);
 
   async function handleRunSwarm() {
     setRunningSwarm(true);
@@ -1397,13 +1382,19 @@ function TaskDetailPanel({
     setStreamingStatus(customAgent ? "Queued..." : "Dispatching the PM agent & autonomous swarm...");
     try {
       const result = await dispatchAgentSwarm(detail.id);
+      followerRef.current?.wake();
       setTraces((current) => [result.trace, ...current]);
       setActiveTab("agents");
       toast.success(
         `${customAgent?.name ?? "Autonomous swarm"} queued. Live updates will appear in the agent stream.`,
       );
     } catch (err) {
-      toast.error(apiErrorDetail(err, "The run could not be started."));
+      toast.error(
+        apiErrorDetail(err, "The run could not be started."),
+        hasRepository || isTooMany(err)
+          ? undefined
+          : { action: { label: "Connect GitHub", onClick: () => router.push(CONNECT_GITHUB_HREF) } }
+      );
       setIsStreaming(false);
     } finally {
       setRunningSwarm(false);
@@ -1416,6 +1407,7 @@ function TaskDetailPanel({
     setStreamingStatus("Running autonomous swarm chain...");
     try {
       const res = await executeSwarmChain(detail.id, comment.trim());
+      followerRef.current?.wake();
       setTraces((current) => [res.trace, ...current]);
       setActiveTab("agents");
       setComment("");
@@ -1432,16 +1424,6 @@ function TaskDetailPanel({
     e.preventDefault();
     if (!comment.trim()) return;
     setPosting(true);
-    const hasAgentMention = /@(pm|tech_lead|backend|frontend|qa|devops|designer|seo|all)/i.test(comment);
-    const commentBody = comment.trim();
-    if (hasAgentMention) {
-      setIsStreaming(true);
-      setStreamingStatus("The PM agent is analyzing prompt & querying RAG...");
-      executeSwarmChain(task.id, commentBody).then((chainRes) => {
-        setTraces((current) => [chainRes.trace, ...current]);
-        toast.success("The PM agent has picked up your prompt and started execution.");
-      }).catch(() => {});
-    }
     try {
       const res = await apiFetch<TaskCommentResponse>(`/tasks/${task.id}/comments/`, {
         method: "POST",
@@ -1456,14 +1438,16 @@ function TaskDetailPanel({
         const agentName = res.agent_replies[0].agent_name || "AI agent";
         toast.success(`${agentName} responded & updated status to ${updated.status}!`);
       } else if (res.agent_run) {
-        setTraces((current) => [res.agent_run!, ...current]);
+        setTraces((current) => [res.agent_run!, ...current.filter((trace) => trace.id !== res.agent_run!.id)]);
+        setIsStreaming(true);
+        setStreamingStatus("Queued...");
+        followerRef.current?.wake();
         toast.success("Agent prompt queued. The response will arrive in the live stream.");
       } else {
         toast.success("Comment added");
       }
     } catch (err) {
-      toast.error("Failed to add comment: " + String(err));
-      setIsStreaming(false);
+      toast.error("Failed to add comment: " + getErrorMessage(err));
     } finally {
       setPosting(false);
     }
@@ -1548,37 +1532,49 @@ function TaskDetailPanel({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleRunSwarmChain}
-                  disabled={runningChain || runningSwarm}
-                  className={buttonVariants({ variant: "secondary", className: "shrink-0" })}
-                  title="Exécute la chaîne séquentielle complète : tech lead ➔ backend ➔ frontend ➔ QA ➔ merge ➔ DevOps"
-                >
-                  <Zap className="h-3.5 w-3.5 text-success-text" />
-                  <span>{runningChain ? "Flux en cours…" : "Flux autonome"}</span>
-                </button>
+              {canRun && (
+                <div className="flex items-center gap-2">
+                  {hasRepository && (
+                    <button
+                      type="button"
+                      onClick={handleRunSwarmChain}
+                      disabled={runningChain || runningSwarm}
+                      className={buttonVariants({ variant: "secondary", className: "shrink-0" })}
+                      title="Exécute la chaîne séquentielle complète : tech lead ➔ backend ➔ frontend ➔ QA ➔ merge ➔ DevOps"
+                    >
+                      <Zap className="h-3.5 w-3.5 text-success-text" />
+                      <span>{runningChain ? "Flux en cours…" : "Flux autonome"}</span>
+                    </button>
+                  )}
 
-                <button
-                  type="button"
-                  onClick={handleRunSwarm}
-                  disabled={runningSwarm || runningChain}
-                  className={buttonVariants({ className: "shrink-0" })}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span className="max-w-48 truncate">
-                    {runningSwarm
-                      ? customAgent
-                        ? `Running ${customAgent.name}…`
-                        : "Running swarm…"
-                      : customAgent
-                        ? `Run ${customAgent.name}`
-                        : "Run swarm"}
-                  </span>
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={handleRunSwarm}
+                    disabled={runningSwarm || runningChain}
+                    className={buttonVariants({ className: "shrink-0" })}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span className="max-w-48 truncate">
+                      {runningSwarm
+                        ? customAgent
+                          ? `Running ${customAgent.name}…`
+                          : "Running swarm…"
+                        : customAgent
+                          ? `Run ${customAgent.name}`
+                          : "Run swarm"}
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
+
+            {!hasRepository && (
+              <div className="mt-3">
+                <RepositoryNotice>
+                  This project has no GitHub repository, so agents cannot write code for it.
+                </RepositoryNotice>
+              </div>
+            )}
 
             {customAgent && (
               <BotHandoffPanel
@@ -1958,15 +1954,17 @@ function TaskDetailPanel({
                     <p className="text-xs text-ink-muted max-w-xs mx-auto">
                       Run the autonomous LangGraph swarm on this ticket to decompose tasks, write code, run QA, and trigger deployments.
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleRunSwarm}
-                      disabled={runningSwarm}
-                      className={buttonVariants({ className: "mx-auto" })}
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing swarm…" : "Trigger autonomous swarm now"}</span>
-                    </button>
+                    {canRun && (
+                      <button
+                        type="button"
+                        onClick={handleRunSwarm}
+                        disabled={runningSwarm}
+                        className={buttonVariants({ className: "mx-auto" })}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing swarm…" : "Trigger autonomous swarm now"}</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -2374,34 +2372,22 @@ function SwarmLiveFeedModal({
 
   useEffect(() => {
     if (!liveStream || loading) return;
-    const controller = new AbortController();
-
-    async function connect() {
-      while (!controller.signal.aborted) {
-        try {
-          await streamAgentEvents(
-            { projectId, after: lastEventId.current },
-            (event) => {
-              lastEventId.current = Math.max(lastEventId.current, event.id);
-              setFeed((current) => {
-                if (current.some((item) => item.id === event.id)) return current;
-                return [...current, event].slice(-200);
-              });
-              setStreamError("");
-            },
-            controller.signal,
-          );
-        } catch (error) {
-          if (!controller.signal.aborted) setStreamError(getErrorMessage(error));
-        }
-        if (!controller.signal.aborted) {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
+    const follower = followAgentEvents(
+      { projectId },
+      {
+        after: lastEventId.current,
+        onEvent: (event) => {
+          lastEventId.current = Math.max(lastEventId.current, event.id);
+          setFeed((current) => {
+            if (current.some((item) => item.id === event.id)) return current;
+            return [...current, event].slice(-200);
+          });
+        },
+        onOpen: () => setStreamError(""),
+        onError: (error) => setStreamError(getErrorMessage(error)),
       }
-    }
-
-    void connect();
-    return () => controller.abort();
+    );
+    return () => follower.stop();
   }, [liveStream, loading, projectId]);
 
   const filteredFeed = feed.filter((item) => {

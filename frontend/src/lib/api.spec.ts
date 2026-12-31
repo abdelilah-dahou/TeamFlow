@@ -25,7 +25,7 @@ Object.defineProperty(global, "window", {
   writable: true,
 });
 
-import { normalizeList, ApiError, getToken, setTokens, clearTokens, apiFetch, loginWithClerkSession } from "./api";
+import { normalizeList, ApiError, getToken, setTokens, clearTokens, apiErrorDetail, apiFetch, isTooMany, loginWithClerkSession, waitingTime } from "./api";
 
 describe("Frontend API Client & Utilities", () => {
   beforeEach(() => {
@@ -173,6 +173,46 @@ describe("Frontend API Client & Utilities", () => {
       expect(JSON.parse(calledOptions.body)).toEqual(payload);
       expect(result).toEqual(mockAuthResponse);
       expect(getToken()).toBe("teamflow_jwt_access_clerk");
+    });
+  });
+
+  describe("too many requests", () => {
+    const refusal = (body: object, headers = {}) =>
+      new Response(JSON.stringify(body), { status: 429, headers });
+
+    it("keeps how long to wait, and says it when the server gives no text", async () => {
+      vi.stubGlobal("fetch", vi.fn(async () => refusal({}, { "Retry-After": "90" })));
+      const err = await apiFetch("/x/").catch((e: unknown) => e);
+      expect(isTooMany(err)).toBe(true);
+      expect(apiErrorDetail(err, "Failed")).toBe("Too many requests. Try again in 2 minutes.");
+    });
+
+    it("shows the server's own reason when there is one", async () => {
+      vi.stubGlobal("fetch", vi.fn(async () => refusal({ detail: "This workspace already has 2 agent runs at work." })));
+      const err = await apiFetch("/x/").catch((e: unknown) => e);
+      expect(apiErrorDetail(err, "Failed")).toBe("This workspace already has 2 agent runs at work.");
+    });
+
+    it.each([
+      [undefined, "in a moment"],
+      [1, "in 1 second"],
+      [45, "in 45 seconds"],
+      [60, "in 1 minute"],
+      [299, "in 5 minutes"],
+    ])("words %s seconds as %s", (seconds, text) => {
+      expect(waitingTime(seconds)).toBe(text);
+    });
+
+    it("does not sign out when only the refresh was refused", async () => {
+      setTokens("old-access", "old-refresh");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          url.includes("/auth/refresh/") ? refusal({}) : new Response("{}", { status: 401 })
+        )
+      );
+      expect(isTooMany(await apiFetch("/x/").catch((e: unknown) => e))).toBe(true);
+      expect(getToken()).toBe("old-access");
     });
   });
 });

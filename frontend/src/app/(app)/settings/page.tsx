@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { apiFetch, setTokens } from "@/lib/api";
+import { apiErrorDetail, apiFetch, isTooMany, setTokens } from "@/lib/api";
+import { useQueryParam } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth";
 import { Avatar, HUMAN_ROLE_OPTIONS, ROLE_COLORS, ROLE_LABELS, roleLabel } from "@/lib/ui";
 import type { HumanRole } from "@/lib/types";
@@ -95,6 +96,10 @@ interface GitHubTestResponse {
   };
 }
 
+const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+const TABS = ["profile", "security", "workspace", "integrations", "export"] as const;
+type SettingsTab = (typeof TABS)[number];
+
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -137,7 +142,10 @@ export default function SettingsPage() {
   const [testingGithub, setTestingGithub] = useState(false);
 
   // Active tab
-  const [activeTab, setActiveTab] = useState<"profile" | "security" | "workspace" | "integrations" | "export">("profile");
+  const [chosenTab, setActiveTab] = useState<SettingsTab | null>(null);
+  // Other pages link to one tab with ?tab=.
+  const linkedTab = useQueryParam("tab");
+  const activeTab = chosenTab ?? TABS.find((tab) => tab === linkedTab) ?? "profile";
 
   const isWorkspaceOwner = user?.role === "ceo";
   const canManageWorkspace = isWorkspaceOwner || user?.role === "admin";
@@ -284,8 +292,12 @@ export default function SettingsPage() {
       toast.success("Password changed. Other sessions were signed out.");
       setOldPassword("");
       setNewPassword("");
-    } catch {
-      toast.error("Failed to change password. Please check your current password.");
+    } catch (err) {
+      toast.error(
+        isTooMany(err)
+          ? apiErrorDetail(err, "")
+          : "Failed to change password. Please check your current password."
+      );
     } finally {
       setSavingPassword(false);
     }
@@ -856,14 +868,12 @@ export default function SettingsPage() {
                 <span>AI agent swarm: {currentOrg?.limits?.ai_agent_swarm ? "Enabled" : "Upgrade required"}</span>
               </span>
 
-              <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
-                currentOrg?.limits?.dedicated_clerk_sso
-                  ? "bg-surface-raised border-line text-ink-muted"
-                  : "bg-surface-raised border-line text-ink-muted"
-              }`}>
-                <Shield className="h-3.5 w-3.5" />
-                <span>SSO identity sync: {currentOrg?.limits?.dedicated_clerk_sso ? "Active" : "Disabled"}</span>
-              </span>
+              {CLERK_CONFIGURED && (
+                <span className="px-2.5 py-1 rounded-control border flex items-center gap-1.5 bg-surface-raised border-line text-ink-muted">
+                  <Shield className="h-3.5 w-3.5" />
+                  <span>SSO identity sync: {currentOrg?.limits?.dedicated_clerk_sso ? "Active" : "Disabled"}</span>
+                </span>
+              )}
 
               <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
                 currentOrg?.limits?.unlimited_traces

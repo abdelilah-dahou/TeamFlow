@@ -18,23 +18,26 @@ vi.mock("@/lib/queues", async (original) => ({
 import QueuesPage from "./page";
 
 const METRICS: QueueMetrics = {
-  broker: { connected: true, broker_type: "Celery (redis)", message: "Broker answers" },
-  queues: [{ name: "teamflow.tasks", messages: "N/A", consumers: 0, state: "unknown" }],
+  runs: {
+    available: true,
+    message: "Agents can start",
+    running: 2,
+    started_24h: 14,
+    kinds: [{ kind: "chain", running: 2 }],
+  },
   dlq_summary: { total: 120, pending: 1, replayed: 100, purged: 19 },
   timestamp: "2026-12-30T18:00:00Z",
 };
 const FAILED: DeadLetterMessage = {
   id: 1,
   task_id: "uuid-1",
-  task_name: "agents.run_graph",
-  queue_name: "teamflow.tasks",
-  routing_key: "tasks",
-  exchange: "",
+  task_name: "graph",
+  queue_name: "agent-runs",
   payload: {},
   args: [7],
   kwargs: {},
   status: "pending",
-  exception_class: "TimeoutError",
+  exception_class: "Timed out",
   exception_message: "Database timed out",
   traceback: "Traceback line",
   retry_count: 2,
@@ -66,7 +69,7 @@ describe("queues page", () => {
 
   it("shows what the server reports", () => {
     const html = page();
-    for (const text of ["Celery (redis)", "Broker answers", "Depth not reported", "agents.run_graph", "TimeoutError"]) {
+    for (const text of ["14 started in the last 24 hours", "Agents can start", "Swarm chain", "2 running", "Agent swarm", "Timed out"]) {
       expect(html).toContain(text);
     }
     expect(html).toContain("of 120");
@@ -142,7 +145,7 @@ describe("queue dialogs and helpers", () => {
     const partly = replayAllOutcome({ replayed_count: 1, errors: ["ID 3: unregistered"] });
     expect(partly).toEqual({
       ok: false,
-      message: "1 failed task sent back, 1 could not be replayed",
+      message: "1 failed task started again, 1 could not be replayed",
       description: "ID 3: unregistered",
     });
   });

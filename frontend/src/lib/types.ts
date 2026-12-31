@@ -425,8 +425,6 @@ export interface DeadLetterMessage {
   task_id: string;
   task_name: string;
   queue_name: string;
-  routing_key: string;
-  exchange: string;
   payload: Record<string, unknown> | unknown[];
   args: unknown[];
   kwargs: Record<string, unknown>;
@@ -439,18 +437,13 @@ export interface DeadLetterMessage {
   last_replayed_at: string | null;
 }
 
-export interface BrokerStatus {
-  connected: boolean;
-  broker_type: string;
+export interface RunStats {
+  /** Whether an agent could start now; the message says with what, or why not. */
+  available: boolean;
   message: string;
-}
-
-export interface QueueStat {
-  name: string;
-  /** "N/A" when the broker does not report queue depths (Redis). */
-  messages: number | "N/A";
-  consumers: number;
-  state: string;
+  running: number;
+  started_24h: number;
+  kinds: { kind: string; running: number }[];
 }
 
 export interface DLQSummary {
@@ -461,8 +454,7 @@ export interface DLQSummary {
 }
 
 export interface QueueMetrics {
-  broker: BrokerStatus;
-  queues: QueueStat[];
+  runs: RunStats;
   dlq_summary: DLQSummary;
   timestamp: string;
 }

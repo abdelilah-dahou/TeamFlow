@@ -23,12 +23,17 @@ These are the paths that must never break. A change that breaks one is a release
 | 8 | Only platform staff can see or change the queues | `queues.spec.ts` | every PR |
 | 9 | An expired session is renewed without signing in again | `accounts.spec.ts` | every PR |
 | 10 | A ticket with a comment, and a project with a ticket, can be deleted | `tickets.spec.ts` | every PR |
+| 11 | Mentioning an agent only posts the comment; it starts no chain | `tickets.spec.ts` | every PR |
+| 12 | A project without a repository explains why agents cannot run, and links to GitHub | `tickets.spec.ts` | every PR |
+| 13 | After too many sign-ins, the page says how long to wait | `accounts.spec.ts` | nightly |
+| 14 | Platform staff see a failed run and run it again | `queues.spec.ts` | when `E2E_STAFF_EMAIL` and `E2E_STAFF_PASSWORD` are set |
 
 Not covered yet:
-- **The agent swarm and its live reasoning feed (SSE).** These need the Django engine and a language model. They'll be covered once a stub model can stand in for the real one in CI.
+- **The agent swarm and its live reasoning feed (SSE).** These need a language model. They'll be covered once a stub model can stand in for the real one in CI.
 - **Adding a custom AI agent and running a ticket with it.** A run needs a language model. Until a stub model can stand in here, `backend-nest/scripts/custom-agents/` checks it on a real database.
 - **Sending a ticket to an Orca bot.** This needs the relay. `teamflow bot-relay --practice` runs the whole path by hand, without a bot.
-- **Replaying and purging failed tasks.** This needs the Django engine, a worker and a staff account.
+- **"Too many runs".** The server refuses a run only when others are at work, and those need a language model.
+- **Purging failed runs.** It discards the failed runs of every workspace; `backend-nest/scripts/custom-agents/queues.check.mjs` checks it on a throwaway database.
 - **Billing.** This needs a payment provider in test mode.
 - **Inviting a teammate.** This needs a way to read the invitation email.
 

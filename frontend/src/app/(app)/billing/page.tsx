@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { CreditCard, CheckCircle2, XCircle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
+const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
 export default function BillingPage() {
   const { user, refreshUser } = useAuth();
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
@@ -92,7 +94,7 @@ export default function BillingPage() {
             <p className="text-ink-muted text-xs mt-2 max-w-xl leading-relaxed">
               {currentTier === "starter" && "Your workspace is on the starter tier with basic quotas. Upgrade to unlock more features."}
               {currentTier === "growth" && "Your workspace has unlocked advanced capabilities."}
-              {currentTier === "enterprise" && "Your workspace has dedicated Clerk SSO, unlimited traces, and SLA support."}
+              {currentTier === "enterprise" && `Your workspace has ${CLERK_CONFIGURED ? "dedicated Clerk SSO, " : ""}unlimited traces${CLERK_CONFIGURED ? "," : ""} and SLA support.`}
             </p>
           </div>
           {currentTier !== "starter" && (
@@ -156,14 +158,16 @@ export default function BillingPage() {
                   )}
                   <span>Unlimited traces</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.dedicated_clerk_sso ? "" : "text-ink-muted"}`}>
-                  {plan.limits.dedicated_clerk_sso ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  ) : (
-                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                  )}
-                  <span>Dedicated Clerk SSO</span>
-                </li>
+                {CLERK_CONFIGURED && (
+                  <li className={`flex items-center gap-2 ${plan.limits.dedicated_clerk_sso ? "" : "text-ink-muted"}`}>
+                    {plan.limits.dedicated_clerk_sso ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                    )}
+                    <span>Dedicated Clerk SSO</span>
+                  </li>
+                )}
                 <li className={`flex items-center gap-2 ${plan.limits.sla_support ? "" : "text-ink-muted"}`}>
                   {plan.limits.sla_support ? (
                     <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
