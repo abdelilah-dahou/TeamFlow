@@ -13,14 +13,24 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { AgentsService } from './agents.service.js';
+import { ApprovalsService } from './approvals.service.js';
+import { AgentEventsService } from './events.service.js';
+import { AgentRagService } from './rag.service.js';
+import { AgentRunsService } from './runs.service.js';
+import { AgentStatusService } from './status.service.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 @ApiTags('agents')
 @Controller('agents')
 export class AgentsController {
-  constructor(private agentsService: AgentsService) {}
+  constructor(
+    private status: AgentStatusService,
+    private runs: AgentRunsService,
+    private approvals: ApprovalsService,
+    private events: AgentEventsService,
+    private rag: AgentRagService,
+  ) {}
 
   @Get(['status', 'status/'])
   @UseGuards(JwtAuthGuard)
@@ -29,7 +39,7 @@ export class AgentsController {
     summary: 'List status of all 9 AI agent specialists in the swarm',
   })
   getStatus(@CurrentUser() user: any) {
-    return this.agentsService.getStatus(user);
+    return this.status.getStatus(user);
   }
 
   @Get(['swarm-feed', 'swarm-feed/'])
@@ -37,7 +47,7 @@ export class AgentsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Live feed of swarm agent events and handoffs' })
   async getSwarmFeed(@CurrentUser() user: any) {
-    return this.agentsService.getSwarmFeed(user);
+    return this.events.getSwarmFeed(user);
   }
 
   @Get(['traces', 'traces/'])
@@ -45,7 +55,7 @@ export class AgentsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Execution traces of multi-agent runs' })
   async getTraces(@CurrentUser() user: any) {
-    return this.agentsService.getTraces(user);
+    return this.runs.getTraces(user);
   }
 
   @Get(['traces/:taskId', 'traces/:taskId/'])
@@ -56,7 +66,7 @@ export class AgentsController {
     @Param('taskId', ParseIntPipe) taskId: number,
     @CurrentUser() user: any,
   ) {
-    return this.agentsService.getTracesForTask(taskId, user);
+    return this.runs.getTracesForTask(taskId, user);
   }
 
   @Post(['dispatch/:taskId', 'dispatch/:taskId/'])
@@ -70,7 +80,7 @@ export class AgentsController {
     @Param('taskId', ParseIntPipe) taskId: number,
     @CurrentUser() user: any,
   ) {
-    return this.agentsService.dispatch(taskId, user);
+    return this.runs.dispatch(taskId, user);
   }
 
   @Post(['swarm-chain/:taskId', 'swarm-chain/:taskId/'])
@@ -85,7 +95,7 @@ export class AgentsController {
     @Body() body: { instruction?: string },
     @CurrentUser() user: any,
   ) {
-    return this.agentsService.executeSwarmChain(
+    return this.runs.executeSwarmChain(
       taskId,
       body?.instruction || '',
       user,
@@ -104,7 +114,7 @@ export class AgentsController {
     @CurrentUser() user: any,
   ) {
     const taskId = task ? Number(task) : undefined;
-    return this.agentsService.listApprovals(
+    return this.approvals.listApprovals(
       user,
       Number.isFinite(taskId) ? taskId : undefined,
       status,
@@ -119,7 +129,7 @@ export class AgentsController {
     @Param('approvalId', ParseIntPipe) approvalId: number,
     @CurrentUser() user: any,
   ) {
-    return this.agentsService.getApproval(user, approvalId);
+    return this.approvals.getApproval(user, approvalId);
   }
 
   @Post(['approvals/:approvalId/approve', 'approvals/:approvalId/approve/'])
@@ -134,7 +144,7 @@ export class AgentsController {
     @Body() body: { reason?: string },
     @CurrentUser() user: any,
   ) {
-    return this.agentsService.approveRelease(user, approvalId, body?.reason || '');
+    return this.approvals.approveRelease(user, approvalId, body?.reason || '');
   }
 
   @Post(['approvals/:approvalId/reject', 'approvals/:approvalId/reject/'])
@@ -146,7 +156,7 @@ export class AgentsController {
     @Body() body: { reason?: string },
     @CurrentUser() user: any,
   ) {
-    return this.agentsService.rejectRelease(user, approvalId, body?.reason || '');
+    return this.approvals.rejectRelease(user, approvalId, body?.reason || '');
   }
 
   @Post(['ingest-rag', 'ingest-rag/'])
@@ -158,7 +168,7 @@ export class AgentsController {
     @Body() body: { project_id?: number },
     @CurrentUser() user: any,
   ) {
-    return this.agentsService.ingestRAG(body?.project_id, user);
+    return this.rag.ingestRAG(body?.project_id, user);
   }
 
   @Get(['events', 'events/'])
@@ -178,7 +188,7 @@ export class AgentsController {
     @Query('after') after?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.agentsService.getEvents(user, {
+    return this.events.getEvents(user, {
       projectId: project ? parseInt(project, 10) : undefined,
       taskId: task ? parseInt(task, 10) : undefined,
       sessionId: session,
@@ -203,7 +213,7 @@ export class AgentsController {
     @Query('after') after?: string,
     @Res() res?: Response,
   ) {
-    return this.agentsService.streamEvents(
+    return this.events.streamEvents(
       user,
       {
         projectId: project ? parseInt(project, 10) : undefined,

@@ -1,5 +1,5 @@
 import { JwtService } from '@nestjs/jwt';
-import { AgentsService } from './agents.service.js';
+import { AgentRunsService } from './runs.service.js';
 
 const user = { id: 7, organizationId: 3, role: 'tech_lead' };
 function setup() {
@@ -17,7 +17,7 @@ function setup() {
   return {
     prisma,
     http,
-    service: new AgentsService(prisma as any, http as any),
+    service: new AgentRunsService(prisma as any, http as any),
   };
 }
 beforeEach(() => {
@@ -26,11 +26,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-it('rejects users without a tenant before querying feeds or traces', async () => {
+it('rejects users without a tenant before querying traces', async () => {
   const { service, prisma } = setup();
-  await expect(service.getSwarmFeed({ id: 7 })).rejects.toThrow('organization');
   await expect(service.getTraces({ id: 7 })).rejects.toThrow('organization');
-  expect(prisma.agentEvent.findMany).not.toHaveBeenCalled();
   expect(prisma.agentExecutionTrace.findMany).not.toHaveBeenCalled();
 });
 it('rejects nonprivileged dispatches', async () => {
@@ -40,6 +38,7 @@ it('rejects nonprivileged dispatches', async () => {
   ).rejects.toThrow('Only Tech Lead');
   expect(http.axiosRef.post).not.toHaveBeenCalled();
 });
+
 it('requires a task in the caller organization', async () => {
   const { service, prisma, http } = setup();
   prisma.task.findFirst.mockResolvedValue(null as any);
@@ -49,6 +48,7 @@ it('requires a task in the caller organization', async () => {
   });
   expect(http.axiosRef.post).not.toHaveBeenCalled();
 });
+
 it('authenticates as the caller and returns the real queued response', async () => {
   const { service, http } = setup();
   const data = { trace: { id: 20, status: 'queued' }, task_status: 'todo' };
@@ -63,6 +63,7 @@ it('authenticates as the caller and returns the real queued response', async () 
   expect(token.jti).toBeTruthy();
   expect(token.exp - token.iat).toBe(60);
 });
+
 it.each([401, 403, 404, 500, 503, undefined])(
   'does not create fictional work after upstream failure %s',
   async (status) => {
@@ -74,6 +75,7 @@ it.each([401, 403, 404, 500, 503, undefined])(
     expect(prisma.agentExecutionTrace.create).not.toHaveBeenCalled();
   },
 );
+
 it.each([
   [503, 'No language model is configured.'],
   [400, ['Notes is turned off.']],
@@ -84,11 +86,6 @@ it.each([
     status,
     response: { detail: [detail].flat()[0] },
   });
-});
-it('does not claim runtime health when Python is unavailable', async () => {
-  const { service, http } = setup();
-  http.axiosRef.get.mockRejectedValue(new Error('offline'));
-  await expect(service.getStatus(user)).rejects.toThrow('Unable to verify');
 });
 
 it('fetches task traces scoped to organization or 404s', async () => {
@@ -145,59 +142,4 @@ it('executes swarm chain with privileged user and forwarded instruction', async 
     { instruction: 'Build feature' },
     expect.anything(),
   );
-});
-
-it('retrieves agent events and provides last_event_id', async () => {
-  const { service, prisma } = setup();
-  prisma.agentEvent.findMany.mockResolvedValue([
-    {
-      id: 101,
-      sessionId: 's-1',
-      eventType: 'step',
-      senderKey: 'tech_lead',
-      recipientKey: 'backend_core',
-      message: 'Plan approved',
-      currentWork: 'Writing backend',
-      remainingWork: [],
-      metadata: {},
-      taskId: 11,
-      projectId: 5,
-      traceId: 42,
-      createdAt: new Date('2026-09-06T12:00:00Z'),
-      task: { title: 'Ticket 11' },
-      project: { name: 'Demo Proj' },
-      sender: { name: 'Sarah Jenkins', email: 'lead@teamflow.dev', role: 'tech_lead' },
-    },
-  ] as any);
-
-  const res = await service.getEvents(user, { projectId: 5 });
-  expect(res.events).toHaveLength(1);
-  expect(res.last_event_id).toBe(101);
-  expect(res.events[0].sender_name).toBe('Sarah Jenkins');
-});
-
-it('triggers RAG ingestion or falls back gracefully', async () => {
-  const { service, http } = setup();
-  await expect(
-    service.ingestRAG(5, { ...user, role: 'member' }),
-  ).rejects.toThrow('Only Tech Lead');
-
-  http.axiosRef.post.mockResolvedValue({ status: 200, data: { message: 'Ingested', chunks_ingested: 10 } });
-  const res = await service.ingestRAG(5, user);
-  expect(res.chunks_ingested).toBe(10);
-});
-
-it('limits members to the agent events of projects they belong to', async () => {
-  const { service, prisma } = setup();
-  const member = { id: 8, organizationId: 3, role: 'member' };
-
-  await service.getEvents(member, {});
-  await service.getEvents(user, {});
-
-  const [memberQuery, leadQuery] = prisma.agentEvent.findMany.mock.calls.map((call: any[]) => call[0].where);
-  expect(memberQuery.project).toEqual({
-    organizationId: 3,
-    OR: [{ ownerId: 8 }, { members: { some: { userId: 8 } } }],
-  });
-  expect(leadQuery.project).toBeUndefined();
 });

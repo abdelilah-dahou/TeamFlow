@@ -1,4 +1,4 @@
-import { AgentsService } from './agents.service.js';
+import { ApprovalsService } from './approvals.service.js';
 
 const ceo = { id: 7, organizationId: 3, role: 'ceo' };
 const admin = { id: 8, organizationId: 3, role: 'admin' };
@@ -6,16 +6,10 @@ const member = { id: 9, organizationId: 3, role: 'member' };
 const techLead = { id: 10, organizationId: 3, role: 'tech_lead' };
 
 function setup() {
-  const prisma = {
-    task: { findFirst: vi.fn() },
-    agentEvent: { findMany: vi.fn(), create: vi.fn() },
-    agentExecutionTrace: { findMany: vi.fn(), create: vi.fn() },
-  };
   const http = { axiosRef: { post: vi.fn(), get: vi.fn() } };
   return {
-    prisma,
     http,
-    service: new AgentsService(prisma as any, http as any),
+    service: new ApprovalsService(http as any),
   };
 }
 

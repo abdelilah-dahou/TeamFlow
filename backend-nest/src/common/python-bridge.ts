@@ -18,6 +18,12 @@ export function pythonServiceUrl(): string {
   return (process.env.PYTHON_AI_SERVICE_URL || '').replace(/\/+$/, '');
 }
 
+export function requirePythonServiceUrl(): string {
+  const url = pythonServiceUrl();
+  if (!url) throw new ServiceUnavailableException('The Python AI service URL is not configured');
+  return url;
+}
+
 export function bridgeHeaders(user: { id: number }): Record<string, string> {
   const token = new JwtService().sign(
     { user_id: user.id, token_type: 'access', jti: randomUUID() },
