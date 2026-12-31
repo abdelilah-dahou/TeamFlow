@@ -23,6 +23,7 @@ describe('HTTP setup and features that are not available yet', () => {
     user: { findUnique: vi.fn().mockResolvedValue(owner) },
     refreshSession: { findFirst: vi.fn().mockResolvedValue({ rotatedAt: null }) },
     project: { findFirst: vi.fn().mockResolvedValue(project), findUnique: vi.fn().mockResolvedValue(project) },
+    approvalRequest: { findMany: vi.fn().mockResolvedValue([]) },
     task: { findFirst: vi.fn().mockResolvedValue({ id: 7, project, assignee: null }) },
   };
 
@@ -60,9 +61,7 @@ describe('HTTP setup and features that are not available yet', () => {
   });
 
   it.each([
-    ['post', 'agents/dispatch/7/'],
     ['post', 'agents/swarm-chain/7/'],
-    ['get', 'agents/approvals/'],
     ['post', 'agents/approvals/1/approve/'],
     ['get', 'agents/custom/'],
     ['get', 'agents/bots/7/'],
@@ -84,6 +83,17 @@ describe('HTTP setup and features that are not available yet', () => {
       .auth(access, { type: 'bearer' })
       .expect(400);
     expect(response.body.detail).toContain('GitHub repository');
+  });
+
+  it('lists the releases of the own workspace only', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/agents/approvals/?status=pending')
+      .auth(access, { type: 'bearer' })
+      .expect(200);
+    expect(response.body).toEqual([]);
+    expect(prisma.approvalRequest.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { organizationId: 10, status: 'pending' } }),
+    );
   });
 
   it('keeps the exact body of signed routes, and of no other', async () => {

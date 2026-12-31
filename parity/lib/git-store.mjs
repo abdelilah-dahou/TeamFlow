@@ -127,7 +127,11 @@ export class GitStore {
         commits: log(branch),
         files: Object.fromEntries(this.tree(repo, branch).map(({ path }) => [path, this.file(repo, branch, path)])),
       }])),
-      pulls: repo.pulls.map(({ number, title, body, head, base, state, merged, comments }) => ({ number, title, body, head, base, state, merged, comments })),
+      pulls: repo.pulls.map(({ number, title, body, head, base, state, merged, comments }) => ({
+        number, title, body, head, base, state, merged,
+        // The new version ends each one with a mark that GitHub does not show, so that it never writes one twice.
+        comments: comments.map((comment) => comment.replace(/\n\n<!-- teamflow-step: \S+ -->$/, '')),
+      })),
     };
   }
 

@@ -61,5 +61,12 @@
   "case": "stripe/webhook/empty body", "path": "$.result.body.detail", "step": "8",
   "new": "Invalid signature",
   "reason": "Stripe's own package refuses an empty body before it looks at the signature. Still a 400 that changes nothing, and Stripe never sends one."
+ },
+ {
+  "case": "prompts/graph_frontend/title without letters",
+  "path": "$.result.branch",
+  "new": "feat/ticket-7-frontend-service",
+  "step": "14",
+  "reason": "A title without Latin letters gave a branch name that ends with a dash. Both developers now use the word \"service\" there, as the backend developer always did."
  }
 ]

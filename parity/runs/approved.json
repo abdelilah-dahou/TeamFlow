@@ -541,5 +541,4397 @@
    }
   ],
   "reason": "Agents write code only in projects linked to GitHub, the only place their code is kept. The old version worked in a folder that disappeared, and the ticket went to QA with nothing to test."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Add an API for totals\n**Branch:** `feat/ticket-<id>-backend-add-an-api-for-totals`\n\n### Files\n- `app/totals.py`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].approvals[0].description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 5> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].approvals[0].head_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-twice/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 5>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-twice/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0]*comments[5].body",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - tech_lead**\n\n**Review handoff to @qa:**\n\n- **Change:** `https://github.com/parity-owner/graph-twice/pull/1`\n- **Review:** No automated code review runs at this step; a human reviewer should check the diff before release.\n- **Next:** Routing to @qa for the automated checks.",
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0]*comments[7].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-backend-add-an-api-for-totals` at `<commit 5>` into `main`, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].events[5].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].events[11].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 5>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].events[13]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Waiting for QA decision",
+   "event_type": "handoff",
+   "id": "<id>",
+   "message": "I completed the orchestration review step and handed the recorded result to QA for independent validation.",
+   "metadata": {},
+   "project": "<id>",
+   "project_name": "Graph twice",
+   "recipient_key": "qa",
+   "remaining_work": [
+    "QA decision",
+    "release handoff"
+   ],
+   "sender_key": "tech_lead",
+   "sender_name": "Sarah Jenkins (AI)",
+   "sender_role": "tech_lead",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].events[17].metadata.confirmation_description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 5> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].events[17].metadata.tool_args.head_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].events[18]",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "approval_id": "<id>",
+   "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+   "developer": "backend",
+   "files_modified": [
+    "app/totals.py"
+   ],
+   "head_sha": "<commit 5>",
+   "mode": "graph",
+   "phase": "awaiting_approval",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-twice/pull/1",
+   "qa_rejection_reason": "",
+   "qa_result": "passed",
+   "rejections": 1,
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].runs[0].status",
+  "step": "14",
+  "new": "awaiting_approval",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 5>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].runs[0].steps[5]",
+  "step": "14",
+  "new": {
+   "action": "pr_review",
+   "agent_role": "tech_lead",
+   "message": "Sarah Jenkins (AI) recorded the review handoff for https://github.com/parity-owner/graph-twice/pull/1 and routed it to the QA gate.",
+   "node": "tech_lead",
+   "timestamp": "<date>"
+  },
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].runs[0].steps[7].message",
+  "step": "14",
+  "new": "QA passed. The release is waiting for approval for feat/ticket-<id>-backend-add-an-api-for-totals at <commit 5>.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].ticket.activities",
+  "step": "14",
+  "new": [
+   {
+    "action": "release_gate_awaiting_approval",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "devops",
+     "avatar_url": "",
+     "email": "devops+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Joan of Arc (AI)",
+     "role": "devops"
+    },
+    "created_at": "<date>",
+    "details": {
+     "approval_id": "<id>",
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "sha": "<commit 5>"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_validated",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "passed",
+     "duration_s": "<duration>",
+     "executor": "github_actions"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-twice/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-twice/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "failed",
+     "executor": "github_actions",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "qa",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "todo",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-twice/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-twice/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "Add an API for totals"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back once, then passes",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-twice/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Add an API for totals\n**Branch:** `feat/ticket-<id>-backend-add-an-api-for-totals`\n\n### Files\n- `app/totals.py`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-stop/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 5>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-stop/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0]*comments[5].body",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - tech_lead**\n\n**Review handoff to @qa:**\n\n- **Change:** `https://github.com/parity-owner/graph-stop/pull/1`\n- **Review:** No automated code review runs at this step; a human reviewer should check the diff before release.\n- **Next:** Routing to @qa for the automated checks.",
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0]*comments[7].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 6>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-stop/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0]*comments[8].body",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - tech_lead**\n\n**Review handoff to @qa:**\n\n- **Change:** `https://github.com/parity-owner/graph-stop/pull/1`\n- **Review:** No automated code review runs at this step; a human reviewer should check the diff before release.\n- **Next:** Routing to @qa for the automated checks.",
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].events[5].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].events[11].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 5>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].events[13]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Waiting for QA decision",
+   "event_type": "handoff",
+   "id": "<id>",
+   "message": "I completed the orchestration review step and handed the recorded result to QA for independent validation.",
+   "metadata": {},
+   "project": "<id>",
+   "project_name": "Graph stop",
+   "recipient_key": "qa",
+   "remaining_work": [
+    "QA decision",
+    "release handoff"
+   ],
+   "sender_key": "tech_lead",
+   "sender_name": "Sarah Jenkins (AI)",
+   "sender_role": "tech_lead",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].events[17].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 6>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].events[19]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Waiting for QA decision",
+   "event_type": "handoff",
+   "id": "<id>",
+   "message": "I completed the orchestration review step and handed the recorded result to QA for independent validation.",
+   "metadata": {},
+   "project": "<id>",
+   "project_name": "Graph stop",
+   "recipient_key": "qa",
+   "remaining_work": [
+    "QA decision",
+    "release handoff"
+   ],
+   "sender_key": "tech_lead",
+   "sender_name": "Sarah Jenkins (AI)",
+   "sender_role": "tech_lead",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+   "developer": "backend",
+   "files_modified": [
+    "app/totals.py"
+   ],
+   "head_sha": "<commit 6>",
+   "mode": "graph",
+   "phase": "completed",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-stop/pull/1",
+   "qa_rejection_reason": "GitHub Actions verification failed at step(s): Build and test",
+   "qa_result": "failed",
+   "rejections": 3,
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 5>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].runs[0].steps[5]",
+  "step": "14",
+  "new": {
+   "action": "pr_review",
+   "agent_role": "tech_lead",
+   "message": "Sarah Jenkins (AI) recorded the review handoff for https://github.com/parity-owner/graph-stop/pull/1 and routed it to the QA gate.",
+   "node": "tech_lead",
+   "timestamp": "<date>"
+  },
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].runs[0].steps[7].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 6>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].runs[0].steps[8]",
+  "step": "14",
+  "new": {
+   "action": "pr_review",
+   "agent_role": "tech_lead",
+   "message": "Sarah Jenkins (AI) recorded the review handoff for https://github.com/parity-owner/graph-stop/pull/1 and routed it to the QA gate.",
+   "node": "tech_lead",
+   "timestamp": "<date>"
+  },
+  "reason": "After a rejection the developer corrects the code, then the Tech Lead reviews it and QA tests it. The old Tech Lead planned the ticket a second time from its title instead, so the correction was never reviewed. The test for it was also true after a rejection."
+ },
+ {
+  "case": "graph: sent back until it stops",
+  "path": "$.tickets[0].ticket.activities",
+  "step": "14",
+  "new": [
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "failed",
+     "executor": "github_actions",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "qa",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-stop/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-stop/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "failed",
+     "executor": "github_actions",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "qa",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-stop/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-stop/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "failed",
+     "executor": "github_actions",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "qa",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "todo",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-stop/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-stop/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "Add an API for totals"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "The Tech Lead reviews each correction now, instead of planning again from the title, so there is one review for each attempt. The old list also ended with a change from to do to in progress that never happened."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Add an API for totals\n**Branch:** `feat/ticket-<id>-backend-add-an-api-for-totals`\n\n### Files\n- `app/totals.py`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.github.pulls[0].comments[0]",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate rejection for @backend_core & @tech_lead:**\n\n- **Validation Gate:** FAILED\n- **Executor:** github_actions\n- **Reason:** GitHub Actions verification failed at step(s): Build and test\n- **Failures:**\n- **Failed Step:** `Build and test` (cwd: `.`, failure)\n\n```\nRun python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n```\n- **Details:** https://github.com/parity-owner/graph-syntax/actions/runs/1\n- **Action Required:** @backend_core please inspect the failed step output above, fix the issues in your branch, and re-commit for validation.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.github.pulls[0].comments[1]",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate rejection for @backend_core & @tech_lead:**\n\n- **Validation Gate:** FAILED\n- **Executor:** github_actions\n- **Reason:** GitHub Actions verification failed at step(s): Build and test\n- **Failures:**\n- **Failed Step:** `Build and test` (cwd: `.`, failure)\n\n```\nRun python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n```\n- **Details:** https://github.com/parity-owner/graph-syntax/actions/runs/1\n- **Action Required:** @backend_core please inspect the failed step output above, fix the issues in your branch, and re-commit for validation.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.github.pulls[0].comments[2]",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate rejection for @backend_core & @tech_lead:**\n\n- **Validation Gate:** FAILED\n- **Executor:** github_actions\n- **Reason:** GitHub Actions verification failed at step(s): Build and test\n- **Failures:**\n- **Failed Step:** `Build and test` (cwd: `.`, failure)\n\n```\nRun python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n```\n- **Details:** https://github.com/parity-owner/graph-syntax/actions/runs/1\n- **Action Required:** @backend_core please inspect the failed step output above, fix the issues in your branch, and re-commit for validation.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1\nQA has rejected this ticket 3 times. The swarm has stopped; a human needs to look at it.",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[3].body",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate rejection for @backend_core & @tech_lead:**\n\n- **Validation Gate:** FAILED\n- **Executor:** github_actions\n- **Reason:** GitHub Actions verification failed at step(s): Build and test\n- **Failures:**\n- **Failed Step:** `Build and test` (cwd: `.`, failure)\n\n```\nRun python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n```\n- **Details:** https://github.com/parity-owner/graph-syntax/actions/runs/1\n- **Action Required:** @backend_core please inspect the failed step output above, fix the issues in your branch, and re-commit for validation.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Nothing changed since commit `<commit 4>` on `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[5].body",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - tech_lead**\n\n**Review handoff to @qa:**\n\n- **Change:** `https://github.com/parity-owner/graph-syntax/pull/1`\n- **Review:** No automated code review runs at this step; a human reviewer should check the diff before release.\n- **Next:** Routing to @qa for the automated checks.",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[6].body",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate rejection for @backend_core & @tech_lead:**\n\n- **Validation Gate:** FAILED\n- **Executor:** github_actions\n- **Reason:** GitHub Actions verification failed at step(s): Build and test\n- **Failures:**\n- **Failed Step:** `Build and test` (cwd: `.`, failure)\n\n```\nRun python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n```\n- **Details:** https://github.com/parity-owner/graph-syntax/actions/runs/1\n- **Action Required:** @backend_core please inspect the failed step output above, fix the issues in your branch, and re-commit for validation.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[7].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Nothing changed since commit `<commit 4>` on `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[8].body",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - tech_lead**\n\n**Review handoff to @qa:**\n\n- **Change:** `https://github.com/parity-owner/graph-syntax/pull/1`\n- **Review:** No automated code review runs at this step; a human reviewer should check the diff before release.\n- **Next:** Routing to @qa for the automated checks.",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0]*comments[9].body",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate rejection for @backend_core & @tech_lead:**\n\n- **Validation Gate:** FAILED\n- **Executor:** github_actions\n- **Reason:** GitHub Actions verification failed at step(s): Build and test\n- **Failures:**\n- **Failed Step:** `Build and test` (cwd: `.`, failure)\n\n```\nRun python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n```\n- **Details:** https://github.com/parity-owner/graph-syntax/actions/runs/1\n- **Action Required:** @backend_core please inspect the failed step output above, fix the issues in your branch, and re-commit for validation.\n- **PR:** https://github.com/parity-owner/graph-syntax/pull/1\nQA has rejected this ticket 3 times. The swarm has stopped; a human needs to look at it.",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].events",
+  "step": "14",
+  "new": [
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for worker capacity",
+    "event_type": "queued",
+    "id": "<id>",
+    "message": "The autonomous graph run is queued and waiting for an agent worker.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "ticket analysis",
+     "specialist work",
+     "review",
+     "QA",
+     "release handoff"
+    ],
+    "sender_key": "",
+    "sender_name": "",
+    "sender_role": "system",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Analyzing ticket scope and project context",
+    "event_type": "started",
+    "id": "<id>",
+    "message": "I am reviewing the ticket context and deciding which specialist should take the first work item.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist work",
+     "review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Reviewing architecture and routing",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am checking the architecture context, current ticket state, and the safest next owner.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for specialist update",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I finished the initial breakdown and assigned the first work item to backend.",
+    "metadata": {
+     "subtasks": [
+      {
+       "role": "backend",
+       "task": "Implement core logic & tests for: Add an API for totals"
+      }
+     ]
+    },
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "backend",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Implementing backend endpoints and database models",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "Marcus Aurelius (AI) started the backend step: preparing the repository workspace.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "AST build check",
+     "commit and push",
+     "Tech Lead review",
+     "QA gate"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for Tech Lead review and frontend integration",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "Backend step finished: static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+    "metadata": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "build_passed": true,
+     "committed": true,
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1",
+     "pushed": true
+    },
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "tech_lead",
+    "remaining_work": [
+     "Tech Lead review",
+     "frontend integration",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Reviewing architecture and routing",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am checking the architecture context, current ticket state, and the safest next owner.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for QA decision",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I completed the orchestration review step and handed the recorded result to QA for independent validation.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "qa",
+    "remaining_work": [
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Evaluating QA decision",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am evaluating the recorded implementation result against the current QA gate.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "record QA evidence",
+     "release handoff"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "QA decision recorded",
+    "event_type": "blocked",
+    "id": "<id>",
+    "message": "I blocked the release and returned the work for correction: GitHub Actions verification failed at step(s): Build and test",
+    "metadata": {
+     "metrics": {
+      "details_url": "https://github.com/parity-owner/graph-syntax/actions/runs/1",
+      "duration_s": "<duration>",
+      "executor": "github_actions",
+      "reason": "GitHub Actions verification failed at step(s): Build and test",
+      "status": "failed",
+      "steps": [
+       {
+        "command": "Checkout",
+        "conclusion": "success",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Checkout",
+        "output_tail": ""
+       },
+       {
+        "command": "Build and test",
+        "conclusion": "failure",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Build and test",
+        "output_tail": "Run python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n"
+       }
+      ]
+     },
+     "qa_result": "failed",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "backend_core",
+    "remaining_work": [
+     "resolve QA rejection",
+     "repeat QA"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Implementing backend endpoints and database models",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "Marcus Aurelius (AI) started the backend step: preparing the repository workspace.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "AST build check",
+     "commit and push",
+     "Tech Lead review",
+     "QA gate"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for Tech Lead review and frontend integration",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "Backend step finished: static checks passed (0 files checked). Nothing changed since commit `<commit 4>` on `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+    "metadata": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "build_passed": true,
+     "committed": false,
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1",
+     "pushed": false
+    },
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "tech_lead",
+    "remaining_work": [
+     "Tech Lead review",
+     "frontend integration",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Reviewing architecture and routing",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am checking the architecture context, current ticket state, and the safest next owner.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for QA decision",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I completed the orchestration review step and handed the recorded result to QA for independent validation.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "qa",
+    "remaining_work": [
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Evaluating QA decision",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am evaluating the recorded implementation result against the current QA gate.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "record QA evidence",
+     "release handoff"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "QA decision recorded",
+    "event_type": "blocked",
+    "id": "<id>",
+    "message": "I blocked the release and returned the work for correction: GitHub Actions verification failed at step(s): Build and test",
+    "metadata": {
+     "metrics": {
+      "details_url": "https://github.com/parity-owner/graph-syntax/actions/runs/1",
+      "duration_s": "<duration>",
+      "executor": "github_actions",
+      "reason": "GitHub Actions verification failed at step(s): Build and test",
+      "status": "failed",
+      "steps": [
+       {
+        "command": "Checkout",
+        "conclusion": "success",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Checkout",
+        "output_tail": ""
+       },
+       {
+        "command": "Build and test",
+        "conclusion": "failure",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Build and test",
+        "output_tail": "Run python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n"
+       }
+      ]
+     },
+     "qa_result": "failed",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "backend_core",
+    "remaining_work": [
+     "resolve QA rejection",
+     "repeat QA"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Implementing backend endpoints and database models",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "Marcus Aurelius (AI) started the backend step: preparing the repository workspace.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "AST build check",
+     "commit and push",
+     "Tech Lead review",
+     "QA gate"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for Tech Lead review and frontend integration",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "Backend step finished: static checks passed (0 files checked). Nothing changed since commit `<commit 4>` on `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+    "metadata": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "build_passed": true,
+     "committed": false,
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1",
+     "pushed": false
+    },
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "tech_lead",
+    "remaining_work": [
+     "Tech Lead review",
+     "frontend integration",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Reviewing architecture and routing",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am checking the architecture context, current ticket state, and the safest next owner.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for QA decision",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I completed the orchestration review step and handed the recorded result to QA for independent validation.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "qa",
+    "remaining_work": [
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Evaluating QA decision",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am evaluating the recorded implementation result against the current QA gate.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [
+     "record QA evidence",
+     "release handoff"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "QA decision recorded",
+    "event_type": "blocked",
+    "id": "<id>",
+    "message": "QA has rejected this ticket 3 times. The swarm has stopped; a human needs to look at it.",
+    "metadata": {
+     "metrics": {
+      "details_url": "https://github.com/parity-owner/graph-syntax/actions/runs/1",
+      "duration_s": "<duration>",
+      "executor": "github_actions",
+      "reason": "GitHub Actions verification failed at step(s): Build and test",
+      "status": "failed",
+      "steps": [
+       {
+        "command": "Checkout",
+        "conclusion": "success",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Checkout",
+        "output_tail": ""
+       },
+       {
+        "command": "Build and test",
+        "conclusion": "failure",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Build and test",
+        "output_tail": "Run python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n"
+       }
+      ]
+     },
+     "qa_result": "failed",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "human",
+    "remaining_work": [
+     "human review of repeated QA failures"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Run completed",
+    "event_type": "completed",
+    "id": "<id>",
+    "message": "The orchestration run has finished. Review the recorded artifacts and validation evidence before accepting the result.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph syntax",
+    "recipient_key": "",
+    "remaining_work": [],
+    "sender_key": "",
+    "sender_name": "",
+    "sender_role": "system",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "trace": "<id>"
+   }
+  ],
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+   "developer": "backend",
+   "files_modified": [
+    "app/totals.py"
+   ],
+   "head_sha": "<commit 4>",
+   "mode": "graph",
+   "phase": "completed",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1",
+   "qa_rejection_reason": "GitHub Actions verification failed at step(s): Build and test",
+   "qa_result": "failed",
+   "rejections": 3,
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[3]",
+  "step": "14",
+  "new": {
+   "action": "qa_rejection",
+   "agent_role": "qa",
+   "message": "QA Agent: Verification failed: GitHub Actions verification failed at step(s): Build and test.",
+   "metrics": {
+    "details_url": "https://github.com/parity-owner/graph-syntax/actions/runs/1",
+    "duration_s": "<duration>",
+    "executor": "github_actions",
+    "reason": "GitHub Actions verification failed at step(s): Build and test",
+    "status": "failed",
+    "steps": [
+     {
+      "command": "Checkout",
+      "conclusion": "success",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Checkout",
+      "output_tail": ""
+     },
+     {
+      "command": "Build and test",
+      "conclusion": "failure",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Build and test",
+      "output_tail": "Run python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n"
+     }
+    ]
+   },
+   "node": "qa",
+   "qa_result": "failed",
+   "rejection_reason": "GitHub Actions verification failed at step(s): Build and test",
+   "timestamp": "<date>"
+  },
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Nothing changed since commit `<commit 4>` on `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[5]",
+  "step": "14",
+  "new": {
+   "action": "pr_review",
+   "agent_role": "tech_lead",
+   "message": "Sarah Jenkins (AI) recorded the review handoff for https://github.com/parity-owner/graph-syntax/pull/1 and routed it to the QA gate.",
+   "node": "tech_lead",
+   "timestamp": "<date>"
+  },
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[6]",
+  "step": "14",
+  "new": {
+   "action": "qa_rejection",
+   "agent_role": "qa",
+   "message": "QA Agent: Verification failed: GitHub Actions verification failed at step(s): Build and test.",
+   "metrics": {
+    "details_url": "https://github.com/parity-owner/graph-syntax/actions/runs/1",
+    "duration_s": "<duration>",
+    "executor": "github_actions",
+    "reason": "GitHub Actions verification failed at step(s): Build and test",
+    "status": "failed",
+    "steps": [
+     {
+      "command": "Checkout",
+      "conclusion": "success",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Checkout",
+      "output_tail": ""
+     },
+     {
+      "command": "Build and test",
+      "conclusion": "failure",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Build and test",
+      "output_tail": "Run python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n"
+     }
+    ]
+   },
+   "node": "qa",
+   "qa_result": "failed",
+   "rejection_reason": "GitHub Actions verification failed at step(s): Build and test",
+   "timestamp": "<date>"
+  },
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[7].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Nothing changed since commit `<commit 4>` on `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[8]",
+  "step": "14",
+  "new": {
+   "action": "pr_review",
+   "agent_role": "tech_lead",
+   "message": "Sarah Jenkins (AI) recorded the review handoff for https://github.com/parity-owner/graph-syntax/pull/1 and routed it to the QA gate.",
+   "node": "tech_lead",
+   "timestamp": "<date>"
+  },
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].runs[0].steps[9]",
+  "step": "14",
+  "new": {
+   "action": "qa_rejection",
+   "agent_role": "qa",
+   "message": "QA Agent: Verification failed: GitHub Actions verification failed at step(s): Build and test. Swarm stopped after 3 rejections.",
+   "metrics": {
+    "details_url": "https://github.com/parity-owner/graph-syntax/actions/runs/1",
+    "duration_s": "<duration>",
+    "executor": "github_actions",
+    "reason": "GitHub Actions verification failed at step(s): Build and test",
+    "status": "failed",
+    "steps": [
+     {
+      "command": "Checkout",
+      "conclusion": "success",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Checkout",
+      "output_tail": ""
+     },
+     {
+      "command": "Build and test",
+      "conclusion": "failure",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Build and test",
+      "output_tail": "Run python -m compileall -q .\n*** Error compiling './app/totals.py'...\nSyntaxError: '(' was never closed\n"
+     }
+    ]
+   },
+   "node": "qa",
+   "qa_result": "failed",
+   "rejection_reason": "GitHub Actions verification failed at step(s): Build and test",
+   "timestamp": "<date>"
+  },
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].ticket.activities",
+  "step": "14",
+  "new": [
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "failed",
+     "executor": "github_actions",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "qa",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "failed",
+     "executor": "github_actions",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "qa",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "failed",
+     "executor": "github_actions",
+     "reason": "GitHub Actions verification failed at step(s): Build and test"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "qa",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "todo",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-syntax/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "Add an API for totals"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "The Tech Lead reviews each correction now, instead of planning again from the title, so there is one review for each attempt. The old list also ended with a change from to do to in progress that never happened."
+ },
+ {
+  "case": "graph: code that does not parse",
+  "path": "$.tickets[0].ticket.qa_rejection_reason",
+  "step": "14",
+  "new": "GitHub Actions verification failed at step(s): Build and test",
+  "reason": "Python is no longer compiled on our server: GitHub Actions does it, and QA rejects with its result. The ticket is sent back three times and then stops, as before. An answer with the same code makes no new commit."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Add an API for totals\n**Branch:** `feat/ticket-<id>-backend-add-an-api-for-totals`\n\n### Files\n- `app/totals.py`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].approvals[0].description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].approvals[0].head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Not written:** `../outside.py` (the path is outside the project), `.env` (files with secrets are not committed).\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-paths/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-backend-add-an-api-for-totals` at `<commit 4>` into `main`, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].events[5].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].events[11].metadata.confirmation_description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].events[11].metadata.tool_args.head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].events[12]",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "approval_id": "<id>",
+   "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+   "developer": "backend",
+   "files_modified": [
+    "app/totals.py"
+   ],
+   "head_sha": "<commit 4>",
+   "mode": "graph",
+   "phase": "awaiting_approval",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-paths/pull/1",
+   "qa_rejection_reason": "",
+   "qa_result": "passed",
+   "rejections": 0,
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].runs[0].status",
+  "step": "14",
+  "new": "awaiting_approval",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "QA passed. The release is waiting for approval for feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4>.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].ticket.activities[0].details.sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: files outside the project, and a secret",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-paths/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Cleopatra (AI)\n\n**Ticket:** #<id> - Show the total on a board\n**Branch:** `feat/ticket-<id>-frontend-show-the-total-on-a-boar`\n\n### Files\n- `src/app/total/page.tsx`\n- Static checks: PASSED (1 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].approvals[0].description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-frontend-show-the-total-on-a-boar at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].approvals[0].head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Cleopatra (AI) - frontend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `src/app/total/page.tsx`.\n- **Checks:** static checks passed (1 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-frontend-show-the-total-on-a-boar`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-page/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-frontend-show-the-total-on-a-boar` at `<commit 4>` into `main`, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].events[6].message",
+  "step": "14",
+  "new": "Frontend step finished: static checks passed (1 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-frontend-show-the-total-on-a-boar`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].events[12].metadata.confirmation_description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-frontend-show-the-total-on-a-boar at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].events[12].metadata.tool_args.head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].events[13]",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "approval_id": "<id>",
+   "branch": "feat/ticket-<id>-frontend-show-the-total-on-a-boar",
+   "developer": "frontend",
+   "files_modified": [
+    "src/app/total/page.tsx"
+   ],
+   "head_sha": "<commit 4>",
+   "mode": "graph",
+   "phase": "awaiting_approval",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-page/pull/1",
+   "qa_rejection_reason": "",
+   "qa_result": "passed",
+   "rejections": 0,
+   "retrieved_context": [
+    "Context for query 'Show the total on a board A small page': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "frontend",
+     "task": "Implement client UI/UX components for: Show the total on a board"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].runs[0].status",
+  "step": "14",
+  "new": "awaiting_approval",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Cleopatra (AI) generated 1 file(s); static checks passed (1 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-frontend-show-the-total-on-a-boar`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "QA passed. The release is waiting for approval for feat/ticket-<id>-frontend-show-the-total-on-a-boar at <commit 4>.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].ticket.activities[0].details.sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: a page",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-page/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - SEO of the home page\n**Branch:** `feat/ticket-<id>-backend-seo-of-the-home-page`\n\n### Files\n- `src/app/total/page.tsx`\n- Static checks: PASSED (1 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.github.pulls[0].comments[0]",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate sign-off for @devops & @tech_lead:**\n\n- **Validation Gate:** PASSED\n- **Executor:** github_actions\n- **Total Duration:** <duration>\n- **Verification Steps:**\n- `Checkout` (cwd: `.`, success)\n- `Build and test` (cwd: `.`, success)\n- **Details:** https://github.com/parity-owner/graph-search/actions/runs/1\n- **Next:** Handing off to DevOps for the merge and release step.\n- **PR:** https://github.com/parity-owner/graph-search/pull/1",
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].approvals",
+  "step": "14",
+  "new": [
+   {
+    "branch": "feat/ticket-<id>-backend-seo-of-the-home-page",
+    "danger_level": "high",
+    "decided_at": null,
+    "decided_by": null,
+    "decision_reason": "",
+    "description": "Merge feat/ticket-<id>-backend-seo-of-the-home-page at <commit 4> into main, then request a staging deployment.",
+    "engine": "graph",
+    "head_sha": "<commit 4>",
+    "id": "<id>",
+    "kind": "release",
+    "pr_url": "https://github.com/parity-owner/graph-search/pull/1",
+    "repo": "parity-owner/graph-search",
+    "requested_at": "<date>",
+    "result": null,
+    "status": "pending",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "title": "Release #<id> to main"
+   }
+  ],
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].comments",
+  "step": "14",
+  "new": [
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "body": "**Sarah Jenkins (AI) - tech_lead**\n\n**Sprint Planning & Task Breakdown:**\n\n- **Initiative:** Ticket #<id> (`SEO of the home page`) decomposed with 1 architectural RAG context chunks.\n- **Sprint Directives:** Strict workspace isolation, AST verification pre-commit, and unit test coverage.\n- **Assigned Specialist:** @seo assigned for sprint implementation.\n- **Subtasks:** seo",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "seo",
+     "avatar_url": "",
+     "email": "seo+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Ada Lovelace (AI)",
+     "role": "seo"
+    },
+    "body": "**Ada Lovelace (AI) - seo**\n\nRecorded the SEO review step for `SEO of the home page`. No page was checked at this step; @backend_core writes the change next.",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "body": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `src/app/total/page.tsx`.\n- **Checks:** static checks passed (1 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-seo-of-the-home-page`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-search/pull/1",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "body": "**Sarah Jenkins (AI) - tech_lead**\n\n**Review handoff to @qa:**\n\n- **Change:** `https://github.com/parity-owner/graph-search/pull/1`\n- **Review:** No automated code review runs at this step; a human reviewer should check the diff before release.\n- **Next:** Routing to @qa for the automated checks.",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "body": "**Alan Turing (AI) - qa**\n\n**Quality gate sign-off for @devops & @tech_lead:**\n\n- **Validation Gate:** PASSED\n- **Executor:** github_actions\n- **Total Duration:** <duration>\n- **Verification Steps:**\n- `Checkout` (cwd: `.`, success)\n- `Build and test` (cwd: `.`, success)\n- **Details:** https://github.com/parity-owner/graph-search/actions/runs/1\n- **Next:** Handing off to DevOps for the merge and release step.\n- **PR:** https://github.com/parity-owner/graph-search/pull/1",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "devops",
+     "avatar_url": "",
+     "email": "devops+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Joan of Arc (AI)",
+     "role": "devops"
+    },
+    "body": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-backend-seo-of-the-home-page` at `<commit 4>` into `main`, then request a staging deployment.",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].events",
+  "step": "14",
+  "new": [
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for worker capacity",
+    "event_type": "queued",
+    "id": "<id>",
+    "message": "The autonomous graph run is queued and waiting for an agent worker.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "ticket analysis",
+     "specialist work",
+     "review",
+     "QA",
+     "release handoff"
+    ],
+    "sender_key": "",
+    "sender_name": "",
+    "sender_role": "system",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Analyzing ticket scope and project context",
+    "event_type": "started",
+    "id": "<id>",
+    "message": "I am reviewing the ticket context and deciding which specialist should take the first work item.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist work",
+     "review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Reviewing architecture and routing",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am checking the architecture context, current ticket state, and the safest next owner.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for specialist update",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I finished the initial breakdown and assigned the first work item to seo.",
+    "metadata": {
+     "subtasks": [
+      {
+       "role": "seo",
+       "task": "Perform technical SEO audit on: SEO of the home page"
+      }
+     ]
+    },
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "seo",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Reviewing technical SEO requirements",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am reviewing the ticket's technical SEO requirements and recording the audit step.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "SEO handoff",
+     "implementation",
+     "Tech Lead review",
+     "QA decision"
+    ],
+    "sender_key": "seo",
+    "sender_name": "Ada Lovelace (AI)",
+    "sender_role": "seo",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for the implementation",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I recorded the SEO step and handed the ticket to the backend developer, who writes the change.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "backend",
+    "remaining_work": [
+     "implementation",
+     "Tech Lead review",
+     "QA decision"
+    ],
+    "sender_key": "seo",
+    "sender_name": "Ada Lovelace (AI)",
+    "sender_role": "seo",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Implementing backend endpoints and database models",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "Marcus Aurelius (AI) started the backend step: preparing the repository workspace.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "AST build check",
+     "commit and push",
+     "Tech Lead review",
+     "QA gate"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for Tech Lead review and frontend integration",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "Backend step finished: static checks passed (1 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-seo-of-the-home-page`. Handed off to the Tech Lead.",
+    "metadata": {
+     "branch": "feat/ticket-<id>-backend-seo-of-the-home-page",
+     "build_passed": true,
+     "committed": true,
+     "pr_url": "https://github.com/parity-owner/graph-search/pull/1",
+     "pushed": true
+    },
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "tech_lead",
+    "remaining_work": [
+     "Tech Lead review",
+     "frontend integration",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "backend_core",
+    "sender_name": "Marcus Aurelius (AI)",
+    "sender_role": "backend",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Reviewing architecture and routing",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am checking the architecture context, current ticket state, and the safest next owner.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "specialist implementation",
+     "code review",
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for QA decision",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I completed the orchestration review step and handed the recorded result to QA for independent validation.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "qa",
+    "remaining_work": [
+     "QA decision",
+     "release handoff"
+    ],
+    "sender_key": "tech_lead",
+    "sender_name": "Sarah Jenkins (AI)",
+    "sender_role": "tech_lead",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Evaluating QA decision",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I am evaluating the recorded implementation result against the current QA gate.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "record QA evidence",
+     "release handoff"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "QA decision recorded",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "I recorded a passing QA decision and handed the run to the release step.",
+    "metadata": {
+     "metrics": {
+      "details_url": "https://github.com/parity-owner/graph-search/actions/runs/1",
+      "duration_s": "<duration>",
+      "executor": "github_actions",
+      "reason": "",
+      "status": "passed",
+      "steps": [
+       {
+        "command": "Checkout",
+        "conclusion": "success",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Checkout",
+        "output_tail": ""
+       },
+       {
+        "command": "Build and test",
+        "conclusion": "success",
+        "cwd": ".",
+        "duration_s": "<duration>",
+        "exit_code": null,
+        "name": "Build and test",
+        "output_tail": ""
+       }
+      ]
+     },
+     "qa_result": "passed",
+     "reason": null
+    },
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "devops",
+    "remaining_work": [
+     "release handoff"
+    ],
+    "sender_key": "qa",
+    "sender_name": "Alan Turing (AI)",
+    "sender_role": "qa",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Evaluating release gate",
+    "event_type": "progress",
+    "id": "<id>",
+    "message": "I received the release handoff and am evaluating the release gate.",
+    "metadata": {},
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "release verification"
+    ],
+    "sender_key": "devops",
+    "sender_name": "Joan of Arc (AI)",
+    "sender_role": "devops",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "Waiting for release approval",
+    "event_type": "blocked",
+    "id": "<id>",
+    "message": "The release is waiting for approval by a workspace owner or admin.",
+    "metadata": {
+     "approval_id": "<id>",
+     "confirmation_description": "Merge feat/ticket-<id>-backend-seo-of-the-home-page at <commit 4> into main, then request a staging deployment.",
+     "confirmation_title": "Release #<id> to main",
+     "danger_level": "high",
+     "requires_confirmation": true,
+     "requires_reason": false,
+     "tool_args": {
+      "branch": "feat/ticket-<id>-backend-seo-of-the-home-page",
+      "head_sha": "<commit 4>",
+      "pr_url": "https://github.com/parity-owner/graph-search/pull/1",
+      "repo": "parity-owner/graph-search"
+     },
+     "tool_name": "release"
+    },
+    "project": "<id>",
+    "project_name": "Graph search",
+    "recipient_key": "",
+    "remaining_work": [
+     "human approval",
+     "release to main",
+     "staging deployment"
+    ],
+    "sender_key": "devops",
+    "sender_name": "Joan of Arc (AI)",
+    "sender_role": "devops",
+    "session_id": "graph-task-<id>",
+    "task": "<id>",
+    "task_title": "SEO of the home page",
+    "trace": "<id>"
+   }
+  ],
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "approval_id": "<id>",
+   "branch": "feat/ticket-<id>-backend-seo-of-the-home-page",
+   "developer": "backend",
+   "files_modified": [
+    "src/app/total/page.tsx"
+   ],
+   "head_sha": "<commit 4>",
+   "mode": "graph",
+   "phase": "awaiting_approval",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-search/pull/1",
+   "qa_rejection_reason": "",
+   "qa_result": "passed",
+   "rejections": 0,
+   "retrieved_context": [
+    "Context for query 'SEO of the home page Better titles': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "seo",
+     "task": "Perform technical SEO audit on: SEO of the home page"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].runs[0].status",
+  "step": "14",
+  "new": "awaiting_approval",
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].runs[0].steps",
+  "step": "14",
+  "new": [
+   {
+    "action": "orchestration_dispatch",
+    "agent_role": "tech_lead",
+    "message": "Sarah Jenkins (AI) analyzed ticket and retrieved 1 RAG architecture chunks. Dispatched subtasks to: seo.",
+    "node": "tech_lead",
+    "timestamp": "<date>"
+   },
+   {
+    "action": "seo_handoff",
+    "agent_role": "seo",
+    "message": "Ada Lovelace (AI) recorded the SEO step for: SEO of the home page. No page was checked.",
+    "node": "seo",
+    "timestamp": "<date>"
+   },
+   {
+    "action": "pull_request_created",
+    "agent_role": "backend",
+    "message": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (1 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-seo-of-the-home-page`.",
+    "node": "backend",
+    "pr_url": "https://github.com/parity-owner/graph-search/pull/1",
+    "timestamp": "<date>"
+   },
+   {
+    "action": "pr_review",
+    "agent_role": "tech_lead",
+    "message": "Sarah Jenkins (AI) recorded the review handoff for https://github.com/parity-owner/graph-search/pull/1 and routed it to the QA gate.",
+    "node": "tech_lead",
+    "timestamp": "<date>"
+   },
+   {
+    "action": "qa_validation",
+    "agent_role": "qa",
+    "message": "QA Agent: Verification passed via github_actions (2 steps).",
+    "metrics": {
+     "details_url": "https://github.com/parity-owner/graph-search/actions/runs/1",
+     "duration_s": "<duration>",
+     "executor": "github_actions",
+     "reason": "",
+     "status": "passed",
+     "steps": [
+      {
+       "command": "Checkout",
+       "conclusion": "success",
+       "cwd": ".",
+       "duration_s": "<duration>",
+       "exit_code": null,
+       "name": "Checkout",
+       "output_tail": ""
+      },
+      {
+       "command": "Build and test",
+       "conclusion": "success",
+       "cwd": ".",
+       "duration_s": "<duration>",
+       "exit_code": null,
+       "name": "Build and test",
+       "output_tail": ""
+      }
+     ]
+    },
+    "node": "qa",
+    "qa_result": "passed",
+    "rejection_reason": null,
+    "timestamp": "<date>"
+   },
+   {
+    "action": "release_gate",
+    "agent_role": "devops",
+    "approval_id": "<id>",
+    "message": "QA passed. The release is waiting for approval for feat/ticket-<id>-backend-seo-of-the-home-page at <commit 4>.",
+    "node": "devops",
+    "timestamp": "<date>"
+   }
+  ],
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].ticket.activities",
+  "step": "14",
+  "new": [
+   {
+    "action": "release_gate_awaiting_approval",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "devops",
+     "avatar_url": "",
+     "email": "devops+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Joan of Arc (AI)",
+     "role": "devops"
+    },
+    "created_at": "<date>",
+    "details": {
+     "approval_id": "<id>",
+     "branch": "feat/ticket-<id>-backend-seo-of-the-home-page",
+     "sha": "<commit 4>"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_validated",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "passed",
+     "duration_s": "<duration>",
+     "executor": "github_actions"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "todo",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-search/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-seo-of-the-home-page",
+     "pr_url": "https://github.com/parity-owner/graph-search/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "audited_seo",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "seo",
+     "avatar_url": "",
+     "email": "seo+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Ada Lovelace (AI)",
+     "role": "seo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "title": "SEO of the home page"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "SEO of the home page"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].ticket.comments",
+  "step": "14",
+  "new": [
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "body": "**Sarah Jenkins (AI) - tech_lead**\n\n**Sprint Planning & Task Breakdown:**\n\n- **Initiative:** Ticket #<id> (`SEO of the home page`) decomposed with 1 architectural RAG context chunks.\n- **Sprint Directives:** Strict workspace isolation, AST verification pre-commit, and unit test coverage.\n- **Assigned Specialist:** @seo assigned for sprint implementation.\n- **Subtasks:** seo",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "seo",
+     "avatar_url": "",
+     "email": "seo+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Ada Lovelace (AI)",
+     "role": "seo"
+    },
+    "body": "**Ada Lovelace (AI) - seo**\n\nRecorded the SEO review step for `SEO of the home page`. No page was checked at this step; @backend_core writes the change next.",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "body": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `src/app/total/page.tsx`.\n- **Checks:** static checks passed (1 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-seo-of-the-home-page`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-search/pull/1",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "body": "**Sarah Jenkins (AI) - tech_lead**\n\n**Review handoff to @qa:**\n\n- **Change:** `https://github.com/parity-owner/graph-search/pull/1`\n- **Review:** No automated code review runs at this step; a human reviewer should check the diff before release.\n- **Next:** Routing to @qa for the automated checks.",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "body": "**Alan Turing (AI) - qa**\n\n**Quality gate sign-off for @devops & @tech_lead:**\n\n- **Validation Gate:** PASSED\n- **Executor:** github_actions\n- **Total Duration:** <duration>\n- **Verification Steps:**\n- `Checkout` (cwd: `.`, success)\n- `Build and test` (cwd: `.`, success)\n- **Details:** https://github.com/parity-owner/graph-search/actions/runs/1\n- **Next:** Handing off to DevOps for the merge and release step.\n- **PR:** https://github.com/parity-owner/graph-search/pull/1",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "devops",
+     "avatar_url": "",
+     "email": "devops+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Joan of Arc (AI)",
+     "role": "devops"
+    },
+    "body": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-backend-seo-of-the-home-page` at `<commit 4>` into `main`, then request a staging deployment.",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-search/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].ticket.qa_rejected",
+  "step": "14",
+  "new": false,
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].ticket.qa_rejection_reason",
+  "step": "14",
+  "new": "",
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: search engines",
+  "path": "$.tickets[0].ticket.status",
+  "step": "14",
+  "new": "qa",
+  "reason": "This is the loop. The SEO agent writes no files, so QA rejected its work as empty, the Tech Lead planned from the title again, and the SEO agent came back, until the run failed at its step limit. Now the SEO agent hands over to the backend developer once, and the ticket is built, tested and brought to a person."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Write notes\n**Branch:** `feat/ticket-<id>-backend-write-notes`\n\n### Files\n- `notes.md`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.github.pulls[0].comments[0]",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate unverified for @tech_lead:**\n\n- **Validation Gate:** UNVERIFIED\n- **Executor:** static\n- **Reason:** no build toolchain was detected; static checks cannot approve code\n- **Status:** No automated verification was performed. The ticket is waiting for a human reviewer in QA.\n- **Enabling Verification:** Automated verification needs a build or a test in the project, and GitHub Actions turned on in its repository.\n- **PR:** https://github.com/parity-owner/graph-text/pull/1",
+  "reason": "The help names what is needed now: a build or a test in the project, and GitHub Actions. The old one spoke of Docker on the server, which is gone."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `notes.md`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 3>` and pushed `feat/ticket-<id>-backend-write-notes`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-text/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.tickets[0]*comments[3].body",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate unverified for @tech_lead:**\n\n- **Validation Gate:** UNVERIFIED\n- **Executor:** static\n- **Reason:** no build toolchain was detected; static checks cannot approve code\n- **Status:** No automated verification was performed. The ticket is waiting for a human reviewer in QA.\n- **Enabling Verification:** Automated verification needs a build or a test in the project, and GitHub Actions turned on in its repository.\n- **PR:** https://github.com/parity-owner/graph-text/pull/1",
+  "reason": "The help names what is needed now: a build or a test in the project, and GitHub Actions. The old one spoke of Docker on the server, which is gone."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.tickets[0].events[5].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 3>` and pushed `feat/ticket-<id>-backend-write-notes`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "branch": "feat/ticket-<id>-backend-write-notes",
+   "developer": "backend",
+   "files_modified": [
+    "notes.md"
+   ],
+   "head_sha": "<commit 3>",
+   "mode": "graph",
+   "phase": "completed",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-text/pull/1",
+   "qa_rejection_reason": "no build toolchain was detected; static checks cannot approve code",
+   "qa_result": "unverified",
+   "rejections": 0,
+   "retrieved_context": [
+    "Context for query 'Write notes ': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Execute ticket: Write notes"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 3>` and pushed `feat/ticket-<id>-backend-write-notes`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: nothing to build",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-text/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "graph: the model gives no answer",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: the model gives no answer",
+  "path": "$.tickets[0].events[5]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Failed to generate code",
+   "event_type": "blocked",
+   "id": "<id>",
+   "message": "No code was generated.",
+   "metadata": {},
+   "project": "<id>",
+   "project_name": "Graph silent",
+   "recipient_key": "system",
+   "remaining_work": [
+    "resolve the reported blocker"
+   ],
+   "sender_key": "backend_core",
+   "sender_name": "Marcus Aurelius (AI)",
+   "sender_role": "backend",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "The same reason in one place, without the text that a language model must be configured: the run also stops here when a model is configured but fails."
+ },
+ {
+  "case": "graph: the model gives no answer",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "developer": "backend",
+   "error": "No language model is configured, so no code was generated.",
+   "mode": "graph",
+   "phase": "failed",
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: the model gives no answer",
+  "path": "$.tickets[0].runs[0].steps[1]",
+  "step": "14",
+  "new": {
+   "action": "implementation_blocked",
+   "agent_role": "backend",
+   "message": "Marcus Aurelius (AI) added no code. No language model is configured, so no code was generated.",
+   "node": "backend",
+   "pr_url": "",
+   "timestamp": "<date>"
+  },
+  "reason": "The same reason in one place, without the text that a language model must be configured: the run also stops here when a model is configured but fails."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.github.branches*.files..gitignore",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.github.branches*.files.README.md",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.github.branches*.files.app/__init__.py",
+  "step": "14",
+  "new": "",
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.github.branches*.files.requirements.txt",
+  "step": "14",
+  "new": "pytest",
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Add an API for totals\n**Branch:** `feat/ticket-<id>-backend-add-an-api-for-totals`\n\n### Files\n- `app/totals.py`\n- `.github/workflows/teamflow-verify.yml`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.github.pulls[0].comments[0]",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate sign-off for @devops & @tech_lead:**\n\n- **Validation Gate:** PASSED\n- **Executor:** github_actions\n- **Total Duration:** <duration>\n- **Verification Steps:**\n- `Checkout` (cwd: `.`, success)\n- `Build and test` (cwd: `.`, success)\n- **Details:** https://github.com/parity-owner/graph-old-repo/actions/runs/1\n- **Next:** Handing off to DevOps for the merge and release step.\n- **PR:** https://github.com/parity-owner/graph-old-repo/pull/1",
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].approvals",
+  "step": "14",
+  "new": [
+   {
+    "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+    "danger_level": "high",
+    "decided_at": null,
+    "decided_by": null,
+    "decision_reason": "",
+    "description": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 2> into main, then request a staging deployment.",
+    "engine": "graph",
+    "head_sha": "<commit 2>",
+    "id": "<id>",
+    "kind": "release",
+    "pr_url": "https://github.com/parity-owner/graph-old-repo/pull/1",
+    "repo": "parity-owner/graph-old-repo",
+    "requested_at": "<date>",
+    "result": null,
+    "status": "pending",
+    "task": "<id>",
+    "task_title": "Add an API for totals",
+    "title": "Release #<id> to main"
+   }
+  ],
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 2>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-old-repo/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0]*comments[3].body",
+  "step": "14",
+  "new": "**Alan Turing (AI) - qa**\n\n**Quality gate sign-off for @devops & @tech_lead:**\n\n- **Validation Gate:** PASSED\n- **Executor:** github_actions\n- **Total Duration:** <duration>\n- **Verification Steps:**\n- `Checkout` (cwd: `.`, success)\n- `Build and test` (cwd: `.`, success)\n- **Details:** https://github.com/parity-owner/graph-old-repo/actions/runs/1\n- **Next:** Handing off to DevOps for the merge and release step.\n- **PR:** https://github.com/parity-owner/graph-old-repo/pull/1",
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0]*comments[4]",
+  "step": "14",
+  "new": {
+   "author": "<id>",
+   "author_detail": {
+    "agent_key": "devops",
+    "avatar_url": "",
+    "email": "devops+organization-<id>@agents.example.test",
+    "id": "<id>",
+    "is_ai_agent": true,
+    "name": "Joan of Arc (AI)",
+    "role": "devops"
+   },
+   "body": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-backend-add-an-api-for-totals` at `<commit 2>` into `main`, then request a staging deployment.",
+   "created_at": "<date>",
+   "id": "<id>",
+   "task": "<id>"
+  },
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].events[5].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 2>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].events[9]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "QA decision recorded",
+   "event_type": "handoff",
+   "id": "<id>",
+   "message": "I recorded a passing QA decision and handed the run to the release step.",
+   "metadata": {
+    "metrics": {
+     "details_url": "https://github.com/parity-owner/graph-old-repo/actions/runs/1",
+     "duration_s": "<duration>",
+     "executor": "github_actions",
+     "reason": "",
+     "status": "passed",
+     "steps": [
+      {
+       "command": "Checkout",
+       "conclusion": "success",
+       "cwd": ".",
+       "duration_s": "<duration>",
+       "exit_code": null,
+       "name": "Checkout",
+       "output_tail": ""
+      },
+      {
+       "command": "Build and test",
+       "conclusion": "success",
+       "cwd": ".",
+       "duration_s": "<duration>",
+       "exit_code": null,
+       "name": "Build and test",
+       "output_tail": ""
+      }
+     ]
+    },
+    "qa_result": "passed",
+    "reason": null
+   },
+   "project": "<id>",
+   "project_name": "Graph old repo",
+   "recipient_key": "devops",
+   "remaining_work": [
+    "release handoff"
+   ],
+   "sender_key": "qa",
+   "sender_name": "Alan Turing (AI)",
+   "sender_role": "qa",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].events[10]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Evaluating release gate",
+   "event_type": "progress",
+   "id": "<id>",
+   "message": "I received the release handoff and am evaluating the release gate.",
+   "metadata": {},
+   "project": "<id>",
+   "project_name": "Graph old repo",
+   "recipient_key": "",
+   "remaining_work": [
+    "release verification"
+   ],
+   "sender_key": "devops",
+   "sender_name": "Joan of Arc (AI)",
+   "sender_role": "devops",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].events[11]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Waiting for release approval",
+   "event_type": "blocked",
+   "id": "<id>",
+   "message": "The release is waiting for approval by a workspace owner or admin.",
+   "metadata": {
+    "approval_id": "<id>",
+    "confirmation_description": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 2> into main, then request a staging deployment.",
+    "confirmation_title": "Release #<id> to main",
+    "danger_level": "high",
+    "requires_confirmation": true,
+    "requires_reason": false,
+    "tool_args": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "head_sha": "<commit 2>",
+     "pr_url": "https://github.com/parity-owner/graph-old-repo/pull/1",
+     "repo": "parity-owner/graph-old-repo"
+    },
+    "tool_name": "release"
+   },
+   "project": "<id>",
+   "project_name": "Graph old repo",
+   "recipient_key": "",
+   "remaining_work": [
+    "human approval",
+    "release to main",
+    "staging deployment"
+   ],
+   "sender_key": "devops",
+   "sender_name": "Joan of Arc (AI)",
+   "sender_role": "devops",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "approval_id": "<id>",
+   "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+   "developer": "backend",
+   "files_modified": [
+    "app/totals.py"
+   ],
+   "head_sha": "<commit 2>",
+   "mode": "graph",
+   "phase": "awaiting_approval",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-old-repo/pull/1",
+   "qa_rejection_reason": "",
+   "qa_result": "passed",
+   "rejections": 0,
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].runs[0].status",
+  "step": "14",
+  "new": "awaiting_approval",
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 2>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].runs[0].steps[3]",
+  "step": "14",
+  "new": {
+   "action": "qa_validation",
+   "agent_role": "qa",
+   "message": "QA Agent: Verification passed via github_actions (2 steps).",
+   "metrics": {
+    "details_url": "https://github.com/parity-owner/graph-old-repo/actions/runs/1",
+    "duration_s": "<duration>",
+    "executor": "github_actions",
+    "reason": "",
+    "status": "passed",
+    "steps": [
+     {
+      "command": "Checkout",
+      "conclusion": "success",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Checkout",
+      "output_tail": ""
+     },
+     {
+      "command": "Build and test",
+      "conclusion": "success",
+      "cwd": ".",
+      "duration_s": "<duration>",
+      "exit_code": null,
+      "name": "Build and test",
+      "output_tail": ""
+     }
+    ]
+   },
+   "node": "qa",
+   "qa_result": "passed",
+   "rejection_reason": null,
+   "timestamp": "<date>"
+  },
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].runs[0].steps[4]",
+  "step": "14",
+  "new": {
+   "action": "release_gate",
+   "agent_role": "devops",
+   "approval_id": "<id>",
+   "message": "QA passed. The release is waiting for approval for feat/ticket-<id>-backend-add-an-api-for-totals at <commit 2>.",
+   "node": "devops",
+   "timestamp": "<date>"
+  },
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].ticket.activities",
+  "step": "14",
+  "new": [
+   {
+    "action": "release_gate_awaiting_approval",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "devops",
+     "avatar_url": "",
+     "email": "devops+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Joan of Arc (AI)",
+     "role": "devops"
+    },
+    "created_at": "<date>",
+    "details": {
+     "approval_id": "<id>",
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "sha": "<commit 2>"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "qa_validated",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "decision": "passed",
+     "duration_s": "<duration>",
+     "executor": "github_actions"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_review",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "in_review"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "qa",
+     "avatar_url": "",
+     "email": "qa+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Alan Turing (AI)",
+     "role": "qa"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "todo",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "reviewed_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "tech_lead",
+     "avatar_url": "",
+     "email": "lead+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead"
+    },
+    "created_at": "<date>",
+    "details": {
+     "pr_url": "https://github.com/parity-owner/graph-old-repo/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "opened_pr",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "backend_core",
+     "avatar_url": "",
+     "email": "backend1+organization-<id>@agents.example.test",
+     "id": "<id>",
+     "is_ai_agent": true,
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend"
+    },
+    "created_at": "<date>",
+    "details": {
+     "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+     "pr_url": "https://github.com/parity-owner/graph-old-repo/pull/1"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "Add an API for totals"
+    },
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "reason": "A project with an older repository gets the verification workflow with the first change, and agents see its files. So QA really tests the code and can ask for a release. Before, it was never verified. The project's own files are not replaced."
+ },
+ {
+  "case": "graph: a repository that existed before",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-old-repo/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
  }
 ]

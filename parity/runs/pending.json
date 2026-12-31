@@ -5,15 +5,6 @@
  ],
  "14": [
   "graph: passes, is approved and merged",
-  "graph: sent back once, then passes",
-  "graph: sent back until it stops",
-  "graph: code that does not parse",
-  "graph: files outside the project, and a secret",
-  "graph: a page",
-  "graph: search engines",
-  "graph: nothing to build",
-  "graph: the model gives no answer",
-  "graph: a repository that existed before",
   "graph: the branch moves before the approval",
   "chain: passes, and the release is refused",
   "chain: does not pass"

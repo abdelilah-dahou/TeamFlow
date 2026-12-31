@@ -37,8 +37,6 @@
   {"name": "agents: events", "after": "bots: send"}
  ],
  "14": [
-  "approvals: none",
-  "approvals: unknown",
   "approvals: approve an unknown one",
   "approvals: reject an unknown one"
  ],

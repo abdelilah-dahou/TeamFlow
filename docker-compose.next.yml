@@ -66,6 +66,10 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Run node scripts/next-env.mjs}
       CORS_ALLOWED_ORIGINS: http://localhost:${NEXT_WEB_PORT:-3200}
       AGENT_EMAIL_DOMAIN: ${AGENT_EMAIL_DOMAIN:-}
+      # "false" starts no new agent runs. The two numbers limit how many are at work at the same time.
+      AGENT_RUNS_ENABLED: ${AGENT_RUNS_ENABLED:-true}
+      AGENT_MAX_RUNS_PER_WORKSPACE: ${AGENT_MAX_RUNS_PER_WORKSPACE:-3}
+      AGENT_MAX_RUNS: ${AGENT_MAX_RUNS:-20}
       # Locks the GitHub and Slack tokens people save. With another key they must connect again.
       INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:?Run node scripts/next-env.mjs}
       # Empty: buying a plan answers 503.

@@ -12,8 +12,6 @@ node parity/runs/run.mjs --reference --plant   # one saved answer is changed; mu
 node parity/runs/run.mjs --stacks 1       # fewer at once, for a small computer (the default is 2)
 ```
 
-`--plant` needs a version that can already run the graph, so until step 14 use it with `--reference`.
-
 ## Files
 
 - `scenarios.mjs`: the scenarios, each with the `step` that must make it work.
@@ -35,7 +33,10 @@ The model speaks the Ollama protocol, so the new code reaches it through its nor
 - "graph: a project without a repository" worked in the old version. The new one refuses it with a 400,
   because agents only write code in projects linked to GitHub. Approved.
 - "graph: a repository that existed before" recorded an old bug: agents never saw the project's files,
-  and the quality check was "unverified". The new version should do better. Approve that then.
+  and the quality check was "unverified". Now the project's tests run and a person can release it. Approved.
+- "graph: search engines" recorded a loop that ended as a failed run. Now the ticket reaches QA. Approved.
+- A new repository has one commit more, so `<commit 3>` became `<commit 4>` in many texts.
+- The fake GitHub runs no code. It decides an Actions run from the files; see the top of `lib/fake-github.mjs`.
 
 ## Add a scenario
 

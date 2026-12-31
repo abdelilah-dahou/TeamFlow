@@ -5,7 +5,7 @@ import type { EngineDeps } from '../deps.js';
 import { neutralizeUntrustedMarkdown } from '../safety/text-safety.js';
 import { VERIFICATION_WORKFLOW } from '../verification/workflow-file.js';
 import { commitFiles, type CommitResult } from './commit-files.js';
-import { GitHubError } from './errors.js';
+import { reasonFor } from './errors.js';
 import { openPullRequest, type PullRequest } from './pull-requests.js';
 import { openProjectRepository, type Repository } from './repository.js';
 
@@ -30,12 +30,6 @@ export interface TicketChange {
 
 const NOTHING: TicketChange = { report: '', commit: null, pullRequest: null };
 const code = (text: string) => `\`${neutralizeUntrustedMarkdown(text)}\``;
-
-/** The reason, for problems that trying again will not solve. Everything else is thrown. */
-function reasonFor(error: unknown, isLastTry: boolean): string {
-  if (error instanceof GitHubError && (isLastTry || !error.retryAt)) return neutralizeUntrustedMarkdown(error.message);
-  throw error;
-}
 
 const skipped = (refused: readonly RefusedFile[]) =>
   refused.map(({ path, reason }) => `- Skipped unsafe path: ${code(path)} (${reason})`);

@@ -1,9 +1,5 @@
 import type { Env } from '../github/settings.js';
-
-const wholeNumber = (value: string | undefined, fallback: number) => {
-  const number = Number(value?.trim() || NaN);
-  return Number.isInteger(number) && number > 0 ? number : fallback;
-};
+import { wholeNumber } from '../whole-number.js';
 
 export function verificationSettings(env: Env) {
   return {

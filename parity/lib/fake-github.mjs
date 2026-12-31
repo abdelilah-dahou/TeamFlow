@@ -2,6 +2,7 @@
 //   token "parity-token"       works          token "parity-token-other"  works, another account
 //   any other token            401
 //   a file containing PARITY_FAIL_BUILD       its Actions run fails
+//   a Python file with an unclosed bracket     its Actions run fails, as compiling it does
 //   a file containing PARITY_NO_RUN           no Actions run ever starts
 const WORKFLOW = '.github/workflows/teamflow-verify.yml';
 const ACCOUNTS = { 'parity-token': 'parity-owner', 'parity-token-other': 'other-owner' };
@@ -77,7 +78,7 @@ export class FakeGitHub {
       ['GET', new RegExp(`^${R}/actions/runs$`), ({ args, query }) => this.#runs(this.#repo(args[0]), query)],
       ['GET', new RegExp(`^${R}/actions/runs/(\\d+)$`), ({ args }) => [200, this.#runById(...args)]],
       ['GET', new RegExp(`^${R}/actions/runs/(\\d+)/jobs$`), ({ args }) => this.#jobs(...args)],
-      ['GET', new RegExp(`^${R}/actions/jobs/(\\d+)/logs$`), () => [200, 'Run python -m pytest -q\nFAILED tests/test_parity.py::test_total - assert 3 == 4\n1 failed in 0.05s\n']],
+      ['GET', new RegExp(`^${R}/actions/jobs/(\\d+)/logs$`), ({ args }) => [200, this.#log(...args)]],
     ];
   }
 
@@ -207,8 +208,26 @@ export class FakeGitHub {
     if (contains('PARITY_NO_RUN')) return null;
     return {
       id: runId(sha), head_sha: sha, path: WORKFLOW, event: 'push', status: 'completed',
-      conclusion: contains('PARITY_FAIL_BUILD') ? 'failure' : 'success', html_url: `https://github.com/${repo.name}/actions/runs/1`,
+      conclusion: contains('PARITY_FAIL_BUILD') || this.#unclosed(repo, files, sha) ? 'failure' : 'success', html_url: `https://github.com/${repo.name}/actions/runs/1`,
     };
+  }
+
+  /** The first Python file that would not compile, as far as counting brackets can tell. */
+  #unclosed(repo, files, sha) {
+    const count = (text, bracket) => text.split(bracket).length;
+    return files.map(({ path }) => path).filter((path) => path.endsWith('.py')).find((path) => {
+      const text = this.store.file(repo, sha, path) ?? '';
+      return count(text, '(') !== count(text, ')');
+    });
+  }
+
+  #log(name, id) {
+    const repo = this.#repo(name);
+    const sha = this.#runById(name, id).head_sha;
+    const file = this.#unclosed(repo, this.store.tree(repo, sha), sha);
+    return file
+      ? `Run python -m compileall -q .\n*** Error compiling './${file}'...\nSyntaxError: '(' was never closed\n`
+      : 'Run python -m pytest -q\nFAILED tests/test_parity.py::test_total - assert 3 == 4\n1 failed in 0.05s\n';
   }
 
   #runs(repo, query) {

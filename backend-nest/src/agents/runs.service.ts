@@ -9,6 +9,7 @@ import { HttpService } from '@nestjs/axios';
 import type { Prisma } from '../generated/prisma/client.js';
 import { visibleTasks } from '../common/access.js';
 import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
+import { launchRun, RunRefusedError } from '../engine/run-launcher.js';
 import {
   dispatchKind,
   lacksRepository,
@@ -52,6 +53,14 @@ export function toTrace(t: TraceRow) {
     finished_at: t.finishedAt ? t.finishedAt.toISOString() : null,
   };
 }
+
+const REFUSAL_STATUS: Record<RunRefusedError['reason'], number> = {
+  no_ticket: 404,
+  no_repository: 400,
+  too_many_runs: 429,
+  not_available: 503,
+  start_failed: 503,
+};
 
 @Injectable()
 export class AgentRunsService {
@@ -117,12 +126,27 @@ export class AgentRunsService {
     if (lacksRepository(kindOf(ticket), ticket)) {
       throw new BadRequestException({ detail: NO_REPOSITORY });
     }
+    return ticket;
   }
 
   async dispatch(taskId: number, user: any) {
     const organizationId = agentOrganizationId(user);
     assertMayRunAgents(user);
-    await this.requireRunnableTicket(taskId, organizationId, dispatchKind);
+    const ticket = await this.requireRunnableTicket(taskId, organizationId, dispatchKind);
+    // Until step 10 is merged, custom agents are the one kind that still runs in Python.
+    if (dispatchKind(ticket) === 'custom') return this.dispatchInPython(taskId, user);
+    const deps = { db: this.prisma, fetch, env: process.env, now: () => new Date() };
+    try {
+      const { trace } = await launchRun(deps, { taskId, kind: 'graph' });
+      const row = await this.prisma.agentExecutionTrace.findUniqueOrThrow({ where: { id: trace.id }, include: TRACE_INCLUDE });
+      return { message: 'Multi-agent swarm queued.', trace: toTrace(row), task_status: ticket.status };
+    } catch (error) {
+      if (error instanceof RunRefusedError) throw new HttpException({ detail: error.message }, REFUSAL_STATUS[error.reason]);
+      throw error;
+    }
+  }
+
+  private async dispatchInPython(taskId: number, user: any) {
     const baseUrl = requirePythonServiceUrl();
     try {
       const response = await this.httpService.axiosRef.post(

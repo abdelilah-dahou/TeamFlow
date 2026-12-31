@@ -1,4 +1,5 @@
 import { sanitizeSensitiveData } from '../safety/secret-scan.js';
+import { neutralizeUntrustedMarkdown } from '../safety/text-safety.js';
 import type { Env } from './settings.js';
 
 export type GitHubProblem =
@@ -96,4 +97,10 @@ export function toGitHubError(error: unknown, token: string, deps: { env: Env; n
   if (status === 401) return new GitHubError(...BY_STATUS[401], { status });
   const [problem, text] = BY_STATUS[status] ?? ['refused', `GitHub returned HTTP ${status}`];
   return new GitHubError(problem, reason ? `${text}: ${reason}` : text, { status });
+}
+
+/** The reason in words for a ticket, for problems that trying again will not solve. Everything else is thrown. */
+export function reasonFor(error: unknown, isLastTry: boolean): string {
+  if (error instanceof GitHubError && (isLastTry || !error.retryAt)) return neutralizeUntrustedMarkdown(error.message);
+  throw error;
 }

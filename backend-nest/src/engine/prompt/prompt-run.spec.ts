@@ -35,6 +35,7 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
       try { return await work(db); } catch (error) { Object.assign(data, before); throw error; }
     },
     $queryRaw: async () => [{ filePath: 'a.md', content: 'text' }],
+    $executeRaw: async () => 1,
     task: {
       findUnique: async () => ({ ...data.task, project, assignee: null }),
       findUniqueOrThrow: async () => ({ ...data.task, project }),
@@ -43,6 +44,7 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
     agentExecutionTrace: {
       create: async (args: any) => { data.traces.push({ id: data.traces.length + 1, status: 'running', steps: [], tokensUsed: 0, taskId: 7, createdAt: NOW, ...args.data }); return data.traces.at(-1); },
       findUnique: async ({ where }: any) => { const row = data.traces.find((one) => one.id === where.id); return row && structuredClone({ ...row, task: { ...data.task, project } }); },
+      count: async () => data.traces.filter(({ status }) => status === 'running').length,
       findFirst: async ({ where }: any) => data.traces.find((row) => matches(row, where)) ?? null,
       findMany: async ({ where }: any) => data.traces.filter((row) => matches(row, where)),
       update: async ({ where, data: more }: any) => change(data.traces.find((row) => row.id === where.id), more),
@@ -56,7 +58,7 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
       findMany: async ({ take }: any) => data.comments.slice(-take).reverse(),
       findUnique: async ({ where }: any) => data.comments.find(({ stepKey }) => stepKey === where.stepKey) ?? null,
       create: async ({ data: row }: any) => {
-        if (data.comments.some(({ stepKey }) => stepKey === row.stepKey)) throw unique();
+        if (row.stepKey && data.comments.some(({ stepKey }) => stepKey === row.stepKey)) throw unique();
         data.comments.push({ id: data.comments.length + 1, author: data.agents.find(({ id }) => id === row.authorId), ...row });
         return data.comments.at(-1);
       },
@@ -135,6 +137,19 @@ describe('who and what starts a run', () => {
     db.agentExecutionTrace.findFirst = async () => { throw new Error('offline'); };
     expect(await launch('@qa again')).toBeNull();
     expect(mocks.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why nobody answers when all places are taken, below the saved comment', async () => {
+    const { launch, data, last } = setup();
+    for (let id = 1; id <= 3; id += 1) data.traces.push({ id, taskId: 90 + id, status: 'running', graphState: {} });
+    // The fake looks at no ticket: the runs above belong to others.
+    mocks.deps.db.agentExecutionTrace.findFirst = async () => null;
+    expect(await launch('@qa and @backend look')).toBeNull();
+    expect(last()).toBe('I did not start on your comment. This workspace already has 3 agent run(s) at work, which is its limit. Try again when one has ended.');
+    expect(data.comments).toHaveLength(2);
+    expect(data.agents.find(({ id }) => id === data.comments[1].authorId).agentKey).toBe('qa');
+    expect(data.traces).toHaveLength(3);
+    expect(mocks.start).not.toHaveBeenCalled();
   });
 
   it('finds each agent once, in order', () => {

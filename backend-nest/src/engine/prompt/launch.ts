@@ -1,6 +1,7 @@
 import { isPrivileged, type WorkspaceUser } from '../../common/access.js';
 import type { AgentExecutionTrace } from '../../generated/prisma/client.js';
 import type { EngineDeps } from '../deps.js';
+import { agentUser } from '../registry/agent-users.js';
 import { extractAgentTags } from '../registry/mentions.js';
 import { resolveAgentKey } from '../registry/registry.js';
 import { AGENT_SEATS } from '../registry/seats.js';
@@ -33,6 +34,18 @@ export async function answerMentions(
   } catch (error) {
     // The comment is saved already: an error here would make people write it again.
     console.warn(`Ticket ${taskId}: the mentioned agents were not started.`, error instanceof RunRefusedError ? error.message : error);
+    if (error instanceof RunRefusedError && error.reason === 'too_many_runs') {
+      await explain(deps, { taskId, agentKey: agents[0], reason: error.message, author }).catch(console.error);
+    }
     return null;
   }
+}
+
+/** The comment is there and nobody answers, so the first agent that was asked says why. */
+async function explain(
+  deps: EngineDeps,
+  { taskId, agentKey, reason, author }: { taskId: number; agentKey: string; reason: string; author: WorkspaceUser },
+) {
+  const { id: authorId } = await agentUser(deps, agentKey, author.organizationId!);
+  await deps.db.comment.create({ data: { taskId, authorId, body: `I did not start on your comment. ${reason}` } });
 }

@@ -125,16 +125,6 @@ export class Kit {
     await this.finished(ticket);
   }
 
-  /** Until step 14 moves releases, the new version has no list of approvals, and nothing that could add one. */
-  async approvals(ticket) {
-    try {
-      return await this.must('GET', `/api/agents/approvals/?task=${ticket}`);
-    } catch (error) {
-      if (error instanceof NotAvailable) return [];
-      throw error;
-    }
-  }
-
   /** What the scenario left behind: the thing that is compared. */
   async result() {
     const tickets = [];
@@ -146,7 +136,7 @@ export class Kit {
         comments: await this.must('GET', `/api/comments?task=${id}`),
         events: events.events,
         runs: await this.must('GET', `/api/agents/traces/${id}/`),
-        approvals: await this.approvals(id),
+        approvals: await this.must('GET', `/api/agents/approvals/?task=${id}`),
       });
     }
     return {

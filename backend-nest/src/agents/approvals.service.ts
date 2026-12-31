@@ -3,15 +3,53 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
+import { releaseDescription, releaseTitle } from '../engine/release/request.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId } from './agent-access.js';
+
+const APPROVAL_INCLUDE = {
+  task: { select: { title: true } },
+  decidedBy: { select: { id: true, name: true, email: true } },
+} satisfies Prisma.ApprovalRequestInclude;
+
+type ApprovalRow = Prisma.ApprovalRequestGetPayload<{ include: typeof APPROVAL_INCLUDE }>;
+
+function toApproval(row: ApprovalRow) {
+  const { decidedBy } = row;
+  return {
+    id: row.id,
+    task: row.taskId,
+    task_title: row.task.title,
+    kind: row.kind,
+    status: row.status,
+    title: releaseTitle(row.taskId),
+    description: releaseDescription(row),
+    danger_level: 'high',
+    branch: row.branch,
+    head_sha: row.headSha,
+    repo: row.repo,
+    pr_url: row.prUrl,
+    engine: row.engine,
+    requested_at: row.requestedAt.toISOString(),
+    decided_at: row.decidedAt?.toISOString() ?? null,
+    decided_by: decidedBy && { id: decidedBy.id, name: decidedBy.name || decidedBy.email },
+    decision_reason: row.decisionReason,
+    result: row.result,
+  };
+}
 
 @Injectable()
 export class ApprovalsService {
-  constructor(private httpService: HttpService) {}
+  constructor(
+    private prisma: PrismaService,
+    private httpService: HttpService,
+  ) {}
 
   /**
    * Releases are decided by a human who owns the workspace. The tech lead role is an
@@ -29,23 +67,13 @@ export class ApprovalsService {
     }
   }
 
-  private async bridgeToDjango(
-    method: 'get' | 'post',
-    path: string,
-    user: any,
-    body?: any,
-  ) {
+  private async bridgeToDjango(path: string, user: any, body: { reason: string }) {
     const baseUrl = requirePythonServiceUrl();
     try {
-      const url = `${baseUrl}${path}`;
-      const headers = bridgeHeaders(user);
-      const response =
-        method === 'get'
-          ? await this.httpService.axiosRef.get(url, { headers, timeout: 10000 })
-          : await this.httpService.axiosRef.post(url, body ?? {}, {
-              headers,
-              timeout: 10000,
-            });
+      const response = await this.httpService.axiosRef.post(`${baseUrl}${path}`, body, {
+        headers: bridgeHeaders(user),
+        timeout: 10000,
+      });
       return response.data;
     } catch (error) {
       const response = (
@@ -65,32 +93,27 @@ export class ApprovalsService {
   }
 
   async listApprovals(user: any, taskId?: number, status?: string) {
-    agentOrganizationId(user);
-    const params = new URLSearchParams();
-    if (taskId) params.set('task', String(taskId));
-    if (status) params.set('status', status);
-    const query = params.toString();
-    return this.bridgeToDjango(
-      'get',
-      `/api/agents/approvals/${query ? `?${query}` : ''}`,
-      user,
-    );
+    const rows = await this.prisma.approvalRequest.findMany({
+      where: { organizationId: agentOrganizationId(user), ...(taskId && { taskId }), ...(status && { status }) },
+      include: APPROVAL_INCLUDE,
+      orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }],
+    });
+    return rows.map(toApproval);
   }
 
   async getApproval(user: any, approvalId: number) {
-    agentOrganizationId(user);
-    return this.bridgeToDjango(
-      'get',
-      `/api/agents/approvals/${approvalId}/`,
-      user,
-    );
+    const row = await this.prisma.approvalRequest.findFirst({
+      where: { id: approvalId, organizationId: agentOrganizationId(user) },
+      include: APPROVAL_INCLUDE,
+    });
+    if (!row) throw new NotFoundException({ detail: 'Approval request not found.' });
+    return toApproval(row);
   }
 
   async approveRelease(user: any, approvalId: number, reason: string) {
     agentOrganizationId(user);
     this.assertMayDecideReleases(user);
     return this.bridgeToDjango(
-      'post',
       `/api/agents/approvals/${approvalId}/approve/`,
       user,
       { reason: reason || '' },
@@ -108,7 +131,6 @@ export class ApprovalsService {
       );
     }
     return this.bridgeToDjango(
-      'post',
       `/api/agents/approvals/${approvalId}/reject/`,
       user,
       { reason: clean },

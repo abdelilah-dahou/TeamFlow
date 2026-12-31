@@ -13,7 +13,7 @@ type AgentEventType =
   | 'completed'
   | 'failed';
 
-interface NewAgentEvent {
+export interface NewAgentEvent {
   taskId: number;
   sessionId: string;
   traceId?: number;

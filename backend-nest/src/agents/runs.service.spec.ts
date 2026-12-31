@@ -1,6 +1,9 @@
 import { JwtService } from '@nestjs/jwt';
 import { AgentRunsService } from './runs.service.js';
 
+const { launchRun } = vi.hoisted(() => ({ launchRun: vi.fn() }));
+vi.mock('../engine/run-launcher.js', async (original) => ({ ...(await original<object>()), launchRun }));
+
 const user = { id: 7, organizationId: 3, role: 'tech_lead' };
 function setup() {
   const prisma = {
@@ -9,7 +12,8 @@ function setup() {
         id: 11,
         organizationId: 3,
         project: { githubRepo: 'acme/shop' },
-        assignee: null,
+        // The one kind of ticket that still goes to Python.
+        assignee: { customAgent: { canWriteCode: true } },
       }),
     },
     agentEvent: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn() },
@@ -146,6 +150,39 @@ it('executes swarm chain with privileged user and forwarded instruction', async 
     { instruction: 'Build feature' },
     expect.anything(),
   );
+});
+
+describe('a ticket for the graph', () => {
+  const graphSetup = () => {
+    const made = setup();
+    made.prisma.task.findFirst.mockResolvedValue({ id: 11, status: 'todo', project: { githubRepo: 'acme/shop' }, assignee: null } as any);
+    Object.assign(made.prisma.agentExecutionTrace, {
+      findUniqueOrThrow: async () => ({
+        id: 20, taskId: 11, sessionId: 'graph-task-11-ab', status: 'running', graphState: {}, steps: [], tokensUsed: 0,
+        costUsd: { toNumber: () => 0 }, durationSeconds: 0, createdAt: new Date(), finishedAt: null,
+        task: { title: 'Totals', projectId: 5, project: { name: 'Shop' } },
+      }),
+    });
+    return made;
+  };
+
+  it('starts here, never in the Python service', async () => {
+    const { service, http } = graphSetup();
+    launchRun.mockResolvedValue({ trace: { id: 20 }, alreadyRunning: false });
+    expect(await service.dispatch(11, user)).toMatchObject({
+      message: 'Multi-agent swarm queued.', task_status: 'todo', trace: { id: 20, task: 11, status: 'running', project_name: 'Shop' },
+    });
+    expect(launchRun).toHaveBeenCalledWith(expect.anything(), { taskId: 11, kind: 'graph' });
+    expect(http.axiosRef.post).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no_ticket', 404], ['no_repository', 400], ['too_many_runs', 429], ['not_available', 503], ['start_failed', 503],
+  ] as const)('says why it does not start: %s', async (reason, status) => {
+    const { RunRefusedError } = await import('../engine/run-launcher.js');
+    launchRun.mockRejectedValue(new RunRefusedError(reason, 'Because.'));
+    await expect(graphSetup().service.dispatch(11, user)).rejects.toMatchObject({ status, response: { detail: 'Because.' } });
+  });
 });
 
 it('refuses code-writing agents in a project without a GitHub repository', async () => {
