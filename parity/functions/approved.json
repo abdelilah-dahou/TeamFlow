@@ -38,6 +38,16 @@
   "reason": "The old result was itself a forged card marker: taking the inner marker out joined the two halves of the outer one. The new code repeats until none is left."
  },
  {
+  "case": "code/apply_code_changes/very long", "path": "$.result.written", "step": "6",
+  "new": "<missing>",
+  "reason": "An answer that writes the same file 2,000 times listed it 2,000 times in the ticket and the pull request. Now it is listed once. The saved content, the last one, is the same."
+ },
+ {
+  "case": "code/normalize_repo/4: git@github.com:o/r.git", "path": "$.result", "step": "6",
+  "new": "o/r",
+  "reason": "Old hole: a protected repository written as git@github.com:o/r was not recognized as o/r, so it was not protected."
+ },
+ {
   "case": "stripe/create_checkout_session/*", "path": "$.result.sent[*].payment_method_types", "step": "8",
   "new": "<missing>",
   "reason": "Stripe removed this setting from its API; the new Stripe package sends that version, which refuses it."

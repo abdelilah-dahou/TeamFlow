@@ -36,6 +36,8 @@ export class Fakes {
         response.end();
       });
     });
+    // Git work here can stop everything for some seconds; that must not close a connection someone is about to use.
+    this.server.keepAliveTimeout = 0;
     // Docker Desktop reaches 127.0.0.1 of this computer; on Linux a container only reaches its other addresses.
     const host = process.platform === 'linux' ? '0.0.0.0' : '127.0.0.1';
     await new Promise((done, failed) => this.server.on('error', failed).listen(0, host, done));
