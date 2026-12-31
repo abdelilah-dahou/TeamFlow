@@ -62,7 +62,6 @@ describe('HTTP setup and features that are not available yet', () => {
   it.each([
     ['post', 'agents/dispatch/7/'],
     ['post', 'agents/swarm-chain/7/'],
-    ['post', 'agents/ingest-rag/'],
     ['get', 'agents/approvals/'],
     ['post', 'agents/approvals/1/approve/'],
     ['get', 'agents/custom/'],
