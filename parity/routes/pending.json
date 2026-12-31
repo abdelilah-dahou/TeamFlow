@@ -22,19 +22,6 @@
   "Slack events: not signed",
   "Slack events: an hour old"
  ],
- "8": [
-  {"name": "billing: plans", "after": "billing: buy"},
-  "billing: buy",
-  "billing: portal",
-  "Stripe: paid",
-  {"name": "Stripe: workspace after paying", "after": "Stripe: paid"},
-  "Stripe: paid, the same again",
-  "Stripe: payment is late",
-  "Stripe: wrong signature",
-  {"name": "Stripe: workspace after a late payment", "after": "Stripe: payment is late"},
-  "Stripe: subscription ended",
-  {"name": "Stripe: workspace after the end", "after": "Stripe: subscription ended"}
- ],
  "10": [
   "custom agents: none yet",
   "custom agents: create",

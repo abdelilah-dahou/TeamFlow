@@ -8,5 +8,20 @@
   "case": "text-safety/neutralize_untrusted_markdown/card marker inside a card marker", "path": "$.result", "step": "4",
   "new": "x",
   "reason": "The old result was itself a forged card marker: taking the inner marker out joined the two halves of the outer one. The new code repeats until none is left."
+ },
+ {
+  "case": "stripe/create_checkout_session/*", "path": "$.result.sent[*].payment_method_types", "step": "8",
+  "new": "<missing>",
+  "reason": "Stripe removed this setting from its API; the new Stripe package sends that version, which refuses it."
+ },
+ {
+  "case": "stripe/create_checkout_session/*", "path": "$.result.sent[*].allowed_payment_method_types", "step": "8",
+  "new": ["card"],
+  "reason": "Stripe's new name for the setting above. Still only cards."
+ },
+ {
+  "case": "stripe/webhook/empty body", "path": "$.result.body.detail", "step": "8",
+  "new": "Invalid signature",
+  "reason": "Stripe's own package refuses an empty body before it looks at the signature. Still a 400 that changes nothing, and Stripe never sends one."
  }
 ]

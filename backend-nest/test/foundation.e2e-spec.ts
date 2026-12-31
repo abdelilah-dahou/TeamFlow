@@ -76,7 +76,6 @@ describe('HTTP setup and features that are not available yet', () => {
     ['post', 'projects/5/devops_create_repo/', {}],
     ['post', 'deployments/', { project: 5 }],
     ['post', 'deployments/3/rollback/'],
-    ['post', 'billing/customer-portal/', { return_url: 'http://web.test/settings' }],
   ] as const)('answers a clear 503: %s %s', async (method, path, body?: object) => {
     const client = request(app.getHttpServer());
     const response = await client[method](`/api/${path}`)

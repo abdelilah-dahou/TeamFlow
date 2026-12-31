@@ -23,5 +23,35 @@
   "case": "queues: not for a workspace owner", "path": "$.body.message", "step": "2",
   "new": "Only TeamFlow platform administrators can do this",
   "reason": "The same guard now protects more than the queues page, so its text no longer names queues."
+ },
+ {
+  "case": "billing: plans", "path": "$.body.plans[*].checkout_available", "step": "8",
+  "new": false,
+  "reason": "Same cause as \"billing: buy\": a plan that cannot be bought is no longer offered."
+ },
+ {
+  "case": "billing: buy", "path": "$", "step": "8",
+  "new": {"status": 503, "body": {"error": "Service Unavailable", "message": "Billing is not configured.", "statusCode": 503}},
+  "reason": "No Stripe key is set in this comparison. The old API then simulated the payment, because its Django half ran in debug mode. The new API runs as in production, where payments are never simulated. The simulated and the real answers are compared in the function data."
+ },
+ {
+  "case": "billing: portal", "path": "$", "step": "8",
+  "new": {"status": 503, "body": {"error": "Service Unavailable", "message": "Billing is not configured.", "statusCode": 503}},
+  "reason": "Same cause as \"billing: buy\"."
+ },
+ {
+  "case": "Stripe: workspace after paying", "path": "$.body.metrics.deployments_count", "step": "13",
+  "new": 0,
+  "reason": "Only until step 13: the deployments counted here cannot be started yet. Remove it then; the plan and status after the payment are already compared."
+ },
+ {
+  "case": "Stripe: workspace after a late payment", "path": "$.body.metrics.deployments_count", "step": "13",
+  "new": 0,
+  "reason": "Only until step 13: the deployments counted here cannot be started yet. Remove it then; the plan and status after the payment are already compared."
+ },
+ {
+  "case": "Stripe: workspace after the end", "path": "$.body.metrics.deployments_count", "step": "13",
+  "new": 0,
+  "reason": "Only until step 13: the deployments counted here cannot be started yet. Remove it then; the plan and status after the payment are already compared."
  }
 ]
