@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
 import { QueuesController } from './queues.controller.js';
+import { QueuesService } from './queues.service.js';
 
 @Module({
-  imports: [HttpModule],
   controllers: [QueuesController],
+  providers: [QueuesService],
 })
 export class QueuesModule {}

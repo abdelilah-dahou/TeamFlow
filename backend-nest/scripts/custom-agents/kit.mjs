@@ -34,8 +34,9 @@ export async function stop() {
 /** Every call comes from a visitor of its own, so the limits do not count the tests as one. */
 const visitor = () => `203.0.${randomInt(256)}.${randomInt(256)}`;
 
+/** `path` starts after /api/agents/, or with a slash after /api. */
 export async function call(method, path, { token, body, from = visitor() } = {}) {
-  const asked = request(app.getHttpServer())[method](`/api/agents/${path}`).set('x-forwarded-for', from);
+  const asked = request(app.getHttpServer())[method](path.startsWith('/') ? `/api${path}` : `/api/agents/${path}`).set('x-forwarded-for', from);
   if (token) asked.set('authorization', `Bearer ${token}`);
   const { status, body: answer } = await (body === undefined ? asked : asked.send(body));
   return { status, body: answer };

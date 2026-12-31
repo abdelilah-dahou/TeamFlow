@@ -4,13 +4,5 @@
   "approvals: unknown",
   "approvals: approve an unknown one",
   "approvals: reject an unknown one"
- ],
- "15": [
-  "queues: numbers",
-  "queues: failed tasks",
-  "queues: one failed task",
-  "queues: unknown failed task",
-  "queues: discard all",
-  "queues: nothing to run again"
  ]
 }
