@@ -1,1 +1,12 @@
-[]
+[
+ {
+  "case": "text-safety/strip_card_markers/card marker inside a card marker", "path": "$.result", "step": "4",
+  "new": "x",
+  "reason": "The old result was itself a forged card marker: taking the inner marker out joined the two halves of the outer one. The new code repeats until none is left."
+ },
+ {
+  "case": "text-safety/neutralize_untrusted_markdown/card marker inside a card marker", "path": "$.result", "step": "4",
+  "new": "x",
+  "reason": "The old result was itself a forged card marker: taking the inner marker out joined the two halves of the outer one. The new code repeats until none is left."
+ }
+]

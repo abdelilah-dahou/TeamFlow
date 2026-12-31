@@ -1,27 +1,30 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { requireProject } from '../common/access.js';
+import { storeDocuments } from '../engine/rag/knowledge.js';
+import { SAMPLE_DOCUMENTS } from '../engine/rag/sample-documents.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId, assertMayRunAgents } from './agent-access.js';
 
 @Injectable()
 export class AgentRagService {
-  constructor(private httpService: HttpService) {}
+  constructor(private prisma: PrismaService) {}
 
-  async ingestRAG(projectId: number | undefined, user: any) {
-    agentOrganizationId(user);
+  /** Stores the example documents, for the whole workspace or for one project. */
+  async ingestRAG(projectId: unknown, user: any) {
+    const organizationId = agentOrganizationId(user);
     assertMayRunAgents(user, 'trigger RAG ingestion');
-    const baseUrl = requirePythonServiceUrl();
-    try {
-      const response = await this.httpService.axiosRef.post(
-        `${baseUrl}/api/agents/ingest-rag/`,
-        projectId ? { project_id: projectId } : {},
-        { headers: bridgeHeaders(user), timeout: 15000 },
-      );
-      return response.data;
-    } catch {
-      throw new ServiceUnavailableException(
-        'RAG ingestion could not be confirmed. Check the Python AI service and retry.',
-      );
-    }
+    const project = projectId ? await requireProject(this.prisma, this.projectNumber(projectId), user) : undefined;
+    const count = await storeDocuments(
+      { db: this.prisma },
+      { organizationId, projectId: project?.id },
+      SAMPLE_DOCUMENTS,
+    );
+    return { message: `Successfully ingested ${count} scoped knowledge chunks.`, chunks_ingested: count };
+  }
+
+  private projectNumber(value: unknown): number {
+    const id = Number(value);
+    if (!Number.isSafeInteger(id) || id < 1) throw new BadRequestException('project_id must be a project number');
+    return id;
   }
 }
