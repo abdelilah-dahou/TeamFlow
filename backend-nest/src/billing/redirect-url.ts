@@ -1,5 +1,5 @@
 /** The addresses of this application, as in "https://app.example.com". */
-function ownOrigins(): string[] {
+export function ownOrigins(): string[] {
   return (process.env.CORS_ALLOWED_ORIGINS || process.env.FRONTEND_URL || '')
     .split(',')
     .map((origin) => origin.trim().replace(/\/+$/, '').toLowerCase())

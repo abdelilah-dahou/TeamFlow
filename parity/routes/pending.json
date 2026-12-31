@@ -2,26 +2,6 @@
  "5": [
   "agents: status"
  ],
- "7": [
-  "GitHub: not connected",
-  "GitHub: test without a token",
-  "GitHub: test a wrong token",
-  "GitHub: connect",
-  "GitHub: unknown visibility",
-  "GitHub: connected, the token is not shown",
-  "GitHub: test",
-  "GitHub: another workspace sees nothing",
-  "Slack: not connected",
-  "Slack: test without an address",
-  "Slack: address of someone else",
-  "Slack: connect",
-  "Slack: test",
-  "Slack events: address check",
-  "Slack events: something happened",
-  "Slack events: wrong signature",
-  "Slack events: not signed",
-  "Slack events: an hour old"
- ],
  "10": [
   "custom agents: none yet",
   "custom agents: create",

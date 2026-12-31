@@ -53,5 +53,25 @@
   "case": "Stripe: workspace after the end", "path": "$.body.metrics.deployments_count", "step": "13",
   "new": 0,
   "reason": "Only until step 13: the deployments counted here cannot be started yet. Remove it then; the plan and status after the payment are already compared."
+ },
+ {
+  "case": "Slack events: *", "path": "$", "step": "7",
+  "new": {"status": 404, "body": {"error": "Not Found", "message": "Cannot POST /api/integrations/slack/events/", "statusCode": 404}},
+  "reason": "Dropped, as approved in section 1.9 of the plan: the route checked the signature and then did nothing with the message."
+ },
+ {
+  "case": "GitHub: test a wrong token", "path": "$", "step": "7",
+  "new": {"status": 400, "body": {"ok": false, "detail": "GitHub refused this token (401). Check that it is valid and has not expired."}},
+  "reason": "Old bug: a refusal by GitHub was reported as a fault of the server. It is a 400 and not a 401, because the web app takes a 401 as the end of the person's own session."
+ },
+ {
+  "case": "GitHub: connect*", "path": "$.body.github_token_preview", "step": "7",
+  "new": "****",
+  "reason": "The old preview showed 8 of the 12 characters of this token. Tokens shorter than 20 are now hidden completely; real GitHub tokens are 40 or longer and look as before."
+ },
+ {
+  "case": "Slack: test", "path": "$.received[0].body.attachments[0].blocks[3].elements[0].url", "step": "7",
+  "new": "http://web.test/settings",
+  "reason": "The old button led to \"/settings\" without a site, which cannot open from Slack."
  }
 ]

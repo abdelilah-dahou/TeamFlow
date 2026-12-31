@@ -9,29 +9,28 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { isPrivileged, requireOrganization } from '../common/access.js';
-import { bridgeGet, bridgePost } from '../common/python-bridge.js';
+import { GitHubService } from './github.service.js';
+import { SlackService } from './slack.service.js';
 
-const PROVIDERS = new Set(['github', 'slack']);
-
-/**
- * Workspace integrations (GitHub, Slack) are stored and exercised by the Django
- * execution service; this controller authorizes the caller and forwards the request.
- */
+/** The GitHub and Slack settings of a workspace. */
 @ApiTags('integrations')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('integrations')
 export class IntegrationsController {
-  constructor(private readonly http: HttpService) {}
+  constructor(
+    private readonly github: GitHubService,
+    private readonly slack: SlackService,
+  ) {}
 
-  private authorize(user: any, provider: string) {
-    requireOrganization(user);
-    if (!PROVIDERS.has(provider)) {
+  /** The workspace, once this person may manage its integrations. */
+  private authorize(user: any, provider: string): number {
+    const organizationId = requireOrganization(user);
+    if (provider !== 'github' && provider !== 'slack') {
       throw new ForbiddenException('Unknown integration');
     }
     if (!isPrivileged(user)) {
@@ -39,13 +38,14 @@ export class IntegrationsController {
         'Only Tech Lead, CEO or Admin can manage workspace integrations.',
       );
     }
+    return organizationId;
   }
 
   @Get([':provider', ':provider/'])
   @ApiOperation({ summary: 'Read a workspace integration (secrets are never returned)' })
   async read(@Param('provider') provider: string, @CurrentUser() user: any) {
-    this.authorize(user, provider);
-    return (await bridgeGet(this.http, user, `/api/integrations/${provider}/`)).data;
+    const organizationId = this.authorize(user, provider);
+    return provider === 'github' ? this.github.read(organizationId) : this.slack.read(organizationId);
   }
 
   @Post([':provider/connect', ':provider/connect/'])
@@ -56,8 +56,8 @@ export class IntegrationsController {
     @Body() body: Record<string, unknown>,
     @CurrentUser() user: any,
   ) {
-    this.authorize(user, provider);
-    return (await bridgePost(this.http, user, `/api/integrations/${provider}/connect/`, body)).data;
+    const organizationId = this.authorize(user, provider);
+    return provider === 'github' ? this.github.connect(organizationId, body) : this.slack.connect(organizationId, body);
   }
 
   @Post([':provider/test', ':provider/test/'])
@@ -68,7 +68,7 @@ export class IntegrationsController {
     @Body() body: Record<string, unknown>,
     @CurrentUser() user: any,
   ) {
-    this.authorize(user, provider);
-    return (await bridgePost(this.http, user, `/api/integrations/${provider}/test/`, body)).data;
+    const organizationId = this.authorize(user, provider);
+    return provider === 'github' ? this.github.test(organizationId, body) : this.slack.test(organizationId, user);
   }
 }
