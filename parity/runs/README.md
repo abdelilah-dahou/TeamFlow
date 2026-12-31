@@ -33,7 +33,7 @@ The model speaks the Ollama protocol, so the new code reaches it through its nor
 ## Differences you will meet
 
 - "graph: a project without a repository" worked in the old version. The new one refuses it with a 400,
-  because agents only write code in projects linked to GitHub. Approve it when step 14 answers that.
+  because agents only write code in projects linked to GitHub. Approved.
 - "graph: a repository that existed before" recorded an old bug: agents never saw the project's files,
   and the quality check was "unverified". The new version should do better. Approve that then.
 

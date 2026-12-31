@@ -13,6 +13,8 @@ export interface Repository {
   /** For calls: { owner, repo }. */
   at: { owner: string; repo: string };
   fullName: string;
+  /** Its page, for people. */
+  webUrl: string;
   defaultBranch: string;
   deps: GitHubDeps;
   /** Only to keep it out of texts. */
@@ -59,7 +61,7 @@ async function connect(name: string, token: string, deps: GitHubDeps): Promise<R
   // GitHub forwards the old name of a renamed repository, so the new one is checked as well.
   refuseProtected(data.full_name, deps);
   const at = { owner: data.owner.login, repo: data.name };
-  return { client, at, fullName: data.full_name, defaultBranch: data.default_branch, deps, token };
+  return { client, at, fullName: data.full_name, webUrl: data.html_url, defaultBranch: data.default_branch, deps, token };
 }
 
 /** The repository linked to a project. No name is ever guessed. */

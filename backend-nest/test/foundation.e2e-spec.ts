@@ -68,8 +68,6 @@ describe('HTTP setup and features that are not available yet', () => {
     ['get', 'agents/bots/7/'],
     ['post', 'agents/bot-relay/claim/'],
     ['get', 'queues/metrics/'],
-    ['post', 'projects/5/pm_generate_tasks/', { plan: 'a plan' }],
-    ['post', 'projects/5/devops_create_repo/', {}],
   ] as const)('answers a clear 503: %s %s', async (method, path, body?: object) => {
     const client = request(app.getHttpServer());
     const response = await client[method](`/api/${path}`)

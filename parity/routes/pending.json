@@ -36,9 +36,6 @@
   {"name": "agents: feed", "after": "bots: send"},
   {"name": "agents: events", "after": "bots: send"}
  ],
- "12": [
-  "plan: the model gives no answer"
- ],
  "14": [
   "approvals: none",
   "approvals: unknown",

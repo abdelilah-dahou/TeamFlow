@@ -13,6 +13,7 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
+import { CommentAgentsService } from './comment-agents.service.js';
 import { TasksService } from './tasks.service.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
@@ -23,7 +24,10 @@ import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 @UseGuards(JwtAuthGuard)
 @Controller('comments')
 export class CommentsController {
-  constructor(private tasksService: TasksService) {}
+  constructor(
+    private tasksService: TasksService,
+    private agents: CommentAgentsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List comments for a task' })
@@ -39,6 +43,8 @@ export class CommentsController {
     if (!dto.task) {
       throw new BadRequestException('The task field is required');
     }
-    return this.tasksService.addComment(dto.task, dto.body, user);
+    const comment = await this.tasksService.addComment(dto.task, dto.body, user);
+    await this.agents.start(dto.task, dto.body, user);
+    return comment;
   }
 }
