@@ -11,7 +11,10 @@ type Handler = (req: Request, res: Response) => unknown;
 let ready: Promise<Handler> | undefined;
 
 async function createHandler(): Promise<Handler> {
-  const app = configureApp(await NestFactory.create<NestExpressApplication>(AppModule));
+  // By default Nest ends the process when it cannot start; here the request must get an error.
+  const app = configureApp(
+    await NestFactory.create<NestExpressApplication>(AppModule, { abortOnError: false }),
+  );
   await app.init();
   return app.getHttpAdapter().getInstance() as Handler;
 }

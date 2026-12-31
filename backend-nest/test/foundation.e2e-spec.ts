@@ -79,8 +79,8 @@ describe('HTTP setup and features that are not available yet', () => {
     ['post', 'deployments/3/rollback/'],
     ['post', 'billing/customer-portal/', { return_url: 'http://web.test/settings' }],
   ] as const)('answers a clear 503: %s %s', async (method, path, body?: object) => {
-    const response = await request(app.getHttpServer())
-      [method](`/api/${path}`)
+    const client = request(app.getHttpServer());
+    const response = await client[method](`/api/${path}`)
       .auth(access, { type: 'bearer' })
       .send(body ?? {});
     expect(response.body.message).toBe('This feature is not available in this version of TeamFlow yet.');
