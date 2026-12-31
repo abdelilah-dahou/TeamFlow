@@ -46,5 +46,20 @@
   "case": "code/normalize_repo/4: git@github.com:o/r.git", "path": "$.result", "step": "6",
   "new": "o/r",
   "reason": "Old hole: a protected repository written as git@github.com:o/r was not recognized as o/r, so it was not protected."
+ },
+ {
+  "case": "stripe/create_checkout_session/*", "path": "$.result.sent[*].payment_method_types", "step": "8",
+  "new": "<missing>",
+  "reason": "Stripe removed this setting from its API; the new Stripe package sends that version, which refuses it."
+ },
+ {
+  "case": "stripe/create_checkout_session/*", "path": "$.result.sent[*].allowed_payment_method_types", "step": "8",
+  "new": ["card"],
+  "reason": "Stripe's new name for the setting above. Still only cards."
+ },
+ {
+  "case": "stripe/webhook/empty body", "path": "$.result.body.detail", "step": "8",
+  "new": "Invalid signature",
+  "reason": "Stripe's own package refuses an empty body before it looks at the signature. Still a 400 that changes nothing, and Stripe never sends one."
  }
 ]

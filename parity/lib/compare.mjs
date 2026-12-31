@@ -59,7 +59,9 @@ export function judge({ recorded, actual, approved, pending = {}, notPorted = ()
       waiting.delete(name);
       continue;
     }
-    if (notPorted(actual[name]) && !notPorted(recorded[name])) {
+    // A route that is gone on purpose has an approval for its whole answer.
+    const dropped = approved.some((entry) => entry.path === '$' && 'new' in entry && covers(entry, name, { path: '$' }));
+    if (notPorted(actual[name]) && !notPorted(recorded[name]) && !dropped) {
       problems.push(`${name}: not available in this version, and not in pending.json.`);
       continue;
     }

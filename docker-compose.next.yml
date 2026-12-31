@@ -1,6 +1,6 @@
 # The new TeamFlow on this computer, without Django: http://localhost:3200
 #
-#   node scripts/next-env.mjs                                             once: makes .env.next
+#   node scripts/next-env.mjs                                             once: makes .env.next, or adds what is missing
 #   docker compose -f docker-compose.next.yml --env-file .env.next up -d --build   start or update
 #   docker compose -f docker-compose.next.yml --env-file .env.next stop            stop, keeping the data
 #
@@ -66,6 +66,13 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Run node scripts/next-env.mjs}
       CORS_ALLOWED_ORIGINS: http://localhost:${NEXT_WEB_PORT:-3200}
       AGENT_EMAIL_DOMAIN: ${AGENT_EMAIL_DOMAIN:-}
+      # Locks the GitHub and Slack tokens people save. With another key they must connect again.
+      INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:?Run node scripts/next-env.mjs}
+      # Empty: buying a plan answers 503.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_GROWTH: ${STRIPE_PRICE_GROWTH:-}
+      STRIPE_PRICE_ENTERPRISE: ${STRIPE_PRICE_ENTERPRISE:-}
       CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
       CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
     ports:

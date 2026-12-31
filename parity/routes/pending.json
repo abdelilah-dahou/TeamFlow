@@ -1,37 +1,4 @@
 {
- "7": [
-  "GitHub: not connected",
-  "GitHub: test without a token",
-  "GitHub: test a wrong token",
-  "GitHub: connect",
-  "GitHub: unknown visibility",
-  "GitHub: connected, the token is not shown",
-  "GitHub: test",
-  "GitHub: another workspace sees nothing",
-  "Slack: not connected",
-  "Slack: test without an address",
-  "Slack: address of someone else",
-  "Slack: connect",
-  "Slack: test",
-  "Slack events: address check",
-  "Slack events: something happened",
-  "Slack events: wrong signature",
-  "Slack events: not signed",
-  "Slack events: an hour old"
- ],
- "8": [
-  {"name": "billing: plans", "after": "billing: buy"},
-  "billing: buy",
-  "billing: portal",
-  "Stripe: paid",
-  {"name": "Stripe: workspace after paying", "after": "Stripe: paid"},
-  "Stripe: paid, the same again",
-  "Stripe: payment is late",
-  "Stripe: wrong signature",
-  {"name": "Stripe: workspace after a late payment", "after": "Stripe: payment is late"},
-  "Stripe: subscription ended",
-  {"name": "Stripe: workspace after the end", "after": "Stripe: subscription ended"}
- ],
  "10": [
   "custom agents: none yet",
   "custom agents: create",

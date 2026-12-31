@@ -43,7 +43,7 @@ describe('HTTP setup and features that are not available yet', () => {
       .useValue(prisma)
       .compile();
     app = configureApp(module.createNestApplication<NestExpressApplication>());
-    // Stands in for the signed billing route, which a later step adds.
+    // Stands in for the signed billing route, to see the body it is given.
     const echo = (req: Request & { rawBody?: Buffer }, res: Response) =>
       res.json({ raw: req.rawBody?.toString() ?? null });
     app.use('/api/billing/webhook', echo);
@@ -68,10 +68,8 @@ describe('HTTP setup and features that are not available yet', () => {
     ['get', 'agents/bots/7/'],
     ['post', 'agents/bot-relay/claim/'],
     ['get', 'queues/metrics/'],
-    ['get', 'integrations/github/'],
     ['post', 'projects/5/pm_generate_tasks/', { plan: 'a plan' }],
     ['post', 'projects/5/devops_create_repo/', {}],
-    ['post', 'billing/customer-portal/', { return_url: 'http://web.test/settings' }],
   ] as const)('answers a clear 503: %s %s', async (method, path, body?: object) => {
     const client = request(app.getHttpServer());
     const response = await client[method](`/api/${path}`)
