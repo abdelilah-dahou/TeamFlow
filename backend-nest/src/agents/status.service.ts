@@ -9,9 +9,10 @@ export class AgentStatusService {
 
   async getStatus(user: any) {
     agentOrganizationId(user);
+    const baseUrl = requirePythonServiceUrl();
     try {
       const response = await this.httpService.axiosRef.get(
-        `${requirePythonServiceUrl()}/api/agents/status/`,
+        `${baseUrl}/api/agents/status/`,
         { headers: bridgeHeaders(user), timeout: 10000 },
       );
       return response.data;

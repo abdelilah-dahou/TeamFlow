@@ -18,9 +18,15 @@ export function pythonServiceUrl(): string {
   return (process.env.PYTHON_AI_SERVICE_URL || '').replace(/\/+$/, '');
 }
 
+/**
+ * Features still in the Django service are moved to NestJS one by one. Without that service
+ * the ones left answer 503 with this text, before anything is started or recorded.
+ */
 export function requirePythonServiceUrl(): string {
   const url = pythonServiceUrl();
-  if (!url) throw new ServiceUnavailableException('The Python AI service URL is not configured');
+  if (!url) {
+    throw new ServiceUnavailableException('This feature is not available in this version of TeamFlow yet.');
+  }
   return url;
 }
 
@@ -103,12 +109,7 @@ async function bridgeRequest<T>(
   body: unknown,
   timeoutMs: number,
 ): Promise<BridgeResponse<T>> {
-  const baseUrl = pythonServiceUrl();
-  if (!baseUrl) {
-    throw new ServiceUnavailableException(
-      'The TeamFlow execution service is not configured',
-    );
-  }
+  const baseUrl = requirePythonServiceUrl();
 
   let response;
   try {

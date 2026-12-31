@@ -10,9 +10,10 @@ export class AgentRagService {
   async ingestRAG(projectId: number | undefined, user: any) {
     agentOrganizationId(user);
     assertMayRunAgents(user, 'trigger RAG ingestion');
+    const baseUrl = requirePythonServiceUrl();
     try {
       const response = await this.httpService.axiosRef.post(
-        `${requirePythonServiceUrl()}/api/agents/ingest-rag/`,
+        `${baseUrl}/api/agents/ingest-rag/`,
         projectId ? { project_id: projectId } : {},
         { headers: bridgeHeaders(user), timeout: 15000 },
       );

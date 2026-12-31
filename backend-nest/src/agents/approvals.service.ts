@@ -35,8 +35,9 @@ export class ApprovalsService {
     user: any,
     body?: any,
   ) {
+    const baseUrl = requirePythonServiceUrl();
     try {
-      const url = `${requirePythonServiceUrl()}${path}`;
+      const url = `${baseUrl}${path}`;
       const headers = bridgeHeaders(user);
       const response =
         method === 'get'

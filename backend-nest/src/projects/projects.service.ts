@@ -16,10 +16,6 @@ import { UpdateProjectDto } from './dto/update-project.dto.js';
 
 @Injectable()
 export class ProjectsService {
-  private readonly pythonAiUrl = (
-    process.env.PYTHON_AI_SERVICE_URL || ''
-  ).replace(/\/+$/, '');
-
   constructor(
     private prisma: PrismaService,
     @Optional() private httpService?: HttpService,

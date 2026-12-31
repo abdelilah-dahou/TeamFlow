@@ -8,6 +8,6 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@
 export class PlatformStaffGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     if (context.switchToHttp().getRequest().user?.isStaff === true) return true;
-    throw new ForbiddenException('Only TeamFlow platform administrators can manage queues');
+    throw new ForbiddenException('Only TeamFlow platform administrators can do this');
   }
 }

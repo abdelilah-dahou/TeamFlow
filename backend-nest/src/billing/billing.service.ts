@@ -8,7 +8,7 @@ import {
 import { HttpService } from '@nestjs/axios';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { randomUUID } from 'node:crypto';
-import { bridgePost } from '../common/python-bridge.js';
+import { bridgePost, pythonServiceUrl } from '../common/python-bridge.js';
 import { PLANS } from './plans.js';
 
 /**
@@ -89,7 +89,7 @@ export class BillingService {
         
         let checkout_available = false;
         if (plan.tier !== 'starter') {
-          checkout_available = this.mockBillingAllowed() || !!this.httpService;
+          checkout_available = this.mockBillingAllowed() || !!pythonServiceUrl();
         }
 
         return {

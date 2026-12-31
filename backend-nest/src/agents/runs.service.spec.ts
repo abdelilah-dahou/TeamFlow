@@ -5,7 +5,12 @@ const user = { id: 7, organizationId: 3, role: 'tech_lead' };
 function setup() {
   const prisma = {
     task: {
-      findFirst: vi.fn().mockResolvedValue({ id: 11, organizationId: 3 }),
+      findFirst: vi.fn().mockResolvedValue({
+        id: 11,
+        organizationId: 3,
+        project: { githubRepo: 'acme/shop' },
+        assignee: null,
+      }),
     },
     agentEvent: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn() },
     agentExecutionTrace: {
@@ -43,9 +48,9 @@ it('requires a task in the caller organization', async () => {
   const { service, prisma, http } = setup();
   prisma.task.findFirst.mockResolvedValue(null as any);
   await expect(service.dispatch(11, user)).rejects.toThrow('not found');
-  expect(prisma.task.findFirst).toHaveBeenCalledWith({
-    where: { id: 11, organizationId: 3 },
-  });
+  expect(prisma.task.findFirst).toHaveBeenCalledWith(
+    expect.objectContaining({ where: { id: 11, organizationId: 3 } }),
+  );
   expect(http.axiosRef.post).not.toHaveBeenCalled();
 });
 
@@ -141,4 +146,36 @@ it('executes swarm chain with privileged user and forwarded instruction', async 
     { instruction: 'Build feature' },
     expect.anything(),
   );
+});
+
+it('refuses code-writing agents in a project without a GitHub repository', async () => {
+  const { service, prisma, http } = setup();
+  const ticket = (canWriteCode?: boolean) =>
+    prisma.task.findFirst.mockResolvedValue({
+      id: 11,
+      project: { githubRepo: '' },
+      assignee: canWriteCode === undefined ? null : { customAgent: { canWriteCode } },
+    } as any);
+  const refusal = { status: 400, response: { detail: expect.stringContaining('GitHub repository') } };
+
+  ticket();
+  await expect(service.dispatch(11, user)).rejects.toMatchObject(refusal);
+  await expect(service.executeSwarmChain(11, '', user)).rejects.toMatchObject(refusal);
+  ticket(true);
+  await expect(service.dispatch(11, user)).rejects.toMatchObject(refusal);
+  expect(http.axiosRef.post).not.toHaveBeenCalled();
+
+  ticket(false);
+  http.axiosRef.post.mockResolvedValue({ status: 202, data: { ok: true } });
+  expect(await service.dispatch(11, user)).toEqual({ ok: true });
+});
+
+it('says plainly that runs are not available when no engine is connected', async () => {
+  vi.stubEnv('PYTHON_AI_SERVICE_URL', '');
+  const { service, http } = setup();
+  await expect(service.dispatch(11, user)).rejects.toMatchObject({
+    status: 503,
+    message: expect.stringContaining('not available in this version'),
+  });
+  expect(http.axiosRef.post).not.toHaveBeenCalled();
 });

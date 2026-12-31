@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   HttpException,
   Injectable,
   NotFoundException,
@@ -8,6 +9,14 @@ import { HttpService } from '@nestjs/axios';
 import type { Prisma } from '../generated/prisma/client.js';
 import { visibleTasks } from '../common/access.js';
 import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
+import {
+  dispatchKind,
+  lacksRepository,
+  NO_REPOSITORY,
+  REPOSITORY_RULE_FIELDS,
+  type RunKind,
+  type TicketForRun,
+} from '../engine/repository-rule.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId, assertMayRunAgents } from './agent-access.js';
 
@@ -95,17 +104,29 @@ export class AgentRunsService {
     return traces.map(toTrace);
   }
 
+  private async requireRunnableTicket(
+    taskId: number,
+    organizationId: number,
+    kindOf: (ticket: TicketForRun) => RunKind,
+  ) {
+    const ticket = await this.prisma.task.findFirst({
+      where: { id: taskId, organizationId },
+      include: REPOSITORY_RULE_FIELDS,
+    });
+    if (!ticket) throw new NotFoundException(`Task #${taskId} not found`);
+    if (lacksRepository(kindOf(ticket), ticket)) {
+      throw new BadRequestException({ detail: NO_REPOSITORY });
+    }
+  }
+
   async dispatch(taskId: number, user: any) {
     const organizationId = agentOrganizationId(user);
     assertMayRunAgents(user);
-    const task = await this.prisma.task.findFirst({
-      where: { id: taskId, organizationId },
-    });
-    if (!task) throw new NotFoundException(`Task #${taskId} not found`);
-
+    await this.requireRunnableTicket(taskId, organizationId, dispatchKind);
+    const baseUrl = requirePythonServiceUrl();
     try {
       const response = await this.httpService.axiosRef.post(
-        `${requirePythonServiceUrl()}/api/agents/dispatch/${taskId}/`,
+        `${baseUrl}/api/agents/dispatch/${taskId}/`,
         {},
         { headers: bridgeHeaders(user), timeout: 10000 },
       );
@@ -138,14 +159,11 @@ export class AgentRunsService {
   async executeSwarmChain(taskId: number, instruction: string, user: any) {
     const organizationId = agentOrganizationId(user);
     assertMayRunAgents(user);
-    const task = await this.prisma.task.findFirst({
-      where: { id: taskId, organizationId },
-    });
-    if (!task) throw new NotFoundException(`Task #${taskId} not found`);
-
+    await this.requireRunnableTicket(taskId, organizationId, () => 'chain');
+    const baseUrl = requirePythonServiceUrl();
     try {
       const response = await this.httpService.axiosRef.post(
-        `${requirePythonServiceUrl()}/api/agents/swarm-chain/${taskId}/`,
+        `${baseUrl}/api/agents/swarm-chain/${taskId}/`,
         { instruction: instruction || '' },
         { headers: bridgeHeaders(user), timeout: 15000 },
       );
