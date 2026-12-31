@@ -38,5 +38,10 @@
   "case": "agents: status", "path": "$.body.memory_queue", "step": "5",
   "new": "Vercel Workflow",
   "reason": "There is no Redis in this version; Workflow keeps the queue."
+ },
+ {
+  "case": "deployment report: not JSON", "path": "$.body", "step": "13",
+  "new": { "error": "Bad Request", "message": "Unexpected token 'h', \"hello\" is not valid JSON", "statusCode": 400 },
+  "reason": "Still a 400 that changes nothing. The shared JSON reader of the API now refuses the body before the route sees it, so the text is the one of every other route."
  }
 ]

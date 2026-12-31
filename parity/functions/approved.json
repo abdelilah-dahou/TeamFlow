@@ -1,1 +1,30 @@
-[]
+[
+ {
+  "case": "deployments/provider_callback/commit null",
+  "path": "$.result.deployment.commit_sha",
+  "new": "ccccccc",
+  "step": "13",
+  "reason": "Old bug: a report with \"commit_sha\": null replaced the known commit with the word \"None\", and a rollback would then have asked for the release \"None\". null now means \"not said\", so the known commit stays."
+ },
+ {
+  "case": "deployments/provider_callback/status null",
+  "path": "$.result.body.detail",
+  "new": "Unsupported deployment status: ''",
+  "step": "13",
+  "reason": "The report is refused with 409 as before. Only the text differs: null counts as left out, like a missing status, instead of being shown as Python's 'None'."
+ },
+ {
+  "case": "deployments/provider_callback/status true",
+  "path": "$.result.body.detail",
+  "new": "Unsupported deployment status: 'true'",
+  "step": "13",
+  "reason": "The report is refused with 409 as before. The text shows the JSON value the provider sent, not Python's 'True'."
+ },
+ {
+  "case": "deployments/provider_callback/logs are a list",
+  "path": "$.result.deployment.logs",
+  "new": "start\n[\"a\",1,null,true]\n[2026-01-02 03:04:05Z] Provider reported status 'in_progress'.\n",
+  "step": "13",
+  "reason": "Logs should be a text. A list is still kept, but as the JSON that was sent instead of Python's way of writing it."
+ }
+]
