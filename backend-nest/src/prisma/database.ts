@@ -6,7 +6,7 @@ import { PrismaClient } from '../generated/prisma/client.js';
 type Env = Record<string, string | undefined>;
 
 /** This computer, or a Docker service name. Anything else is reached over a network. */
-function isLocalHost(host: string): boolean {
+export function isLocalHost(host: string): boolean {
   return ['localhost', '127.0.0.1', '[::1]', 'host.docker.internal'].includes(host) || !/[.:]/.test(host);
 }
 

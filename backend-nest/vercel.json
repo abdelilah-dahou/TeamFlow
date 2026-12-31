@@ -2,5 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "npm run vercel-build",
-  "regions": ["cdg1"]
+  "regions": ["cdg1"],
+  "schedules": {
+    "daily-cleanup": {
+      "schedule": "0 3 * * *",
+      "path": "/api/system/daily-cleanup",
+      "requestMethod": "GET"
+    }
+  }
 }
