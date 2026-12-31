@@ -40,6 +40,11 @@ export function isPlatformStaff(
   return Boolean(user?.isStaff || user?.isSuperuser);
 }
 
+/** People who own or administer the workspace. The tech lead role is an AI seat, so it is not among them. */
+export function isManager(user: WorkspaceUser): boolean {
+  return isPlatformStaff(user) || MANAGER_ROLES.includes(user.role);
+}
+
 /** Workspace owners (CEOs) and platform staff manage owner and admin seats. */
 export function isWorkspaceOwner(user: WorkspaceUser): boolean {
   return isPlatformStaff(user) || user.role === 'ceo';

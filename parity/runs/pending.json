@@ -1,8 +1,4 @@
 {
- "10": [
-  "custom agent: text only",
-  "custom agent: writes code"
- ],
  "12": [
   "comment: an agent is asked for code",
   "comment: a question for two agents",
@@ -11,6 +7,8 @@
   "repository: is created"
  ],
  "14": [
+  "custom agent: text only",
+  "custom agent: writes code",
   "graph: passes, is approved and merged",
   "graph: sent back once, then passes",
   "graph: sent back until it stops",

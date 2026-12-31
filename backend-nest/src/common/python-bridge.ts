@@ -71,40 +71,10 @@ export async function bridgePost<T = any>(
   return bridgeRequest<T>(http, user, 'post', path, body ?? {}, timeoutMs);
 }
 
-/** PATCH to Django with the same error mapping as `bridgePost`. */
-export async function bridgePatch<T = any>(
-  http: HttpService,
-  user: { id: number },
-  path: string,
-  body: unknown,
-  timeoutMs = 20000,
-): Promise<BridgeResponse<T>> {
-  return bridgeRequest<T>(http, user, 'patch', path, body ?? {}, timeoutMs);
-}
-
-/** POST to Django for a caller that is not a user; Django checks the credentials it sent. */
-export async function bridgePostAs<T = any>(
-  http: HttpService,
-  authorization: string,
-  path: string,
-  body: unknown,
-  timeoutMs = 20000,
-): Promise<BridgeResponse<T>> {
-  return bridgeRequest<T>(http, { authorization }, 'post', path, body ?? {}, timeoutMs);
-}
-
-type Caller = { id: number } | { authorization: string };
-
-function callerHeaders(caller: Caller): Record<string, string> {
-  return 'authorization' in caller
-    ? { Authorization: caller.authorization }
-    : bridgeHeaders(caller);
-}
-
 async function bridgeRequest<T>(
   http: HttpService,
-  caller: Caller,
-  method: 'get' | 'post' | 'patch',
+  user: { id: number },
+  method: 'get' | 'post',
   path: string,
   body: unknown,
   timeoutMs: number,
@@ -114,14 +84,14 @@ async function bridgeRequest<T>(
   let response;
   try {
     const options = {
-      headers: callerHeaders(caller),
+      headers: bridgeHeaders(user),
       timeout: timeoutMs,
       validateStatus: () => true,
     };
     response =
       method === 'get'
         ? await http.axiosRef.get(`${baseUrl}${path}`, options)
-        : await http.axiosRef[method](`${baseUrl}${path}`, body, options);
+        : await http.axiosRef.post(`${baseUrl}${path}`, body, options);
   } catch {
     throw new ServiceUnavailableException(
       'The TeamFlow execution service is unreachable',

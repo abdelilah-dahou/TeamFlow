@@ -16,3 +16,9 @@ export interface EngineDeps {
 export function engineDeps(): EngineDeps {
   return { db: databaseClient(), fetch, env: process.env, now: () => new Date() };
 }
+
+/** Everything `work` writes through its own `deps` happens together or not at all. */
+export function inTransaction<T>(deps: EngineDeps, work: (deps: EngineDeps) => Promise<T>): Promise<T> {
+  // A transaction's client only lacks the methods that open connections and other transactions.
+  return deps.db.$transaction((tx) => work({ ...deps, db: tx as PrismaClient }));
+}

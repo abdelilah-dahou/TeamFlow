@@ -3,6 +3,7 @@ import { start } from 'workflow/api';
 import { HookConflictError } from 'workflow/errors';
 import type { AgentExecutionTrace, Prisma } from '../generated/prisma/client.js';
 import type { EngineDeps } from './deps.js';
+import { recordAgentEvent } from './events/agent-events.js';
 import {
   lacksRepository,
   NO_REPOSITORY,
@@ -43,13 +44,21 @@ export async function startOnce<Args extends unknown[]>(
   }
 }
 
+interface RunRequest {
+  taskId: number;
+  kind: RunKind;
+  state?: Prisma.JsonObject;
+  /** What the live feed says before the workflow has begun. */
+  queued?: { message: string; remainingWork: string[] };
+}
+
 /**
  * Create a run row for a ticket and start its workflow. Returns the running run instead when
  * the ticket already has one; the database allows only one, so two clicks cannot start two.
  */
 export async function launchRun(
   deps: EngineDeps,
-  request: { taskId: number; kind: RunKind; state?: Prisma.JsonObject },
+  request: RunRequest,
 ): Promise<{ trace: AgentExecutionTrace; alreadyRunning: boolean }> {
   const { taskId, kind } = request;
   const workflow = RUN_WORKFLOWS[kind];
@@ -65,6 +74,7 @@ export async function launchRun(
   if (!created) return { trace: await runningRun(deps, taskId), alreadyRunning: true };
 
   try {
+    if (request.queued) await announce(deps, created, request.queued);
     const workflowRunId = await startOnce(workflow, [created.id], `run:${created.id}`);
     const trace = await deps.db.agentExecutionTrace.update({ where: { id: created.id }, data: { workflowRunId } });
     return { trace, alreadyRunning: false };
@@ -73,6 +83,14 @@ export async function launchRun(
     console.error(`Run ${created.id} could not be started:`, error);
     throw new RunRefusedError('start_failed', 'The run could not be started. Try again in a moment.');
   }
+}
+
+function announce(deps: EngineDeps, run: AgentExecutionTrace, queued: NonNullable<RunRequest['queued']>) {
+  const { id: traceId, taskId, sessionId } = run;
+  return recordAgentEvent(deps, {
+    ...queued, taskId, traceId, sessionId,
+    type: 'queued', currentWork: 'Waiting for worker capacity', stepKey: `run:${traceId}:queued`,
+  });
 }
 
 /** Marks runs that stopped reporting as failed, so their ticket can be run again. */
@@ -96,7 +114,7 @@ async function failRuns(deps: EngineDeps, where: Prisma.AgentExecutionTraceWhere
 /** Null when the ticket already has a running run. */
 async function createRun(
   deps: EngineDeps,
-  { taskId, kind, state }: { taskId: number; kind: RunKind; state?: Prisma.JsonObject },
+  { taskId, kind, state }: RunRequest,
 ) {
   const sessionId = `${kind}-task-${taskId}-${randomBytes(5).toString('hex')}`;
   try {

@@ -36,6 +36,9 @@ The model speaks the Ollama protocol, so the new code reaches it through its nor
   because agents only write code in projects linked to GitHub. Approve it when step 14 answers that.
 - "graph: a repository that existed before" recorded an old bug: agents never saw the project's files,
   and the quality check was "unverified". The new version should do better. Approve that then.
+- The two custom agent scenarios wait for creating a repository (step 12) and the list of approvals
+  (step 14). Then approve what is gone on purpose: `celery_task_id`, and in the report and the pull
+  request the diff, the server's folder and the output of `git pull`.
 
 ## Add a scenario
 

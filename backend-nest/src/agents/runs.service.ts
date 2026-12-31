@@ -7,13 +7,17 @@ import {
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import type { Prisma } from '../generated/prisma/client.js';
+import { TICKET_AGENT, ticketAgent, type TicketAgent } from '../custom-agents/ticket-agent.js';
+import type { EngineDeps } from '../engine/deps.js';
+import { ModelUnavailableError } from '../engine/model/errors.js';
+import { activeModel } from '../engine/model/providers.js';
+import { launchRun, RunRefusedError } from '../engine/run-launcher.js';
 import { visibleTasks } from '../common/access.js';
 import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
 import {
   dispatchKind,
   lacksRepository,
   NO_REPOSITORY,
-  REPOSITORY_RULE_FIELDS,
   type RunKind,
   type TicketForRun,
 } from '../engine/repository-rule.js';
@@ -52,6 +56,8 @@ function toTrace(t: TraceRow) {
     finished_at: t.finishedAt ? t.finishedAt.toISOString() : null,
   };
 }
+
+const REFUSAL_STATUS = { no_ticket: 404, no_repository: 400, not_available: 503, start_failed: 503 };
 
 @Injectable()
 export class AgentRunsService {
@@ -111,18 +117,47 @@ export class AgentRunsService {
   ) {
     const ticket = await this.prisma.task.findFirst({
       where: { id: taskId, organizationId },
-      include: REPOSITORY_RULE_FIELDS,
+      include: TICKET_AGENT,
     });
     if (!ticket) throw new NotFoundException(`Task #${taskId} not found`);
     if (lacksRepository(kindOf(ticket), ticket)) {
       throw new BadRequestException({ detail: NO_REPOSITORY });
+    }
+    return ticket;
+  }
+
+  /** The ticket's own agent works here; everything else still goes to the Python service. */
+  private async runCustomAgent(taskId: number, agent: TicketAgent) {
+    const deps: EngineDeps = { db: this.prisma, fetch, env: process.env, now: () => new Date() };
+    if (!(await activeModel(deps))) throw new HttpException({ detail: new ModelUnavailableError().message }, 503);
+    const { name, agentKey } = agent.user;
+    try {
+      const { trace } = await launchRun(deps, {
+        taskId,
+        kind: 'custom',
+        state: { custom_agent_id: agent.id, agents: [agentKey] },
+        queued: {
+          message: `The ticket is queued for ${name}.`,
+          remainingWork: ['read the ticket', 'do the work', 'report back'],
+        },
+      });
+      const { task, ...row } = await this.prisma.agentExecutionTrace.findUniqueOrThrow({
+        where: { id: trace.id },
+        include: { task: { select: { ...TRACE_INCLUDE.task.select, status: true } } },
+      });
+      return { message: `${name} queued.`, trace: toTrace({ ...row, task }), task_status: task.status };
+    } catch (error) {
+      if (error instanceof RunRefusedError) throw new HttpException({ detail: error.message }, REFUSAL_STATUS[error.reason]);
+      throw error;
     }
   }
 
   async dispatch(taskId: number, user: any) {
     const organizationId = agentOrganizationId(user);
     assertMayRunAgents(user);
-    await this.requireRunnableTicket(taskId, organizationId, dispatchKind);
+    const ticket = await this.requireRunnableTicket(taskId, organizationId, dispatchKind);
+    const agent = ticketAgent(ticket);
+    if (agent) return this.runCustomAgent(taskId, agent);
     const baseUrl = requirePythonServiceUrl();
     try {
       const response = await this.httpService.axiosRef.post(
