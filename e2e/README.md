@@ -1,7 +1,7 @@
 # TeamFlow end-to-end tests
 
 Playwright drives the real stack through a browser: Next.js, then NestJS, then Postgres (migrated by
-Django). Nothing is mocked, so an agent cannot pass these tests by faking its own mistakes. This is
+Prisma). Nothing is mocked, so an agent cannot pass these tests by faking its own mistakes. This is
 Phase 2 of the factory plan.
 
 - **Every PR** runs the `@smoke` journeys and the screenshot checks (`.github/workflows/e2e.yml`).
@@ -48,7 +48,7 @@ Baselines are per platform (fonts render differently), so CI only compares again
 
 ## Running locally
 
-1. Start TeamFlow as usual (Postgres, Django migrations, NestJS on 8001, Next.js on 3000).
+1. Start TeamFlow as usual (Postgres, `npm run db:setup` and `npm run db:migrate` in `backend-nest`, NestJS on 8001, Next.js on 3000).
 2. Run:
 
 ```bash

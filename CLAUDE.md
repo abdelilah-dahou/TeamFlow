@@ -70,7 +70,9 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
   python manage.py makemigrations --check --dry-run
   python manage.py test --noinput
   ```
-- **Python lint** (repo root): `ruff check backend cli` (CI uses ruff 0.17.4).
+- **Python lint** (repo root): `ruff check backend cli parity` (CI uses ruff 0.17.4).
+- **Same behaviour as the Python version** (repo root; `parity/README.md`): `node parity/functions/run.mjs`,
+  `node parity/routes/run.mjs` and `node parity/runs/run.mjs`. A difference is fixed, or approved with a reason.
 - **End-to-end journeys** (with the stack running): `cd e2e && npm ci && npm run test:smoke`. CI runs
   `@smoke` and `@visual` on every PR and the full suite nightly (`.github/workflows/e2e.yml`).
   "E2E (Playwright)" is a required check: a PR cannot merge until those journeys pass.
