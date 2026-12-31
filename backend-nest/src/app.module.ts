@@ -18,7 +18,6 @@ import { IntegrationsModule } from './integrations/integrations.module.js';
 import { QueuesModule } from './queues/queues.module.js';
 import { CustomAgentsModule } from './custom-agents/custom-agents.module.js';
 import { BotRelayModule } from './bot-relay/bot-relay.module.js';
-import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { SystemModule } from './system/system.module.js';
 import { AppController } from './app.controller.js';
 
@@ -45,7 +44,6 @@ import { AppController } from './app.controller.js';
     McpModule,
     CustomAgentsModule,
     BotRelayModule,
-    RateLimitModule,
     SystemModule,
     // Background runs. The routes it adds are private: Vercel signs its calls, and a local API
     // must listen on this computer only.

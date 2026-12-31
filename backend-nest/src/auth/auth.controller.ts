@@ -19,6 +19,17 @@ import { LogoutDto } from './dto/logout.dto.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+import { LimitRequests } from '../rate-limit/limit-requests.js';
+import { PASSWORD_PER_ACCOUNT, SIGN_IN_PER_ADDRESS } from '../rate-limit/rate-limits.js';
+
+/** The token of these routes cannot be guessed, so only the address counts. */
+const LimitSignIn = () => LimitRequests({ perAddress: SIGN_IN_PER_ADDRESS });
+
+const LimitPasswordTries = () =>
+  LimitRequests({
+    perAddress: SIGN_IN_PER_ADDRESS,
+    perAccount: { ...PASSWORD_PER_ACCOUNT, of: ({ body, user }) => user?.id ?? body?.email },
+  });
 
 @ApiTags('auth')
 @Controller('auth')
@@ -26,6 +37,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Public()
+  @LimitPasswordTries()
   @Post('register')
   @ApiOperation({ summary: 'Register a new user account' })
   async register(@Body() dto: RegisterDto) {
@@ -33,6 +45,7 @@ export class AuthController {
   }
 
   @Public()
+  @LimitPasswordTries()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in and obtain JWT access/refresh token pair' })
@@ -41,6 +54,7 @@ export class AuthController {
   }
 
   @Public()
+  @LimitSignIn()
   @Post('keycloak')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'SSO login and token exchange via Keycloak' })
@@ -49,6 +63,7 @@ export class AuthController {
   }
 
   @Public()
+  @LimitSignIn()
   @Post('clerk')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'SSO login and token exchange via Clerk' })
@@ -57,6 +72,7 @@ export class AuthController {
   }
 
   @Public()
+  @LimitSignIn()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refresh an expired access token' })
@@ -82,6 +98,7 @@ export class AuthController {
   }
 
   @Post('change-password')
+  @LimitPasswordTries() // after the sign-in check below, which tells whose password it is
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()

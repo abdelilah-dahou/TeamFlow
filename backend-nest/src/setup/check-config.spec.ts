@@ -1,0 +1,62 @@
+import { checkDatabase, checkMigrations, checkSettings } from './check-config.js';
+
+const ready = {
+  JWT_SECRET: 'a-value-nobody-should-see-'.repeat(2),
+  JWT_REFRESH_SECRET: 'b-value-nobody-should-see-'.repeat(2),
+  INTEGRATION_ENCRYPTION_KEY: 'c-value-nobody-should-see-'.repeat(2),
+  CRON_SECRET: 'd-value-nobody-should-see',
+  FRONTEND_URL: 'https://web.example.test',
+  GEMINI_API_KEY: 'e-value-nobody-should-see',
+  VERCEL: '1',
+};
+const failures = (env: Record<string, string>) => checkSettings(env).filter(({ status }) => status === 'FAIL').map(({ name }) => name);
+
+describe('configuration check', () => {
+  it('accepts sign-in by e-mail and password only, without Clerk and Keycloak', () => {
+    expect(failures(ready)).toEqual([]);
+    expect(checkSettings(ready).find(({ name }) => name === 'Sign-in')?.detail).toBe('e-mail and password; Clerk: off, Keycloak: off');
+  });
+
+  it('never shows a value', () => {
+    const relay = { BOT_RELAY_SECRET: 'nobody-should-see', BOT_RELAY_WORKSPACE_ID: 'nobody-should-see' };
+    for (const env of [ready, { ...ready, ...relay, JWT_SECRET: 'nobody-should-see', DEPLOY_HOOK_URL_DEV: 'https://nobody-should-see' }]) {
+      expect(JSON.stringify(checkSettings(env))).not.toMatch(/nobody-should-see|web\.example/);
+    }
+  });
+
+  it.each([
+    ['Secrets', { JWT_SECRET: 'short' }],
+    ['Secrets', { JWT_REFRESH_SECRET: ready.JWT_SECRET }],
+    ['Secrets', { CRON_SECRET: '' }],
+    ['Web address', { FRONTEND_URL: '' }],
+    ['Sign-in', { CLERK_SECRET_KEY: 'set' }],
+    ['Sign-in', { KEYCLOAK_URL: 'set' }],
+    ['Model provider', { GEMINI_API_KEY: '' }],
+    ['Deployments', { DEPLOY_HOOK_URL_STAGING: 'set' }],
+    ['Payments', { STRIPE_SECRET_KEY: 'set' }],
+    ['Bot relay', { BOT_RELAY_SECRET: 'x'.repeat(40) }],
+    ['Safety', { ALLOW_MOCK_BILLING: 'true' }],
+    ['Safety', { TRUST_PROXY: 'false' }],
+  ])('fails "%s" for %j', (name, change) => expect(failures({ ...ready, ...change })).toEqual([name]));
+
+  it('allows local-only settings on a computer', () => {
+    expect(failures({ ...ready, VERCEL: '', ALLOW_MOCK_BILLING: 'true' })).toEqual([]);
+  });
+
+  it('checks the database: address, certificate, extension and migrations', async () => {
+    const local = 'postgresql://app:nobody-should-see@localhost/db';
+    const answering = (vector: boolean): any => ({ $queryRaw: async () => [{ vector }], $disconnect: async () => undefined });
+    const check = (DATABASE_URL: string, vector = true) => checkDatabase({ DATABASE_URL }, () => answering(vector));
+    expect(await check(local)).toMatchObject({ status: 'OK' });
+    expect((await check(local, false)).detail).toBe('the vector extension is not installed');
+    expect((await check('postgresql://app:nobody-should-see@db.example.test/db')).detail).toContain('DATABASE_CA_CERT');
+    expect((await check('nobody-should-see')).detail).toBe('DATABASE_URL is not set to the address of a database');
+    const broken: any = { $queryRaw: async () => Promise.reject(new Error('nobody-should-see')), $disconnect: async () => undefined };
+    expect((await checkDatabase({ DATABASE_URL: local }, () => broken)).detail).toBe('could not be read (no code)');
+
+    const migrations = (names: string[]) => checkMigrations({ DIRECT_URL: local }, async () => names.map((name) => ({ name })) as any);
+    expect(await migrations(['20261231170000_init'])).toMatchObject({ status: 'OK' });
+    expect(await migrations([])).toMatchObject({ status: 'FAIL', detail: 'not applied: 20261231170000_init' });
+    expect(await checkMigrations({})).toMatchObject({ status: 'WARN' });
+  });
+});

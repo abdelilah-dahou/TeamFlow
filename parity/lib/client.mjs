@@ -14,6 +14,16 @@ export class Client {
     this.tokens = {};
     this.djangoTokens = {};
     this.logins = {};
+    this.requests = 0;
+  }
+
+  /**
+   * Every request comes from a visitor of its own, as behind a proxy: the new version limits
+   * sign-ins per address, and a comparison sends more of them than one visitor may.
+   */
+  #visitor() {
+    this.requests += 1;
+    return this.stack.django ? {} : { 'x-forwarded-for': `198.18.${this.requests >> 8}.${this.requests & 255}` };
   }
 
   /** `via: 'django'`: the gateway never had this route; nginx sent it to Django. The new version serves it itself. */
@@ -23,7 +33,7 @@ export class Client {
     const payload = raw ?? (body === undefined ? undefined : JSON.stringify(body));
     const response = await fetch(`${django ? this.stack.django : this.stack.base}${path}`, {
       method,
-      headers: { ...(payload === undefined ? {} : { 'content-type': 'application/json' }), ...auth, connection: 'close', ...headers },
+      headers: { ...(payload === undefined ? {} : { 'content-type': 'application/json' }), ...auth, ...this.#visitor(), connection: 'close', ...headers },
       body: payload,
       redirect: 'manual',
     });
