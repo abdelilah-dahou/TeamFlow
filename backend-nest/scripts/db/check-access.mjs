@@ -1,6 +1,7 @@
 // Fails if Supabase's public API roles could reach anything in "public": every table needs
 // row security, and those roles may hold no right on any table, sequence or function.
-//   DIRECT_URL  any role that can see the tables
+//   DIRECT_URL         any role that can see the tables
+//   REQUIRE_API_ROLES  optional: also fail when those roles do not exist, because then nothing is proven
 import { connect } from './connect.mjs';
 
 const PROBLEMS = `
@@ -31,6 +32,9 @@ try {
   for (const { problem } of rows) console.error(problem);
   if (!tables) {
     console.error('No tables found: run the migrations first.');
+    process.exitCode = 1;
+  } else if (process.env.REQUIRE_API_ROLES && roles < 3) {
+    console.error(`Only ${roles} of the 3 API roles exist: run "npm run db:api-roles" before db:setup.`);
     process.exitCode = 1;
   } else if (rows.length) {
     console.error(`${rows.length} open access rule(s).`);
