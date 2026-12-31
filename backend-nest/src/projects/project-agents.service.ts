@@ -11,6 +11,7 @@ import type { EngineDeps } from '../engine/deps.js';
 import { ModelError, ModelResponseInvalidError } from '../engine/model/errors.js';
 import { decomposePlan } from '../engine/pm/decompose-plan.js';
 import { startOnce } from '../engine/run-launcher.js';
+import { logError } from '../engine/safety/log-error.js';
 import { repositoryWorkflow } from '../engine/workflows/repository.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TASK_DETAILS, TasksService } from '../tasks/tasks.service.js';
@@ -94,7 +95,7 @@ export class ProjectAgentsService {
       // Two clicks create one repository.
       await startOnce(repositoryWorkflow, [request], `repository:${projectId}`);
     } catch (error) {
-      console.error(`Project ${projectId}: the repository workflow could not be started:`, error);
+      logError(`Project ${projectId}: the repository workflow could not be started:`, error);
       throw new ServiceUnavailableException('The repository could not be requested. Try again in a moment.');
     }
     return { ok: true, status: 'queued', message: 'Repository provisioning queued.', project_id: projectId };

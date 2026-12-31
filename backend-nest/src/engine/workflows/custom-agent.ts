@@ -3,6 +3,7 @@ import { askModel, beginRun, reportBack, type Asked } from '../custom-agent/run.
 import { engineDeps } from '../deps.js';
 import { GitHubError } from '../github/errors.js';
 import type { ModelProgress } from '../model/generate-text.js';
+import { logError } from '../safety/log-error.js';
 import { stopRun } from '../stop-run.js';
 
 async function begin(traceId: number): Promise<ModelProgress | null> {
@@ -28,8 +29,9 @@ async function report(traceId: number, startedAt: number): Promise<void> {
   }
 }
 
-async function giveUp(traceId: number): Promise<void> {
+async function giveUp(traceId: number, error: unknown): Promise<void> {
   'use step';
+  logError(`Run ${traceId} stopped:`, error);
   await stopRun(engineDeps(), traceId, 'Something went wrong in TeamFlow. The details are in its log.');
 }
 
@@ -46,7 +48,6 @@ export async function customAgentWorkflow(traceId: number) {
       if (asked.waitMs) await sleep(asked.waitMs);
     }
   } catch (error) {
-    console.error(`Run ${traceId} stopped:`, error);
-    await giveUp(traceId);
+    await giveUp(traceId, error);
   }
 }

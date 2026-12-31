@@ -1,3 +1,4 @@
+import { hideValues } from '../safety/secret-scan.js';
 import { modelSettings } from './settings.js';
 
 /** What a route answers when there is no text. `status` is the HTTP status. */
@@ -71,7 +72,23 @@ export function describeError(error: unknown, env: Record<string, string | undef
   return hideKeys(errors.some(isBrokenConnection) && code ? `${reason} (${code})` : reason, env);
 }
 
+/** The login inside an address, in every form a request can carry it. */
+function loginIn(address: string): string[] {
+  const { username, password } = URL.parse(address) ?? { username: '', password: '' };
+  if (!password) return username ? [username] : [];
+  const plain = [username, password].map(decoded);
+  return [`${username}:${password}`, password, plain[1], Buffer.from(plain.join(':')).toString('base64')];
+}
+
+function decoded(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 function hideKeys(text: string, env: Record<string, string | undefined>): string {
-  const { geminiKey, openaiKey } = modelSettings(env);
-  return [geminiKey, openaiKey].filter(Boolean).reduce((clean, key) => clean.replaceAll(key, '***'), text);
+  const { geminiKey, openaiKey, ollamaUrl } = modelSettings(env);
+  return hideValues(text, [geminiKey, openaiKey, ...loginIn(ollamaUrl)], '***');
 }

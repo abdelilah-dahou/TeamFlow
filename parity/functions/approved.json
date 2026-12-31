@@ -61,5 +61,10 @@
   "case": "stripe/webhook/empty body", "path": "$.result.body.detail", "step": "8",
   "new": "Invalid signature",
   "reason": "Stripe's own package refuses an empty body before it looks at the signature. Still a 400 that changes nothing, and Stripe never sends one."
+ },
+ {
+  "case": "secret-scan/sanitize_sensitive_data/bearer token", "path": "$.result", "step": "15",
+  "new": "AUTHORIZATION: bearer ***TOKEN***",
+  "reason": "Every login header is hidden in logs, not only the basic one."
  }
 ]

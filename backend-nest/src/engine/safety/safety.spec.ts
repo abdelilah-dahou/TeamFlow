@@ -52,6 +52,22 @@ it('hides the configured GitHub token, plain and inside a login header', () => {
   expect(sanitizeSensitiveData(`${token} ${header}`, { GH_TOKEN: token })).toBe('***TOKEN*** ***TOKEN***');
 });
 
+it('hides both configured GitHub tokens, also when one is empty', () => {
+  const both = { GITHUB_TOKEN: 'first value', GH_TOKEN: 'second value' };
+  expect(sanitizeSensitiveData('first value, second value', both)).toBe('***TOKEN***, ***TOKEN***');
+  expect(sanitizeSensitiveData('second value second%20value', { ...both, GITHUB_TOKEN: '' })).toBe('***TOKEN*** ***TOKEN***');
+});
+
+it.each([
+  ['Authorization: Bearer odd/value+1', 'AUTHORIZATION: bearer ***TOKEN***'],
+  ['authorization:token odd-value', 'AUTHORIZATION: token ***TOKEN***'],
+  ['{"authorization":"token odd-value","a":1}', '{"AUTHORIZATION: token ***TOKEN***","a":1}'],
+  ['"Bearer odd-value" is an invalid header value', '"Bearer ***TOKEN***" is an invalid header value'],
+  ['The token expired and was refused', 'The token expired and was refused'],
+])('hides the login of a header: %s', (text, clean) => {
+  expect(sanitizeSensitiveData(text, {})).toBe(clean);
+});
+
 it('hides logins in addresses of the configured GitHub server only', () => {
   const env = { GITHUB_WEB_URL: 'https://git.example.test' };
   expect(sanitizeSensitiveData('https://me@git.example.test/a https://me@other.test/a', env)).toBe(
