@@ -23,5 +23,20 @@
   "case": "queues: not for a workspace owner", "path": "$.body.message", "step": "2",
   "new": "Only TeamFlow platform administrators can do this",
   "reason": "The same guard now protects more than the queues page, so its text no longer names queues."
+ },
+ {
+  "case": "agents: status", "path": "$.body.active_agents[*].engine", "step": "5",
+  "new": "Ollama (parity)",
+  "reason": "The Antigravity SDK is gone. The page now names the model that will really answer; here it is the fake Ollama."
+ },
+ {
+  "case": "agents: status", "path": "$.body.orchestration_framework", "step": "5",
+  "new": "Vercel Workflow",
+  "reason": "Runs no longer use Antigravity or LangGraph. The plan asks this page to report Workflow."
+ },
+ {
+  "case": "agents: status", "path": "$.body.memory_queue", "step": "5",
+  "new": "Vercel Workflow",
+  "reason": "There is no Redis in this version; Workflow keeps the queue."
  }
 ]

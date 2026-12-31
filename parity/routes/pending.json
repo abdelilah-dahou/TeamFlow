@@ -2,9 +2,6 @@
  "4": [
   "agents: load the sample documents"
  ],
- "5": [
-  "agents: status"
- ],
  "7": [
   "GitHub: not connected",
   "GitHub: test without a token",
