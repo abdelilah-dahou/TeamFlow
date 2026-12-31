@@ -25,6 +25,8 @@ const TEXT_RULES = [
   [/(generated_projects\/|`)\d+_(?=[a-z0-9])/g, '$1<id>_'],
   [/\b(Approval|Deployment|approval) #?\d+\b/g, '$1 <id>'],
   [/\b\d+(\.\d+)?s\b/g, '<duration>'],
+  // Counts the digits of ids in the reply. The reply itself is compared in its comment.
+  [/(response ready \()\d+( chars\))/g, '$1<length>$2'],
 ];
 
 /** `aliases` are exact texts to replace first: [[address or commit, label], ...]. */

@@ -15656,10 +15656,10 @@
      },
      {
       "created_at": "<date>",
-      "current_work": "Athena (AI) response ready (1122 chars).",
+      "current_work": "Athena (AI) response ready (<length> chars).",
       "event_type": "completed",
       "id": "<id>",
-      "message": "Athena (AI) response ready (1122 chars).",
+      "message": "Athena (AI) response ready (<length> chars).",
       "metadata": {
        "response_preview": "I added it.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `"
       },
@@ -16267,10 +16267,10 @@
      },
      {
       "created_at": "<date>",
-      "current_work": "Marcus Aurelius (AI) response ready (53 chars).",
+      "current_work": "Marcus Aurelius (AI) response ready (<length> chars).",
       "event_type": "completed",
       "id": "<id>",
-      "message": "Marcus Aurelius (AI) response ready (53 chars).",
+      "message": "Marcus Aurelius (AI) response ready (<length> chars).",
       "metadata": {
        "response_preview": "Answer 1: use a list. @qa should not start from this."
       },
@@ -16489,10 +16489,10 @@
      },
      {
       "created_at": "<date>",
-      "current_work": "Alan Turing (AI) response ready (53 chars).",
+      "current_work": "Alan Turing (AI) response ready (<length> chars).",
       "event_type": "completed",
       "id": "<id>",
-      "message": "Alan Turing (AI) response ready (53 chars).",
+      "message": "Alan Turing (AI) response ready (<length> chars).",
       "metadata": {
        "response_preview": "Answer 2: use a list. @qa should not start from this."
       },
