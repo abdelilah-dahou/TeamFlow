@@ -14,7 +14,7 @@ The service is implemented using Python standard library components only (`http.
    - For `deploy`: calls `serviceInstanceDeploy`, finds the newly created deployment, and tracks it until completion.
    - For `rollback`: locates the most recent successful deployment older than the current one, calls `deploymentRedeploy`, and tracks it until completion.
 6. Collects build and runtime logs (up to 200 lines each, capped to the final 15,000 characters).
-7. Sends a signed callback (`POST <callback_url>`) with final status (`success`, `failed`, or `rolled_back`), logs, and the deployed `commit_sha` (reported only if Railway confirms the commit hash via `meta`).
+7. Sends a signed callback (`POST <callback_url>`) with the `deployment_id` of the request, the final status (`success`, `failed`, or `rolled_back`), logs, and the deployed `commit_sha` (reported only if Railway confirms the commit hash via `meta`).
 
 ## Deploying on Railway
 

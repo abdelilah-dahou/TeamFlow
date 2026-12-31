@@ -44,9 +44,10 @@ function isLogged(log: string, text: string): boolean {
 export function applyReport(before: DeploymentState, report: Record<string, unknown>, now: Date): DeploymentChange | null {
   const status = field(report, 'status');
   if (!REPORTABLE.includes(status)) throw new ReportRefusedError(`Unsupported deployment status: ${quoted(cut(status, 200))}`);
-  // Optional: the signature covers only the body, so this is what ties a report to one deployment.
+  // The signature covers only the body, so this is what ties a report to one deployment.
   const about = field(report, 'deployment_id');
-  if (about && about !== String(before.id)) throw new ReportRefusedError('This report is about another deployment.');
+  if (!about) throw new ReportRefusedError('The report must name its deployment: deployment_id is missing.');
+  if (about !== String(before.id)) throw new ReportRefusedError('This report is about another deployment.');
   if (isFinished(before.status)) throw new ReportRefusedError('Deployment already reached a final status.');
 
   const commitSha = cut(field(report, 'commit_sha'), 40) || before.commitSha;
