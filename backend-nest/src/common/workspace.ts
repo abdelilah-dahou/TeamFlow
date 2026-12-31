@@ -22,12 +22,6 @@ export function isHumanRole(role: unknown): role is HumanRole {
   return typeof role === 'string' && (HUMAN_ROLES as readonly string[]).includes(role);
 }
 
-/** Map a stored or identity-provider role onto a role a person can hold. */
-export function humanRoleFor(role: string | null | undefined): HumanRole {
-  if (isHumanRole(role)) return role;
-  return role === 'tech_lead' ? 'admin' : 'member';
-}
-
 export function unsupportedRole(role: string): BadRequestException {
   return new BadRequestException(
     `Unsupported role: ${role}. People can be ceo, admin or member; specialist roles belong to AI agents`,
