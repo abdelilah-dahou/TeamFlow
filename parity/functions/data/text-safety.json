@@ -1,0 +1,933 @@
+{
+ "group": "text-safety",
+ "step": 4,
+ "source": "backend/agents/untrusted_text.py",
+ "functions": {
+  "strip_invisible_unicode": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "result": ""
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n "
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": "ship it \ud83d\ude80 now \ud83d\udc69\ud83d\udcbb ok"
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": "password zerowidth bom"
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "three backticks",
+     "args": [
+      "```js\ncode\n```"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "two backticks stay",
+     "args": [
+      "``code``"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "seven backticks",
+     "args": [
+      "```````"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "card marker",
+     "args": [
+      "```json:teamflow-approval\n{}\n```"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "card marker in capitals",
+     "args": [
+      "JSON:TeamFlow-card json:GENERATIVE-ui"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "card marker split by an invisible character",
+     "args": [
+      "json:team\u200bflow-approval"
+     ],
+     "result": "json:teamflow-approval"
+    },
+    {
+     "name": "card marker inside a card marker",
+     "args": [
+      "json:teamjson:teamflow-flow-x"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "long s and Kelvin sign",
+     "args": [
+      "j\u017fon:teamflow-x json:teamflow\u212a-"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "text direction characters",
+     "args": [
+      "abc\u202edef\u202c \u2066x\u2069"
+     ],
+     "result": "abcdef x"
+    },
+    {
+     "name": "language tags and variation selectors",
+     "args": [
+      "a\udb40\udc41\udb40\udc7f b\udb40\udd00 c\ufe0f"
+     ],
+     "result": "a b c\ufe0f"
+    },
+    {
+     "name": "Hangul and Khmer fillers",
+     "args": [
+      "a\u115f\u1160\u3164\uffa0b\u17b4\u17b5c\u180e\u034fd"
+     ],
+     "result": "abcd"
+    },
+    {
+     "name": "soft hyphen",
+     "args": [
+      "co\u00adoperate"
+     ],
+     "result": "cooperate"
+    },
+    {
+     "name": "very long",
+     "args": [
+      {
+       "$repeat": [
+        "```json:teamflow-x\u200b \u00e9\ud83d\ude80\n",
+        5000
+       ]
+      }
+     ],
+     "result": {
+      "$sha256": "b3b06647e66bca2208eb7e29f540b8dd9db2beda877ac429a3bafa79f7c61cd2",
+      "length": 110000,
+      "start": "```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n``",
+      "end": "\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n```json:teamflow-x \u00e9\ud83d\ude80\n"
+     }
+    }
+   ]
+  },
+  "strip_card_markers": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "result": ""
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n "
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": "ship it \ud83d\ude80 now \ud83d\udc69\ud83d\udcbb ok"
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": "password zerowidth bom"
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "three backticks",
+     "args": [
+      "```js\ncode\n```"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "two backticks stay",
+     "args": [
+      "``code``"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "seven backticks",
+     "args": [
+      "```````"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "card marker",
+     "args": [
+      "```json:teamflow-approval\n{}\n```"
+     ],
+     "result": "```approval\n{}\n```"
+    },
+    {
+     "name": "card marker in capitals",
+     "args": [
+      "JSON:TeamFlow-card json:GENERATIVE-ui"
+     ],
+     "result": "card ui"
+    },
+    {
+     "name": "card marker split by an invisible character",
+     "args": [
+      "json:team\u200bflow-approval"
+     ],
+     "result": "approval"
+    },
+    {
+     "name": "card marker inside a card marker",
+     "args": [
+      "json:teamjson:teamflow-flow-x"
+     ],
+     "result": "json:teamflow-x"
+    },
+    {
+     "name": "long s and Kelvin sign",
+     "args": [
+      "j\u017fon:teamflow-x json:teamflow\u212a-"
+     ],
+     "result": "x json:teamflow\u212a-"
+    },
+    {
+     "name": "text direction characters",
+     "args": [
+      "abc\u202edef\u202c \u2066x\u2069"
+     ],
+     "result": "abcdef x"
+    },
+    {
+     "name": "language tags and variation selectors",
+     "args": [
+      "a\udb40\udc41\udb40\udc7f b\udb40\udd00 c\ufe0f"
+     ],
+     "result": "a b c\ufe0f"
+    },
+    {
+     "name": "Hangul and Khmer fillers",
+     "args": [
+      "a\u115f\u1160\u3164\uffa0b\u17b4\u17b5c\u180e\u034fd"
+     ],
+     "result": "abcd"
+    },
+    {
+     "name": "soft hyphen",
+     "args": [
+      "co\u00adoperate"
+     ],
+     "result": "cooperate"
+    },
+    {
+     "name": "very long",
+     "args": [
+      {
+       "$repeat": [
+        "```json:teamflow-x\u200b \u00e9\ud83d\ude80\n",
+        5000
+       ]
+      }
+     ],
+     "result": {
+      "$sha256": "b73dc2b3025e3922189dedddaf803d5e9818373e1a540253c4aa6c58c4f3cbdf",
+      "length": 40000,
+      "start": "```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n",
+      "end": "```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n```x \u00e9\ud83d\ude80\n"
+     }
+    }
+   ]
+  },
+  "neutralize_untrusted_markdown": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "result": ""
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n "
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": "ship it \ud83d\ude80 now \ud83d\udc69\ud83d\udcbb ok"
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": "password zerowidth bom"
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "three backticks",
+     "args": [
+      "```js\ncode\n```"
+     ],
+     "result": "'''js\ncode\n'''"
+    },
+    {
+     "name": "two backticks stay",
+     "args": [
+      "``code``"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "seven backticks",
+     "args": [
+      "```````"
+     ],
+     "result": "'''''''"
+    },
+    {
+     "name": "card marker",
+     "args": [
+      "```json:teamflow-approval\n{}\n```"
+     ],
+     "result": "'''approval\n{}\n'''"
+    },
+    {
+     "name": "card marker in capitals",
+     "args": [
+      "JSON:TeamFlow-card json:GENERATIVE-ui"
+     ],
+     "result": "card ui"
+    },
+    {
+     "name": "card marker split by an invisible character",
+     "args": [
+      "json:team\u200bflow-approval"
+     ],
+     "result": "approval"
+    },
+    {
+     "name": "card marker inside a card marker",
+     "args": [
+      "json:teamjson:teamflow-flow-x"
+     ],
+     "result": "json:teamflow-x"
+    },
+    {
+     "name": "long s and Kelvin sign",
+     "args": [
+      "j\u017fon:teamflow-x json:teamflow\u212a-"
+     ],
+     "result": "x json:teamflow\u212a-"
+    },
+    {
+     "name": "text direction characters",
+     "args": [
+      "abc\u202edef\u202c \u2066x\u2069"
+     ],
+     "result": "abcdef x"
+    },
+    {
+     "name": "language tags and variation selectors",
+     "args": [
+      "a\udb40\udc41\udb40\udc7f b\udb40\udd00 c\ufe0f"
+     ],
+     "result": "a b c\ufe0f"
+    },
+    {
+     "name": "Hangul and Khmer fillers",
+     "args": [
+      "a\u115f\u1160\u3164\uffa0b\u17b4\u17b5c\u180e\u034fd"
+     ],
+     "result": "abcd"
+    },
+    {
+     "name": "soft hyphen",
+     "args": [
+      "co\u00adoperate"
+     ],
+     "result": "cooperate"
+    },
+    {
+     "name": "very long",
+     "args": [
+      {
+       "$repeat": [
+        "```json:teamflow-x\u200b \u00e9\ud83d\ude80\n",
+        5000
+       ]
+      }
+     ],
+     "result": {
+      "$sha256": "37f95e922b7ed0e781581df2e313606452e33281bdab7c4c0763ac895ed8bc4c",
+      "length": 40000,
+      "start": "'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n",
+      "end": "'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n'''x \u00e9\ud83d\ude80\n"
+     }
+    },
+    {
+     "name": "nothing given",
+     "args": [
+      null
+     ],
+     "result": ""
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,450 @@
+{
+ "group": "signatures",
+ "step": 4,
+ "source": "deployments/providers.py, integrations/views.py, agents/bot_relay.py",
+ "functions": {
+  "sign_payload": {
+   "step": 4,
+   "about": "The header X-TeamFlow-Signature.",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      "",
+      "parity hook \u00e9"
+     ],
+     "result": "sha256=170cf3f96c89895dcb518798a1fa5700a485c058066fe35e1f5633d78d265ac1"
+    },
+    {
+     "name": "JSON",
+     "args": [
+      "{\"status\":\"success\"}",
+      "parity hook \u00e9"
+     ],
+     "result": "sha256=6d84df62e14c0e272c1acce4b14dd9770b07118ada4e8963411d54d8bdbe8101"
+    },
+    {
+     "name": "accents and emoji",
+     "args": [
+      "{\"logs\":\"d\u00e9ploy\u00e9 \ud83d\ude80\"}",
+      "parity hook \u00e9"
+     ],
+     "result": "sha256=400cbb0b836385f6d0658a05e8188e358e119ddfc150b919fede1dcbda476715"
+    },
+    {
+     "name": "line ends are kept",
+     "args": [
+      "a\r\nb\n",
+      "parity hook \u00e9"
+     ],
+     "result": "sha256=a6c68c0acb2e37e1846d691cc6eae34608038a4aec6b0eca1b14bf11785b0ae8"
+    },
+    {
+     "name": "very long",
+     "args": [
+      {
+       "$repeat": [
+        "d\u00e9ploiement ",
+        10000
+       ]
+      },
+      "parity hook \u00e9"
+     ],
+     "result": "sha256=dd877bef0e9881b7f7c548cdc67442bb2edd0e76ecac19f2231de299336e40fa"
+    }
+   ]
+  },
+  "verify_signature": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "right",
+     "args": [
+      "body",
+      "sha256=6e94f5c2f0c3a283798e3d3af963c4949bdfb7c81557b079f0d0ed73bcad821e",
+      "parity hook \u00e9"
+     ],
+     "result": true
+    },
+    {
+     "name": "right with spaces around",
+     "args": [
+      "body",
+      " sha256=6e94f5c2f0c3a283798e3d3af963c4949bdfb7c81557b079f0d0ed73bcad821e ",
+      "parity hook \u00e9"
+     ],
+     "result": true
+    },
+    {
+     "name": "in capitals",
+     "args": [
+      "body",
+      "SHA256=6E94F5C2F0C3A283798E3D3AF963C4949BDFB7C81557B079F0D0ED73BCAD821E",
+      "parity hook \u00e9"
+     ],
+     "result": false
+    },
+    {
+     "name": "without sha256=",
+     "args": [
+      "body",
+      "6e94f5c2f0c3a283798e3d3af963c4949bdfb7c81557b079f0d0ed73bcad821e",
+      "parity hook \u00e9"
+     ],
+     "result": false
+    },
+    {
+     "name": "other body",
+     "args": [
+      "body ",
+      "sha256=6e94f5c2f0c3a283798e3d3af963c4949bdfb7c81557b079f0d0ed73bcad821e",
+      "parity hook \u00e9"
+     ],
+     "result": false
+    },
+    {
+     "name": "other secret",
+     "args": [
+      "body",
+      "sha256=6e94f5c2f0c3a283798e3d3af963c4949bdfb7c81557b079f0d0ed73bcad821e",
+      "other"
+     ],
+     "result": false
+    },
+    {
+     "name": "no signature",
+     "args": [
+      "body",
+      "",
+      "parity hook \u00e9"
+     ],
+     "result": false
+    },
+    {
+     "name": "no secret set",
+     "args": [
+      "body",
+      "sha256=6e94f5c2f0c3a283798e3d3af963c4949bdfb7c81557b079f0d0ed73bcad821e",
+      ""
+     ],
+     "result": false
+    }
+   ]
+  },
+  "has_valid_slack_signature": {
+   "step": 4,
+   "about": "Arguments: body, time header, signature header, SLACK_SIGNING_SECRET, the present time in seconds.",
+   "cases": [
+    {
+     "name": "right",
+     "args": [
+      "body \u00e9",
+      "1767323045",
+      "v0=55ad849840855f9d3c88fdfe96b0f114571026dc58b5e83fafbefe56cd580bc1",
+      "parity hook \u00e9",
+      1767323045
+     ],
+     "result": true
+    },
+    {
+     "name": "300 seconds old",
+     "args": [
+      "body",
+      "1767322745",
+      "v0=3dd0e9d67443392ad529f71db60f506bcf53e512a0cd1d99b12cedeb07995bd9",
+      "parity hook \u00e9",
+      1767323045
+     ],
+     "result": true
+    },
+    {
+     "name": "301 seconds old",
+     "args": [
+      "body",
+      "1767322744",
+      "v0=1a6e876e49564d30c7581dcc0fb02819b256b7b7932ff3876154bff31752c53e",
+      "parity hook \u00e9",
+      1767323045
+     ],
+     "result": false
+    },
+    {
+     "name": "from the future",
+     "args": [
+      "body",
+      "1767323346",
+      "v0=8b21407b981f2b8eba4157b148c2a63bec0de1da92522fb81bc9c062a9e126f9",
+      "parity hook \u00e9",
+      1767323045
+     ],
+     "result": false
+    },
+    {
+     "name": "wrong",
+     "args": [
+      "body",
+      "1767323045",
+      "v0=0000000000000000000000000000000000000000000000000000000000000000",
+      "parity hook \u00e9",
+      1767323045
+     ],
+     "result": false
+    },
+    {
+     "name": "time is not a number",
+     "args": [
+      "body",
+      "yesterday",
+      "v0=0000000000000000000000000000000000000000000000000000000000000000",
+      "parity hook \u00e9",
+      1767323045
+     ],
+     "result": false
+    },
+    {
+     "name": "no signature",
+     "args": [
+      "body",
+      "1767323045",
+      "",
+      "parity hook \u00e9",
+      1767323045
+     ],
+     "result": false
+    },
+    {
+     "name": "no secret set",
+     "args": [
+      "body",
+      "1767323045",
+      "v0=ca75dc827bd601cd45d54ab34c58fff30739674bfe7cbf973d56168ca004453f",
+      "",
+      1767323045
+     ],
+     "result": false
+    }
+   ]
+  },
+  "ticket_content_hash": {
+   "step": 4,
+   "about": "The fingerprint a bot sender confirms.",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      "",
+      ""
+     ],
+     "result": "439083f38956ba51ece90631552c6ea23c5c29570d3d5710e408e77e01ba7375"
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n ",
+      " \t\n "
+     ],
+     "result": "898af92a4b08b7fa166fc49537a3e225564a8b008cfe1ef28e606fb159785546"
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app",
+      "Build the login page for the web app"
+     ],
+     "result": "027613ad52583a1e6f775918e437e229c60fc617922a4c660605a97b5966dd4e"
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY",
+      "deploy Deploy DEPLOY"
+     ],
+     "result": "9ddf38b977b514b3ec8dde23d097535f981f970b8f852a189f02d401b3985cdf"
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007",
+      "user_id 42 v2_final 007"
+     ],
+     "result": "9c320c8e7dbafb29cb26bf3fadc1f572d89386c8292d484e16865a5b8f41ba61"
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat",
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": "fc527f43db73914c9b6e44e9d804d598710788df290f49632705934fd38dd477"
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t",
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": "e733d6177156f549f51057d37cf8591023b57246e08281584bd04785c073be0c"
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k",
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": "cbf6dee999b3874cdac614fc071810369bd5083b5cdc89516717b3996bcfbbcb"
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3",
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": "69c0380b113f15240d9f4814354283d16daf914c259dc6868a789f32900aac83"
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e",
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": "32ee660257c6e8f408805039c0eba3b16ef97687a673cd8c7aa83a06968b897f"
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8",
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": "e734ee9a278df15c3e9c2342a78d1134422deb7ac197f50a4feb5b041201d4da"
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663",
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": "1299ce803e360a294bb5aa718f35314451fdb515e687292481a6ff3223199019"
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e",
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": "b05fce1569bc9aea6396d82ca4b73951bfea60feda62a3cf43bb746d80c03dc2"
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0",
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": "3f8ad41366e40e01a4404839550a10f30c09fffdf0472cc1c8d1739c0c936652"
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2",
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": "a3d2ebceca63a0144a2ca695cf5f73a495d5162e89944f8a9f72012c7f803081"
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok",
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": "82def295fae680acb0e55a7d36f27915d2c5ccbf69e7ad8fface1d511c66a5f0"
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6",
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": "a5ed225a28b2fa68d124922fb298256a20491cdba1dc865f01b70aec03bd7d76"
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom",
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": "602921b62503f22fea4d8b6f3d8d10e5c6b3eb6a570893b300149f384d17b651"
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n",
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": "beb91eee1e14c29aec46c1ac590738b4a153e0924c53ad83618cbb136b70be5c"
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f",
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": "ce1cc922337f6accbe14d34b85f74613ed7b5ddd37dcbe6c58ed53ebc61777de"
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a",
+      "a"
+     ],
+     "result": "6a82e497f58043c0c18152df7d39335462babd6c6f98b619af8d6f03f0f77ec2"
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???",
+      "!!! --- ???"
+     ],
+     "result": "b66e638a9576743b933a534dda2a932d7e52ef441397068e4ceb8d082f5cceea"
+    },
+    {
+     "name": "quotes and slashes",
+     "args": [
+      "a \"b\" \\ /",
+      "line\nline\ttab\u0001"
+     ],
+     "result": "60b40b8d7c9b2cfa91cabf81e93e878b5976a5059ec765eba2de7c8f170793ac"
+    }
+   ]
+  },
+  "canonical_json": {
+   "step": 4,
+   "about": "The body sent to a deploy hook: sorted keys, no spaces, everything outside ASCII as \\uXXXX.",
+   "cases": [
+    {
+     "name": "sorted keys",
+     "args": [
+      {
+       "b": 1,
+       "a": [
+        true,
+        null,
+        1.5
+       ]
+      }
+     ],
+     "result": "{\"a\":[true,null,1.5],\"b\":1}"
+    },
+    {
+     "name": "letters outside ASCII",
+     "args": [
+      {
+       "name": "\u00e9 \ud83d\ude80 \u90e8\u7f72",
+       "line": "a\n\"b\" / \u2028\u007f"
+      }
+     ],
+     "result": "{\"line\":\"a\\n\\\"b\\\" / \\u2028\\u007f\",\"name\":\"\\u00e9 \\ud83d\\ude80 \\u90e8\\u7f72\"}"
+    }
+   ]
+  }
+ }
+}

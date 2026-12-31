@@ -1,0 +1,1753 @@
+{
+ "group": "stripe",
+ "step": 8,
+ "source": "backend/organizations/views.py, teamflow/stripe_utils.py",
+ "functions": {
+  "webhook": {
+   "step": 8,
+   "about": "Arguments: raw body, Stripe-Signature header, STRIPE_WEBHOOK_SECRET, the workspace before. The time is 1767323045. The answer holds the workspace after.",
+   "cases": [
+    {
+     "name": "checkout done",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"5\", \"tier\": \"enterprise\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=e2c0793d0c84f4af8bc25104ec5b92100bd2802b83dc233a7953e715763288e4",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "enterprise",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout done, number as id",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": 5, \"tier\": \"growth\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=349cb90ef4e07be3e4b35dfb176c0218d411bd45192b7b2e87a6d17b04f3248f",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "the same event again changes nothing",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"5\", \"tier\": \"growth\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=f79d8fd128fd344e8936c3ea74d448a914721b7d238e68fe8bf3c89935e3345b",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout without a plan",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"5\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=f11a33758bbb79168bc86c989419e7d8f8519b332aaf925901a2aa49207006c4",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout with an unknown plan",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"5\", \"tier\": \"gold\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=9e6ad61a7e978648caf1fb60c4c3143a5ffad7bee3a694cb7a3ca6dd8bfa1341",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout with the free plan",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"5\", \"tier\": \"starter\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=77a6ff4dac39b1f432dffc6997458257339a826286c36c46474faad8ee857170",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout for an unknown workspace",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"99\", \"tier\": \"growth\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=d1d6d97815af775b43ce10b90d97e809cba17bad0e7b91a08d6dd243ab7cce5f",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout without a workspace",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=223a4d14666bbb1d90cc7722e5e9bfdeea8a374e1f74e70d62e09930909a32c4",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout with metadata null",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": null, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=fb9951f38fedeb153d558da2ca1d5d9b325e7aaccb2eb1ddd8ac65257b6fe038",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "checkout without customer",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"checkout.session.completed\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"5\", \"tier\": \"growth\"}}}}",
+      "t=1767323045,v1=31edc3578b71fdb7b7442d29615b449b0ca90c7c3ee27f57f65343c7f31425af",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "invoice paid",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"invoice.payment_succeeded\", \"data\": {\"object\": {\"metadata\": {\"org_id\": \"5\", \"tier\": \"growth\"}, \"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=65354e77547d9eff81099146180777ca7c17763642911690c14c1ff4722e5fdf",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": null,
+       "stripe_subscription_id": null,
+       "subscription_tier": "starter",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_1",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "invoice paid without metadata",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"invoice.payment_succeeded\", \"data\": {\"object\": {\"customer\": \"cus_1\", \"subscription\": \"sub_1\"}}}",
+      "t=1767323045,v1=d127678515184cf84dc9e5cdf235369b0f74244d5baf8f1de83295f99c935192",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "subscription deleted",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767323045,v1=1aa567c4c59a1e1c205f1b98f637dcdc2c17326508786a58822a2e88312beeab",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "starter",
+       "subscription_status": "canceled"
+      }
+     }
+    },
+    {
+     "name": "another subscription deleted",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_other\"}}}",
+      "t=1767323045,v1=16bb09f541e7594b89be7721c03952b9c11530bf0bc4adb9d178da1a3be7373e",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "unknown event",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.created\", \"data\": {\"object\": {\"id\": \"cus_1\"}}}",
+      "t=1767323045,v1=b325b9f1a4f55561fcf8f087d8c801ccfd3c20b9bb6934ed53b3814c1d40cc27",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "other languages",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.created\", \"data\": {\"object\": {\"name\": \"Soci\u00e9t\u00e9 \u90e8\u7f72 \ud83d\ude80\"}}}",
+      "t=1767323045,v1=258d8ae055a8447044b21063618ec79c25d1e7c984041cbd795f51b5e64fd300",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "subscription is active",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"active\"}}}",
+      "t=1767323045,v1=02a0e2247bd2feece0cd6b59678f456fb3a0f98f7e2a0e0128982db080397f2e",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "subscription is trialing",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"trialing\"}}}",
+      "t=1767323045,v1=26a2e4f4b44fe72d19ae60f886d94b5456577bdfb687ed2559c71918bec3c86a",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "subscription is past_due",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"past_due\"}}}",
+      "t=1767323045,v1=06cb061d0e4721b8e19ce175a5bbd1df4ba8279767d3d02d0322c2abcd311387",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "past_due"
+      }
+     }
+    },
+    {
+     "name": "subscription is unpaid",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"unpaid\"}}}",
+      "t=1767323045,v1=eb2314cd4bdebc3bdcf1a59b3d8612337a0fa589422985d6efb6150d86e72f2a",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "past_due"
+      }
+     }
+    },
+    {
+     "name": "subscription is canceled",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"canceled\"}}}",
+      "t=1767323045,v1=6a045bc7b96d18e98943e446228802be17ef49824afb0992ae5ca79af6fa869a",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "canceled"
+      }
+     }
+    },
+    {
+     "name": "subscription is incomplete_expired",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"incomplete_expired\"}}}",
+      "t=1767323045,v1=78c74365e5aee54328bcdbfa6fd9b5025921eac1e1ea98060f9c5a4714652af8",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "canceled"
+      }
+     }
+    },
+    {
+     "name": "subscription is incomplete",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"incomplete\"}}}",
+      "t=1767323045,v1=7e6c50af9c755f8eb13b37ed5d1da5714e674e3b9eedcc9fd753e1bb32ff5a47",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "subscription is paused",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": \"paused\"}}}",
+      "t=1767323045,v1=a7a74b8e734a81ce251df7ab1a95ea6118ebb5f4c1b67e469a71bcf43ce02a16",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "subscription is None",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.updated\", \"data\": {\"object\": {\"id\": \"sub_1\", \"status\": null}}}",
+      "t=1767323045,v1=4ba4d94e28dd0a53342e54d49988922c419bab9cb3b97bad538f681a690a4df8",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "very long",
+     "args": [
+      {
+       "$join": [
+        "{\"type\":\"customer.created\",\"data\":{\"object\":{\"name\":\"",
+        {
+         "$repeat": [
+          "\u00e9\ud83d\ude80",
+          20000
+         ]
+        },
+        "\"}}}"
+       ]
+      },
+      "t=1767323045,v1=2db9c746df3063bf89af6d81e1b1f471a142e12ffa1b0e65a3ac3fa9d4b7db6a",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "no signature",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      null,
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Stripe webhook signature not configured."
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "empty signature",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Stripe webhook signature not configured."
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "no secret set",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767323045,v1=1aa567c4c59a1e1c205f1b98f637dcdc2c17326508786a58822a2e88312beeab",
+      "",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Stripe webhook signature not configured."
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "wrong signature",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767323045,v1=73ccd80bc958a9f7b599cb256bd24a8957c8f87cd3c428ff9bb6b23526190038",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid signature"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "signature of another body",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767323045,v1=9d87e2eeca8549b63b1bd0e345f38af04820bc0585e86a5a31fb70cb7e529812",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid signature"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "signature is not one",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "hello",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid signature"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "signature without a time",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "v1=1aa567c4c59a1e1c205f1b98f637dcdc2c17326508786a58822a2e88312beeab",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid signature"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "only an old scheme",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767323045,v0=1aa567c4c59a1e1c205f1b98f637dcdc2c17326508786a58822a2e88312beeab",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid signature"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "two signatures, the second right",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767323045,v1=0000000000000000000000000000000000000000000000000000000000000000,v1=1aa567c4c59a1e1c205f1b98f637dcdc2c17326508786a58822a2e88312beeab",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "starter",
+       "subscription_status": "canceled"
+      }
+     }
+    },
+    {
+     "name": "300 seconds old",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767322745,v1=8a27fd514a8d9f8254daee5d8185b401f7c34bc9e7d21da602d4e9fb9cc61715",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "starter",
+       "subscription_status": "canceled"
+      }
+     }
+    },
+    {
+     "name": "301 seconds old",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767322744,v1=fde475e0707b7c44a0455fe51de8e9b8dcf06bd5e88430520d504a0ef2343f33",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid signature"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "from the future",
+     "args": [
+      "{\"id\": \"evt_1\", \"object\": \"event\", \"type\": \"customer.subscription.deleted\", \"data\": {\"object\": {\"id\": \"sub_1\"}}}",
+      "t=1767326645,v1=39cca49782c79af74cd7eeed050637e62ce075ff8fe47f867fb5062003416106",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "status": "success"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "starter",
+       "subscription_status": "canceled"
+      }
+     }
+    },
+    {
+     "name": "body is not JSON",
+     "args": [
+      "not json",
+      "t=1767323045,v1=833db8f00a9f518950c87b967a7eb7bb5887628da9c55d9f2405ee5a12eb2d91",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid payload"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    },
+    {
+     "name": "empty body",
+     "args": [
+      "",
+      "t=1767323045,v1=0208d646564c2908020b9340f577df107c52ecb10ab2b09cf1e95818393e9de5",
+      "parity-webhook",
+      {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid payload"
+      },
+      "workspace": {
+       "id": 5,
+       "stripe_customer_id": "cus_old",
+       "stripe_subscription_id": "sub_1",
+       "subscription_tier": "growth",
+       "subscription_status": "active"
+      }
+     }
+    }
+   ]
+  },
+  "validate_redirect_url": {
+   "step": 8,
+   "about": "Allowed: http://localhost:3000 and https://app.example.test/. Refusals answer 400.",
+   "cases": [
+    {
+     "name": "1: http://localhost:3000/billing",
+     "args": [
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "allowed": "http://localhost:3000/billing"
+     }
+    },
+    {
+     "name": "2: https://APP.example.test/x?a=1",
+     "args": [
+      "https://APP.example.test/x?a=1"
+     ],
+     "result": {
+      "allowed": "https://APP.example.test/x?a=1"
+     }
+    },
+    {
+     "name": "3: https://app.example.test",
+     "args": [
+      "https://app.example.test"
+     ],
+     "result": {
+      "allowed": "https://app.example.test"
+     }
+    },
+    {
+     "name": "4: ''",
+     "args": [
+      ""
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must be absolute http(s) URLs."
+     }
+    },
+    {
+     "name": "5: None",
+     "args": [
+      null
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must be absolute http(s) URLs."
+     }
+    },
+    {
+     "name": "6: /billing",
+     "args": [
+      "/billing"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must be absolute http(s) URLs."
+     }
+    },
+    {
+     "name": "7: javascript:alert(1)",
+     "args": [
+      "javascript:alert(1)"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must be absolute http(s) URLs."
+     }
+    },
+    {
+     "name": "8: http://localhost:3001/",
+     "args": [
+      "http://localhost:3001/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must point to this application."
+     }
+    },
+    {
+     "name": "9: https://app.example.test.evil.test/",
+     "args": [
+      "https://app.example.test.evil.test/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must point to this application."
+     }
+    },
+    {
+     "name": "10: https://app.example.test@evil.test/",
+     "args": [
+      "https://app.example.test@evil.test/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must point to this application."
+     }
+    },
+    {
+     "name": "11: https://user@app.example.test/",
+     "args": [
+      "https://user@app.example.test/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must point to this application."
+     }
+    },
+    {
+     "name": "12: ftp://app.example.test/",
+     "args": [
+      "ftp://app.example.test/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must be absolute http(s) URLs."
+     }
+    },
+    {
+     "name": "13: //app.example.test/x",
+     "args": [
+      "//app.example.test/x"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must be absolute http(s) URLs."
+     }
+    },
+    {
+     "name": "14: http://app.example.test/",
+     "args": [
+      "http://app.example.test/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must point to this application."
+     }
+    },
+    {
+     "name": "15: https://app.example.test:443/",
+     "args": [
+      "https://app.example.test:443/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must point to this application."
+     }
+    },
+    {
+     "name": "16:  http://localhost:3000/",
+     "args": [
+      " http://localhost:3000/"
+     ],
+     "result": {
+      "allowed": " http://localhost:3000/"
+     }
+    },
+    {
+     "name": "17: https://app.example.test\\@evil.test/",
+     "args": [
+      "https://app.example.test\\@evil.test/"
+     ],
+     "result": {
+      "status": 400,
+      "detail": "Redirect URLs must point to this application."
+     }
+    },
+    {
+     "name": "18: https://app.example.test/\u00e9 \ud83d\ude80",
+     "args": [
+      "https://app.example.test/\u00e9 \ud83d\ude80"
+     ],
+     "result": {
+      "allowed": "https://app.example.test/\u00e9 \ud83d\ude80"
+     }
+    }
+   ]
+  },
+  "create_checkout_session": {
+   "step": 8,
+   "about": "Arguments: mode, STRIPE_PRICES, customer, plan, success_url, cancel_url. The random part of a mock id is fixed.",
+   "cases": [
+    {
+     "name": "Stripe, new customer",
+     "args": [
+      "stripe",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      null,
+      "growth",
+      "http://localhost:3000/billing",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "id": "cs_1",
+       "url": "https://stripe.test/cs_1",
+       "mock": false
+      },
+      "sent": [
+       {
+        "call": "customers",
+        "name": "Parity \u00e9",
+        "metadata": {
+         "org_id": 5
+        }
+       },
+       {
+        "call": "checkout.sessions",
+        "customer": "cus_new",
+        "payment_method_types": [
+         "card"
+        ],
+        "line_items": [
+         {
+          "price": "price_g",
+          "quantity": 1
+         }
+        ],
+        "mode": "subscription",
+        "success_url": "http://localhost:3000/billing?session_id={CHECKOUT_SESSION_ID}&tier=growth",
+        "cancel_url": "http://localhost:3000/billing",
+        "metadata": {
+         "org_id": 5,
+         "tier": "growth"
+        },
+        "subscription_data": {
+         "metadata": {
+          "org_id": 5,
+          "tier": "growth"
+         }
+        }
+       }
+      ],
+      "customer": "cus_new"
+     }
+    },
+    {
+     "name": "Stripe, known customer",
+     "args": [
+      "stripe",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      "cus_1",
+      "growth",
+      "http://localhost:3000/billing?a=1",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "id": "cs_1",
+       "url": "https://stripe.test/cs_1",
+       "mock": false
+      },
+      "sent": [
+       {
+        "call": "checkout.sessions",
+        "customer": "cus_1",
+        "payment_method_types": [
+         "card"
+        ],
+        "line_items": [
+         {
+          "price": "price_g",
+          "quantity": 1
+         }
+        ],
+        "mode": "subscription",
+        "success_url": "http://localhost:3000/billing?a=1&session_id={CHECKOUT_SESSION_ID}&tier=growth",
+        "cancel_url": "http://localhost:3000/billing",
+        "metadata": {
+         "org_id": 5,
+         "tier": "growth"
+        },
+        "subscription_data": {
+         "metadata": {
+          "org_id": 5,
+          "tier": "growth"
+         }
+        }
+       }
+      ],
+      "customer": "cus_1"
+     }
+    },
+    {
+     "name": "Stripe, customer from mock mode",
+     "args": [
+      "stripe",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      "cus_mock_5",
+      "growth",
+      "http://localhost:3000/billing",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "id": "cs_1",
+       "url": "https://stripe.test/cs_1",
+       "mock": false
+      },
+      "sent": [
+       {
+        "call": "customers",
+        "name": "Parity \u00e9",
+        "metadata": {
+         "org_id": 5
+        }
+       },
+       {
+        "call": "checkout.sessions",
+        "customer": "cus_new",
+        "payment_method_types": [
+         "card"
+        ],
+        "line_items": [
+         {
+          "price": "price_g",
+          "quantity": 1
+         }
+        ],
+        "mode": "subscription",
+        "success_url": "http://localhost:3000/billing?session_id={CHECKOUT_SESSION_ID}&tier=growth",
+        "cancel_url": "http://localhost:3000/billing",
+        "metadata": {
+         "org_id": 5,
+         "tier": "growth"
+        },
+        "subscription_data": {
+         "metadata": {
+          "org_id": 5,
+          "tier": "growth"
+         }
+        }
+       }
+      ],
+      "customer": "cus_new"
+     }
+    },
+    {
+     "name": "Stripe, plan without a price",
+     "args": [
+      "stripe",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      "cus_1",
+      "enterprise",
+      "http://localhost:3000/billing",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "status": 503,
+       "detail": "No Stripe price is configured for tier: enterprise"
+      },
+      "sent": [],
+      "customer": "cus_1"
+     }
+    },
+    {
+     "name": "mock",
+     "args": [
+      "mock",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      null,
+      "growth",
+      "http://localhost:3000/billing",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "id": "cs_mock_0123456789ab",
+       "url": "http://localhost:3000/billing?session_id=cs_mock_0123456789ab&tier=growth",
+       "mock": true
+      },
+      "sent": [],
+      "customer": null
+     }
+    },
+    {
+     "name": "mock, address with a question mark",
+     "args": [
+      "mock",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      null,
+      "enterprise",
+      "http://localhost:3000/billing?a=1",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "id": "cs_mock_0123456789ab",
+       "url": "http://localhost:3000/billing?a=1&session_id=cs_mock_0123456789ab&tier=enterprise",
+       "mock": true
+      },
+      "sent": [],
+      "customer": null
+     }
+    },
+    {
+     "name": "off",
+     "args": [
+      "off",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      null,
+      "growth",
+      "http://localhost:3000/billing",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "status": 503,
+       "detail": "Billing is not configured."
+      },
+      "sent": [],
+      "customer": null
+     }
+    },
+    {
+     "name": "bad success address",
+     "args": [
+      "mock",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      null,
+      "growth",
+      "https://evil.test/",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "status": 400,
+       "detail": "Redirect URLs must point to this application."
+      },
+      "sent": [],
+      "customer": null
+     }
+    },
+    {
+     "name": "bad cancel address",
+     "args": [
+      "mock",
+      {
+       "growth": "price_g",
+       "enterprise": ""
+      },
+      null,
+      "growth",
+      "http://localhost:3000/billing",
+      "https://evil.test/"
+     ],
+     "result": {
+      "answer": {
+       "status": 400,
+       "detail": "Redirect URLs must point to this application."
+      },
+      "sent": [],
+      "customer": null
+     }
+    }
+   ]
+  },
+  "create_portal_session": {
+   "step": 8,
+   "about": "Arguments: mode, customer, return_url.",
+   "cases": [
+    {
+     "name": "Stripe",
+     "args": [
+      "stripe",
+      "cus_1",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "url": "https://stripe.test/portal",
+       "mock": false
+      },
+      "sent": [
+       {
+        "call": "billing_portal.sessions",
+        "customer": "cus_1",
+        "return_url": "http://localhost:3000/billing"
+       }
+      ],
+      "customer": "cus_1"
+     }
+    },
+    {
+     "name": "Stripe, no customer",
+     "args": [
+      "stripe",
+      null,
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "status": 503,
+       "detail": "This workspace has no billing account yet."
+      },
+      "sent": [],
+      "customer": null
+     }
+    },
+    {
+     "name": "Stripe, customer from mock mode",
+     "args": [
+      "stripe",
+      "cus_mock_5",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "status": 503,
+       "detail": "This workspace has no billing account yet."
+      },
+      "sent": [],
+      "customer": "cus_mock_5"
+     }
+    },
+    {
+     "name": "mock",
+     "args": [
+      "mock",
+      null,
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "url": "http://localhost:3000/billing?portal_mock=true",
+       "mock": true
+      },
+      "sent": [],
+      "customer": null
+     }
+    },
+    {
+     "name": "mock, address with a question mark",
+     "args": [
+      "mock",
+      null,
+      "http://localhost:3000/billing?a=1"
+     ],
+     "result": {
+      "answer": {
+       "url": "http://localhost:3000/billing?a=1&portal_mock=true",
+       "mock": true
+      },
+      "sent": [],
+      "customer": null
+     }
+    },
+    {
+     "name": "off",
+     "args": [
+      "off",
+      "cus_1",
+      "http://localhost:3000/billing"
+     ],
+     "result": {
+      "answer": {
+       "status": 503,
+       "detail": "Billing is not configured."
+      },
+      "sent": [],
+      "customer": "cus_1"
+     }
+    },
+    {
+     "name": "bad address",
+     "args": [
+      "mock",
+      null,
+      "https://evil.test/"
+     ],
+     "result": {
+      "answer": {
+       "status": 400,
+       "detail": "Redirect URLs must point to this application."
+      },
+      "sent": [],
+      "customer": null
+     }
+    }
+   ]
+  }
+ }
+}
