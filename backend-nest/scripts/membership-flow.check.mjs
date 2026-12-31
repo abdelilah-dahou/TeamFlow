@@ -3,8 +3,8 @@
 //   DATABASE_URL=postgres://.../test_teamflow npm run test:membership-flow
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
+import { databaseClient } from '../dist/prisma/database.js';
 import { AuthService } from '../dist/auth/auth.service.js';
 import { JwtStrategy } from '../dist/auth/jwt.strategy.js';
 import { OrganizationsService } from '../dist/organizations/organizations.service.js';
@@ -19,7 +19,7 @@ process.env.JWT_REFRESH_SECRET ||= randomBytes(32).toString('hex');
 process.env.AGENT_EMAIL_DOMAIN ||= 'agents.test';
 const agentDomain = process.env.AGENT_EMAIL_DOMAIN;
 
-const prisma = new PrismaClient();
+const prisma = databaseClient();
 const jwt = new JwtService();
 const clerk = { verifyClerkSession: async () => clerkIdentity };
 let clerkIdentity;

@@ -107,7 +107,6 @@ it('fetches task traces scoped to organization or 404s', async () => {
       tokensUsed: 100,
       costUsd: { toNumber: () => 0.05 },
       durationSeconds: 12.5,
-      langfuseUrl: 'https://langfuse.local/t/42',
       createdAt: new Date('2026-09-06T12:00:00Z'),
       finishedAt: new Date('2026-09-06T12:01:00Z'),
       task: { title: 'Ticket 11', projectId: 5, project: { name: 'Demo Proj' } },

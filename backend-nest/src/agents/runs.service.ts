@@ -5,7 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../generated/prisma/client.js';
 import { visibleTasks } from '../common/access.js';
 import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -23,14 +23,6 @@ const TRACE_INCLUDE = {
 
 type TraceRow = Prisma.AgentExecutionTraceGetPayload<{ include: typeof TRACE_INCLUDE }>;
 
-function formatLangfuseUrl(url: string, sessionId: string): string {
-  if (url) return url;
-  const baseUrl = process.env.LANGFUSE_UI_HOST?.replace(/\/$/, '');
-  const projectId = process.env.LANGFUSE_PROJECT_ID;
-  if (!baseUrl || !projectId || !sessionId) return '';
-  return `${baseUrl}/project/${projectId}/sessions/${sessionId}`;
-}
-
 function toTrace(t: TraceRow) {
   return {
     id: t.id,
@@ -45,7 +37,8 @@ function toTrace(t: TraceRow) {
     tokens_used: t.tokensUsed,
     cost_usd: t.costUsd.toNumber(),
     duration_seconds: t.durationSeconds,
-    langfuse_url: formatLangfuseUrl(t.langfuseUrl, t.sessionId),
+    // Kept for the web app and CLI, which hide the link when it is empty (Langfuse was dropped).
+    langfuse_url: '',
     created_at: t.createdAt.toISOString(),
     finished_at: t.finishedAt ? t.finishedAt.toISOString() : null,
   };

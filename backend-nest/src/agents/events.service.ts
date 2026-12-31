@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../generated/prisma/client.js';
 import { isPrivileged, visibleProjects } from '../common/access.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId } from './agent-access.js';

@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsInt, Min, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsIn, IsInt, Min, IsOptional, IsString } from 'class-validator';
 
 export class UpdateProjectDto {
   @ApiPropertyOptional({ example: 'NextGen Core System' })
@@ -12,9 +12,9 @@ export class UpdateProjectDto {
   @IsString()
   description?: string;
 
-  @ApiPropertyOptional({ example: 'active' })
+  @ApiPropertyOptional({ example: 'active', enum: ['active', 'on_hold', 'completed', 'archived'] })
   @IsOptional()
-  @IsString()
+  @IsIn(['active', 'on_hold', 'completed', 'archived'])
   status?: string;
 
   @ApiPropertyOptional({ example: 'owner/repository' })

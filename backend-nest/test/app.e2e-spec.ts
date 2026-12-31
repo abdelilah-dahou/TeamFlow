@@ -20,7 +20,7 @@ describe('HTTP authentication and tenant boundaries', () => {
     user: { findUnique: vi.fn().mockResolvedValue(user) },
     comment: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn() },
     task: { findFirst: vi.fn().mockResolvedValue(null), update: vi.fn() },
-    $queryRaw: vi.fn().mockResolvedValue([{ result: 1 }]),
+    refreshSession: { findFirst: vi.fn().mockResolvedValue({ rotatedAt: null }) },
   };
 
   beforeAll(async () => {
@@ -141,7 +141,7 @@ describe('HTTP authentication and tenant boundaries', () => {
       .auth(sessionless, { type: 'bearer' })
       .expect(401);
 
-    prisma.$queryRaw.mockResolvedValueOnce([{ blacklisted: true }]);
+    prisma.refreshSession.findFirst.mockResolvedValueOnce({ rotatedAt: new Date() });
     await request(app.getHttpServer())
       .get('/api/comments')
       .auth(access, { type: 'bearer' })

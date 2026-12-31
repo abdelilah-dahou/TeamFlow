@@ -6,7 +6,7 @@ import {
   ConflictException,
   BadRequestException,
 } from '@nestjs/common';
-import type { Organization, Prisma } from '@prisma/client';
+import type { Organization, Prisma } from '../generated/prisma/client.js';
 import { hashPassword } from '../auth/security.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
