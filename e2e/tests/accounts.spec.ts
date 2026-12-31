@@ -42,4 +42,21 @@ test.describe('Accounts', () => {
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
   });
+
+  test('an expired session is renewed without signing in again @smoke', async ({ page, account }) => {
+    await signIn(page, account);
+    const before = await page.evaluate(() => {
+      localStorage.setItem('teamflow_access', 'expired');
+      return localStorage.getItem('teamflow_refresh');
+    });
+    await page.reload();
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('teamflow_access')?.split('.').length))
+      .toBe(3);
+    // Refresh tokens work once: a new one replaced it, and the old one is refused.
+    expect(await page.evaluate(() => localStorage.getItem('teamflow_refresh'))).not.toBe(before);
+    const reused = await page.request.post('/api/auth/refresh', { data: { refresh: before } });
+    expect(reused.status()).toBe(401);
+  });
 });

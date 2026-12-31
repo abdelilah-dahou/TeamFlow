@@ -21,6 +21,8 @@ These are the paths that must never break. A change that breaks one is a release
 | 6 | Another organization never sees a team's project | `projects.spec.ts` | nightly |
 | 7 | A user adds a ticket to a project and finds it | `tickets.spec.ts` | every PR |
 | 8 | Only platform staff can see or change the queues | `queues.spec.ts` | every PR |
+| 9 | An expired session is renewed without signing in again | `accounts.spec.ts` | every PR |
+| 10 | A ticket with a comment, and a project with a ticket, can be deleted | `tickets.spec.ts` | every PR |
 
 Not covered yet:
 - **The agent swarm and its live reasoning feed (SSE).** These need the Django engine and a language model. They'll be covered once a stub model can stand in for the real one in CI.
