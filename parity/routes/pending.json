@@ -1,7 +1,4 @@
 {
- "5": [
-  "agents: status"
- ],
  "10": [
   "custom agents: none yet",
   "custom agents: create",
@@ -41,24 +38,6 @@
  ],
  "12": [
   "plan: the model gives no answer"
- ],
- "13": [
-  "deployments: environment without a provider",
-  "deployments: start",
-  "deployments: one",
-  "deployments: of another workspace",
-  "deployments: roll back one that is not finished",
-  "deployment report: wrong secret",
-  "deployment report: signature of another text",
-  "deployment report: not JSON",
-  "deployment report: unknown status",
-  "deployment report: in progress",
-  "deployment report: success",
-  "deployment report: the same again",
-  "deployments: finished",
-  "deployments: roll back",
-  "deployment report: failure",
-  {"name": "deployments: list", "after": "deployments: start"}
  ],
  "14": [
   "approvals: none",

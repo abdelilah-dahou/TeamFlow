@@ -40,21 +40,6 @@
   "reason": "Same cause as \"billing: buy\"."
  },
  {
-  "case": "Stripe: workspace after paying", "path": "$.body.metrics.deployments_count", "step": "13",
-  "new": 0,
-  "reason": "Only until step 13: the deployments counted here cannot be started yet. Remove it then; the plan and status after the payment are already compared."
- },
- {
-  "case": "Stripe: workspace after a late payment", "path": "$.body.metrics.deployments_count", "step": "13",
-  "new": 0,
-  "reason": "Only until step 13: the deployments counted here cannot be started yet. Remove it then; the plan and status after the payment are already compared."
- },
- {
-  "case": "Stripe: workspace after the end", "path": "$.body.metrics.deployments_count", "step": "13",
-  "new": 0,
-  "reason": "Only until step 13: the deployments counted here cannot be started yet. Remove it then; the plan and status after the payment are already compared."
- },
- {
   "case": "Slack events: *", "path": "$", "step": "7",
   "new": {"status": 404, "body": {"error": "Not Found", "message": "Cannot POST /api/integrations/slack/events/", "statusCode": 404}},
   "reason": "Dropped, as approved in section 1.9 of the plan: the route checked the signature and then did nothing with the message."
@@ -73,5 +58,25 @@
   "case": "Slack: test", "path": "$.received[0].body.attachments[0].blocks[3].elements[0].url", "step": "7",
   "new": "http://web.test/settings",
   "reason": "The old button led to \"/settings\" without a site, which cannot open from Slack."
+ },
+ {
+  "case": "agents: status", "path": "$.body.active_agents[*].engine", "step": "5",
+  "new": "Ollama (parity)",
+  "reason": "The Antigravity SDK is gone. The page now names the model that will really answer; here it is the fake Ollama."
+ },
+ {
+  "case": "agents: status", "path": "$.body.orchestration_framework", "step": "5",
+  "new": "Vercel Workflow",
+  "reason": "Runs no longer use Antigravity or LangGraph. The plan asks this page to report Workflow."
+ },
+ {
+  "case": "agents: status", "path": "$.body.memory_queue", "step": "5",
+  "new": "Vercel Workflow",
+  "reason": "There is no Redis in this version; Workflow keeps the queue."
+ },
+ {
+  "case": "deployment report: not JSON", "path": "$.body", "step": "13",
+  "new": { "error": "Bad Request", "message": "Unexpected token 'h', \"hello\" is not valid JSON", "statusCode": 400 },
+  "reason": "Still a 400 that changes nothing. The shared JSON reader of the API now refuses the body before the route sees it, so the text is the one of every other route."
  }
 ]

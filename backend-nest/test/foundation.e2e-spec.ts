@@ -24,7 +24,6 @@ describe('HTTP setup and features that are not available yet', () => {
     refreshSession: { findFirst: vi.fn().mockResolvedValue({ rotatedAt: null }) },
     project: { findFirst: vi.fn().mockResolvedValue(project), findUnique: vi.fn().mockResolvedValue(project) },
     task: { findFirst: vi.fn().mockResolvedValue({ id: 7, project, assignee: null }) },
-    deployment: { findUnique: vi.fn().mockResolvedValue({ id: 3, organizationId: 10, projectId: 5 }) },
   };
 
   beforeAll(async () => {
@@ -44,11 +43,10 @@ describe('HTTP setup and features that are not available yet', () => {
       .useValue(prisma)
       .compile();
     app = configureApp(module.createNestApplication<NestExpressApplication>());
-    // Stands in for the two signed routes, which later steps add.
+    // Stands in for the signed billing route, to see the body it is given.
     const echo = (req: Request & { rawBody?: Buffer }, res: Response) =>
       res.json({ raw: req.rawBody?.toString() ?? null });
     app.use('/api/billing/webhook', echo);
-    app.use('/api/deployments/3/provider_callback', echo);
     app.use('/api/echo', echo);
     await app.init();
     access = new JwtService().sign(
@@ -62,7 +60,6 @@ describe('HTTP setup and features that are not available yet', () => {
   });
 
   it.each([
-    ['get', 'agents/status'],
     ['post', 'agents/dispatch/7/'],
     ['post', 'agents/swarm-chain/7/'],
     ['get', 'agents/approvals/'],
@@ -73,8 +70,6 @@ describe('HTTP setup and features that are not available yet', () => {
     ['get', 'queues/metrics/'],
     ['post', 'projects/5/pm_generate_tasks/', { plan: 'a plan' }],
     ['post', 'projects/5/devops_create_repo/', {}],
-    ['post', 'deployments/', { project: 5 }],
-    ['post', 'deployments/3/rollback/'],
   ] as const)('answers a clear 503: %s %s', async (method, path, body?: object) => {
     const client = request(app.getHttpServer());
     const response = await client[method](`/api/${path}`)
@@ -98,7 +93,6 @@ describe('HTTP setup and features that are not available yet', () => {
     const send = (path: string) =>
       request(app.getHttpServer()).post(path).set('content-type', 'application/json').send(body);
     expect((await send('/api/billing/webhook/')).body.raw).toBe(body);
-    expect((await send('/api/deployments/3/provider_callback/')).body.raw).toBe(body);
     expect((await send('/api/echo')).body.raw).toBeNull();
   });
 
