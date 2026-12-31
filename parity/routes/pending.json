@@ -36,10 +36,6 @@
   {"name": "agents: feed", "after": "bots: send"},
   {"name": "agents: events", "after": "bots: send"}
  ],
- "14": [
-  "approvals: approve an unknown one",
-  "approvals: reject an unknown one"
- ],
  "15": [
   "queues: numbers",
   "queues: failed tasks",

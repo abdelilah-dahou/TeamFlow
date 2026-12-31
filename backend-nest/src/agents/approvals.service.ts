@@ -1,17 +1,23 @@
+import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import {
-  ForbiddenException,
-  HttpException,
-  HttpStatus,
-  Injectable,
-  NotFoundException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
+  approveRelease,
+  DecisionRefusedError,
+  rejectRelease,
+  type Decision,
+} from '../engine/release/decide.js';
 import { releaseDescription, releaseTitle } from '../engine/release/request.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId } from './agent-access.js';
+
+const REFUSAL_STATUS: Record<DecisionRefusedError['reason'], number> = {
+  no_reason: 400,
+  not_allowed: 403,
+  not_found: 404,
+  already_decided: 409,
+  not_available: 503,
+  not_started: 503,
+};
 
 const APPROVAL_INCLUDE = {
   task: { select: { title: true } },
@@ -40,57 +46,14 @@ function toApproval(row: ApprovalRow) {
     decided_at: row.decidedAt?.toISOString() ?? null,
     decided_by: decidedBy && { id: decidedBy.id, name: decidedBy.name || decidedBy.email },
     decision_reason: row.decisionReason,
-    result: row.result,
+    // While a release is at work the row holds its progress, which is nobody's result.
+    result: ['executed', 'failed'].includes(row.status) ? row.result : null,
   };
 }
 
 @Injectable()
 export class ApprovalsService {
-  constructor(
-    private prisma: PrismaService,
-    private httpService: HttpService,
-  ) {}
-
-  /**
-   * Releases are decided by a human who owns the workspace. The tech lead role is an
-   * AI seat, so unlike dispatch it may not approve. Django re-checks this.
-   */
-  private assertMayDecideReleases(user: any) {
-    if (
-      !user.isStaff &&
-      !user.isSuperuser &&
-      !['ceo', 'admin'].includes(user.role)
-    ) {
-      throw new ForbiddenException(
-        'Only a workspace owner or admin can decide releases',
-      );
-    }
-  }
-
-  private async bridgeToDjango(path: string, user: any, body: { reason: string }) {
-    const baseUrl = requirePythonServiceUrl();
-    try {
-      const response = await this.httpService.axiosRef.post(`${baseUrl}${path}`, body, {
-        headers: bridgeHeaders(user),
-        timeout: 10000,
-      });
-      return response.data;
-    } catch (error) {
-      const response = (
-        error as { response?: { status?: number; data?: any } }
-      ).response;
-      if (response?.status && response.status >= 400 && response.status < 500) {
-        throw new HttpException(
-          response.data ?? { detail: 'Request rejected' },
-          response.status,
-        );
-      }
-      // A timeout may happen after Django already recorded the decision.
-      throw new ServiceUnavailableException(
-        'The release decision could not be confirmed. Check the ticket before retrying.',
-      );
-    }
-  }
+  constructor(private prisma: PrismaService) {}
 
   async listApprovals(user: any, taskId?: number, status?: string) {
     const rows = await this.prisma.approvalRequest.findMany({
@@ -110,30 +73,23 @@ export class ApprovalsService {
     return toApproval(row);
   }
 
-  async approveRelease(user: any, approvalId: number, reason: string) {
-    agentOrganizationId(user);
-    this.assertMayDecideReleases(user);
-    return this.bridgeToDjango(
-      `/api/agents/approvals/${approvalId}/approve/`,
-      user,
-      { reason: reason || '' },
-    );
+  approveRelease(user: any, approvalId: number, reason: string) {
+    return this.decide(approveRelease, user, approvalId, reason);
   }
 
-  async rejectRelease(user: any, approvalId: number, reason: string) {
-    agentOrganizationId(user);
-    this.assertMayDecideReleases(user);
-    const clean = (reason || '').trim();
-    if (!clean) {
-      throw new HttpException(
-        { detail: 'A reason is required to reject a release.' },
-        HttpStatus.BAD_REQUEST,
-      );
+  rejectRelease(user: any, approvalId: number, reason: string) {
+    return this.decide(rejectRelease, user, approvalId, reason);
+  }
+
+  private async decide(action: typeof approveRelease, user: any, approvalId: number, reason: string) {
+    const decision: Decision = { approvalId, organizationId: agentOrganizationId(user), userId: user.id, reason };
+    const deps = { db: this.prisma, fetch, env: process.env, now: () => new Date() };
+    try {
+      await action(deps, decision);
+    } catch (error) {
+      if (!(error instanceof DecisionRefusedError)) throw error;
+      throw new HttpException({ detail: error.message }, REFUSAL_STATUS[error.reason]);
     }
-    return this.bridgeToDjango(
-      `/api/agents/approvals/${approvalId}/reject/`,
-      user,
-      { reason: clean },
-    );
+    return this.getApproval(user, approvalId);
   }
 }

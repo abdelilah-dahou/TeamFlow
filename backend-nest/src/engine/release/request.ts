@@ -1,4 +1,5 @@
 import type { ApprovalRequest, Prisma } from '../../generated/prisma/client.js';
+import type { EngineDeps } from '../deps.js';
 
 /** What a person is asked to release. `headSha` is the commit that was tested. */
 export type ReleaseRequest = Pick<
@@ -14,6 +15,12 @@ export const releaseDescription = ({ branch, headSha }: Pick<ApprovalRequest, 'b
 export async function requestRelease(tx: Prisma.TransactionClient, request: ReleaseRequest): Promise<ApprovalRequest> {
   await tx.approvalRequest.updateMany({ where: { taskId: request.taskId, status: 'pending' }, data: { status: 'superseded' } });
   return tx.approvalRequest.create({ data: request });
+}
+
+/** The events of a release belong to the run that asked for it. */
+export async function sessionOf(db: EngineDeps['db'], { traceId, taskId }: Pick<ApprovalRequest, 'traceId' | 'taskId'>): Promise<string> {
+  const run = traceId && (await db.agentExecutionTrace.findUnique({ where: { id: traceId }, select: { sessionId: true } }));
+  return run ? run.sessionId : `approval-task-${taskId}`;
 }
 
 /** What the web app needs to show the question with its two buttons. */

@@ -4,8 +4,6 @@
   "custom agent: writes code"
  ],
  "14": [
-  "graph: passes, is approved and merged",
-  "graph: the branch moves before the approval",
   "chain: passes, and the release is refused",
   "chain: does not pass"
  ]

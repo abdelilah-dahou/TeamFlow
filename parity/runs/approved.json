@@ -4933,5 +4933,483 @@
   "step": "14",
   "new": "https://github.com/parity-owner/graph-old-repo/pull/1",
   "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.github.branches*.files.tests/test_totals.py",
+  "step": "14",
+  "new": "from app.totals import total\n\n\ndef test_total():\n    assert total([1, 2]) == 3",
+  "reason": "The answer had two files. The old graph committed only the first, so the test was lost. Now both are in the one commit."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Add an API for totals\n**Branch:** `feat/ticket-<id>-backend-add-an-api-for-totals`\n\n### Files\n- `app/totals.py`\n- `tests/test_totals.py`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.received[0].body.commit_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].approvals[0].description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].approvals[0].head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].approvals[0].result.detail",
+  "step": "14",
+  "new": "Merged PR #<id> into main at <commit 5> through GitHub.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].approvals[0].result.merged_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 2 file(s): `app/totals.py`, `tests/test_totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-pass/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-backend-add-an-api-for-totals` at `<commit 4>` into `main`, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0]*comments[5].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\n**Release step:**\n\n- **Merge mode:** `github_api`\n- **Pull request:** https://github.com/parity-owner/graph-pass/pull/1\n- **Merged SHA:** `<commit 5>`\n- **Merge:** Merged PR #<id> into main at <commit 5> through GitHub.\n- **Deployment:** Deployment #<id> was accepted by the provider; it reports the final outcome.\n- **Ticket:** moved to Done.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].events[5].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].events[11].metadata.confirmation_description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].events[11].metadata.tool_args.head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].events[12]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Enqueuing release execution",
+   "event_type": "progress",
+   "id": "<id>",
+   "message": "owner approved the release; merging now.",
+   "metadata": {
+    "approval_id": "<id>",
+    "decision": "approved",
+    "reason": "Looks good"
+   },
+   "project": "<id>",
+   "project_name": "Graph pass",
+   "recipient_key": "",
+   "remaining_work": [
+    "execute release"
+   ],
+   "sender_key": "devops",
+   "sender_name": "Joan of Arc (AI)",
+   "sender_role": "devops",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].events[13]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Release completed",
+   "event_type": "completed",
+   "id": "<id>",
+   "message": "Release completed. Merged PR #<id> into main at <commit 5> through GitHub. Deployment #<id> was accepted by the provider; it reports the final outcome.",
+   "metadata": {
+    "release": {
+     "deployment": {
+      "configured": true,
+      "deployment_id": "<id>",
+      "ok": true,
+      "status": "in_progress"
+     },
+     "deployment_detail": "Deployment #<id> was accepted by the provider; it reports the final outcome.",
+     "deployment_status": "in_progress",
+     "detail": "Merged PR #<id> into main at <commit 5> through GitHub.",
+     "merge_mode": "github_api",
+     "merged": true,
+     "merged_sha": "<commit 5>",
+     "pr_url": "https://github.com/parity-owner/graph-pass/pull/1",
+     "ticket_moved_to_done": true
+    }
+   },
+   "project": "<id>",
+   "project_name": "Graph pass",
+   "recipient_key": "",
+   "remaining_work": [],
+   "sender_key": "devops",
+   "sender_name": "Joan of Arc (AI)",
+   "sender_role": "devops",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].events[14]",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "approval_id": "<id>",
+   "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+   "developer": "backend",
+   "files_modified": [
+    "app/totals.py",
+    "tests/test_totals.py"
+   ],
+   "head_sha": "<commit 4>",
+   "mode": "graph",
+   "phase": "completed",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-pass/pull/1",
+   "qa_rejection_reason": "",
+   "qa_result": "passed",
+   "rejections": 0,
+   "release_result": {
+    "deployment": {
+     "configured": true,
+     "deployment_id": "<id>",
+     "ok": true,
+     "status": "in_progress"
+    },
+    "deployment_detail": "Deployment #<id> was accepted by the provider; it reports the final outcome.",
+    "deployment_status": "in_progress",
+    "detail": "Merged PR #<id> into main at <commit 5> through GitHub.",
+    "merge_mode": "github_api",
+    "merged": true,
+    "merged_sha": "<commit 5>",
+    "pr_url": "https://github.com/parity-owner/graph-pass/pull/1",
+    "ticket_moved_to_done": true
+   },
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 2 file(s); static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "QA passed. The release is waiting for approval for feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4>.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].ticket.activities[1].details.sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-pass/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.github.branches*.commits*",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Scrum Sprint Increment by Marcus Aurelius (AI)\n\n**Ticket:** #<id> - Add an API for totals\n**Branch:** `feat/ticket-<id>-backend-add-an-api-for-totals`\n\n### Files\n- `app/totals.py`\n- Static checks: PASSED (0 files checked).\n",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].approvals[0].description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].approvals[0].head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].approvals[0].result.detail",
+  "step": "14",
+  "new": "The branch feat/ticket-<id>-backend-add-an-api-for-totals moved since it was approved (expected <commit 4>, found <commit 5>); nothing was merged.",
+  "reason": "The release looks at the pull request before it merges, so it can name both commits. GitHub is still told which commit was approved, for a push in the last moment."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - backend**\n\n**Standup and handoff to Tech Lead:**\n\n- **Work:** Generated 1 file(s): `app/totals.py`.\n- **Checks:** static checks passed (0 files checked).\n- **Git:** Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.\n- **Blockers:** None.\n- **PR:** https://github.com/parity-owner/graph-moved/pull/1",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-backend-add-an-api-for-totals` at `<commit 4>` into `main`, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0]*comments[5].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\n**Release step:**\n\n- **Merge mode:** `none`\n- **Pull request:** https://github.com/parity-owner/graph-moved/pull/1\n- **Merge:** The branch feat/ticket-<id>-backend-add-an-api-for-totals moved since it was approved (expected <commit 4>, found <commit 5>); nothing was merged.\n- **Deployment:** Deployment was skipped because the branch was not merged.\n- **Ticket:** left open for follow-up.",
+  "reason": "The release looks at the pull request before it merges, so it can name both commits. GitHub is still told which commit was approved, for a push in the last moment."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].events[5].message",
+  "step": "14",
+  "new": "Backend step finished: static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`. Handed off to the Tech Lead.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].events[11].metadata.confirmation_description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].events[11].metadata.tool_args.head_sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].events[12]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Enqueuing release execution",
+   "event_type": "progress",
+   "id": "<id>",
+   "message": "owner approved the release; merging now.",
+   "metadata": {
+    "approval_id": "<id>",
+    "decision": "approved",
+    "reason": ""
+   },
+   "project": "<id>",
+   "project_name": "Graph moved",
+   "recipient_key": "",
+   "remaining_work": [
+    "execute release"
+   ],
+   "sender_key": "devops",
+   "sender_name": "Joan of Arc (AI)",
+   "sender_role": "devops",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].events[13]",
+  "step": "14",
+  "new": {
+   "created_at": "<date>",
+   "current_work": "Release blocked",
+   "event_type": "blocked",
+   "id": "<id>",
+   "message": "Release not merged. The branch feat/ticket-<id>-backend-add-an-api-for-totals moved since it was approved (expected <commit 4>, found <commit 5>); nothing was merged. Deployment was skipped because the branch was not merged.",
+   "metadata": {
+    "release": {
+     "deployment": {},
+     "deployment_detail": "Deployment was skipped because the branch was not merged.",
+     "deployment_status": "skipped",
+     "detail": "The branch feat/ticket-<id>-backend-add-an-api-for-totals moved since it was approved (expected <commit 4>, found <commit 5>); nothing was merged.",
+     "merge_mode": "none",
+     "merged": false,
+     "merged_sha": "",
+     "pr_url": "https://github.com/parity-owner/graph-moved/pull/1",
+     "ticket_moved_to_done": false
+    }
+   },
+   "project": "<id>",
+   "project_name": "Graph moved",
+   "recipient_key": "",
+   "remaining_work": [
+    "investigate release failure"
+   ],
+   "sender_key": "devops",
+   "sender_name": "Joan of Arc (AI)",
+   "sender_role": "devops",
+   "session_id": "graph-task-<id>",
+   "task": "<id>",
+   "task_title": "Add an API for totals",
+   "trace": "<id>"
+  },
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].events[14]",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "A run with a release that waits for a person says so. The old one said it was completed and announced that it had finished, because the graph lost the approval on its way to the end."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].runs[0].graph_state",
+  "step": "14",
+  "new": {
+   "approval_id": "<id>",
+   "branch": "feat/ticket-<id>-backend-add-an-api-for-totals",
+   "developer": "backend",
+   "files_modified": [
+    "app/totals.py"
+   ],
+   "head_sha": "<commit 4>",
+   "mode": "graph",
+   "phase": "release_failed",
+   "pr_number": 1,
+   "pr_url": "https://github.com/parity-owner/graph-moved/pull/1",
+   "qa_rejection_reason": "",
+   "qa_result": "passed",
+   "rejections": 0,
+   "release_result": {
+    "deployment": {},
+    "deployment_detail": "Deployment was skipped because the branch was not merged.",
+    "deployment_status": "skipped",
+    "detail": "The branch feat/ticket-<id>-backend-add-an-api-for-totals moved since it was approved (expected <commit 4>, found <commit 5>); nothing was merged.",
+    "merge_mode": "none",
+    "merged": false,
+    "merged_sha": "",
+    "pr_url": "https://github.com/parity-owner/graph-moved/pull/1",
+    "ticket_moved_to_done": false
+   },
+   "retrieved_context": [
+    "Context for query 'Add an API for totals Add up the prices. “Déjà vu” 🚀': TeamFlow SaaS platform with Django backend (JWT auth, PostgreSQL) and Next.js 16 frontend (Tailwind CSS, TypeScript)."
+   ],
+   "subtasks": [
+    {
+     "role": "backend",
+     "task": "Implement core logic & tests for: Add an API for totals"
+    }
+   ]
+  },
+  "reason": "The run keeps what the screens and the next step need. Copies of the ticket, the code, the history (it is in the steps) and the server's folder are gone, and so are always-zero costs. The commit, the pull request, the approval and the number of rejections are new."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) generated 1 file(s); static checks passed (0 files checked). Committed `<commit 4>` and pushed `feat/ticket-<id>-backend-add-an-api-for-totals`.",
+  "reason": "Every file of an answer is committed, not only the first, so the report lists the files, and names those that were refused with the reason. The old one called every file a REST endpoint. Quick checks count only the files they can read; GitHub Actions compiles Python. A new repository has one commit more, so the commit numbers move by one."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "QA passed. The release is waiting for approval for feat/ticket-<id>-backend-add-an-api-for-totals at <commit 4>.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].ticket.activities[0].details.sha",
+  "step": "14",
+  "new": "<commit 4>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "graph: the branch moves before the approval",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/graph-moved/pull/1",
+  "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
  }
 ]

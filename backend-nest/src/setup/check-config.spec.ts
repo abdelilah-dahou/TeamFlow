@@ -43,6 +43,12 @@ describe('configuration check', () => {
     expect(failures({ ...ready, VERCEL: '', ALLOW_MOCK_BILLING: 'true' })).toEqual([]);
   });
 
+  it('warns that a release without a person is no longer possible', () => {
+    const find = (value?: string) => checkSettings({ ...ready, AGENT_REQUIRE_RELEASE_APPROVAL: value }).find(({ name }) => name === 'Releases');
+    expect(find('False')).toMatchObject({ status: 'WARN', detail: expect.stringContaining('no longer has an effect') });
+    for (const value of ['true', '', undefined]) expect(find(value)).toMatchObject({ status: 'OK' });
+  });
+
   it('checks the database: address, certificate, extension and migrations', async () => {
     const local = 'postgresql://app:nobody-should-see@localhost/db';
     const answering = (vector: boolean): any => ({ $queryRaw: async () => [{ vector }], $disconnect: async () => undefined });

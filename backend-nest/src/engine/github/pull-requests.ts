@@ -75,11 +75,14 @@ export interface MergeResult {
 
 const notMerged = (reason: string): MergeResult => ({ merged: false, sha: '', reason });
 
-/** Merges exactly the approved commit, or nothing. One that is merged already counts as merged. */
-export async function mergePullRequest(
-  repository: Repository,
-  approved: { number: number; sha: string; base?: string },
-): Promise<MergeResult> {
+interface Approved {
+  number: number;
+  sha: string;
+  base?: string;
+}
+
+/** What is certain without merging: it is merged already, or cannot be. Null when it can be merged now. */
+export async function findMerge(repository: Repository, approved: Approved): Promise<MergeResult | null> {
   const { client, at } = repository;
   const { number, sha, base = repository.defaultBranch } = approved;
   if (!sha) return notMerged('No approved commit was recorded for this release; nothing was merged.');
@@ -91,13 +94,24 @@ export async function mergePullRequest(
     );
   }
   if (pull.merged) return { merged: true, sha: pull.merge_commit_sha ?? '', reason: '' };
-  if (pull.state !== 'open') return notMerged(`Pull request #${number} is closed; nothing was merged.`);
+  return pull.state === 'open' ? null : notMerged(`Pull request #${number} is closed; nothing was merged.`);
+}
+
+/** Merges exactly the approved commit, or nothing. One that is merged already counts as merged. */
+export async function mergePullRequest(repository: Repository, approved: Approved): Promise<MergeResult> {
+  const known = await findMerge(repository, approved);
+  if (known) return known;
+  const { client, at } = repository;
+  const { number, sha } = approved;
   try {
     const { data } = await client.pulls.merge({ ...at, pull_number: number, sha, merge_method: 'merge' });
     return { merged: true, sha: data.sha ?? '', reason: '' };
   } catch (error) {
     // 405: conflicts or rules of the repository; 409: the branch moved just now.
     if (error instanceof GitHubError && [405, 409].includes(error.status)) {
+      // Or another copy of this step merged it a moment ago.
+      const now = await findMerge(repository, approved);
+      if (now?.merged) return now;
       return notMerged(`GitHub refused to merge PR #${number}: ${error.message}`);
     }
     throw error;

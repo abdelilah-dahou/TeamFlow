@@ -1,9 +1,14 @@
+import { approveRelease, DecisionRefusedError, rejectRelease } from '../engine/release/decide.js';
 import { ApprovalsService } from './approvals.service.js';
 
-const ceo = { id: 7, organizationId: 3, role: 'ceo' };
-const admin = { id: 8, organizationId: 3, role: 'admin' };
+vi.mock('../engine/release/decide.js', async (original) => ({
+  ...(await original<object>()),
+  approveRelease: vi.fn(),
+  rejectRelease: vi.fn(),
+}));
+
+const owner = { id: 7, organizationId: 3, role: 'ceo' };
 const member = { id: 9, organizationId: 3, role: 'member' };
-const techLead = { id: 10, organizationId: 3, role: 'tech_lead' };
 const row = {
   id: 5, taskId: 12, task: { title: 'Totals' }, kind: 'release', status: 'executed', branch: 'feat/x', headSha: 'abcdef1234', repo: 'o/r',
   prUrl: 'https://github.com/o/r/pull/1', engine: 'graph', requestedAt: new Date('2026-01-01T00:00:00Z'), decidedAt: null,
@@ -11,16 +16,14 @@ const row = {
 };
 
 function setup() {
-  const http = { axiosRef: { post: vi.fn() } };
   const approvalRequest = { findMany: vi.fn().mockResolvedValue([row]), findFirst: vi.fn().mockResolvedValue(row) };
-  return { http, approvalRequest, service: new ApprovalsService({ approvalRequest } as any, http as any) };
+  return { approvalRequest, service: new ApprovalsService({ approvalRequest } as any) };
 }
 
 beforeEach(() => {
-  vi.stubEnv('PYTHON_AI_JWT_SECRET', 'c'.repeat(48));
-  vi.stubEnv('PYTHON_AI_SERVICE_URL', 'https://ai.example');
+  vi.mocked(approveRelease).mockReset();
+  vi.mocked(rejectRelease).mockReset();
 });
-afterEach(() => vi.unstubAllEnvs());
 
 it('lists the approvals of the own workspace, newest first, in the known form', async () => {
   const { service, approvalRequest } = setup();
@@ -47,75 +50,36 @@ it("shows one approval, and not another workspace's", async () => {
   await expect(service.getApproval(member, 5)).rejects.toMatchObject({ status: 404 });
 });
 
-it('lets a workspace owner and an admin approve', async () => {
-  for (const user of [ceo, admin]) {
-    const { service, http } = setup();
-    http.axiosRef.post.mockResolvedValue({ status: 202, data: { id: 5 } });
-
-    await service.approveRelease(user, 5, 'ship it');
-
-    expect(http.axiosRef.post).toHaveBeenCalledWith(
-      'https://ai.example/api/agents/approvals/5/approve/',
-      { reason: 'ship it' },
-      expect.objectContaining({ timeout: 10000 }),
-    );
-  }
+it('shows the result of a release only when it has ended', async () => {
+  const { service, approvalRequest } = setup();
+  const [result, atWork] = [{ merged: true }, { phase: 'begun' }];
+  approvalRequest.findFirst.mockResolvedValueOnce({ ...row, result });
+  expect((await service.getApproval(member, 5)).result).toEqual(result);
+  approvalRequest.findFirst.mockResolvedValueOnce({ ...row, status: 'approved', result: atWork });
+  expect((await service.getApproval(member, 5)).result).toBeNull();
 });
 
-it('refuses members and the tech lead seat before calling Python', async () => {
-  for (const user of [member, techLead]) {
-    const { service, http } = setup();
-    await expect(service.approveRelease(user, 5, '')).rejects.toThrow(
-      'workspace owner or admin',
-    );
-    await expect(service.rejectRelease(user, 5, 'no')).rejects.toThrow(
-      'workspace owner or admin',
-    );
-    expect(http.axiosRef.post).not.toHaveBeenCalled();
-  }
+it('passes a decision on with the person and the workspace, and answers with the approval', async () => {
+  const { service } = setup();
+  expect(await service.approveRelease(owner, 5, 'ship it')).toMatchObject({ id: 5 });
+  expect(await service.rejectRelease(owner, 5, 'no')).toMatchObject({ id: 5 });
+  const decision = { approvalId: 5, organizationId: 3, userId: 7 };
+  expect(vi.mocked(approveRelease).mock.calls[0][1]).toEqual({ ...decision, reason: 'ship it' });
+  expect(vi.mocked(rejectRelease).mock.calls[0][1]).toEqual({ ...decision, reason: 'no' });
 });
 
-it('requires a reason to reject, without calling Python', async () => {
-  const { service, http } = setup();
-  await expect(service.rejectRelease(ceo, 5, '   ')).rejects.toMatchObject({
-    status: 400,
-    response: { detail: 'A reason is required to reject a release.' },
-  });
-  expect(http.axiosRef.post).not.toHaveBeenCalled();
+it.each([
+  ['no_reason', 400], ['not_allowed', 403], ['not_found', 404], ['already_decided', 409], ['not_available', 503], ['not_started', 503],
+] as const)('says why a decision was refused: %s', async (reason, status) => {
+  const { service } = setup();
+  vi.mocked(approveRelease).mockRejectedValue(new DecisionRefusedError(reason, 'Because.'));
+  await expect(service.approveRelease(owner, 5, '')).rejects.toMatchObject({ status, response: { detail: 'Because.' } });
 });
 
-it('rejects with a trimmed reason', async () => {
-  const { service, http } = setup();
-  http.axiosRef.post.mockResolvedValue({ status: 200, data: { id: 5 } });
-
-  await service.rejectRelease(ceo, 5, '  needs a migration plan  ');
-
-  expect(http.axiosRef.post).toHaveBeenCalledWith(
-    'https://ai.example/api/agents/approvals/5/reject/',
-    { reason: 'needs a migration plan' },
-    expect.objectContaining({ timeout: 10000 }),
-  );
-});
-
-it("passes Django's rejection status through", async () => {
-  for (const status of [400, 403, 404, 409]) {
-    const { service, http } = setup();
-    http.axiosRef.post.mockRejectedValue({
-      response: { status, data: { detail: 'nope' } },
-    });
-    await expect(service.approveRelease(ceo, 5, '')).rejects.toMatchObject({
-      status,
-    });
-  }
-});
-
-it('never claims success when the decision could not be confirmed', async () => {
-  const { service, http } = setup();
-  http.axiosRef.post.mockRejectedValue(new Error('socket hang up'));
-
-  await expect(service.approveRelease(ceo, 5, '')).rejects.toThrow(
-    'could not be confirmed',
-  );
+it('never claims success after an unexpected error', async () => {
+  const { service } = setup();
+  vi.mocked(approveRelease).mockRejectedValue(new Error('socket hang up'));
+  await expect(service.approveRelease(owner, 5, '')).rejects.toThrow('socket hang up');
 });
 
 it('requires an organization', async () => {

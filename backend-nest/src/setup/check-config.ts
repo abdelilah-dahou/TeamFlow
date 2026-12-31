@@ -81,14 +81,18 @@ function safety(env: Env): Finding {
   problems.push(...['LLM_FIXTURE_DIR', 'SEO_LOCAL_TARGET_REWRITES'].filter((name) => has(env, name)).map((name) => `${name} is set`));
   if (env.TRUST_PROXY === 'false') problems.push('TRUST_PROXY is false, so all visitors would share one sign-in limit');
   if (!isOnline(env)) return finding('Safety', [], 'not checked: these are not online settings (VERCEL is not set)');
-  if (!problems.length && env.AGENT_REQUIRE_RELEASE_APPROVAL?.trim().toLowerCase() === 'false') {
-    return { name: 'Safety', status: 'WARN', detail: 'AGENT_REQUIRE_RELEASE_APPROVAL is false: agents release without a person' };
-  }
   return finding('Safety', problems, 'no local-only setting is on');
 }
 
+/** Someone who set it to false expects releases without a person. That is over. */
+function releases(env: Env): Finding {
+  const old = 'AGENT_REQUIRE_RELEASE_APPROVAL';
+  if (env[old]?.trim().toLowerCase() !== 'false') return finding('Releases', [], 'every release needs a person');
+  return { name: 'Releases', status: 'WARN', detail: `${old} is false, but no longer has an effect: every release needs a person. Remove it` };
+}
+
 export function checkSettings(env: Env): Finding[] {
-  return [secrets, webAddress, signIn, modelProvider, deployments, payments, botRelay, safety].map((check) => check(env));
+  return [secrets, webAddress, signIn, modelProvider, deployments, payments, botRelay, releases, safety].map((check) => check(env));
 }
 
 /** The driver's text can hold the address, so only its code is shown. */

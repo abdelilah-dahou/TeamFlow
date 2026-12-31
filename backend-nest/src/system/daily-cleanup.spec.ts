@@ -10,9 +10,10 @@ describe('daily clean-up', () => {
       rateLimitBucket: { deleteMany: vi.fn().mockResolvedValue({ count: 4 }) },
       refreshSession: { deleteMany: vi.fn().mockResolvedValue({ count: 2 }) },
       agentExecutionTrace: { findMany: vi.fn().mockResolvedValue([{ id: 9, graphState: {} }]), updateMany: vi.fn() },
+      approvalRequest: { findMany: vi.fn().mockResolvedValue([]) },
     };
     const report = await dailyCleanup({ db, now: () => now, env: {}, fetch });
-    expect(report).toEqual({ rate_limits: 4, sessions: 2, stuck_runs: 1 });
+    expect(report).toEqual({ rate_limits: 4, sessions: 2, stuck_runs: 1, lost_releases: 0 });
     expect(db.rateLimitBucket.deleteMany).toHaveBeenCalledWith({ where: { resetsAt: { lt: now } } });
     expect(db.refreshSession.deleteMany).toHaveBeenCalledWith({ where: { expiresAt: { lt: now } } });
     expect(db.agentExecutionTrace.findMany.mock.calls[0][0].where).toEqual({

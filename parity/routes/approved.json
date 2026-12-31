@@ -80,7 +80,7 @@
   "reason": "Still a 400 that changes nothing. The shared JSON reader of the API now refuses the body before the route sees it, so the text is the one of every other route."
  },
  {
-  "case": "approvals: unknown", "path": "$.body.detail", "step": "14",
+  "case": "approvals: *", "path": "$.body.detail", "step": "14",
   "new": "Approval request not found.",
   "reason": "Still a 404. The old text named a Python class, which says nothing to a person."
  }
