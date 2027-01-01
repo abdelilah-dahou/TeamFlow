@@ -74,7 +74,7 @@ export async function newStack(fakes, onStop) {
   const api = start(process.execPath, ['dist/main.js'], {
     cwd: NEST,
     env: {
-      ...shared(fakes.local), PORT: String(apiPort), NODE_ENV: 'production', PYTHON_AI_SERVICE_URL: '',
+      ...shared(fakes.local), PORT: String(apiPort), NODE_ENV: 'production',
       DATABASE_URL: address('teamflow_app', 'teamflow_test'), DIRECT_URL: '',
       WORKFLOW_TARGET_WORLD: '@workflow/world-postgres', WORKFLOW_POSTGRES_URL: settings.WORKFLOW_POSTGRES_URL,
       WORKFLOW_POSTGRES_WORKER_CONCURRENCY: '5',

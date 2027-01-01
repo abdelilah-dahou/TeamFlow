@@ -14,7 +14,6 @@ Object.assign(process.env, {
   // As online: the visitor's address comes from the proxy's header.
   NODE_ENV: 'production',
   CORS_ALLOWED_ORIGINS: 'http://web.test',
-  PYTHON_AI_SERVICE_URL: '',
 });
 for (const name of ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL', 'LLM_FIXTURE_DIR', 'LLM_RECORD_DIR']) delete process.env[name];
 
