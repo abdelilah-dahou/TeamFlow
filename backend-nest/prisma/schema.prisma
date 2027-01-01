@@ -45,6 +45,7 @@ model Organization {
   codebaseEmbeddings CodebaseEmbedding[]
   agentEvents        AgentEvent[]
   approvalRequests   ApprovalRequest[]
+  contributions      Contribution[]
   slackIntegration   SlackIntegration?
   githubIntegration  GitHubIntegration?
 
@@ -95,6 +96,7 @@ model User {
   customAgentsCreated  CustomAgent[]       @relation("CustomAgentCreator")
   botHandoffsSent      BotHandoff[]
   decidedApprovals     ApprovalRequest[]
+  contributions        Contribution[]
   refreshSessions      RefreshSession[]
 
   // One seat per agent and workspace: partial unique index "unique_agent_seat_per_organization".
@@ -146,6 +148,7 @@ model Project {
   deployments        Deployment[]
   codebaseEmbeddings CodebaseEmbedding[]
   agentEvents        AgentEvent[]
+  contributions      Contribution[]
 
   @@index([organizationId, status], map: "proj_org_stat_idx")
   @@index([ownerId])
@@ -198,6 +201,7 @@ model Task {
   agentEvents      AgentEvent[]
   botHandoffs      BotHandoff[]
   approvalRequests ApprovalRequest[]
+  contributions    Contribution[]
 
   @@index([projectId, status, order], map: "task_proj_stat_ord_idx")
   @@index([organizationId, status], map: "task_org_stat_idx")
@@ -533,6 +537,37 @@ model ApprovalRequest {
   @@index([traceId])
   @@index([decidedById])
   @@map("agents_approvalrequest")
+}
+
+/// One piece of real work an AI agent finished, for its calendar. Written at the moment the work
+/// succeeded and never changed: the app may only add and read rows.
+model Contribution {
+  id         Int      @id @default(autoincrement())
+  /// commit, pull_request, review, comment, ticket_completed or deployment
+  kind       String   @db.VarChar(20)
+  /// Names the work itself, so that a step that runs twice counts once.
+  sourceKey  String   @map("source_key") @db.VarChar(180)
+  title      String   @db.VarChar(255)
+  url        String   @default("") @db.VarChar(500)
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(6)
+
+  organizationId Int          @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agentId        Int          @map("agent_user_id")
+  agent          User         @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  projectId      Int          @map("project_id")
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// Empty for work on no single ticket, and after the ticket was deleted.
+  taskId         Int?         @map("task_id")
+  task           Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, sourceKey])
+  @@index([organizationId, agentId, occurredAt(sort: Desc)])
+  @@index([organizationId, occurredAt(sort: Desc)])
+  @@index([projectId, occurredAt(sort: Desc)])
+  @@index([agentId])
+  @@index([taskId])
+  @@map("agents_contribution")
 }
 
 /// webhook_url and bot_token are secrets: store them encrypted ("enc:v1:...") only.

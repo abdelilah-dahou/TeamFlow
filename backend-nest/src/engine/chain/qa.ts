@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import { ticketBranch } from '../code/read-answer.js';
+import { testedWork } from '../contributions/ticket-work.js';
 import type { EngineDeps } from '../deps.js';
 import { reasonFor } from '../github/errors.js';
 import { branchHead } from '../github/read.js';
@@ -107,6 +108,7 @@ export async function reportChainTests(deps: EngineDeps, traceId: number, turn: 
         comment: content,
         activities: [[name, { ...details, metrics }]],
         event: { ...event, metadata: { qa_result: result.status, reason, metrics } },
+        contribution: testedWork(run.task, run.state.head_sha, result),
         state: { qa_result: result.status, qa_rejection_reason: reason },
         next,
       };

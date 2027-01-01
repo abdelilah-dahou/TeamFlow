@@ -1,6 +1,7 @@
 import { parseFileBlocks } from '../code/parse-answer.js';
 import { filesToWrite, type ProjectFile, type RefusedFile } from '../code/read-answer.js';
 import { runStaticChecks } from '../code/static-checks.js';
+import { recordCommit, recordPullRequest } from '../contributions/github-work.js';
 import type { EngineDeps } from '../deps.js';
 import { commitFiles, type CommitResult } from '../github/commit-files.js';
 import { reasonFor } from '../github/errors.js';
@@ -109,6 +110,9 @@ async function save(deps: EngineDeps, run: GraphRun, { stepId, isLastTry }: Try)
       : 'The answer of the language model has no files in the asked form, so nothing was saved.';
   }
   const checks = checkFiles(files);
+  const agent = await agentUser(deps, role, organizationId);
+  const author = { agentId: agent.id, organizationId, projectId: task.projectId, taskId: task.id };
+  const message = developerCommitMessage(role, task);
   let repository: Repository;
   let commit: CommitResult;
   try {
@@ -116,11 +120,12 @@ async function save(deps: EngineDeps, run: GraphRun, { stepId, isLastTry }: Try)
     commit = await commitFiles(repository, {
       branch: developerBranch(role, task),
       files,
-      message: developerCommitMessage(role, task),
-      author: { name: agentSpec(role).name, email: (await agentUser(deps, role, organizationId)).email },
+      message,
+      author: { name: agentSpec(role).name, email: agent.email },
       stepId,
       verificationWorkflow: VERIFICATION_WORKFLOW,
     });
+    await recordCommit(deps, author, repository, commit, message);
     if (!commit.committed && !(await branchHead(repository, commit.branch))) {
       return 'The project already has exactly these files, so there is nothing to test or to release.';
     }
@@ -135,6 +140,7 @@ async function save(deps: EngineDeps, run: GraphRun, { stepId, isLastTry }: Try)
   try {
     const title = `feat(${role}): ${task.title} [ticket #${task.id}]`;
     const pullRequest = await openPullRequest(repository, { title, body: pullRequestText(run, work), branch: commit.branch });
+    await recordPullRequest(deps, author, repository, commit, pullRequest);
     return { ...work, pullRequest, noPullRequest: '' };
   } catch (error) {
     return { ...work, pullRequest: null, noPullRequest: reasonFor(error, isLastTry) };

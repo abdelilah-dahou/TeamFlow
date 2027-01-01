@@ -33,11 +33,11 @@ export function agentRunWorld(mocks: any, kind: 'graph' | 'chain', answerFor: (r
       const last = commits.at(-1);
       const isSame = JSON.stringify(last?.files) === JSON.stringify(files);
       if (!done && !isSame) commits.push({ sha: `${commits.length + 1}`.repeat(40), stepId, files, branch, message });
-      return { branch, sha: (done ?? commits.at(-1))!.sha, committed: Boolean(done) || !isSame, written, refused: [] };
+      return { branch, sha: (done ?? commits.at(-1))!.sha, committed: Boolean(done) || !isSame, hasAgentFiles: true, written, refused: [] };
     }),
     open: (wanted: any) => db.contact(() => {
       if (!pulls.length) pulls.push({ number: 4, url: 'https://github.com/o/shop/pull/4', ...wanted });
-      return pulls[0];
+      return { ...pulls[0], opened: pulls[0].body === wanted.body };
     }),
     say: (body: string, stepId: string) => db.contact(() => void said.set(stepId, body)),
     head: () => db.contact(() => commits.at(-1)?.sha ?? null),
@@ -55,12 +55,14 @@ export function agentRunWorld(mocks: any, kind: 'graph' | 'chain', answerFor: (r
   mocks.deps = { db: db.client, fetch, env: { OPENAI_API_KEY: 'invented' }, now: () => clock.now, turn: () => trace().graphState.turn?.number };
   const bodies = () => db.rows('comment').map(({ body }) => body as string);
   const nodes = () => trace().steps.map(({ node }: any) => node);
+  /** Who did what, in the order of the calendar. */
+  const contributions = () => db.rows('contribution').map(({ agentId, sourceKey }) => `${db.rows('user').find(({ id }) => id === agentId)!.agentKey} ${sourceKey}`);
   /** What people can see afterwards. */
   const left = () => ({
     ticket: db.rows('task')[0], comments: bodies(), run: { ...trace(), tokensUsed: 0 }, approvals: db.rows('approvalRequest'),
     events: db.rows('agentEvent').map(({ stepKey, message }) => [stepKey, message]),
     history: db.rows('taskActivity').map(({ action, details }) => [action, details]),
-    commits, pulls, said: [...said],
+    commits, pulls, said: [...said], contributions: contributions(),
   });
-  return { db, clock, commits, pulls, said, asked, trace, bodies, nodes, left, ticket: () => db.rows('task')[0] };
+  return { db, clock, commits, pulls, said, asked, trace, bodies, nodes, left, contributions, ticket: () => db.rows('task')[0] };
 }

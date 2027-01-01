@@ -12,7 +12,7 @@ vi.mock('workflow', () => ({
 }));
 vi.mock('workflow/api', () => ({ start: vi.fn() }));
 vi.mock('../deps.js', () => ({ engineDeps: () => mocks.deps }));
-vi.mock('../github/repository.js', () => ({ openProjectRepository: async () => ({ fullName: 'o/shop' }) }));
+vi.mock('../github/repository.js', () => ({ openProjectRepository: async () => ({ fullName: 'o/shop', webUrl: 'https://github.com/o/shop' }) }));
 vi.mock('../github/read.js', async (original) => ({ ...(await original<object>()), branchHead: () => mocks.github.head() }));
 vi.mock('../github/commit-files.js', () => ({ commitFiles: (_repository: unknown, change: any) => mocks.github.commit(change) }));
 vi.mock('../github/pull-requests.js', () => ({ openPullRequest: (_repository: unknown, wanted: any) => mocks.github.open(wanted) }));
@@ -130,6 +130,13 @@ it('goes on with the files of one developer, and rejects a ticket without any', 
   expect(clauses(none)['VC-4'].status).toBe('FAILED');
 });
 
+it('counts a commit for each developer, and their shared pull request for the one who opened it', async () => {
+  const run = setup();
+  await chainWorkflow(1);
+  const [api, page] = run.commits.map(({ sha }) => sha);
+  expect(run.contributions()).toEqual([`backend_core commit:${api}`, 'backend_core pull:o/shop:4', `frontend_app commit:${page}`, `qa review:5:${page}`]);
+});
+
 it('tries a passing problem of GitHub again before it gives up', async () => {
   const run = setup();
   mocks.tries = { attempt: 1, maxAttempts: 4 };
@@ -194,6 +201,9 @@ it('gives the workflow ids and names only: Vercel stores what steps pass on', as
 });
 
 describe('when the process stops', () => {
+  beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => {}));
+  afterEach(() => void vi.restoreAllMocks());
+
   it.each([
     ['before', PAGE], ['after', PAGE], ['before', BAD_PAGE], ['after', BAD_PAGE],
   ] as const)('at any contact with the outside, %s it worked, the result is the same', async (crash, page) => {

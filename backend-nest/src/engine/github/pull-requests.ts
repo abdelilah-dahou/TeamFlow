@@ -9,6 +9,8 @@ export interface PullRequest {
   number: number;
   url: string;
   title: string;
+  /** False when somebody or something else had opened it before. */
+  opened: boolean;
 }
 
 /** For GitHub: without tokens, and no longer than it accepts. */
@@ -18,7 +20,7 @@ function outgoing({ token, deps }: Repository, text: string, longest: number): s
 }
 
 /** The open pull request of a branch, or a closed one with exactly its latest commit. */
-async function existingPullRequest(repository: Repository, branch: string, base: string): Promise<PullRequest | null> {
+async function existingPullRequest(repository: Repository, branch: string, base: string, text: string): Promise<PullRequest | null> {
   const { client, at } = repository;
   const { data } = await client.pulls.list({ ...at, head: `${at.owner}:${branch}`, base, state: 'all', per_page: 100 });
   let found = data.find(({ state }) => state === 'open');
@@ -26,7 +28,8 @@ async function existingPullRequest(repository: Repository, branch: string, base:
     const head = await branchHead(repository, branch);
     found = data.find((pull) => pull.head.sha === head);
   }
-  return found ? { number: found.number, url: found.html_url, title: found.title } : null;
+  // With exactly this text it was opened by an earlier try of the same step, whose answer was lost.
+  return found ? { number: found.number, url: found.html_url, title: found.title, opened: found.body === text } : null;
 }
 
 /** Opens a pull request, or finds the one the branch already has: one per branch, however often this runs. */
@@ -36,7 +39,8 @@ export async function openPullRequest(
 ): Promise<PullRequest> {
   const { client, at } = repository;
   const { branch, base = repository.defaultBranch } = wanted;
-  const existing = await existingPullRequest(repository, branch, base);
+  const body = outgoing(repository, wanted.body, LONGEST_BODY);
+  const existing = await existingPullRequest(repository, branch, base, body);
   if (existing) return existing;
   try {
     const { data } = await client.pulls.create({
@@ -44,13 +48,13 @@ export async function openPullRequest(
       head: branch,
       base,
       title: outgoing(repository, wanted.title, LONGEST_TITLE),
-      body: outgoing(repository, wanted.body, LONGEST_BODY),
+      body,
     });
-    return { number: data.number, url: data.html_url, title: data.title };
+    return { number: data.number, url: data.html_url, title: data.title, opened: true };
   } catch (error) {
     if (!(error instanceof GitHubError) || error.status !== 422) throw error;
     // The same step may be running twice at this moment.
-    const opened = await existingPullRequest(repository, branch, base);
+    const opened = await existingPullRequest(repository, branch, base, body);
     if (opened) return opened;
     throw error;
   }
@@ -71,6 +75,8 @@ export interface MergeResult {
   sha: string;
   /** Why it was not merged, for the ticket. */
   reason: string;
+  /** When GitHub merged it, if it was merged before this look at it. */
+  mergedAt?: Date;
 }
 
 const notMerged = (reason: string): MergeResult => ({ merged: false, sha: '', reason });
@@ -93,7 +99,10 @@ export async function findMerge(repository: Repository, approved: Approved): Pro
       `The branch ${pull.head.ref} moved since it was approved (expected ${sha.slice(0, 7)}, found ${pull.head.sha.slice(0, 7)}); nothing was merged.`,
     );
   }
-  if (pull.merged) return { merged: true, sha: pull.merge_commit_sha ?? '', reason: '' };
+  if (pull.merged) {
+    const mergedAt = pull.merged_at ? new Date(pull.merged_at) : undefined;
+    return { merged: true, sha: pull.merge_commit_sha ?? '', reason: '', mergedAt };
+  }
   return pull.state === 'open' ? null : notMerged(`Pull request #${number} is closed; nothing was merged.`);
 }
 

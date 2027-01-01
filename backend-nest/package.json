@@ -44,7 +44,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "pretest:e2e": "npm run build",
     "test:membership-flow": "node scripts/membership-flow.check.mjs && npm run -s test:custom-agents",
-    "test:custom-agents": "node --test --test-timeout=60000 scripts/custom-agents/agents.check.mjs scripts/custom-agents/bot-relay.check.mjs scripts/custom-agents/queues.check.mjs",
+    "test:custom-agents": "node --test --test-timeout=60000 scripts/custom-agents/agents.check.mjs scripts/custom-agents/bot-relay.check.mjs scripts/custom-agents/queues.check.mjs scripts/custom-agents/contributions.check.mjs",
     "test:access-check": "node scripts/db/access.check.mjs",
     "test:schema-rules": "node scripts/db/schema-rules.check.mjs",
     "pretest:schema-rules": "npm run build",

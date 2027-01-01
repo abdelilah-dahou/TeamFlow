@@ -23,7 +23,7 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
   const data = {
     task: { id: 7, title: 'Totals', description: '', status: 'todo', priority: 'high', assigneeId: null, projectId: 5, organizationId: 3, ...ticket } as any,
     traces: [] as any[], events: [] as any[], comments: [{ id: 1, taskId: 7, body: 'First', author: { name: 'Olivia' } }] as any[],
-    activities: [] as any[], notifications: [] as any[], deployments: [] as any[], agents: [] as any[],
+    activities: [] as any[], notifications: [] as any[], deployments: [] as any[], agents: [] as any[], contributions: [] as any[],
   };
   const project = { id: 5, name: 'Shop', description: 'A shop', githubRepo: 'o/shop', organizationId: 3 };
   const change = (row: any, { tokensUsed, ...more }: any) => Object.assign(row, structuredClone(more), tokensUsed && { tokensUsed: row.tokensUsed + tokensUsed.increment });
@@ -70,6 +70,10 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
     project: { findUnique: async () => ({ githubRepo: '', organization: null }) },
     taskActivity: { create: async (args: any) => void data.activities.push(args.data) },
     notification: { create: async (args: any) => void data.notifications.push(args.data) },
+    contribution: {
+      createMany: async ({ data: rows }: any) => void data.contributions.push(...rows),
+      findMany: async ({ where }: any) => data.contributions.filter(({ taskId, kind }) => taskId === where.taskId && kind !== where.kind.not),
+    },
     deployment: { create: async (args: any) => { data.deployments.push({ id: 41, ...args.data }); return data.deployments.at(-1); }, findUnique: async () => data.deployments[0], update: async (args: any) => change(data.deployments[0], args.data) },
     user: {
       findFirst: async ({ where }: any) => {
@@ -195,6 +199,17 @@ describe('a run', () => {
     expect(mocks.start).toHaveBeenCalledTimes(1);
   });
 
+  it('counts each answer for its agent, and the ticket when QA closes it on a clear order', async () => {
+    const { comment, data } = setup();
+    await comment('@backend_core and @qa: which type?', 'Use a list.', 'I agree');
+    await comment('@qa close the ticket', 'Closed.');
+    const nameOf = (agentId: number) => data.agents.find(({ id }) => id === agentId).agentKey;
+    expect(data.contributions.map(({ agentId, sourceKey }) => `${nameOf(agentId)} ${sourceKey}`)).toEqual([
+      'backend_core comment:2', 'qa comment:3', 'qa comment:4', `backend_core done:7:${data.agents[0].id}`, `qa done:7:${data.agents[1].id}`,
+    ]);
+    expect(data.contributions[0]).toMatchObject({ kind: 'comment', organizationId: 3, projectId: 5, taskId: 7, title: 'Answered on ticket #7: Totals' });
+  });
+
   it('puts code on the ticket branch and removes forged cards', async () => {
     mocks.commit.mockResolvedValue({ report: '\n\nSaved.', commit: null, pullRequest: null });
     const { comment, last } = setup();
@@ -217,13 +232,14 @@ describe('a run', () => {
     expect(last()).toContain('No language model is configured.');
     expect(last()).toContain('- `repository_status`: Linked repository: o/shop.');
     expect(data.task).toMatchObject({ status: 'todo', assigneeId: null });
+    expect(data.contributions).toEqual([]);
     expect(trace).toMatchObject({ status: 'failed', graphState: { phase: 'no_answer', responses: 0 } });
   });
 
   it('writes nothing twice when its steps run again', async () => {
     const { comment, data } = setup({ env: STAGING });
     const run = await comment('@devops deploy to staging', 'Done');
-    const count = () => [data.comments, data.events, data.activities, data.notifications, data.deployments].map(({ length }) => length);
+    const count = () => [data.comments, data.events, data.activities, data.notifications, data.deployments, data.contributions].map(({ length }) => length);
     const before = count();
     run.status = 'running';
     run.graphState = { ...run.graphState, askedBy: 1, answered: 1, deployment: 'requested' };

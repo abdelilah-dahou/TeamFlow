@@ -1,6 +1,8 @@
 import type { Prisma, Task } from '../../generated/prisma/client.js';
 import { workspaceUserWhere } from '../../common/access.js';
 import { cut, withoutNul } from '../safety/text-safety.js';
+import { recordInTransaction, recordTicketDoneInTransaction } from '../contributions/record.js';
+import { commentOn } from '../contributions/ticket-work.js';
 import type { EngineDeps } from '../deps.js';
 import { recordAgentEvent } from '../events/agent-events.js';
 import { commitTicketAnswer } from '../github/ticket-change.js';
@@ -61,8 +63,9 @@ async function commentText(deps: EngineDeps, run: PromptRun, agentKey: string, s
   const { deployment = null } = state.work ?? {};
   if (!answer?.text?.trim()) return { body: withoutAnswer(answer, run), answered: false, tokens: 0 };
   const { name, role } = agentSpec(agentKey);
-  const { email } = await agentUser(deps, agentKey, organizationId);
-  const { report } = await commitTicketAnswer(deps, { ticket: task, agent: { name, email, role }, answer: answer.text, ...step });
+  const { id, email } = await agentUser(deps, agentKey, organizationId);
+  const agent = { id, name, email, role };
+  const { report } = await commitTicketAnswer(deps, { ticket: task, agent, organizationId, answer: answer.text, ...step });
   const body = stripCardMarkers(answer.text) + report + (deployment ? `\n\n${deployment}` : '');
   return { body: withoutNul(body), answered: true, tokens: answer.tokens };
 }
@@ -91,6 +94,13 @@ export async function publishAnswer(deps: EngineDeps, traceId: number, agentKey:
   });
 }
 
+/** For the agent's calendar: its answer, and the ticket when the answer closed it. */
+async function recordAnswer(deps: EngineDeps, run: PromptRun, agentId: number, commentId: number, closed: boolean) {
+  const ticket = { ...run.task, organizationId: run.organizationId };
+  await recordInTransaction(deps, commentOn(ticket, agentId, commentId));
+  if (closed) await recordTicketDoneInTransaction(deps, ticket);
+}
+
 async function writeAnswer(deps: EngineDeps, run: PromptRun, agentKey: string, key: string, step: Step) {
   const { name, role } = agentSpec(agentKey);
   const agent = await agentUser(deps, agentKey, run.organizationId);
@@ -109,6 +119,10 @@ async function writeAnswer(deps: EngineDeps, run: PromptRun, agentKey: string, k
     const after = Object.keys(update).length ? await tx.task.update({ where: { id: taskId }, data: update }) : before;
     if (after.status !== before.status) {
       await tx.taskActivity.create(activity('status_changed', { from: before.status, to: after.status, engine: 'google_antigravity_sdk' }, 0));
+    }
+    if (answered) {
+      const closed = after.status === 'done' && before.status !== 'done';
+      await recordAnswer({ ...deps, db: tx as EngineDeps['db'] }, run, agent.id, comment.id, closed);
     }
     await tx.taskActivity.create(
       activity('antigravity_prompt_executed', { agent: name, session_id: run.sessionId, new_status: after.status }, 1),

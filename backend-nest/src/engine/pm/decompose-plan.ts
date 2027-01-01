@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import { cut, withoutNul } from '../safety/text-safety.js';
+import { recordContribution } from '../contributions/record.js';
 import type { EngineDeps } from '../deps.js';
 import { strip } from '../code/python-text.js';
 import { ModelResponseInvalidError } from '../model/errors.js';
@@ -103,5 +104,13 @@ export async function decomposePlan(deps: EngineDeps, request: PlanRequest): Pro
       select: { id: true },
     }),
   ]);
-  return { ticketIds: created.slice(0, -1).map(({ id }) => id), summary };
+  const ticketIds = created.slice(0, -1).map(({ id }) => id);
+  await recordContribution(deps, {
+    agentId: pm.id, organizationId, projectId,
+    kind: 'comment',
+    // The plan itself is not stored; its first ticket stands for it.
+    sourceKey: `plan:${ticketIds[0]}`,
+    title: `Planned ${ticketIds.length} ticket${ticketIds.length === 1 ? '' : 's'}: ${subject}`,
+  });
+  return { ticketIds, summary };
 }

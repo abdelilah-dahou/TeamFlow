@@ -1,8 +1,7 @@
-import { createHash } from 'node:crypto';
 import { VERIFICATION_WORKFLOW_PATH } from '../code/safe-path.js';
 import type { EngineDeps } from '../deps.js';
 import { GitHubError } from '../github/errors.js';
-import { branchHead, readFile, readTree, type Tree } from '../github/read.js';
+import { branchHead, fileId, readFile, readTree, type Tree } from '../github/read.js';
 import { openProjectRepository, type Repository } from '../github/repository.js';
 import { findRun, runSteps, type ActionsRun } from './actions-run.js';
 import { detectPlan, packageFiles } from './plan.js';
@@ -22,9 +21,6 @@ const result = (
   reason: string,
   more: Partial<VerificationResult> = {},
 ): VerificationResult => ({ status, executor, reason, steps: [], durationSeconds: 0, detailsUrl: '', ...more });
-
-const fileId = (content: string) =>
-  createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0${content}`).digest('hex');
 
 /**
  * Why a green run of this commit would mean nothing; null when it counts. Agents may not write the

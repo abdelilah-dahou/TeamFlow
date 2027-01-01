@@ -12,6 +12,7 @@ const DOORS = [
   ['a table without row security', 'CREATE TABLE public.door (id int)', 'DROP TABLE public.door', 'table door: row security is off'],
   ['a table the API may read', 'GRANT SELECT ON public.tasks_task TO anon', 'REVOKE ALL ON public.tasks_task FROM anon', 'table tasks_task: anon may SELECT'],
   ['a policy', 'CREATE POLICY door ON public.tasks_task USING (true)', 'DROP POLICY door ON public.tasks_task', 'table tasks_task: has a policy'],
+  ['work of agents that the app may change', 'GRANT UPDATE ON public.agents_contribution TO teamflow_app', 'REVOKE UPDATE ON public.agents_contribution FROM teamflow_app', 'table agents_contribution: teamflow_app may UPDATE'],
   ['a sequence', 'GRANT USAGE ON SEQUENCE public.tasks_task_id_seq TO authenticated', 'REVOKE ALL ON SEQUENCE public.tasks_task_id_seq FROM authenticated', 'sequence tasks_task_id_seq: authenticated may USAGE'],
   ['a function', 'CREATE FUNCTION public.door() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$; GRANT EXECUTE ON FUNCTION public.door() TO service_role', 'DROP FUNCTION public.door()', 'service_role may run it'],
 ];

@@ -13,7 +13,7 @@ vi.mock('workflow', () => ({
 }));
 vi.mock('workflow/api', () => ({ start: vi.fn() }));
 vi.mock('../deps.js', () => ({ engineDeps: () => mocks.deps }));
-vi.mock('../github/repository.js', () => ({ openProjectRepository: async () => ({ fullName: 'o/shop' }) }));
+vi.mock('../github/repository.js', () => ({ openProjectRepository: async () => ({ fullName: 'o/shop', webUrl: 'https://github.com/o/shop' }) }));
 vi.mock('../github/read.js', async (original) => ({ ...(await original<object>()), branchHead: () => mocks.github.head() }));
 vi.mock('../github/commit-files.js', () => ({ commitFiles: (_repository: unknown, change: any) => mocks.github.commit(change) }));
 vi.mock('../github/pull-requests.js', () => ({
@@ -106,6 +106,49 @@ it('leaves the ticket to a person when nothing can be tested', async () => {
   expect(run.bodies().at(-1)).toContain('UNVERIFIED');
 });
 
+it('counts what each agent finished: commits, one pull request, and tests that ran, passed or failed', async () => {
+  const run = setup([BAD, GOOD]);
+  await graphWorkflow(1);
+  const [first, second] = run.commits.map(({ sha }) => sha);
+  expect(run.contributions()).toEqual([
+    `backend_core commit:${first}`, 'backend_core pull:o/shop:4', `qa review:5:${first}`, `backend_core commit:${second}`, `qa review:5:${second}`,
+  ]);
+  expect(run.db.rows('contribution')[0]).toMatchObject({
+    organizationId: 3, projectId: 5, taskId: 7, kind: 'commit', url: `https://github.com/o/shop/commit/${first}`, occurredAt: NOW,
+    title: 'feat(backend): implement Totals API [ticket #7]',
+  });
+});
+
+it('counts nothing for a blocked developer or for tests without a result', async () => {
+  const blocked = setup(['No files.']);
+  await graphWorkflow(1);
+  expect(blocked.contributions()).toEqual([]);
+  for (const result of [outcome('unverified'), { ...outcome('failed'), executor: 'static' }]) {
+    const run = setup([GOOD]);
+    mocks.github.result = async () => result;
+    await graphWorkflow(1);
+    expect(run.contributions().filter((line) => line.startsWith('qa'))).toEqual([]);
+  }
+});
+
+it('goes on as usual when nothing can be recorded', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const usual = setup([BAD, GOOD]);
+  await graphWorkflow(1);
+  const run = setup([BAD, GOOD]);
+  const { client } = run.db;
+  const broken = (real: any): any => new Proxy(real, {
+    get: (target, name) => {
+      if (name === 'contribution') return { createMany: async () => { throw new Error('the table is gone'); } };
+      return name === '$transaction' ? (work: any) => target.$transaction((tx: any) => work(broken(tx))) : target[name];
+    },
+  });
+  mocks.deps.db = broken(client);
+  await graphWorkflow(1);
+  expect(run.left()).toEqual({ ...usual.left(), contributions: [] });
+  expect(error).toHaveBeenCalledWith(expect.stringContaining('A contribution of an agent was not recorded. Error: the table is gone'));
+});
+
 it('asks for no release when the branch moved after the tests, or without a pull request', async () => {
   const moved = setup([GOOD]);
   mocks.github.head = async () => 'f'.repeat(40);
@@ -175,6 +218,8 @@ it('gives the workflow ids and names only: Vercel stores what steps pass on', as
 });
 
 describe('when the process stops', () => {
+  beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => {}));
+
   /** Runs until the crash, starts again, and gives what is left. */
   async function withCrash(answers: string[], crashAt: number, crash: 'before' | 'after') {
     const run = setup(answers);

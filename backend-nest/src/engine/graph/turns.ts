@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client.js';
+import { recordInTransaction, type Work } from '../contributions/record.js';
 import type { EngineDeps } from '../deps.js';
 import { recordAgentEvent, type NewAgentEvent } from '../events/agent-events.js';
 import { agentUser } from '../registry/agent-users.js';
@@ -21,6 +22,8 @@ export interface Outcome {
   comment?: string;
   activities?: [action: string, details: Prisma.InputJsonObject][];
   event: Event;
+  /** What the agent finished in this turn, when it counts in its calendar. */
+  contribution?: Work;
   state?: Partial<GraphState>;
   tokens?: number;
   next: Turn['node'] | End;
@@ -118,7 +121,7 @@ export async function finishTurn(
     const { count } = await tx.agentExecutionTrace.updateMany({ where: atTurn(run), data: { status: 'running' } });
     if (!count) return;
     const inside = { ...deps, db: tx as EngineDeps['db'] };
-    const { step, comment, activities = [], event, state, tokens = 0, next } = await decide(tx, agent.id);
+    const { step, comment, activities = [], event, contribution, state, tokens = 0, next } = await decide(tx, agent.id);
     const now = deps.now();
     const written = comment && await tx.comment.create({ data: { taskId: run.taskId, authorId: agent.id, body: comment, stepKey: stepKey(run, 'comment') } });
     for (const [index, [action, details]] of activities.entries()) {
@@ -127,6 +130,10 @@ export async function finishTurn(
       await tx.taskActivity.create({ data: { taskId: run.taskId, actorId: agent.id, action, details, createdAt } });
     }
     await recordAgentEvent(inside, { ...eventOf(run), senderKey: agentKey, ...event, stepKey: stepKey(run, 'done') });
+    if (contribution) {
+      const { taskId, organizationId, task } = run;
+      await recordInTransaction(inside, { ...contribution, agentId: agent.id, organizationId, projectId: task.projectId, taskId });
+    }
 
     const line = typeof step === 'function' ? step(written ? written.id : null) : { node: agentKey, agent_role: role, ...step };
     const said = { ...line, timestamp: now.toISOString() };

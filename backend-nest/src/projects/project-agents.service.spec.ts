@@ -12,6 +12,7 @@ const plan = (tickets: unknown, more = {}) => JSON.stringify({ tickets, ...more 
 function setup(project: any = {}) {
   const created: any[] = [];
   const notifications: any[] = [];
+  const contributions: any[] = [];
   const limits = fakeLimits();
   const { hits } = limits;
   const prisma: any = {
@@ -20,6 +21,7 @@ function setup(project: any = {}) {
       create: vi.fn(async ({ data }: any) => ({ id: created.push(data) })),
       findMany: vi.fn(async ({ where }: any) => where.id.in.map((id: number) => ({ id, ...created[id - 1] }))),
     },
+    contribution: { createMany: async ({ data }: any) => void contributions.push(...data) },
     notification: { create: vi.fn(async ({ data }: any) => ({ id: notifications.push(data) })) },
     user: { findFirst: async () => ({ id: 90, name: 'Athena (AI)' }) },
     agentExecutionTrace: { count: vi.fn().mockResolvedValue(0), findMany: async () => [] },
@@ -38,7 +40,7 @@ function setup(project: any = {}) {
     },
   };
   const tasks = { mapTask: ({ id, title }: any) => ({ id, title }) };
-  return { prisma, hits, created, notifications, service: new ProjectAgentsService(prisma as any, tasks as any) };
+  return { prisma, hits, created, notifications, contributions, service: new ProjectAgentsService(prisma as any, tasks as any) };
 }
 
 /** What the model says, or the status of its refusal. */
@@ -66,7 +68,7 @@ afterEach(() => {
 describe('a plan', () => {
   it('becomes tickets, with a word from the PM and one notification', async () => {
     modelSays(`Here:\n\`\`\`json\n${plan([{ title: 'A', type: 'BUG', priority: 'urgent', dialogue: 'Hi' }, { type: 'chore' }], { pm_summary: 'Two.' })}\n\`\`\``);
-    const { service, created, notifications } = setup();
+    const { service, created, notifications, contributions } = setup();
     expect(await service.generateTasks(1, ' # Shop @pm\nSell ', LEAD)).toEqual({
       ok: true, project_id: 1, tasks_created_count: 2, pm_summary: 'Two.',
       tasks_data: [{ id: 1, title: 'A' }, { id: 2, title: 'Sprint Item: Shop' }],
@@ -75,6 +77,8 @@ describe('a plan', () => {
     expect(created[1]).toMatchObject({ taskType: 'feature', priority: 'medium', comments: undefined });
     expect(created[0].createdAt < created[1].createdAt).toBe(true);
     expect(notifications).toMatchObject([{ recipientId: 4, message: "Created 2 engineering sprint tickets for 'Shop'." }]);
+    // One plan is one piece of work, however many tickets it has.
+    expect(contributions).toMatchObject([{ agentId: 90, organizationId: 2, projectId: 1, kind: 'comment', sourceKey: 'plan:1', title: 'Planned 2 tickets: Shop' }]);
     // The PM's words are written directly, never through the route that starts agents.
     expect(start).not.toHaveBeenCalled();
   });

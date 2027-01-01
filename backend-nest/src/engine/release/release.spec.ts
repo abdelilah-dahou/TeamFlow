@@ -79,8 +79,9 @@ function setup() {
   const reject = (userId = OWNER, reason = 'Not this week') => rejectRelease(mocks.deps, { approvalId: 1, organizationId: 3, userId, reason });
   const row = <T = any>(table: string, index = 0): T => db.rows(table).at(index) as T;
   const later = (minutes: number) => { clock.now = new Date(clock.now.getTime() + minutes * 60_000); };
+  const contributions = () => db.rows('contribution').map(({ agentId, sourceKey }) => [agentId, sourceKey]);
   return {
-    db, pull, merges, github, provider, engine, work, approve, reject, later, row,
+    db, contributions, pull, merges, github, provider, engine, work, approve, reject, later, row,
     approval: () => row('approvalRequest'), ticket: () => row('task'), run: () => row('agentExecutionTrace'),
     comments: () => db.rows('comment').map(({ body }) => body as string),
     events: () => db.rows('agentEvent').map(({ eventType, message }) => [eventType, message]),
@@ -173,6 +174,41 @@ describe('an approved release', () => {
     await expect(world.work()).rejects.toThrow('SECRET');
     expect(world.approval()).toMatchObject({ status: 'failed', result: { detail: 'The release stopped because of an internal error in TeamFlow. Check the pull request: it may be merged.' } });
     expect(JSON.stringify([world.comments(), world.events()])).not.toContain('SECRET');
+  });
+});
+
+describe('the calendar of the agents', () => {
+  const COMMIT = { id: 1, organizationId: 3, projectId: 5, taskId: 7, agentId: 11, kind: 'commit', sourceKey: 'commit:a' };
+  const withCommit = () => {
+    const world = setup();
+    world.db.rows('contribution').push({ ...COMMIT }, { ...COMMIT, id: 2, sourceKey: 'commit:b' }, { ...COMMIT, id: 3, taskId: 8, agentId: 12, sourceKey: 'commit:c' });
+    return world;
+  };
+
+  it('counts the merge for DevOps, and the ticket once for each agent that worked on it', async () => {
+    const world = withCommit();
+    await world.approve();
+    await world.work();
+    expect(world.contributions().slice(3)).toEqual([[10, 'merge:1'], [11, 'done:7:11'], [10, 'done:7:10']]);
+    expect(world.row('contribution', 3)).toMatchObject({ kind: 'pull_request', title: 'Merged pull request #4: Totals', url: PULL, taskId: 7 });
+  });
+
+  it.each([[-10, false], [-0.5, true], [2, true]])('a merge found on GitHub, %d minutes after the approval, counts: %s', async (minutes, counts) => {
+    const world = withCommit();
+    await world.approve();
+    Object.assign(world.pull, { state: 'closed', merged: true, merge_commit_sha: MERGED, merged_at: new Date(NOW.getTime() + minutes * 60_000).toISOString() });
+    await world.work();
+    expect(world.ticket().status).toBe('done');
+    expect(world.contributions().slice(3)).toEqual(counts ? [[10, 'merge:1'], [11, 'done:7:11'], [10, 'done:7:10']] : [[11, 'done:7:11']]);
+  });
+
+  it('counts nothing when nothing is merged', async () => {
+    const world = withCommit();
+    await world.approve();
+    world.pull.state = 'closed';
+    await world.work();
+    await world.reject().catch(() => {});
+    expect(world.contributions()).toHaveLength(3);
   });
 });
 
@@ -292,6 +328,7 @@ describe('when the process stops', () => {
       expect(world.comments().length, where).toBe(1);
       expect(world.run().status, where).toBe('completed');
       expect(world.db.rows('taskActivity').length, where).toBe(1);
+      expect(world.contributions(), where).toEqual([[10, 'merge:1'], [10, 'done:7:10']]);
       expect(world.approval(), where).toMatchObject({ status: 'executed', result: { merged: true, merged_sha: MERGED, ticket_moved_to_done: true } });
       if (JSON.stringify(world.approval().result) === JSON.stringify(usual.approval().result)) continue;
       // Only while the provider was being asked: then nobody can know.

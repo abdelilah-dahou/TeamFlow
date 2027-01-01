@@ -1,6 +1,7 @@
 import { runDeployment } from '../../deployments/run-deployment.js';
 import { DeploymentNotConfiguredError } from '../../deployments/provider.js';
 import { Prisma } from '../../generated/prisma/client.js';
+import { recordInTransaction, recordTicketDoneInTransaction } from '../contributions/record.js';
 import type { EngineDeps } from '../deps.js';
 import { recordAgentEvent } from '../events/agent-events.js';
 import { GitHubError, reasonFor } from '../github/errors.js';
@@ -67,12 +68,30 @@ async function merge(deps: EngineDeps, release: Release, isLastTry: boolean): Pr
   }
 }
 
-async function closeTicket(tx: Prisma.TransactionClient, taskId: number, actorId: number, now: Date) {
+async function closeTicket(deps: EngineDeps, { taskId, task, organizationId }: Release, actorId: number) {
+  const { db: tx } = deps;
   const { status } = await tx.task.findUniqueOrThrow({ where: { id: taskId } });
   if (status === 'done') return;
   await tx.task.update({ where: { id: taskId }, data: { status: 'done' } });
   await tx.taskActivity.create({
-    data: { taskId, actorId, action: 'status_changed', details: { from: status, to: 'done' }, createdAt: now },
+    data: { taskId, actorId, action: 'status_changed', details: { from: status, to: 'done' }, createdAt: deps.now() },
+  });
+  await recordTicketDoneInTransaction(deps, { ...task, organizationId });
+}
+
+/** The clocks of GitHub and of this computer are never quite the same. */
+const CLOCKS_DIFFER_MS = 60 * 1000;
+
+/** A pull request that a person had merged on GitHub before the approval is not the agent's work. */
+async function recordMerge(deps: EngineDeps, release: Release, agentId: number, mergedAt: Date | undefined) {
+  const { id, decidedAt, organizationId, task, prUrl } = release;
+  if (mergedAt && decidedAt && mergedAt.getTime() < decidedAt.getTime() - CLOCKS_DIFFER_MS) return;
+  await recordInTransaction(deps, {
+    agentId, organizationId, projectId: task.projectId, taskId: task.id,
+    kind: 'pull_request',
+    sourceKey: `merge:${id}`,
+    title: `Merged pull request #${parsePullRequestUrl(prUrl)![1]}: ${task.title}`,
+    url: prUrl,
   });
 }
 
@@ -81,7 +100,7 @@ export async function mergeRelease(deps: EngineDeps, id: number, isLastTry: bool
   const release = await load(deps, id);
   if (!release) return false;
   if (release.progress!.phase !== 'begun') return Boolean(release.progress!.merged);
-  const { merged, sha, reason, base } = await merge(deps, release, isLastTry);
+  const { merged, sha, reason, base, mergedAt } = await merge(deps, release, isLastTry);
   const place = sha ? `into ${base} at ${sha.slice(0, 7)} through GitHub.` : `into ${base} through GitHub; it did not report the merge commit.`;
   const agent = await agentUser(deps, 'devops', release.organizationId);
   await deps.db.$transaction(async (tx) => {
@@ -94,7 +113,10 @@ export async function mergeRelease(deps: EngineDeps, id: number, isLastTry: bool
       detail: merged ? `Merged PR #${parsePullRequestUrl(release.prUrl)![1]} ${place}` : reason,
       ticket_moved_to_done: merged,
     });
-    if (isMine && merged) await closeTicket(tx, release.taskId, agent.id, deps.now());
+    if (!isMine || !merged) return;
+    const inside = { ...deps, db: tx as EngineDeps['db'] };
+    await recordMerge(inside, release, agent.id, mergedAt);
+    await closeTicket(inside, release, agent.id);
   });
   // What was saved counts: another copy of this step may have been first.
   return Boolean((await load(deps, id))?.progress?.merged);

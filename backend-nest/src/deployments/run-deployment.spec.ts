@@ -18,9 +18,16 @@ function setup(env: Record<string, string>, row?: any, hook: () => Promise<any> 
     findUnique: vi.fn(async ({ where }: any) => (where.id === store.row?.id ? { ...store.row } : null)),
     update: vi.fn(async ({ data }: any) => ({ ...(store.row = { ...store.row, ...data }) })),
   };
+  const contributions: any[] = [];
+  /** Person 5 is Olivia, 10 is the DevOps agent. */
+  const inside = {
+    deployment, $queryRaw: async () => [], $executeRaw: async () => 1,
+    user: { findFirst: async ({ where: { id, agentKey } }: any) => (id === 10 && agentKey.not === '' ? { id } : null) },
+    contribution: { createMany: async ({ data }: any) => void contributions.push(...data) },
+  };
   let last: Promise<unknown> = Promise.resolve();
   const $transaction = (work: any) => {
-    const mine = last.then(() => work({ deployment, $queryRaw: async () => [] }));
+    const mine = last.then(() => work(inside));
     last = mine.catch(() => {});
     return mine;
   };
@@ -31,7 +38,7 @@ function setup(env: Record<string, string>, row?: any, hook: () => Promise<any> 
     return new Response(status === 204 ? null : text, { status });
   };
   const deps = { db: { deployment, $transaction }, fetch, env, now: () => NOW } as unknown as EngineDeps;
-  return { deps, store, sent, deployment };
+  return { deps, store, sent, deployment, contributions };
 }
 
 const describeRow = (row: any) => ({
@@ -121,6 +128,23 @@ describe('reports that come again, late or together', () => {
     }
     expect(store.row).toEqual(before);
     expect(deployment.update).not.toHaveBeenCalled();
+  });
+
+  it('counts a deployment that worked for the agent that asked for it, once', async () => {
+    const byAgent = { ...running, environment: 'staging', branch: 'main', projectId: 3, organizationId: 1, triggeredById: 10 };
+    const { deps, contributions } = setup(env, byAgent);
+    await report(deps, '{"status":"in_progress","deployment_id":41}');
+    expect(contributions).toEqual([]);
+    await Promise.all([report(deps, success), report(deps, success)]);
+    expect(contributions).toEqual([{
+      organizationId: 1, projectId: 3, taskId: null, agentId: 10, kind: 'deployment', sourceKey: 'deploy:41',
+      title: 'Deployed main to staging', url: '', occurredAt: NOW,
+    }]);
+    for (const [row, body] of [[byAgent, success.replace('success', 'failed')], [{ ...byAgent, triggeredById: 5 }, success]] as const) {
+      const other = setup(env, row);
+      await report(other.deps, body);
+      expect(other.contributions).toEqual([]);
+    }
   });
 
   it('two opposite reports at the same moment: the first one counts', async () => {

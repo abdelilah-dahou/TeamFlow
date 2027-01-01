@@ -1,4 +1,5 @@
 import type { Deployment, Prisma, Project } from '../generated/prisma/client.js';
+import { recordInTransaction } from '../engine/contributions/record.js';
 import type { EngineDeps } from '../engine/deps.js';
 import { callbackUrlFor, callHook, hookUrlFor, type HookAnswer } from './provider.js';
 import { applyReport, isFinished, logLine, type DeploymentChange } from './report.js';
@@ -13,20 +14,38 @@ export interface DeploymentRequest {
   action?: 'deploy' | 'rollback';
 }
 
+/** A deployment that an agent asked for has worked. One that a person asked for is not an agent's. */
+async function recordDeployment(deps: EngineDeps, { id, triggeredById, organizationId, projectId, environment, branch, finishedAt }: Deployment) {
+  if (!triggeredById || !organizationId) return;
+  await recordInTransaction(deps, async () => {
+    const agent = await deps.db.user.findFirst({ where: { id: triggeredById, agentKey: { not: '' }, organizationId }, select: { id: true } });
+    return agent && {
+      agentId: agent.id, organizationId, projectId,
+      kind: 'deployment',
+      sourceKey: `deploy:${id}`,
+      title: `Deployed ${branch} to ${environment}`,
+      at: finishedAt ?? undefined,
+    };
+  });
+}
+
 /**
  * Reads the row, decides and writes while nobody else can: a report can arrive twice at the
  * same moment, or before the hook has finished answering us. Null when there is no such row.
  */
 async function changeDeployment(
-  db: EngineDeps['db'],
+  deps: EngineDeps,
   id: number,
   decide: (before: Deployment) => DeploymentChange | null,
 ): Promise<Deployment | null> {
-  return db.$transaction(async (tx) => {
+  return deps.db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM deployments_deployment WHERE id = ${id} FOR UPDATE`;
     const before = await tx.deployment.findUnique({ where: { id } });
     const data = before && decide(before);
-    return data ? tx.deployment.update({ where: { id }, data }) : before;
+    if (!data) return before;
+    const after = await tx.deployment.update({ where: { id }, data });
+    if (data.status === 'success') await recordDeployment({ ...deps, db: tx as EngineDeps['db'] }, after);
+    return after;
   });
 }
 
@@ -82,12 +101,12 @@ export async function runDeployment(
     commit_sha: commitSha,
     callback_url: callbackUrlFor(deps.env, created.id),
   });
-  const deployment = await changeDeployment(deps.db, created.id, (before) => afterHook(before, answer, deps.now()));
+  const deployment = await changeDeployment(deps, created.id, (before) => afterHook(before, answer, deps.now()));
   // Null: its project was deleted meanwhile.
   return { deployment: deployment ?? created, accepted: answer.accepted || deployment?.status !== 'failed' };
 }
 
 /** Applies a report whose signature is right. Null when there is no such deployment. */
 export function recordReport(deps: EngineDeps, id: number, report: Record<string, unknown>): Promise<Deployment | null> {
-  return changeDeployment(deps.db, id, (before) => applyReport(before, report, deps.now()));
+  return changeDeployment(deps, id, (before) => applyReport(before, report, deps.now()));
 }

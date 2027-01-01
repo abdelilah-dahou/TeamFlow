@@ -13,6 +13,9 @@ const db = databaseClient();
 const id = randomUUID().slice(0, 8);
 const refused = (promise, pattern) => assert.rejects(promise, pattern);
 
+/** A commit of an agent, for its calendar. */
+const work = (more) => ({ kind: 'commit', sourceKey: `commit:${randomUUID()}`, title: 'T', occurredAt: new Date(), ...more });
+
 /** A project whose ticket has one of every child row. */
 async function filledProject(org, person, seat, agent) {
   const project = await db.project.create({
@@ -35,6 +38,7 @@ async function filledProject(org, person, seat, agent) {
     data: { organizationId: org.id, userId: person.id, planItemId: plan.id, startedAt: new Date() },
   });
   await db.deployment.create({ data: { projectId: project.id, organizationId: org.id } });
+  await db.contribution.create({ data: work({ ...scope, projectId: project.id, agentId: seat.id }) });
   const chunk = await db.codebaseEmbedding.create({ data: { projectId: project.id, filePath: 'a.ts', content: 'x' } });
   return { project, task, trace, chunk };
 }
@@ -54,6 +58,7 @@ try {
     assert.equal(await db[table].count({ where }), 0, table);
   }
   assert.equal(await db.pulseFocusSession.count({ where: { organizationId: org.id, planItemId: null } }), 1, 'focus time is kept');
+  assert.equal(await db.contribution.count({ where: { projectId: one.project.id, taskId: null } }), 1, 'the work of agents is kept');
   console.log('ok  a ticket with every kind of child can be deleted');
 
   await db.project.delete({ where: { id: one.project.id } });
@@ -61,6 +66,7 @@ try {
   await db.project.delete({ where: { id: two.project.id } });
   assert.equal(await db.task.count({ where: { projectId: two.project.id } }), 0);
   assert.equal(await db.deployment.count({ where: { projectId: two.project.id } }), 0);
+  assert.equal(await db.contribution.count({ where: { organizationId: org.id } }), 0);
   assert.equal(await db.deadLetter.count({ where: { traceId: null } }) >= 2, true, 'failures are kept');
   console.log('ok  a project with tickets, runs, deployments and code chunks can be deleted');
 
@@ -101,6 +107,16 @@ try {
     assert.ok(await tx.comment.count({ where: ticket }));
   });
   console.log('ok  transactions work with a single connection');
+
+  const place = { organizationId: org.id, projectId: three.project.id, agentId: seat.id };
+  await db.contribution.create({ data: work({ ...place, sourceKey: 'commit:same' }) });
+  await refused(db.contribution.create({ data: work({ ...place, sourceKey: 'commit:same' }) }), /Unique constraint/);
+  await refused(db.contribution.create({ data: work({ ...place, kind: 'nonsense' }) }), /agents_contribution_kind_check/);
+  await refused(db.contribution.updateMany({ where: place, data: { title: 'Mine' } }), /denied/);
+  await refused(db.contribution.deleteMany({ where: place }), /denied/);
+  await refused(db.$executeRaw`TRUNCATE agents_contribution`, /permission denied/);
+  await db.user.delete({ where: { id: (await user('gone', 'custom-gone')).id } });
+  console.log('ok  the work of agents is counted once, and can be added and read but not changed');
 
   await refused(db.$executeRaw`CREATE TABLE app_may_not (id int)`, /permission denied/);
   await refused(db.$queryRaw`SELECT * FROM _prisma_migrations`, /permission denied/);

@@ -6,7 +6,8 @@ const block = (path: string, code: string) => `FILE: ${path}\nCODE:\n${code}\n--
 const ANSWER = `Done.\n\n${block('app/totals.py', 'def total(items):\n    return sum(items)')}`;
 const request = (more: Partial<TicketAnswer> = {}): TicketAnswer => ({
   ticket: { id: 7, title: 'Totals', projectId: 1, project: { name: 'Shop' } },
-  agent: { name: 'Marcus (AI)', email: 'marcus@example.test', role: 'backend' },
+  agent: { id: 12, name: 'Marcus (AI)', email: 'marcus@example.test', role: 'backend' },
+  organizationId: 3,
   answer: ANSWER,
   stepId: 'run:1:answer:0',
   isLastTry: true,
@@ -42,6 +43,36 @@ it('commits the files on the branch of the ticket and opens a pull request, once
       `- Pull Request: [#7 - feat(backend): Totals](${first.pullRequest!.url})`,
     ].join('\n'),
   );
+});
+
+it('counts the commit and the pull request for the agent, under the same names when it runs again', async () => {
+  const { raw } = await newRepository();
+  const { commit, pullRequest } = await commitTicketAnswer(depsFor(raw.name), request());
+  const at = { agentId: 12, organizationId: 3, projectId: 1, taskId: 7 };
+  expect(github.contributions).toMatchObject([
+    { ...at, kind: 'commit', sourceKey: `commit:${commit!.sha}`, title: 'feat(backend): Totals [ticket #7]', url: expect.stringMatching(new RegExp(`/${raw.name}/commit/${commit!.sha}$`)) },
+    { ...at, kind: 'pull_request', sourceKey: `pull:${raw.name}:1`, title: 'feat(backend): Totals (#7)', url: pullRequest!.url },
+  ]);
+  const keys = github.contributions.map(({ sourceKey }) => sourceKey);
+  // The answer of GitHub was lost, or the process stopped before the record was written.
+  github.contributions = [];
+  await commitTicketAnswer(depsFor(raw.name), request());
+  expect(github.contributions.map(({ sourceKey }) => sourceKey)).toEqual(keys);
+});
+
+it('leaves the pull request to the agent that opened it, and counts nothing for TeamFlow\'s own file', async () => {
+  const { raw } = await newRepository();
+  await commitTicketAnswer(depsFor(raw.name), request());
+  const other = { id: 13, name: 'Cleo (AI)', email: 'cleo@example.test', role: 'frontend' };
+  github.contributions = [];
+  await commitTicketAnswer(depsFor(raw.name), request({ agent: other, answer: block('b.py', 'b = 1'), stepId: 'run:1:answer:1' }));
+  expect(github.contributions).toMatchObject([{ agentId: 13, kind: 'commit' }]);
+
+  const { raw: same, file } = await newRepository({ 'app/totals.py': 'same' });
+  github.contributions = [];
+  const { commit } = await commitTicketAnswer(depsFor(same.name), request({ answer: block('app/totals.py', 'same') }));
+  expect([commit!.committed, file('app/totals.py')]).toEqual([true, 'same']);
+  expect(github.contributions).toEqual([]);
 });
 
 it('does nothing for an answer without files', async () => {

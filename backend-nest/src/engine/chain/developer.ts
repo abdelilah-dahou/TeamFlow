@@ -49,9 +49,12 @@ function stateAfter({ state, task }: GraphRun, { files, pullRequest }: TicketCha
 /** Puts the files on the ticket's branch, which both developers share. A text is the reason why the chain cannot go on. */
 async function save(deps: EngineDeps, run: GraphRun, stepId: string, isLastTry: boolean): Promise<Work | string> {
   const role = run.state.developer!;
-  const { email } = await agentUser(deps, role, run.organizationId);
-  const agent = { name: agentSpec(role).name, email, role };
-  const change = await commitTicketAnswer(deps, { ticket: run.task, agent, answer: run.state.answer!.text!, stepId, isLastTry });
+  const { organizationId } = run;
+  const { id, email } = await agentUser(deps, role, organizationId);
+  const agent = { id, name: agentSpec(role).name, email, role };
+  const change = await commitTicketAnswer(deps, {
+    ticket: run.task, agent, organizationId, answer: run.state.answer!.text!, stepId, isLastTry,
+  });
   if (change.problem) return change.problem;
   if (!change.commit) return { report: '\n\nThe answer of the language model has no files in the asked form, so nothing was saved.', state: {} };
   const head = change.commit.committed ? change.commit : await earlierHead(deps, run, isLastTry);

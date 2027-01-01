@@ -1,5 +1,7 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { inTransaction, type EngineDeps } from '../engine/deps.js';
+import { recordInTransaction } from '../engine/contributions/record.js';
+import { commentOn } from '../engine/contributions/ticket-work.js';
 import { handOverForReview } from '../engine/custom-agent/hand-over.js';
 import { recordAgentEvent } from '../engine/events/agent-events.js';
 import { removeSecrets } from '../engine/safety/secret-scan.js';
@@ -66,7 +68,7 @@ export async function claimHandoff(deps: EngineDeps, organizationId: number, rel
   });
 }
 
-const WITH_AGENT = { agent: { include: { user: true } } } satisfies Prisma.BotHandoffInclude;
+const WITH_AGENT = { agent: { include: { user: true } }, task: { select: { id: true, title: true, projectId: true } } } satisfies Prisma.BotHandoffInclude;
 type Handoff = Prisma.BotHandoffGetPayload<{ include: typeof WITH_AGENT }>;
 
 export type RelayReport =
@@ -91,7 +93,7 @@ export async function reportHandoff(
     if (!handoff) throw new NotFoundException({ detail: 'This relay has no such ticket.' });
     if (report.result === 'sent') await confirmSent(tx, handoff);
     else if (report.result === 'failed') await noteFailure(tx, handoff, report.error);
-    else await addAnswer(tx, handoff, report.messageId, report.body);
+    else await addAnswer(tx, handoff, organizationId, report);
   });
 }
 
@@ -124,7 +126,7 @@ async function noteFailure(deps: EngineDeps, handoff: Handoff, reason: string) {
 }
 
 /** Copies one reply to the ticket. A sixth reply changes nothing. */
-async function addAnswer(deps: EngineDeps, handoff: Handoff, messageId: string, body: string) {
+async function addAnswer(deps: EngineDeps, handoff: Handoff, organizationId: number, { messageId, body }: { messageId: string; body: string }) {
   const { id, taskId, agent } = handoff;
   const replyIds = handoff.replyIds as string[];
   if (replyIds.includes(messageId) || replyIds.length >= MAX_REPLIES) return;
@@ -133,7 +135,8 @@ async function addAnswer(deps: EngineDeps, handoff: Handoff, messageId: string, 
   await deps.db.botHandoff.update({
     where: { id }, data: { replyIds: [...replyIds, messageId], status: 'answered', error: '' },
   });
-  await deps.db.comment.create({ data: { taskId, authorId: agent.userId, body: answer } });
+  const comment = await deps.db.comment.create({ data: { taskId, authorId: agent.userId, body: answer } });
+  await recordInTransaction(deps, commentOn({ ...handoff.task, organizationId }, agent.userId, comment.id));
   await handOverForReview(deps, taskId, agent.userId);
   const { name, agentKey } = agent.user;
   await emit(deps, handoff, 'completed', `${name} answered. The answer is in the ticket's comments.`, agentKey);

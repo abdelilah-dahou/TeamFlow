@@ -26,6 +26,8 @@ export const github = {
   before: (() => {}) as Before,
   /** GitHub does what this call says, but its answer never arrives. */
   loseAnswerOf: '',
+  /** What was recorded for the calendars of the agents, also twice. */
+  contributions: [] as any[],
 };
 
 beforeAll(async () => {
@@ -34,7 +36,7 @@ beforeAll(async () => {
 });
 afterAll(() => github.fakes.stop());
 beforeEach(() => {
-  Object.assign(github, { calls: [], before: () => {}, loseAnswerOf: '' });
+  Object.assign(github, { calls: [], before: () => {}, loseAnswerOf: '', contributions: [] });
   logged.length = 0;
   for (const level of ['debug', 'info', 'log', 'warn', 'error'] as const) {
     vi.spyOn(console, level).mockImplementation((...text) => void logged.push(text.map(String).join(' ')));
@@ -75,7 +77,10 @@ export function depsFor(githubRepo: string | null, token = TOKEN, more: Record<s
     githubToken: encryptIntegrationSecret(token, all, { organizationId: 1, field: 'github_token' }),
     ...integration,
   };
-  const db = { project: { findUnique: async () => (githubRepo === null ? null : { githubRepo, organization: { githubIntegration } }) } };
+  const db = {
+    project: { findUnique: async () => (githubRepo === null ? null : { githubRepo, organization: { githubIntegration } }) },
+    contribution: { createMany: async ({ data }: any) => void github.contributions.push(...data) },
+  };
   return { db: db as any, fetch: watchedFetch, env: all, now: () => NOW };
 }
 

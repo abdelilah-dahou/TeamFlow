@@ -15,7 +15,7 @@ const DEFAULTS: Record<string, () => Row> = {
   agentExecutionTrace: () => ({ status: 'running', steps: [], tokensUsed: 0, costUsd: 0, durationSeconds: 0, workflowRunId: null, finishedAt: null }),
   approvalRequest: () => ({ status: 'pending', kind: 'release', result: null, workflowRunId: null, decidedAt: null, decidedById: null, decisionReason: '' }),
 };
-const UNIQUE = ['id', 'stepKey', 'workflowRunId'];
+const UNIQUE = ['id', 'stepKey', 'workflowRunId', 'sourceKey'];
 
 const isNull = (value: unknown) => value === Prisma.DbNull || value === Prisma.AnyNull || value === null;
 const plain = (value: unknown): any => (isNull(value) ? null : structuredClone(value));
@@ -162,7 +162,10 @@ export class FakeDatabase {
       case 'create':
         return this.show(table, this.create(table, data));
       case 'createMany':
-        if (!(skipDuplicates && this.rows(table).some(({ stepKey }) => stepKey === data.stepKey))) this.create(table, data);
+        for (const row of [data].flat()) {
+          const isThere = this.rows(table).some((other) => ['stepKey', 'sourceKey'].some((key) => row[key] != null && other[key] === row[key]));
+          if (!(skipDuplicates && isThere)) this.create(table, row);
+        }
         return { count: 1 };
       case 'update': {
         const row = existing();

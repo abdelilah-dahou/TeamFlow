@@ -1,6 +1,7 @@
 import { parseLooseFileBlocks } from '../code/parse-answer.js';
 import { filesToWrite, ticketBranch, ticketCommitMessage, type RefusedFile } from '../code/read-answer.js';
 import { runStaticChecks } from '../code/static-checks.js';
+import { recordCommit, recordPullRequest } from '../contributions/github-work.js';
 import type { EngineDeps } from '../deps.js';
 import { neutralizeUntrustedMarkdown } from '../safety/text-safety.js';
 import { VERIFICATION_WORKFLOW } from '../verification/workflow-file.js';
@@ -12,7 +13,8 @@ import { openProjectRepository, type Repository } from './repository.js';
 export interface TicketAnswer {
   ticket: { id: number; title: string; projectId: number; project: { name: string } };
   /** Whose name is on the commit. `role` is written in it, as in "feat(backend): ...". */
-  agent: { name: string; email: string; role: string };
+  agent: { id: number; name: string; email: string; role: string };
+  organizationId: number;
   /** What the model wrote, with its FILE: and CODE: blocks. */
   answer: string;
   /** The same for every try of the same step, so that it commits once. */
@@ -56,7 +58,7 @@ function pullRequestText({ ticket, agent }: TicketAnswer, written: readonly stri
  * Running it again with the same stepId gives the same commit and pull request.
  */
 export async function commitTicketAnswer(deps: EngineDeps, request: TicketAnswer): Promise<TicketChange> {
-  const { ticket, agent, answer, stepId, isLastTry } = request;
+  const { ticket, agent, organizationId, answer, stepId, isLastTry } = request;
   const { files, refused } = filesToWrite(parseLooseFileBlocks(answer));
   if (!files.length && !refused.length) return NOTHING;
 
@@ -68,6 +70,8 @@ export async function commitTicketAnswer(deps: EngineDeps, request: TicketAnswer
 
   const checks = runStaticChecks(files);
   const title = `feat(${agent.role}): ${ticket.title}`;
+  const message = ticketCommitMessage(ticket, agent.role, checks.success);
+  const author = { agentId: agent.id, organizationId, projectId: ticket.projectId, taskId: ticket.id };
   let repository: Repository;
   let commit: CommitResult;
   try {
@@ -75,7 +79,7 @@ export async function commitTicketAnswer(deps: EngineDeps, request: TicketAnswer
     commit = await commitFiles(repository, {
       branch: ticketBranch(ticket),
       files,
-      message: ticketCommitMessage(ticket, agent.role, checks.success),
+      message,
       author: agent,
       stepId,
       verificationWorkflow: VERIFICATION_WORKFLOW,
@@ -84,6 +88,7 @@ export async function commitTicketAnswer(deps: EngineDeps, request: TicketAnswer
     const problem = reasonFor(error, isLastTry);
     return finish([...skipped(refused), `- Nothing was saved: ${problem}`], { problem: `Nothing was saved: ${problem}` });
   }
+  await recordCommit(deps, author, repository, commit, message);
   const all = [...refused, ...commit.refused];
   const saved = files.map(({ path }) => path).filter((path) => !commit.refused.some((one) => one.path === path));
   const done = { commit, files: saved, problem: saved.length ? '' : notAllowed(all) };
@@ -98,6 +103,7 @@ export async function commitTicketAnswer(deps: EngineDeps, request: TicketAnswer
   try {
     const body = pullRequestText(request, commit.written, checks);
     const pullRequest = await openPullRequest(repository, { title: `${title} (#${ticket.id})`, body, branch: commit.branch });
+    await recordPullRequest(deps, author, repository, commit, pullRequest);
     const label = neutralizeUntrustedMarkdown(`#${ticket.id} - ${title}`).replace(/[[\]]/g, String.raw`\$&`);
     return finish([`- Pull Request: [${label}](${pullRequest.url})`], { ...done, pullRequest });
   } catch (error) {

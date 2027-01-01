@@ -1,5 +1,6 @@
 // Fails if Supabase's public API roles could reach anything in "public": every table needs
 // row security, and those roles may hold no right on any table, sequence or function.
+// Fails too if the app itself could change a table that it may only add to.
 //   DIRECT_URL         any role that can see the tables
 //   REQUIRE_API_ROLES  optional: also fail when those roles do not exist, because then nothing is proven
 import { connect } from './connect.mjs';
@@ -14,6 +15,10 @@ UNION ALL
 SELECT format('table %s: %s may %s', relname, rolname, p) FROM rel, api,
   unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p
   WHERE relkind IN ('r', 'p', 'v', 'm', 'f') AND has_table_privilege(rolname, oid, p)
+UNION ALL
+SELECT format('table %s: teamflow_app may %s; it may only add and read rows', relname, p) FROM rel, pg_roles,
+  unnest(ARRAY['UPDATE', 'DELETE', 'TRUNCATE']) p
+  WHERE relname IN ('agents_contribution') AND rolname = 'teamflow_app' AND has_table_privilege(rolname, rel.oid, p)
 UNION ALL
 SELECT format('sequence %s: %s may %s', relname, rolname, p) FROM rel, api, unnest(ARRAY['USAGE', 'SELECT', 'UPDATE']) p
   WHERE relkind = 'S' AND has_sequence_privilege(rolname, oid, p)

@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client.js';
+import { testedWork } from '../contributions/ticket-work.js';
 import type { EngineDeps } from '../deps.js';
 import { commentOnPullRequest } from '../github/pull-requests.js';
 import { openProjectRepository } from '../github/repository.js';
@@ -136,6 +137,7 @@ export async function reportTests(deps: EngineDeps, traceId: number, turn: Turn,
       comment,
       activities: [...(await moveTicket(tx, run.taskId, result, reason)), activity],
       event: { ...event, metadata: { qa_result: result.status, reason: rejection_reason, metrics } },
+      contribution: testedWork(run.task, run.state.head_sha, result),
       state: { rejections, qa_result: result.status, qa_rejection_reason: rejection_reason ?? '' },
       next,
     }));

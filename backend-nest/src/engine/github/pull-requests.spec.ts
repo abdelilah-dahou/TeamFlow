@@ -28,6 +28,9 @@ describe('a pull request', () => {
     expect(await failure(openPullRequest(repository, wanted))).toMatchObject({ problem: 'unavailable' });
     expect(await openPullRequest(repository, wanted)).toMatchObject({ number: 1 });
     expect(raw.pulls).toHaveLength(1);
+    // By this step, as the text shows; somebody else's text would not be the same.
+    expect((await openPullRequest(repository, wanted)).opened).toBe(true);
+    expect((await openPullRequest(repository, { ...wanted, body: 'Other' })).opened).toBe(false);
     github.loseAnswerOf = 'PUT /pulls/1/merge';
     expect(await failure(merge(repository, sha))).toMatchObject({ problem: 'unavailable' });
     expect(await merge(repository, sha)).toEqual({ merged: true, sha: await branchHead(repository, 'main'), reason: '' });

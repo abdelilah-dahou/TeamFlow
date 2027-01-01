@@ -10,7 +10,8 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client.js';
+import { recordTicketDone } from '../engine/contributions/record.js';
+import type { Prisma, Task } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
@@ -27,6 +28,11 @@ export const TASK_DETAILS = {
 @Injectable()
 export class TasksService {
   constructor(private prisma: PrismaService) {}
+
+  /** Credits the agents that worked on a ticket a person has closed. */
+  private creditAgents(task: Task) {
+    return recordTicketDone({ db: this.prisma, env: process.env, now: () => new Date() }, task);
+  }
 
   private isPrivileged(user: any): boolean {
     return (
@@ -319,6 +325,7 @@ export class TasksService {
           });
         }
       } else if (dto.status === 'done') {
+        await this.creditAgents(updatedTask);
         if (
           updatedTask.createdById &&
           updatedTask.createdById !== currentUser.id
@@ -417,6 +424,8 @@ export class TasksService {
       },
       include: { project: true, assignee: true, createdBy: true },
     });
+
+    await this.creditAgents(task);
 
     await this.prisma.taskActivity.create({
       data: {

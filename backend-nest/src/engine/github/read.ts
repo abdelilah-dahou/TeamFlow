@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { GitHubError } from './errors.js';
 import type { Repository } from './repository.js';
 
@@ -12,6 +13,10 @@ export interface Tree {
   sha: string;
   files: Map<string, TreeEntry>;
 }
+
+/** The id Git gives a file with this text. */
+export const fileId = (content: string) =>
+  createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0${content}`).digest('hex');
 
 /** The latest commit of a branch, or null when there is no such branch. */
 export async function branchHead(repository: Repository, branch: string): Promise<string | null> {

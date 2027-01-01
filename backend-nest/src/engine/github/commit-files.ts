@@ -1,7 +1,7 @@
 import type { ProjectFile, RefusedFile } from '../code/read-answer.js';
 import { GitHubError, hideToken } from './errors.js';
 import { planFiles, verificationFile, type PlannedFile } from './plan-files.js';
-import { branchHead, readTree, type Tree } from './read.js';
+import { branchHead, fileId, readTree, type Tree } from './read.js';
 import type { Repository } from './repository.js';
 import { commitAuthor, type CommitAuthor } from './settings.js';
 
@@ -25,6 +25,8 @@ export interface CommitResult {
   /** The commit made, or the latest one when nothing changed. */
   sha: string;
   committed: boolean;
+  /** Whether a file of the agent is new or changed, and not only TeamFlow's own test run. */
+  hasAgentFiles: boolean;
   written: string[];
   refused: RefusedFile[];
 }
@@ -115,7 +117,8 @@ async function attempt(repository: Repository, change: FileChange, seen: { tree?
 
   const plan = await planFiles(repository, tree, files);
   const toCommit = [...plan.files, ...verificationFile(tree, change.verificationWorkflow)];
-  const result = { branch, written: toCommit.map(({ path }) => path), refused: plan.refused };
+  const hasAgentFiles = plan.files.some(({ path, content }) => tree.files.get(path)?.sha !== fileId(content));
+  const result = { branch, hasAgentFiles, written: toCommit.map(({ path }) => path), refused: plan.refused };
   if (done) return { ...result, sha: done.sha, committed: true };
   const newTree = await writeTree(repository, tree.sha, toCommit);
   if (newTree === tree.sha) return { ...result, sha: parent, committed: false };

@@ -300,6 +300,8 @@ describe('the answer of a bot', () => {
     assert.equal((await shown()).handoff.status, 'answered');
     assert.equal(await ticketStatus(ticket), 'in_review');
     assert.equal(await db.agentEvent.count({ where: { taskId: ticket.id, eventType: 'completed' } }), 1);
+    const counted = await db.contribution.findMany({ where: { taskId: ticket.id } });
+    assert.deepEqual(counted.map(({ agentId, sourceKey }) => [agentId, sourceKey]), [[agent.userId, `comment:${comment.id}`]]);
   });
 
   it('never closes or reopens a ticket', async () => {

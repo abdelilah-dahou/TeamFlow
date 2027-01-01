@@ -10,7 +10,7 @@ describe('a commit', () => {
     const files = [{ path: 'app/totals.py', content: 'new' }, { path: 'déjà/部署.py', content: "print('🚀')\n" }];
     const result = await commitFiles(repository, change({ files }));
     expect(result).toEqual({
-      branch: BRANCH, sha: await branchHead(repository, BRANCH), committed: true, refused: [], written: ['app/totals.py', 'déjà/部署.py'],
+      branch: BRANCH, sha: await branchHead(repository, BRANCH), committed: true, hasAgentFiles: true, refused: [], written: ['app/totals.py', 'déjà/部署.py'],
     });
     expect(log()![0]).toBe('Marcus <marcus@example.test>\tfeat(backend): totals [ticket #7]');
     expect(log()).toHaveLength(2);

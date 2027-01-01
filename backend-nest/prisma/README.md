@@ -29,3 +29,9 @@ An applied migration is never edited.
 | `one_pending_approval_per_ticket` | One release waiting for a decision |
 | `*_check` constraints | Allowed statuses, roles and kinds |
 | Row security, no policies | Second lock behind the missing rights |
+
+## Written by hand later
+
+| Rule | Why |
+|---|---|
+| `agents_contribution`: no `UPDATE`, `DELETE` or `TRUNCATE` for `teamflow_app` | The app only adds and reads the work of agents. `db:check-access` fails if it could change it |

@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { recordInTransaction } from '../contributions/record.js';
+import { commentOn } from '../contributions/ticket-work.js';
 import { inTransaction, type EngineDeps } from '../deps.js';
 import { recordAgentEvent } from '../events/agent-events.js';
 import { GitHubError } from '../github/errors.js';
@@ -127,11 +129,11 @@ async function keepAnswer(deps: EngineDeps, run: OpenRun, text: string, { provid
 }
 
 /** Commits the files of the answer. Throws only what is worth trying again within the run's time. */
-async function saveFiles(deps: EngineDeps, { agent, ticket, trace }: OpenRun, answer: string, isLastTry: boolean) {
+async function saveFiles(deps: EngineDeps, { agent, ticket, trace, organizationId }: OpenRun, answer: string, isLastTry: boolean) {
   const { name, email } = agent.user;
   const commit = (last: boolean) =>
     commitTicketAnswer(deps, {
-      ticket, agent: { name, email, role: 'custom' }, answer, stepId: `run:${trace.id}:commit`, isLastTry: last,
+      ticket, agent: { id: agent.userId, name, email, role: 'custom' }, organizationId, answer, stepId: `run:${trace.id}:commit`, isLastTry: last,
     });
   try {
     return (await commit(isLastTry)).report;
@@ -146,7 +148,7 @@ async function saveFiles(deps: EngineDeps, { agent, ticket, trace }: OpenRun, an
 export async function reportBack(deps: EngineDeps, traceId: number, startedAt: number, isLastTry: boolean): Promise<void> {
   const run = await openRun(deps, traceId);
   if (!run) return;
-  const { trace, agent, ticket } = run;
+  const { trace, agent, ticket, organizationId } = run;
   const [{ message: answer }] = trace.steps as { message: string }[];
   const body = agent.canWriteCode ? answer + (await saveFiles(deps, run, answer, isLastTry)) : answer;
 
@@ -166,6 +168,7 @@ export async function reportBack(deps: EngineDeps, traceId: number, startedAt: n
     const comment = await tx.db.comment.create({
       data: { taskId: ticket.id, authorId: agent.userId, body, stepKey: `run:${traceId}:answer` },
     });
+    await recordInTransaction(tx, commentOn({ ...ticket, organizationId }, agent.userId, comment.id));
     await handOverForReview(tx, ticket.id, agent.userId);
     await tx.db.agentExecutionTrace.update({
       where: { id: traceId },
