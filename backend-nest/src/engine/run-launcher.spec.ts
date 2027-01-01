@@ -94,7 +94,7 @@ describe('the limits', () => {
 
 it('records nothing for a kind that is not available, switched off, or lacks a repository', async () => {
   const { deps, runs } = setup({ ...linked, project: { githubRepo: '' } });
-  await expect(launchRun(deps, { taskId: 11, kind: 'chain' })).rejects.toMatchObject({ reason: 'not_available' });
+  await expect(launchRun(deps, { taskId: 11, kind: 'release' })).rejects.toMatchObject({ reason: 'not_available' });
   await expect(launchRun(deps, { taskId: 11, kind: 'graph' })).rejects.toMatchObject({ reason: 'no_repository' });
   deps.env.AGENT_RUNS_ENABLED = 'false';
   await expect(launchRun(deps, { taskId: 11, kind: 'graph' })).rejects.toMatchObject({ reason: 'not_available' });

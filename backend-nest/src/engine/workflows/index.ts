@@ -7,7 +7,7 @@ import { promptWorkflow } from './prompt.js';
 /** A run's workflow gets the id of its run row, never ticket text or secrets: Vercel stores inputs. */
 export type RunWorkflow = (traceId: number) => Promise<unknown>;
 
-/** Filled as each kind of run is moved from Django. A kind that is missing answers 503. */
+/** No `release` here: only the approval of a person starts one (release/decide.ts). */
 export const RUN_WORKFLOWS: Partial<Record<RunKind, RunWorkflow>> = {
   chain: chainWorkflow,
   custom: customAgentWorkflow,

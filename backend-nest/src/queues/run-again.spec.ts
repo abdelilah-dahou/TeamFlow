@@ -53,6 +53,13 @@ it('starts the same kind of run on the same ticket and settles the failure', asy
   expect(row).toMatchObject({ status: 'replayed', retryCount: 1, lastReplayedAt: NOW });
 });
 
+it('starts a chain again with its instruction, and without the results of the old one', async () => {
+  const graphState = { mode: 'chain', phase: 'failed', instruction: 'Keep it small', branch: 'feat/x', head_sha: 'a', approval_id: 3, error: 'x' };
+  const { again, created } = setup({ kind: 'chain', graphState });
+  await again();
+  expect(created().graphState).toEqual({ instruction: 'Keep it small', mode: 'chain', phase: 'queued' });
+});
+
 it('asks only the agents that had not answered, and never deploys again for the comment', async () => {
   const graphState = { prompt: '@pm @qa deploy to staging', agents: ['pm', 'qa'], responses: 1, askedBy: 9 };
   const { again, created } = setup({ kind: 'prompt', graphState, steps: [{ node: 'pm' }] });
