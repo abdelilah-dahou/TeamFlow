@@ -25,11 +25,12 @@ async function runOne(scenario, { client, fakes, model }) {
   }
 }
 
-async function collect(startStack, chosen, saved) {
-  const model = new SavedModel(saved);
+async function collect(startStack, chosen, saved, more) {
+  const model = new SavedModel(saved, more);
   const fakes = await new Fakes({ model: model.answer }).start();
   const results = {};
   const notes = {};
+  const unused = {};
   try {
     await withStack(startStack, fakes, async (stack) => {
       const client = new Client(stack);
@@ -38,6 +39,7 @@ async function collect(startStack, chosen, saved) {
         const started = Date.now();
         results[scenario.name] = await runOne(scenario, { client, fakes, model });
         notes[scenario.name] = model.explain();
+        unused[scenario.name] = model.notAsked();
         console.log(`  ${((Date.now() - started) / 1000).toFixed(0).padStart(3)} s  ${scenario.name}`);
         if (results[scenario.name].stopped) console.log(`${results[scenario.name].stopped}\nLast lines of the log:\n${stack.log().slice(-3000)}`);
       }
@@ -45,13 +47,13 @@ async function collect(startStack, chosen, saved) {
   } finally {
     fakes.stop();
   }
-  return { results, notes, saved: model.saved };
+  return { results, notes, unused, saved: model.saved, changed: model.changed };
 }
 
-process.once('message', async ({ names, python, saved }) => {
+process.once('message', async ({ names, python, saved, more }) => {
   const chosen = names.map((name) => scenarios.find((scenario) => scenario.name === name));
   try {
-    const done = await collect(python ? referenceStack : newStack, chosen, saved);
+    const done = await collect(python ? referenceStack : newStack, chosen, saved, more);
     process.send(done, () => process.disconnect());
   } catch (error) {
     console.error(error);

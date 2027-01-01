@@ -48,8 +48,8 @@ export async function startWork(deps: EngineDeps, traceId: number, turn: Turn): 
 }
 
 export function askDeveloper(deps: EngineDeps, traceId: number, turn: Turn, progress: ModelProgress | null) {
-  return askForTurn(deps, traceId, turn, progress, ({ task, state }) =>
-    developerPrompt(state.developer!, task, state.retrieved_context ?? []),
+  return askForTurn(deps, traceId, turn, progress, ({ task, state }, rejection, markers) =>
+    developerPrompt(state.developer!, task, { context: state.retrieved_context ?? [], rejection }, markers),
   );
 }
 

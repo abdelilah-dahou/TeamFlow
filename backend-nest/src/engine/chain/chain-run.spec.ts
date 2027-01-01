@@ -63,7 +63,16 @@ it('goes once through every agent, on one branch, and ends with a question to a 
 it('gives the instruction to the backend developer', async () => {
   const run = setup();
   await chainWorkflow(1);
-  expect(run.asked.map((messages) => JSON.stringify(messages).includes('Instruction: Keep it small'))).toEqual([true, false]);
+  expect(run.asked.map((messages) => /Instruction: \n(REQUEST-\w+)\nKeep it small\n\1\n/.test(messages[1].content))).toEqual([true, false]);
+});
+
+it('tells both developers why QA sent the ticket back before', async () => {
+  const run = setup(API, PAGE, { qaRejected: true, qaRejectionReason: 'The total is wrong' });
+  await chainWorkflow(1);
+  for (const [system, user] of run.asked) {
+    expect(user.content).toMatch(/^(TICKET-\w+)\n[\s\S]*Why earlier work was sent back:\nThe total is wrong\n\1\n/);
+    expect(system.content).not.toContain('The total is wrong');
+  }
 });
 
 it('ends after one rejection, with the ticket back in progress and no release', async () => {

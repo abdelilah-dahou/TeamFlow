@@ -1,3 +1,4 @@
+import { quote } from '../safety/quote.js';
 import { cut } from '../safety/text-safety.js';
 
 /** Word for word as the Python version had them: saved answers depend on it. */
@@ -62,5 +63,5 @@ export function ticketPrompt(ticket: TicketText, { comments, files }: Material, 
     ...(said.length ? [`Comments, oldest first:\n${said.join('\n')}`] : []),
     ...(found.length ? [`Project files that may help:\n${found.join('\n')}`] : []),
   ];
-  return `${marker}\n${parts.join('\n\n')}\n${marker}\n\nWork on this ticket now.`;
+  return `${quote(marker, parts.join('\n\n'))}\n\nWork on this ticket now.`;
 }

@@ -16,17 +16,33 @@ node parity/runs/run.mjs --stacks 1       # fewer at once, for a small computer 
 
 - `scenarios.mjs`: the scenarios, each with the `step` that must make it work.
 - `recorded.json`: what the Python version left behind. `saved-answers.json`: the model's answers.
+- `changed-prompts.json`: prompts that changed on purpose, see below.
 - `pending.json` and `approved.json`: as in [routes](../routes/README.md). `case` is the scenario's name.
 
 ## Saved answers
 
 The fake model finds an answer by the prompt, after identifiers and times are replaced. So the
-new prompt must have exactly the text of the old one. For another prompt the run shows where it differs
+new prompt must have exactly the text of the old one, or of the one that replaced it (below). For another prompt the run shows where it differs
 from the nearest saved one. Fix the prompt first; everything after it follows from it. The prompts are
 also in the function data (group `prompts`), which is much quicker to work with.
 
 The model speaks the Ollama protocol, so the new code reaches it through its normal provider settings
 (`lib/settings.mjs`). Nothing in the application knows that it is being tested.
+
+## Changed prompts
+
+`changed-prompts.json` holds the prompts that differ from the Python version on purpose, each with its
+`reason`. `replaces` is the number of the saved prompt whose answers it gets, so the rest of the run stays
+comparable. The old text of a changed prompt is not known any more: going back to it fails, and so does a
+changed prompt that is not asked. After a wanted change:
+
+```bash
+node parity/runs/run.mjs --record-prompts      # with --only for some of the scenarios
+```
+
+It writes the new texts and ends with FAILED until each new one has a reason. Read `git diff` first: only
+what you meant to change may change. The same prompts in the function data need an entry in
+`../functions/approved.json`.
 
 ## Differences you will meet
 

@@ -36,6 +36,7 @@ A difference has only three ways out:
   Never hide a real value there.
 
 Never edit `recorded.json`, `saved-answers.json` or `functions/data/` by hand, and never record from NestJS.
+The one exception is `runs/changed-prompts.json`, the prompts that changed on purpose (see [full runs](runs/README.md)).
 
 ## The Python reference
 

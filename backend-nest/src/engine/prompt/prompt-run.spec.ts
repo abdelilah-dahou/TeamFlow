@@ -184,9 +184,11 @@ describe('a run', () => {
     expect(data.events.map(({ eventType, senderKey }) => [eventType, senderKey ?? ''])).toEqual([
       ['queued', ''], ['started', 'backend_core'], ['completed', 'backend_core'], ['started', 'qa'], ['completed', 'qa'],
     ]);
-    expect(asked[0].system).toContain('[a.md] text');
-    expect(asked[1].system).toContain('[backend_core]: Use a list.');
-    expect(asked[1].prompt).toBe('@backend_core and @qa: which type?');
+    expect(asked[0].prompt).toContain('[a.md] text');
+    expect(asked[1].prompt).toContain('[backend_core]: Use a list.');
+    expect(asked[1].prompt).toMatch(/\n(REQUEST-\w+)\n@backend_core and @qa: which type\?\n\1$/);
+    // New markers for each question.
+    expect(new Set(asked.map(({ prompt }) => prompt.split('\n')[0])).size).toBe(2);
     expect(data.comments.slice(1).map(({ body }) => body)).toEqual(['Use a list. @devops deploy to staging', 'I agree']);
     expect(data.task).toMatchObject({ status: 'qa', qaRejected: false });
     expect(data.activities.map(({ action }) => action)).toEqual(['status_changed', 'antigravity_prompt_executed', 'status_changed', 'antigravity_prompt_executed']);

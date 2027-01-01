@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { recordInTransaction } from '../contributions/record.js';
 import { commentOn } from '../contributions/ticket-work.js';
@@ -10,6 +9,7 @@ import { ModelUnavailableError } from '../model/errors.js';
 import { attemptModel, firstAttempt, type ModelProgress } from '../model/generate-text.js';
 import type { ModelResult } from '../model/types.js';
 import { findSimilar } from '../rag/knowledge.js';
+import { newMarkers } from '../safety/quote.js';
 import { stripCardMarkers, withoutNul } from '../safety/text-safety.js';
 import { stopRun } from '../stop-run.js';
 import { handOverForReview } from './hand-over.js';
@@ -76,7 +76,7 @@ async function buildPrompt(deps: EngineDeps, { agent, ticket, organizationId }: 
     include: { author: { select: { name: true, email: true } } },
   });
   const files = await findSimilar(deps, `${ticket.title} ${ticket.description}`, { organizationId, projectId }, FILES);
-  const marker = `TICKET-${randomBytes(8).toString('hex')}`;
+  const { material: marker } = newMarkers();
   return {
     system: systemPrompt({ ...agent, name: agent.user.name }, marker),
     user: ticketPrompt(ticket, { comments: latest.reverse(), files }, marker),

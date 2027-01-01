@@ -19,7 +19,7 @@ const TEXT_RULES = [
   // Session names: "graph-task-12-1a2b3c4d5e", "ticket-12-1767200000", "agy-pm-task-3-1767200000".
   [/\b(devops-repo|bot-handoff)-\d+\b/g, '$1-<id>'],
   [/\b((?:graph|chain|prompt|custom|agy-\w+|approval)-task-)\d+(-[0-9a-f]{10}\b|-\d{10}\b)?/g, '$1<id>'],
-  [/\bTICKET-[0-9a-f]{16}\b/g, 'TICKET-<marker>'],
+  [/\b(TICKET|REQUEST)-[0-9a-f]{16}\b/g, '$1-<marker>'],
   [/(organization-|ticket-|ticket #|Ticket #|Ticket:\*\* #|Task: #|#)\d+\b/g, '$1<id>'],
   [/(\/(?:projects|tasks|deployments|tickets|approvals|traces|users)\/)\d+/g, '$1<id>'],
   [/(generated_projects\/|`)\d+_(?=[a-z0-9])/g, '$1<id>_'],

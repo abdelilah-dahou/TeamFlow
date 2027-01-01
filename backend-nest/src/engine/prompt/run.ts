@@ -3,6 +3,7 @@ import { recordAgentEvent } from '../events/agent-events.js';
 import { attemptModel, firstAttempt, type ModelProgress } from '../model/generate-text.js';
 import { retrieveContext } from '../rag/knowledge.js';
 import { agentSpec } from '../registry/registry.js';
+import { newMarkers } from '../safety/quote.js';
 import { deployOnOrder } from './deploy-order.js';
 import { mentionPrompt } from './mention-prompt.js';
 import { loadRun, saveState, stepKey, type PromptRun } from './run-state.js';
@@ -85,7 +86,7 @@ export async function askAgent(
     context: state.work?.context ?? [],
     comments: latest.reverse().map(({ author, body }) => ({ author: author && author.name, body })),
     toolNames: (state.work?.tools ?? []).map(({ name }) => name),
-  });
+  }, newMarkers());
   const step = await attemptModel(deps, prompt, progress ?? firstAttempt(deps));
   if ('next' in step) return step;
   const { text, error, attempts, totalTokens } = step.result;

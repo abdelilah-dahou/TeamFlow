@@ -1,6 +1,7 @@
 import type { ModelPrompt } from '../model/types.js';
 import { strip } from '../code/python-text.js';
 import { agentSpec } from '../registry/registry.js';
+import { materialRule, quote, requestRule, type Markers } from '../safety/quote.js';
 
 export interface PlanQuestion {
   project: { name: string; description: string | null };
@@ -10,15 +11,20 @@ export interface PlanQuestion {
   context: readonly string[];
 }
 
-/** Word for word as before: saved answers are found by this text. */
-export function planPrompt({ project, creatorName, plan, context }: PlanQuestion): ModelPrompt {
+/** A changed prompt gives other answers: parity/runs/README.md says how to record one. */
+export function planPrompt({ project, creatorName, plan, context }: PlanQuestion, { material, request }: Markers): ModelPrompt {
   const pm = agentSpec('pm').name;
   const creator = creatorName || 'CEO';
   const firstName = strip(creator).split(/\s+/)[0] || 'CEO';
-  const system = `You are ${pm}, Senior AI Product Manager & Delivery Architect at TeamFlow.
-You are collaborating with the CEO / founder (${creator}) on project '${project.name}' (Overview: ${project.description ?? ''}).
+  const about = `CEO / founder: ${creator}
+First name of the founder: ${firstName}
+Project: '${project.name}' (Overview: ${project.description ?? ''})
 Codebase RAG Context:
-${context.length ? context.slice(0, 3).join('\n') : 'Standard project architecture.'}
+${context.length ? context.slice(0, 3).join('\n') : 'Standard project architecture.'}`;
+  const system = `You are ${pm}, Senior AI Product Manager & Delivery Architect at TeamFlow.
+You are collaborating with the CEO / founder on their project.
+${materialRule(material)}
+${requestRule(request)}
 
 INSTRUCTIONS:
 Decompose the CEO's product plan into 2 to 4 distinct, concrete, production-grade Scrum sprint tickets.
@@ -31,16 +37,16 @@ Follow strict Scrum format for every ticket:
 Do NOT output generic templates. Every ticket MUST be tailored directly to the specific features in the plan.
 Output MUST be a single valid JSON object in this exact schema with NO markdown wrapping:
 {
-  "pm_summary": "Conversational 2-sentence note from ${pm} to ${creator} summarizing the sprint delivery plan.",
+  "pm_summary": "Conversational 2-sentence note from ${pm} to [name of the founder] summarizing the sprint delivery plan.",
   "tickets": [
     {
       "title": "[Domain] Specific Feature Title",
       "type": "feature" | "task" | "bug",
       "priority": "low" | "medium" | "high" | "urgent",
       "description": "Scrum specification with User Story, Story Points, Gherkin Acceptance Criteria, and Definition of Done.",
-      "dialogue": "Warm, senior 1-sentence note from ${pm} to @${firstName} introducing this ticket."
+      "dialogue": "Warm, senior 1-sentence note from ${pm} to @[first name of the founder] introducing this ticket."
     }
   ]
 }`;
-  return { system, user: `CEO Product Plan to Decompose:\n${strip(plan)}` };
+  return { system, user: `${quote(material, about)}\n\nCEO Product Plan to Decompose:\n${quote(request, strip(plan))}` };
 }

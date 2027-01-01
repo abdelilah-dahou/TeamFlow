@@ -15,8 +15,10 @@ import { chainStep, titled } from './chain-step.js';
 import { backendPrompt, frontendPrompt } from './prompts.js';
 
 export function askChainDeveloper(deps: EngineDeps, traceId: number, turn: Turn, progress: ModelProgress | null) {
-  return askForTurn(deps, traceId, turn, progress, ({ task, state }) =>
-    state.developer === 'backend' ? backendPrompt(task, state.instruction ?? '', state.retrieved_context ?? []) : frontendPrompt(task),
+  return askForTurn(deps, traceId, turn, progress, ({ task, state }, rejection, markers) =>
+    state.developer === 'backend'
+      ? backendPrompt(task, { instruction: state.instruction, context: state.retrieved_context, rejection }, markers)
+      : frontendPrompt(task, { rejection }, markers),
   );
 }
 

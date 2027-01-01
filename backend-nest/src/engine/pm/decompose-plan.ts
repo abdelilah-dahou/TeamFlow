@@ -8,6 +8,7 @@ import { requireText } from '../model/generate-text.js';
 import { retrieveContext } from '../rag/knowledge.js';
 import { agentUser } from '../registry/agent-users.js';
 import { stripCardMarkers } from '../safety/text-safety.js';
+import { newMarkers } from '../safety/quote.js';
 import { planPrompt } from './plan-prompt.js';
 
 type Entry = Record<string, unknown>;
@@ -66,7 +67,8 @@ export async function decomposePlan(deps: EngineDeps, request: PlanRequest): Pro
   const plan = strip(request.plan);
   const { id: projectId, organizationId } = project;
   const context = await retrieveContext(deps, `${project.name} ${plan}`, { organizationId, projectId });
-  const answer = await requireText(deps, planPrompt({ project, creatorName: creator.name, plan, context }), { timeoutS: TIMEOUT_S });
+  const prompt = planPrompt({ project, creatorName: creator.name, plan, context }, newMarkers());
+  const answer = await requireText(deps, prompt, { timeoutS: TIMEOUT_S });
   const subject = cut(plan.split('\n')[0].replaceAll('#', '').replaceAll('@pm', '').trim(), 80) || project.name;
   const { tickets, summary } = readPlan(answer, `Sprint Item: ${subject}`);
 

@@ -1,5 +1,6 @@
 import type { ModelPrompt } from '../model/types.js';
 import { agentSpec } from '../registry/registry.js';
+import { materialRule, quote, requestRule, type Markers } from '../safety/quote.js';
 
 export interface MentionQuestion {
   agentKey: string;
@@ -12,16 +13,12 @@ export interface MentionQuestion {
   toolNames: readonly string[];
 }
 
-/** Word for word as before, also where it repeats a full stop: saved answers are found by this text. */
-export function mentionPrompt(question: MentionQuestion): ModelPrompt {
+/** A changed prompt gives other answers: parity/runs/README.md says how to record one. */
+export function mentionPrompt(question: MentionQuestion, { material, request }: Markers): ModelPrompt {
   const { ticket, project, prompt, context, comments, toolNames } = question;
   const { name, title, specialty, personaVoice } = agentSpec(question.agentKey);
   const history = comments.map(({ author, body }) => `[${author ?? 'User'}]: ${body}`).join('\n');
-  const system = `You are ${name}, ${title} at TeamFlow.
-Your specialty: ${specialty}.
-Persona & Tone: ${personaVoice}
-You are collaborating directly with the CEO and your fellow engineering teammates.
-Project: '${project.name}' (Overview: ${project.description})
+  const about = `Project: '${project.name}' (Overview: ${project.description})
 Ticket: #${ticket.id} - ${ticket.title}
 Status: ${ticket.status} | Priority: ${ticket.priority}
 Description: ${ticket.description || 'None'}
@@ -30,7 +27,13 @@ Codebase Context (pgvector RAG):
 ${context.length ? context.slice(0, 3).join('\n') : 'Standard project architecture.'}
 
 Recent Conversation History on Ticket:
-${history || 'No previous comments.'}
+${history || 'No previous comments.'}`;
+  const system = `You are ${name}, ${title} at TeamFlow.
+Your specialty: ${specialty}.
+Persona & Tone: ${personaVoice}
+You are collaborating directly with the CEO and your fellow engineering teammates.
+${materialRule(material)}
+${requestRule(request)}
 
 Tools Executed This Turn: ${toolNames.join(', ') || 'None'}
 
@@ -45,5 +48,5 @@ CODE:
 [code content]
 ---
 Always use Tailwind CSS, Lucide React icons, and Sonner toasts for frontend components.`;
-  return { system, user: prompt };
+  return { system, user: `${quote(material, about)}\n\n${quote(request, prompt)}` };
 }

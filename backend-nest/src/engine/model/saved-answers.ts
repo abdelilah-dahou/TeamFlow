@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { withoutMarkerNumbers } from '../safety/quote.js';
 import { errorText } from '../safety/log-error.js';
 import type { ModelPrompt } from './types.js';
 
-/** The file name of a saved answer, without .txt. Python made the existing files with this rule: never change it. */
+/** The file name of a saved answer, without .txt. Python made the existing files with this rule: never change it. Random markers do not count. */
 export function savedAnswerDigest({ system, user }: ModelPrompt): string {
-  return createHash('sha256').update(`${system}\n---\n${user}`, 'utf8').digest('hex');
+  return createHash('sha256').update(withoutMarkerNumbers(`${system}\n---\n${user}`), 'utf8').digest('hex');
 }
 
 /** Null when this question has no saved answer. */
