@@ -1337,6 +1337,8 @@ function TaskDetailPanel({
           }
           if (event.metadata?.requires_confirmation && event.metadata?.approval_id) {
             // The release gate emits this as a `blocked` event, not a tool call.
+            // The agents are done until someone decides, so show what they did.
+            refresh();
             setPendingConfirmation(approvalToConfirmation({
               id: Number(event.metadata.approval_id),
               title: String(event.metadata.confirmation_title || "Approve release"),
