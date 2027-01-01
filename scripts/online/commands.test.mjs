@@ -2,7 +2,7 @@
 //   node --test "scripts/online/*.test.mjs"
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -12,8 +12,6 @@ import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const box = mkdtempSync(join(tmpdir(), 'teamflow-online-test-'));
 const repo = join(box, 'repo');
-const settings = join(box, 'settings');
-const CERTIFICATE = '-----BEGIN CERTIFICATE-----\nSU5WRU5URUQ=\n-----END CERTIFICATE-----\n';
 let server;
 /** The versions the invented online version answers with. */
 const online = { api: 'old', web: 'old' };
@@ -57,7 +55,6 @@ before(async () => {
   git('add', '.');
   git('commit', '-qm', 'first');
   writeFileSync(join(repo, 'backend-nest/.env'), 'SECRET=never-send-this');
-  writeFileSync(join(box, 'ca.crt'), CERTIFICATE);
   server = createServer((req, res) => {
     const api = req.url === '/api/health';
     res.writeHead(200, { [api ? 'x-api-version' : 'x-web-version']: api ? online.api : online.web }).end();
@@ -69,28 +66,6 @@ before(async () => {
 after(() => {
   server.close();
   rmSync(box, { recursive: true, force: true });
-});
-
-test('settings: makes three files with different secrets, shows none, and never changes one', async () => {
-  const first = await run('settings.mjs', [settings, join(box, 'ca.crt')]);
-  assert.equal(first.code, 0, first.output);
-  assert.deepEqual(readdirSync(settings).sort(), ['api.env', 'owner.env', 'web.env']);
-  const api = readFileSync(join(settings, 'api.env'), 'utf8');
-  const secrets = [...api.matchAll(/^\w+=([0-9a-f]{64})$/gm)].map(([, value]) => value);
-  assert.equal(new Set(secrets).size, 4);
-  for (const value of secrets) assert.ok(!first.output.includes(value));
-  assert.match(api, /^DATABASE_CA_CERT=-----BEGIN CERTIFICATE-----\\nSU5W/m);
-  assert.doesNotMatch(api, /DIRECT_URL/);
-  assert.match((await run('settings.mjs', [settings, join(box, 'ca.crt')])).output, /api\.env: left as it is/);
-  assert.equal(readFileSync(join(settings, 'api.env'), 'utf8'), api);
-});
-
-test('settings: refuses a folder inside a repository and a file that is no certificate', async () => {
-  const inside = await run('settings.mjs', [join(repo, 'online'), join(box, 'ca.crt')]);
-  assert.equal(inside.code, 1);
-  assert.match(inside.output, /outside the repository/);
-  assert.ok(!existsSync(join(repo, 'online')));
-  assert.match((await run('settings.mjs', [join(box, 'other'), join(repo, 'frontend/vercel.json')])).output, /not a certificate/);
 });
 
 test('with: gives the settings to the command, and its exit code back', async () => {

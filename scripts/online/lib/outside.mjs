@@ -1,5 +1,6 @@
 // The checks of scripts/online/check.mjs. Each one returns null when all is well, or says what is wrong.
-import { plainConnectionProblem } from './postgres.mjs';
+import { readFileSync } from 'node:fs';
+import { PLAIN_ACCEPTED, plainConnectionProblem } from './postgres.mjs';
 
 const TIMEOUT_MS = 20000;
 const REFUSED = [401, 403];
@@ -109,24 +110,56 @@ async function versions({ web, api, version }) {
   return version && !version.startsWith(webVersion) ? `${webVersion} is online, not ${version.slice(0, 12)}` : null;
 }
 
+/** A switch the owner has not changed yet. Our own locks still hold, so a private try-out may go on. */
+class OpenSwitch {
+  constructor(text) {
+    this.text = text;
+  }
+}
+
+/** Every table of the app, so that one forgotten table is found too. */
+function tableNames() {
+  const schema = readFileSync(new URL('../../../backend-nest/prisma/schema.prisma', import.meta.url), 'utf8');
+  return [...schema.matchAll(/@@map\("(\w+)"\)/g)].map(([, name]) => name);
+}
+
+/** What the Data API gives a stranger: a table's rows, even none, or a list of tables. */
+async function givenAway(supabase, headers) {
+  const tables = await each(tableNames(), async (name) => {
+    const { status } = await request(`${supabase}/rest/v1/${name}?limit=1`, { headers });
+    return status < 300 ? `the table ${name} can be READ by anyone` : null;
+  });
+  const list = await request(`${supabase}/rest/v1/`, { headers, readBody: true });
+  const names = list.status < 300 && /"\/\w+"/.test(list.body) ? 'anyone can see the LIST of tables' : null;
+  const query = '{"query":"{__schema{queryType{fields{name}}}}"}';
+  const graph = await request(`${supabase}/graphql/v1`, { method: 'POST', body: query, headers: { ...headers, 'content-type': 'application/json' }, readBody: true });
+  return [tables, names, /"\w+Collection"/.test(graph.body) ? 'GraphQL shows anyone the LIST of tables' : null].filter(Boolean).join('; ');
+}
+
 /**
  * With the Data API off, Supabase keeps the service running but shows it an empty schema, so asking
  * for "public" gives PGRST106. Any other answer means it is on, or that nothing is proven.
  */
 async function dataApi({ supabase, supabaseKey }) {
   const headers = { apikey: supabaseKey, 'accept-profile': 'public' };
+  const given = await givenAway(supabase, headers);
+  if (given) return given;
   const { status, body } = await request(`${supabase}/rest/v1/accounts_user?select=id&limit=1`, { headers, readBody: true });
   const code = /"code"\s*:\s*"(\w+)"/.exec(body)?.[1] ?? 'no code';
   if (code === 'PGRST106') return null;
-  if (status === 200) return 'the Data API is ON and a table can be READ by anyone';
-  if (code === '42501' || code.startsWith('PGRST2')) return 'the Data API is on; the tables are closed, but switch it off';
+  if (code === '42501' || code.startsWith('PGRST2')) return new OpenSwitch('the Data API is on; it gives no data and lists no table, but switch it off');
   return `nothing is proven: it answered ${status} (${code}). Is the publishable key right?`;
 }
 
-const databases = ({ databases: list, databaseUser }) => each(list, async ({ host, port }) => {
-  const problem = await plainConnectionProblem({ host, port, user: databaseUser, timeoutMs: TIMEOUT_MS });
-  return problem && `port ${port}: ${problem}`;
-});
+async function databases({ databases: list, databaseUser }) {
+  const found = await Promise.all(list.map(async ({ host, port }) => {
+    const problem = await plainConnectionProblem({ host, port, user: databaseUser, timeoutMs: TIMEOUT_MS });
+    return problem && { port, problem };
+  }));
+  const problems = found.filter(Boolean);
+  const text = problems.map(({ port, problem }) => `port ${port}: ${problem}`).join('; ');
+  return problems.length && problems.every(({ problem }) => problem === PLAIN_ACCEPTED) ? new OpenSwitch(text) : text || null;
+}
 
 const isOnline = ({ web, api }) => [web, api].every((url) => url.startsWith('https:'));
 
@@ -146,17 +179,18 @@ export const CHECKS = [
   { name: 'Database refuses unencrypted connections', run: databases, needs: ({ databases: list }) => !list.length && 'give DATABASE_HOST' },
 ];
 
-/** All checks, in order. A check that breaks has not passed. */
+/** One check. One that breaks has not passed. Only in a private try-out is an open switch a warning. */
+export async function runCheck({ name, run, needs }, target) {
+  const missing = needs?.(target);
+  if (missing) return { name, status: 'SKIP', detail: missing };
+  const problem = await run(target).catch((error) => `could not be checked (${error.cause?.code ?? error.message})`);
+  if (problem instanceof OpenSwitch) return { name, status: target.tryOut ? 'WARN' : 'FAIL', detail: problem.text };
+  return { name, status: problem ? 'FAIL' : 'OK', detail: problem ?? '' };
+}
+
+/** All checks, in order. */
 export async function checkFromOutside(target) {
   const results = [];
-  for (const { name, run, needs } of CHECKS) {
-    const missing = needs?.(target);
-    if (missing) {
-      results.push({ name, status: 'SKIP', detail: missing });
-      continue;
-    }
-    const problem = await run(target).catch((error) => `could not be checked (${error.cause?.code ?? error.message})`);
-    results.push({ name, status: problem ? 'FAIL' : 'OK', detail: problem ?? '' });
-  }
+  for (const check of CHECKS) results.push(await runCheck(check, target));
   return results;
 }

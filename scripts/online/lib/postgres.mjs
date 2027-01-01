@@ -2,6 +2,7 @@
 // No password is sent: the connection is closed as soon as the server has answered.
 import { connect } from 'node:net';
 
+export const PLAIN_ACCEPTED = 'a connection without encryption is accepted: it went on to ask for the password';
 const PROTOCOL_3 = 196608;
 const SSL_REQUEST = Buffer.from([0, 0, 0, 8, 4, 210, 22, 47]);
 
@@ -43,7 +44,7 @@ export async function plainConnectionProblem({ host, port, user, database = 'pos
   if (offer.toString('latin1', 0, 1) !== 'S') return 'encryption is not offered at all';
   const answer = await ask(host, port, startupMessage(user, database), timeoutMs);
   const kind = answer.toString('latin1', 0, 1);
-  if (kind === 'R') return 'a connection without encryption is accepted: it went on to ask for the password';
+  if (kind === 'R') return PLAIN_ACCEPTED;
   if (kind !== 'E') return 'the server gave an answer this check does not know';
   const { code, text } = errorFields(answer);
   // Supabase's pooler says "SSL connection is required"; Postgres itself says "no encryption" or "SSL off".

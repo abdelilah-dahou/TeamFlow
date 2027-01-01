@@ -11,8 +11,8 @@ import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VERCEL_CLI } from './lib/target.mjs';
 
-const VERCEL_CLI = 'vercel@69.12.0';
 const PARTS = {
   api: { folder: 'backend-nest', project: 'VERCEL_API_PROJECT_ID', address: 'API_URL', path: '/api/health', header: 'x-api-version' },
   web: { folder: 'frontend', project: 'VERCEL_WEB_PROJECT_ID', address: 'WEB_URL', path: '/', header: 'x-web-version' },
