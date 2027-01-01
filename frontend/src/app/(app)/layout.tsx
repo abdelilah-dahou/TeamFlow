@@ -47,6 +47,12 @@ const NAV = [
 /** Pages for the people who run TeamFlow itself. */
 const STAFF_PAGES = ["/queues", "/ai-access"];
 
+/** The pages about AI agents belong to "People & AI agents". */
+function isOpen(href: string, pathname: string) {
+  const within = (base: string) => pathname === base || pathname.startsWith(base + "/");
+  return within(href) || (href === "/team" && within("/agents"));
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
   const { isSyncing } = useClerkSync();
@@ -157,9 +163,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active =
-                pathname === item.href ||
-                (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
+              const active = isOpen(item.href, pathname);
               return (
                 <Link
                   key={item.href}
@@ -262,9 +266,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </div>
                 {navItems.map((item) => {
                   const Icon = item.icon;
-                  const active =
-                    pathname === item.href ||
-                    (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
+                  const active = isOpen(item.href, pathname);
                   return (
                     <Link
                       key={item.href}
@@ -341,7 +343,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </button>
 
             <h1 className="text-sm font-bold text-ink">
-              {navItems.find((n) => pathname === n.href || pathname.startsWith(n.href + "/"))?.label ?? "TeamFlow"}
+              {navItems.find((n) => isOpen(n.href, pathname))?.label ?? "TeamFlow"}
             </h1>
 
             {/* Live Swarm Status Pill */}

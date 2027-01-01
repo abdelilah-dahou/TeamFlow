@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import {
   useInviteMemberMutation,
@@ -23,7 +24,7 @@ import { AiAccessNotice } from "@/components/AiAccessNotice";
 import { CustomAgentModal } from "@/components/CustomAgentModal";
 import { InvitationLinkModal } from "@/components/InvitationLinkModal";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Bot, UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
+import { Bot, CalendarDays, UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
 import { fieldClasses } from "@/components/ui/input";
 
 export default function TeamPage() {
@@ -125,18 +126,24 @@ export default function TeamPage() {
           </p>
         </div>
 
-        {canManage && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" onClick={() => setAgentDialog("new")}>
-              <Bot className="h-4 w-4" aria-hidden="true" />
-              <span>Add an AI agent</span>
-            </Button>
-            <Button onClick={() => setShowInviteModal(true)}>
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
-              <span>Invite a person</span>
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/agents" className={buttonVariants({ variant: "secondary" })}>
+            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            <span>AI contributions</span>
+          </Link>
+          {canManage && (
+            <>
+              <Button variant="secondary" onClick={() => setAgentDialog("new")}>
+                <Bot className="h-4 w-4" aria-hidden="true" />
+                <span>Add an AI agent</span>
+              </Button>
+              <Button onClick={() => setShowInviteModal(true)}>
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                <span>Invite a person</span>
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
       <AiAccessNotice />
@@ -207,6 +214,16 @@ export default function TeamPage() {
                     <Target className="h-3.5 w-3.5 text-ink-muted" />
                     <span><strong className="text-ink">{m.open_tasks_count ?? 0}</strong> open</span>
                   </span>
+                  {isAi && m.agent_key && (
+                    <Link
+                      href={`/agents/${encodeURIComponent(m.agent_key)}`}
+                      aria-label={`Contributions of ${m.name}`}
+                      className="text-caption text-ink hover:underline font-bold ml-1 flex items-center gap-1"
+                    >
+                      <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Work</span>
+                    </Link>
+                  )}
                   {canManage && isCustomAgent(m) && (
                     <button
                       onClick={() => setAgentDialog(m.id)}

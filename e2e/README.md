@@ -33,9 +33,11 @@ These are the paths that must never break. A change that breaks one is a release
 | 18 | A stranger signs up and makes a ticket; agents start only after staff allow the workspace | `registration.spec.ts` | when the staff account is set |
 | 19 | A workspace owner cannot see or change who may use AI agents | `registration.spec.ts` | every PR |
 | 20 | The web app does not pass on the clean-up and the bots' relay | `registration.spec.ts` | every PR |
+| 21 | From the team page to an agent's calendar, with the keyboard, before its first work | `contributions.spec.ts` | every PR |
+| 22 | Agents do a ticket; the calendar and the list show exactly that work | `contributions.spec.ts` | with the stand-ins (below) |
 
 Not covered yet:
-- **The agent swarm and its live reasoning feed (SSE).** These need a language model. They'll be covered once a stub model can stand in for the real one in CI.
+- **The live reasoning feed of the agent swarm (SSE).** It needs a language model, which CI does not have. Journey 22 runs the swarm on your computer, with the stand-ins.
 - **Adding a custom AI agent and running a ticket with it.** A run needs a language model. Until a stub model can stand in here, `backend-nest/scripts/custom-agents/` checks it on a real database.
 - **Sending a ticket to an Orca bot.** This needs the relay. `teamflow bot-relay --practice` runs the whole path by hand, without a bot.
 - **"Too many runs".** The server refuses a run only when others are at work, and those need a language model.
@@ -73,6 +75,13 @@ On a laptop add `-- --workers=1`. Two browsers drawing at once can slow a sign-i
 
 Most tests sign up, so the API needs `REGISTRATION_MODE=open`. Where it is `invited`, run only
 `npx playwright test registration`; the staff account then sends the invitations.
+
+### With agents that really work
+
+`node e2e/with-stand-ins.mjs` (from the repository root) builds and starts a TeamFlow of its own, with the
+stand-ins for GitHub and the language model from `parity/`, runs the journeys on it and removes it again.
+Nothing leaves your computer. It needs Docker and the ports 18400 and 18401, and takes the arguments of
+`playwright test`, such as `contributions`.
 
 Every test creates its own throwaway account (`e2e-<id>@example.test`) with a random password, so
 the suite can run against any non-production database without cleanup. Never run it against

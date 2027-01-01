@@ -28,6 +28,10 @@
   --cm-warning-soft: #fdf3dc;
   --cm-info-text: #1d4ed8;
   --cm-info-soft: #e8effd;
+  --cm-activity-1: color-mix(in srgb, var(--cm-success-text) 22%, var(--cm-surface-raised));
+  --cm-activity-2: color-mix(in srgb, var(--cm-success-text) 45%, var(--cm-surface-raised));
+  --cm-activity-3: color-mix(in srgb, var(--cm-success-text) 70%, var(--cm-surface-raised));
+  --cm-activity-4: var(--cm-success-text);
   --cm-danger-text: var(--cm-red-text);
   --cm-danger-soft: var(--cm-red-soft);
   --cm-focus: var(--cm-red-text);
@@ -65,6 +69,10 @@
   --cm-warning-soft: #2b2108;
   --cm-info-text: #7cb4ff;
   --cm-info-soft: #0d1b33;
+  --cm-activity-1: color-mix(in srgb, var(--cm-success-text) 22%, var(--cm-surface-raised));
+  --cm-activity-2: color-mix(in srgb, var(--cm-success-text) 45%, var(--cm-surface-raised));
+  --cm-activity-3: color-mix(in srgb, var(--cm-success-text) 70%, var(--cm-surface-raised));
+  --cm-activity-4: var(--cm-success-text);
   --cm-danger-text: var(--cm-red-text);
   --cm-danger-soft: var(--cm-red-soft);
   --cm-focus: var(--cm-red-text);

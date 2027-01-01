@@ -28,6 +28,10 @@
   --color-warning-soft: var(--cm-warning-soft);
   --color-info-text: var(--cm-info-text);
   --color-info-soft: var(--cm-info-soft);
+  --color-activity-1: var(--cm-activity-1);
+  --color-activity-2: var(--cm-activity-2);
+  --color-activity-3: var(--cm-activity-3);
+  --color-activity-4: var(--cm-activity-4);
   --color-danger-text: var(--cm-danger-text);
   --color-danger-soft: var(--cm-danger-soft);
   --color-focus: var(--cm-focus);
