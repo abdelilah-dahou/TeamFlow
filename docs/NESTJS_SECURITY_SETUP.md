@@ -25,7 +25,20 @@ not create simulated execution records or automatically retry. After a timeout,
 check traces before retrying because Django might already have queued the job.
 Agent status is now authenticated and reflects Django's runtime checks.
 
-Every new registration founds its own workspace and becomes its CEO; the request
+## Who may make an account, and who may use the AI keys
+
+| Setting of the API | Values |
+|---|---|
+| `REGISTRATION_MODE` | `invited` (also when empty or mistyped): an account needs a one-time link, which an owner or admin gets on the team page when they invite somebody. It works for that address, once, for 7 days; the database keeps only a hash. `open`: anybody may sign up. |
+| `AI_ACCESS_MODE` | `approved` (also when empty or mistyped): only workspaces that platform staff switched on at **AI access** (`/ai-access`) may start agents. `all`: every workspace may. |
+| `AGENT_MAX_RUNS_PER_DAY` | The most runs one workspace may start in a day, 50 unless set. `AGENT_MAX_RUNS_PER_WORKSPACE` and `AGENT_MAX_RUNS` limit how many work at the same time. |
+
+With `invited`, only platform staff can make more workspaces; with `open`, a person can make three. The first admin's
+workspace may use agents from the start. Stopping a workspace refuses new runs and lets runs at work end.
+
+## Accounts and sessions
+
+Without an invitation link, every new registration founds its own workspace and becomes its CEO; the request
 cannot choose a role or join an existing workspace. Organization, account and
 membership creation use one transaction. People hold only the CEO, Admin or
 Member workspace roles; specialist roles belong to AI agent seats, which cannot

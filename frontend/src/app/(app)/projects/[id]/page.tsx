@@ -24,6 +24,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
 import { useAgentClusterStatus } from "@/lib/queries";
+import { isRefused } from "@/lib/queues";
 import { AiAccessNotice } from "@/components/AiAccessNotice";
 import { BotHandoffPanel } from "@/components/BotHandoffPanel";
 import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
@@ -1403,7 +1404,7 @@ function TaskDetailPanel({
     } catch (err) {
       toast.error(
         apiErrorDetail(err, "The run could not be started."),
-        hasRepository || isTooMany(err)
+        hasRepository || isTooMany(err) || isRefused(err)
           ? undefined
           : { action: { label: "Connect GitHub", onClick: () => router.push(CONNECT_GITHUB_HREF) } }
       );

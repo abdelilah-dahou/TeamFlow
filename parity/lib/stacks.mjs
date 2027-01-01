@@ -44,8 +44,8 @@ export function prepareOnce(python) {
   }
 }
 
-/** The version in this folder: a database in Docker, the compiled API on this computer. */
-export async function newStack(fakes, onStop) {
+/** The version in this folder: a database in Docker, the compiled API on this computer. `more`: other settings. */
+export async function newStack(fakes, onStop, more = {}) {
   prepareOnce(false);
   const db = `teamflow-parity-db-${id()}`;
   const password = 'ci-secret-parity-database';
@@ -78,12 +78,13 @@ export async function newStack(fakes, onStop) {
       DATABASE_URL: address('teamflow_app', 'teamflow_test'), DIRECT_URL: '',
       WORKFLOW_TARGET_WORLD: '@workflow/world-postgres', WORKFLOW_POSTGRES_URL: settings.WORKFLOW_POSTGRES_URL,
       WORKFLOW_POSTGRES_WORKER_CONCURRENCY: '5',
+      ...more,
     },
   });
   onStop(() => api.child.kill());
   const base = `http://127.0.0.1:${apiPort}`;
   await waitFor(`${base}/api/health`, 'The API', { details: api.log });
-  return { name: 'new', base, fakes: fakes.local, sql, log: api.log };
+  return { name: 'new', base, fakes: fakes.local, sql, log: api.log, database: address('teamflow_app', 'teamflow_test') };
 }
 
 /** The Python version, from its images. */

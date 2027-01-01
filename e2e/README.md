@@ -27,6 +27,12 @@ These are the paths that must never break. A change that breaks one is a release
 | 12 | A project without a repository explains why agents cannot run, and links to GitHub | `tickets.spec.ts` | every PR |
 | 13 | After too many sign-ins, the page says how long to wait | `accounts.spec.ts` | nightly |
 | 14 | Platform staff see a failed run and run it again | `queues.spec.ts` | when `E2E_STAFF_EMAIL` and `E2E_STAFF_PASSWORD` are set |
+| 15 | Without an invitation link nobody gets an account, and the page says how to get one | `registration.spec.ts` | where `REGISTRATION_MODE` is `invited` |
+| 16 | An invitation link makes one account in the workspace, and works once | `registration.spec.ts` | every PR |
+| 17 | A link whose time is over does not work | `registration.spec.ts` | when `E2E_EXPIRED_INVITATION` holds the code of one |
+| 18 | A stranger signs up and makes a ticket; agents start only after staff allow the workspace | `registration.spec.ts` | when the staff account is set |
+| 19 | A workspace owner cannot see or change who may use AI agents | `registration.spec.ts` | every PR |
+| 20 | The web app does not pass on the clean-up and the bots' relay | `registration.spec.ts` | every PR |
 
 Not covered yet:
 - **The agent swarm and its live reasoning feed (SSE).** These need a language model. They'll be covered once a stub model can stand in for the real one in CI.
@@ -35,7 +41,6 @@ Not covered yet:
 - **"Too many runs".** The server refuses a run only when others are at work, and those need a language model.
 - **Purging failed runs.** It discards the failed runs of every workspace; `backend-nest/scripts/custom-agents/queues.check.mjs` checks it on a throwaway database.
 - **Billing.** This needs a payment provider in test mode.
-- **Inviting a teammate.** This needs a way to read the invitation email.
 
 ## Screenshot checks
 
@@ -65,6 +70,9 @@ E2E_BASE_URL=http://localhost:3000 npm test         # if the app runs elsewhere
 ```
 
 On a laptop add `-- --workers=1`. Two browsers drawing at once can slow a sign-in past its 10 seconds.
+
+Most tests sign up, so the API needs `REGISTRATION_MODE=open`. Where it is `invited`, run only
+`npx playwright test registration`; the staff account then sends the invitations.
 
 Every test creates its own throwaway account (`e2e-<id>@example.test`) with a random password, so
 the suite can run against any non-production database without cleanup. Never run it against
