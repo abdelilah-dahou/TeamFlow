@@ -21,10 +21,11 @@ const SEALED = { code: 'PGRST106', message: 'Invalid schema: public' };
 /** What the healthy copy answers: [status, body, headers]. */
 function healthy({ method, url }) {
   const path = url.split('?')[0];
-  if (path === '/rest/v1/accounts_user') return [406, JSON.stringify(SEALED)];
+  if (path.startsWith('/rest/v1/')) return [406, JSON.stringify(SEALED)];
   if (PAGES.includes(path)) return [200, '<title>TeamFlow</title>', GOOD_HEADERS];
   if (path === '/api/health') return [200, '{"status":"ok","database":"connected"}', { 'x-api-version': 'abc123' }];
   if (path === '/api/docs') return [404, ''];
+  if (path === '/graphql/v1') return [200, '{"errors":[{"message":"pg_graphql extension is not enabled."}]}'];
   if (method === 'POST') return [400, ''];
   return [401, ''];
 }
@@ -96,7 +97,10 @@ const PLANTS = {
   'the clean-up accepts any secret': ['/api/system/daily-cleanup', ({ headers }) => [headers.authorization ? 200 : 401, ''], /^Clean-up .*to a wrong secret/],
   'the web app is older than the API': ['/', withHeader('x-web-version', 'old999'), /^Web and API .*web app is old999, the API is abc123/],
   'the version is not known': ['/', withHeader('x-web-version', 'unknown'), /^Web and API .*does not say/],
-  'the Data API shows a table': ['/rest/v1/accounts_user', ok, /^Supabase Data API off: .*can be READ/],
+  'the Data API shows a table': ['/rest/v1/accounts_user', ok, /^Supabase Data API off: the table accounts_user can be READ/],
+  'the Data API shows one forgotten table': ['/rest/v1/projects_project', ok, /^Supabase Data API off: the table projects_project can be READ/],
+  'the Data API lists the tables': ['/rest/v1/', () => [200, '{"paths":{"/accounts_user":{}}}'], /^Supabase Data API off: .*LIST of tables/],
+  'GraphQL lists the tables': ['/graphql/v1', () => [200, '{"data":{"__schema":{"queryType":{"fields":[{"name":"accountsUserCollection"}]}}}}'], /^Supabase Data API off: GraphQL shows/],
   'the Data API is on but closed': ['/rest/v1/accounts_user', () => [401, '{"code":"42501"}'], /^Supabase Data API off: .*switch it off/],
   'the Supabase key is wrong': ['/rest/v1/accounts_user', () => [401, '{"message":"Invalid API key"}'], /^Supabase Data API off: nothing is proven/],
 };
@@ -122,6 +126,22 @@ for (const [name, [answers, expected]] of Object.entries(DATABASE_PLANTS)) {
     assert.match(found[0], expected);
   });
 }
+
+test('a private try-out: open switches are warnings, but data, a list of tables or no encryption still fail', async () => {
+  const closed = [401, '{"code":"42501"}'];
+  const supabase = async (changes) => (await checkFromOutside({ ...target, tryOut: true, ...changes })).slice(-2).map(({ status }) => status);
+  planted = { '/rest/v1/accounts_user': () => closed };
+  postgres = { offer: 'S', answer: ASKS_FOR_PASSWORD };
+  assert.deepEqual(await supabase(), ['WARN', 'WARN']);
+  assert.deepEqual(await supabase({ tryOut: false }), ['FAIL', 'FAIL']);
+  for (const leak of ['/rest/v1/projects_project', '/rest/v1/accounts_user']) {
+    planted = { '/rest/v1/accounts_user': () => closed, [leak]: ok };
+    assert.deepEqual(await supabase(), ['FAIL', 'WARN']);
+  }
+  planted = { '/rest/v1/accounts_user': () => closed, '/rest/v1/': () => [200, '{"paths":{"/accounts_user":{}}}'] };
+  postgres = { offer: 'N', answer: ASKS_FOR_PASSWORD };
+  assert.deepEqual(await supabase(), ['FAIL', 'FAIL']);
+});
 
 test('found: another version than expected is online', async () => {
   assert.deepEqual(await problems({ version: 'abc123def456' }), []);

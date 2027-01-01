@@ -8,6 +8,8 @@
 //   DATABASE_HOST              the pooler's host; ports 5432 and 6543 are both tried. "host:port" tries one
 //   EXPECTED_VERSION           optional: the commit that should be online
 //   --partial                  a check that cannot run is no failure (for a local stack)
+//   --private-try-out          a Supabase switch that is still open is a warning, as long as no data can be
+//                              read and no table listed. Never use it once real users come
 import { checkFromOutside } from './lib/outside.mjs';
 
 const { env } = process;
@@ -38,6 +40,7 @@ function target() {
     // Supabase's pooler finds the project by the name after the dot.
     databaseUser: supabase ? `teamflow_app.${project}` : 'teamflow_app',
     version: env.EXPECTED_VERSION,
+    tryOut: process.argv.includes('--private-try-out'),
   };
 }
 
@@ -46,8 +49,10 @@ try {
   for (const { name, status, detail } of results) console.log(`${status.padEnd(4)}  ${name}${detail && `: ${detail}`}`);
   const failed = results.filter(({ status }) => status === 'FAIL').length;
   const skipped = results.filter(({ status }) => status === 'SKIP').length;
+  const warnings = results.filter(({ status }) => status === 'WARN').length;
   const complete = process.argv.includes('--partial') || !skipped;
-  console.log(`\n${results.length - failed - skipped} passed, ${failed} failed, ${skipped} not checked.`);
+  if (warnings) console.log('\nWARNING: change the Supabase switches above before real users come.');
+  console.log(`\n${results.length - failed - skipped - warnings} passed, ${warnings ? `${warnings} warning${warnings > 1 ? 's' : ''}, ` : ''}${failed} failed, ${skipped} not checked.`);
   process.exitCode = failed || !complete ? 1 : 0;
 } catch (error) {
   console.error(error.message);
