@@ -90,16 +90,18 @@ describe('sending tickets to custom agents', () => {
 
   it('asks for the custom agent only when a ticket is assigned to one', async () => {
     const pm = await agentUser({ db, env: {} }, 'pm', shop.org.id);
-    await db.project.update({ where: { id: shop.project.id }, data: { githubRepo: 'acme/shop' } });
+    // The agent team always needs a repository; a custom agent that only writes text does not.
+    await db.project.update({ where: { id: shop.project.id }, data: { githubRepo: '' } });
     const custom = await shop.agent();
     await withSettings({ OPENAI_API_KEY: 'invented', ...NO_RUNS }, async () => {
       for (const assignee of [null, shop.member.id, pm.id]) {
         const { body } = await dispatch(await shop.ticket(assignee));
-        assert.match(JSON.stringify(body), /not available in this version/);
+        assert.match(body.detail, /GitHub repository/);
       }
       const { body } = await dispatch(await shop.ticket(custom.userId));
       assert.deepEqual(body, { detail: 'Agent runs are not available right now.' });
     });
+    await db.project.update({ where: { id: shop.project.id }, data: { githubRepo: 'acme/shop' } });
   });
 });
 
