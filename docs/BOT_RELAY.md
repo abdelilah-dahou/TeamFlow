@@ -87,6 +87,9 @@ Copy `cli/bot-relay.env.example` to `bot-relay.env` in the CLI's settings folder
 `~/.config/teamflow` on Linux, `~/Library/Application Support/teamflow` on macOS). Then fill in `TEAMFLOW_URL` and
 `BOT_RELAY_SECRET`, and set `BOT_RELAY_ENABLED=true`.
 
+`TEAMFLOW_URL` is the address of the **API** (online, the API project's own `https://` address; locally, the port of the
+`api` container). The web app's address answers 403: it does not pass the relay's calls on.
+
 ### 3. Practice, then the real thing
 
 ```bash

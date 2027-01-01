@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { apiAddress, releaseVersion } from "./src/lib/api-address";
+import { connectSources } from "./src/lib/browser-connections";
 
 const securityHeaders = [
   {
@@ -29,7 +30,7 @@ const securityHeaders = [
   {
     key: "Content-Security-Policy",
     value:
-      "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://img.clerk.com; font-src 'self' data:; connect-src 'self' https: wss:; frame-src 'self' https://*.clerk.accounts.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+      `default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://img.clerk.com; font-src 'self' data:; connect-src ${connectSources()}; frame-src 'self' https://*.clerk.accounts.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`,
   },
 ];
 
@@ -54,16 +55,23 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const backendUrl = apiAddress();
 
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${backendUrl}/api/:path*/`,
-      },
-      // AI tools connect to TeamFlow at /mcp and read there where to sign in.
-      ...["/mcp", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"].map(
-        (source) => ({ source, destination: `${backendUrl}${source}` })
-      ),
-    ];
+    return {
+      // No page calls these. The scheduler and the bots' computer use the API's own address.
+      beforeFiles: ["/api/system/:path*", "/api/agents/bot-relay/:path*"].map((source) => ({
+        source,
+        destination: "/not-forwarded",
+      })),
+      afterFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${backendUrl}/api/:path*/`,
+        },
+        // AI tools connect to TeamFlow at /mcp and read there where to sign in.
+        ...["/mcp", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"].map(
+          (source) => ({ source, destination: `${backendUrl}${source}` })
+        ),
+      ],
+    };
   },
 };
 
