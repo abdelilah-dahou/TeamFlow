@@ -274,6 +274,9 @@ jobs:
       - name: Duplication under 3% (jscpd, settings in .jscpd.json)
         run: npx --yes jscpd@5.4.2 .
 
+      - name: Commands for going online (settings, deploy, check from outside)
+        run: node --test "scripts/online/*.test.mjs"
+
       - name: Set up Python 3.13
         uses: actions/setup-python@v7
         with:

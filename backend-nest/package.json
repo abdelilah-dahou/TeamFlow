@@ -13,7 +13,7 @@
     "prebuild": "prisma generate && workflow-nest init --force",
     "build": "nest build",
     "postbuild": "workflow-nest build --dirs src/engine/workflows,src/queues/workflows --base-path /api",
-    "vercel-build": "prisma generate && workflow-nest init --force && nest build && workflow-nest build --vercel --dirs src/engine/workflows,src/queues/workflows --entry _vercel/entry.ts --base-path /api",
+    "vercel-build": "prisma generate && workflow-nest init --force && nest build && workflow-nest build --vercel --dirs src/engine/workflows,src/queues/workflows --entry _vercel/entry.ts --base-path /api --max-duration 120",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

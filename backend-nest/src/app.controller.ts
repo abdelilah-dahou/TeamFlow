@@ -3,6 +3,11 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { PrismaService } from './prisma/prisma.service.js';
 
+/** The commit that is running: RELEASE_VERSION from the deploy command, or what Vercel knows from Git. */
+function releaseVersion(): string {
+  return (process.env.RELEASE_VERSION || process.env.VERCEL_GIT_COMMIT_SHA || 'unknown').slice(0, 12);
+}
+
 @ApiTags('system')
 @Controller()
 export class AppController {
@@ -18,6 +23,8 @@ export class AppController {
       dbOk = false;
     }
 
+    // Not in the body: the outside check compares it with the web's X-Web-Version.
+    res.setHeader('X-Api-Version', releaseVersion());
     const statusCode = dbOk ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
     return res.status(statusCode).json({
       status: dbOk ? 'ok' : 'unhealthy',
