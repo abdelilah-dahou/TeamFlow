@@ -38,9 +38,18 @@ describe('configuration check', () => {
     ['Deployments', { DEPLOY_HOOK_URL_STAGING: 'set', DEPLOY_HOOK_SECRET: 'set', DEPLOY_HOOK_WORKSPACE_ID: 'set' }],
     ['Payments', { STRIPE_SECRET_KEY: 'set' }],
     ['Bot relay', { BOT_RELAY_SECRET: 'x'.repeat(40) }],
+    ['Access', { REGISTRATION_MODE: 'nobody-should-see' }],
+    ['Access', { AI_ACCESS_MODE: 'yes' }],
     ['Safety', { ALLOW_MOCK_BILLING: 'true' }],
     ['Safety', { TRUST_PROXY: 'false' }],
   ])('fails "%s" for %j', (name, change) => expect(failures({ ...ready, ...change })).toEqual([name]));
+
+  it('says who may make an account and use the AI keys', () => {
+    const find = (env: object) => checkSettings({ ...ready, ...env }).find(({ name }) => name === 'Access');
+    expect(find({})).toMatchObject({ status: 'OK', detail: 'accounts need an invitation link; the AI keys are for the workspaces platform staff allow' });
+    expect(find({ REGISTRATION_MODE: ' Open ', AI_ACCESS_MODE: 'all' })?.detail).toBe('anybody may make an account; the agents of every workspace may use the AI keys');
+    expect(JSON.stringify(find({ REGISTRATION_MODE: 'nobody-should-see' }))).not.toContain('nobody-should-see');
+  });
 
   it('allows local-only settings on a computer', () => {
     expect(failures({ ...ready, VERCEL: '', ALLOW_MOCK_BILLING: 'true' })).toEqual([]);

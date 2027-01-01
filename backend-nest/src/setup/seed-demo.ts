@@ -37,7 +37,7 @@ async function demoOwner({ db, env }: EngineDeps, { say }: Pick<Terminal, 'say'>
   const password = env.DEMO_PASSWORD || randomBytes(12).toString('base64url');
   const hash = await hashPassword(password);
   const owner = await db.$transaction(async (tx) => {
-    const { id: organizationId } = await tx.organization.create({ data: { name: WORKSPACE, subscriptionTier: 'growth' } });
+    const { id: organizationId } = await tx.organization.create({ data: { name: WORKSPACE, subscriptionTier: 'growth', aiAllowed: true } });
     const { id } = await tx.user.create({
       data: {
         email,
@@ -46,6 +46,7 @@ async function demoOwner({ db, env }: EngineDeps, { say }: Pick<Terminal, 'say'>
         role: 'ceo',
         organizationId,
         memberships: { create: { organizationId, role: 'ceo' } },
+        foundedWorkspaces: { connect: { id: organizationId } },
       },
     });
     return { id, organizationId };

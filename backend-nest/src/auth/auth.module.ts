@@ -6,6 +6,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
+import { RegistrationController } from './registration.controller.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { KeycloakService } from './keycloak.service.js';
 import { ClerkService } from './clerk.service.js';
@@ -32,7 +33,7 @@ import { RefreshTokenStore } from './refresh-token.store.js';
       },
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, RegistrationController],
   providers: [AuthService, JwtStrategy, KeycloakService, ClerkService, RefreshTokenStore],
   exports: [
     AuthService,

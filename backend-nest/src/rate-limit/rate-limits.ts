@@ -12,6 +12,8 @@ export interface Limit {
 
 /** Everything a sign-in form can send, from one address. Allows a minute as much as nginx did. */
 export const SIGN_IN_PER_ADDRESS: Limit = { name: 'sign-in', hits: 40, seconds: 60 };
+/** Every try to make an account counts, also one that fails. An office that joins together still fits. */
+export const SIGN_UP_PER_ADDRESS: Limit = { name: 'sign-up', hits: 20, seconds: 60 * 60 };
 /** For one account from all addresses together, against guessing its password. */
 export const PASSWORD_PER_ACCOUNT: Limit = { name: 'password', hits: 10, seconds: 5 * 60 };
 

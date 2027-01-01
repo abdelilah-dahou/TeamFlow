@@ -11,7 +11,7 @@ import {
   REPOSITORY_RULE_FIELDS,
   type RunKind,
 } from './repository-rule.js';
-import { oneStartAtATime, refuseWhenOff, RunRefusedError, takePlace } from './run-limits.js';
+import { oneStartAtATime, refuseWhenOff, refuseWithoutAi, RunRefusedError, takePlace } from './run-limits.js';
 import { RUN_WORKFLOWS } from './workflows/index.js';
 
 /** A run without news for this long is dead: its worker is gone. Same limit as before. */
@@ -59,11 +59,13 @@ export async function launchRun(
     include: { ...REPOSITORY_RULE_FIELDS, project: { select: { githubRepo: true, organizationId: true } } },
   });
   if (!ticket) throw new RunRefusedError('no_ticket', `Task #${taskId} not found`);
+  const organizationId = ticket.organizationId ?? ticket.project.organizationId;
+  await refuseWithoutAi(deps, organizationId);
   if (lacksRepository(kind, ticket)) throw new RunRefusedError('no_repository', NO_REPOSITORY);
 
   // Those of every ticket: a run that died must not hold a place.
   await failStaleRuns(deps);
-  const created = await createRun(deps, request, ticket.organizationId ?? ticket.project.organizationId);
+  const created = await createRun(deps, request, organizationId);
   if (!created) return { trace: await runningRun(deps, request), alreadyRunning: true };
 
   try {

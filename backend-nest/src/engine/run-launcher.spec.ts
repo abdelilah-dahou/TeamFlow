@@ -23,7 +23,7 @@ function setup(ticket: unknown = linked) {
   db.$queryRaw = vi.fn(async () => [{ hits: day.hits, wait: 7201 }]);
   db.rateLimitBucket = { findMany: vi.fn(async () => day.plans) };
   db.$transaction = (work: any) => work(db);
-  return { day, runs: agentExecutionTrace, deps: { db, env: {}, fetch, now: () => NOW } as any };
+  return { day, runs: agentExecutionTrace, deps: { db, env: { AI_ACCESS_MODE: 'all' }, fetch, now: () => NOW } as any };
 }
 
 const realGraph = RUN_WORKFLOWS.graph;
@@ -136,6 +136,22 @@ it('starts no answer to a comment next to anything that runs on the ticket, and 
   expect(deps.db.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(runs.findFirst.mock.invocationCallOrder[0]);
   expect(runs.create).not.toHaveBeenCalled();
   // A run does start next to an answer, as before.
+  expect((await launchRun(deps, { taskId: 11, kind: 'graph' })).alreadyRunning).toBe(false);
+});
+
+it('asks whether the workspace may use the AI keys, before anything is recorded', async () => {
+  const { deps, runs } = setup();
+  deps.env.AI_ACCESS_MODE = 'approved';
+  const findUnique = vi.fn(async (): Promise<object | null> => ({ aiAllowed: false }));
+  deps.db.organization = { findUnique };
+  for (const kind of ['graph', 'chain', 'custom', 'prompt'] as const) {
+    await expect(launchRun(deps, { taskId: 11, kind })).rejects.toMatchObject({ reason: 'no_ai_access', message: expect.stringContaining('not switched on for this workspace') });
+  }
+  expect(findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 3 } }));
+  findUnique.mockResolvedValue(null);
+  await expect(launchRun(deps, { taskId: 11, kind: 'graph' })).rejects.toMatchObject({ reason: 'no_ai_access' });
+  expect(runs.create).not.toHaveBeenCalled();
+  findUnique.mockResolvedValue({ aiAllowed: true });
   expect((await launchRun(deps, { taskId: 11, kind: 'graph' })).alreadyRunning).toBe(false);
 });
 

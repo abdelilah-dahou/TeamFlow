@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Organization, Prisma } from '../generated/prisma/client.js';
 import { hashPassword } from '../auth/security.js';
+import { registrationIsOpen } from '../common/modes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   MANAGER_ROLES,
@@ -200,6 +201,9 @@ export class UsersService {
     const organizationId = requireOrganization(currentUser);
     if (!isPrivileged(currentUser)) {
       throw new ForbiddenException('Only workspace admins can add members');
+    }
+    if (!registrationIsOpen(process.env)) {
+      throw new ForbiddenException('New accounts need an invitation link. Invite this person on the team page instead.');
     }
     const role = dto.role || 'member';
     if (!isHumanRole(role)) {

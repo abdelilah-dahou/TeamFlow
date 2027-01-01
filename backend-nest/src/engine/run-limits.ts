@@ -1,10 +1,11 @@
+import { aiIsForAll } from '../common/modes.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { countHit, forgetHits, limitKey, type Limit } from '../rate-limit/rate-limits.js';
 import type { EngineDeps } from './deps.js';
 import { logError } from './safety/log-error.js';
 import { wholeNumber } from './whole-number.js';
 
-type Refusal = 'no_ticket' | 'no_repository' | 'not_available' | 'start_failed' | 'too_many_runs';
+type Refusal = 'no_ticket' | 'no_repository' | 'not_available' | 'start_failed' | 'too_many_runs' | 'no_ai_access';
 
 /** Why a run did not start, in words for the person who asked. */
 export class RunRefusedError extends Error {
@@ -27,6 +28,14 @@ export function refuseWhenOff(env: EngineDeps['env']): void {
   if (env.AGENT_RUNS_ENABLED === 'false') {
     throw new RunRefusedError('not_available', 'Agent runs are not available right now.');
   }
+}
+
+/** The AI keys belong to the platform, so platform staff decide which workspaces may spend them. */
+export async function refuseWithoutAi({ db, env }: Pick<EngineDeps, 'db' | 'env'>, organizationId: number | null): Promise<void> {
+  if (aiIsForAll(env)) return;
+  const workspace = organizationId && (await db.organization.findUnique({ where: { id: organizationId }, select: { aiAllowed: true } }));
+  if (workspace && workspace.aiAllowed) return;
+  throw new RunRefusedError('no_ai_access', 'AI agents are not switched on for this workspace. The operator of this TeamFlow has to allow them first.');
 }
 
 /** One start at a time: two at the same moment would both see the last free place. */
@@ -70,6 +79,7 @@ export async function takePlace(tx: Prisma.TransactionClient, { env, now }: Engi
 /** Does work of the PM agent that belongs to no ticket, counted like a run. */
 export async function withPlanningPlace<T>(deps: EngineDeps, organizationId: number, work: () => Promise<T>): Promise<T> {
   refuseWhenOff(deps.env);
+  await refuseWithoutAi(deps, organizationId);
   const workspace = String(organizationId);
   await deps.db.$transaction(async (tx) => {
     await oneStartAtATime(tx);

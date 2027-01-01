@@ -41,7 +41,8 @@ export async function createFirstAdmin(db: PrismaClient, terminal: Terminal): Pr
   try {
     await db.$transaction(async (tx) => {
       // The Growth plan, as this command always gave: without Stripe nobody could move the workspace to it.
-      const { id } = await tx.organization.create({ data: { name: workspace, subscriptionTier: 'growth' } });
+      // Its agents may use the AI keys from the start; later workspaces wait for platform staff.
+      const { id } = await tx.organization.create({ data: { name: workspace, subscriptionTier: 'growth', aiAllowed: true } });
       await tx.user.create({
         data: {
           email,
@@ -51,6 +52,7 @@ export async function createFirstAdmin(db: PrismaClient, terminal: Terminal): Pr
           isStaff: true,
           organizationId: id,
           memberships: { create: { organizationId: id, role: 'ceo' } },
+          foundedWorkspaces: { connect: { id } },
         },
       });
     });

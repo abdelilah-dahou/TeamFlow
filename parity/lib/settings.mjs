@@ -10,6 +10,9 @@ const ACCESS = 'ci-secret-parity-access-0123456789-0123456789';
 /** `fakes` is the address of the fake servers as the stack sees it. */
 export const shared = (fakes) => ({
   CORS_ALLOWED_ORIGINS: 'http://web.test',
+  // As the Python version was: anybody may sign up, and every workspace may use the agents.
+  REGISTRATION_MODE: 'open',
+  AI_ACCESS_MODE: 'all',
   AGENT_EMAIL_DOMAIN: 'agents.example.test',
   GITHUB_API_URL: `${fakes}/github-api`,
   GITHUB_WEB_URL: fakes,

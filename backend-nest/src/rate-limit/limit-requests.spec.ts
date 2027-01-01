@@ -34,7 +34,7 @@ describe('request limits', () => {
     await expect(call('login', { ip: '203.0.113.99', body: { email: 'other@example.test' } })).resolves.toBe(true);
   });
 
-  it.each(['register', 'login', 'refresh', 'clerkLogin', 'keycloakLogin', 'changePassword'] as const)(
+  it.each(['login', 'refresh', 'clerkLogin', 'keycloakLogin', 'changePassword'] as const)(
     'counts %s in the one limit of its address',
     async (route) => {
       const { call } = setup();
@@ -43,6 +43,16 @@ describe('request limits', () => {
       await expect(call(route, { ip: '203.0.113.2' })).resolves.toBe(true);
     },
   );
+
+  it('lets twenty tries to sign up an hour come from one address, whatever they type', async () => {
+    const { call, setHeader } = setup();
+    for (let i = 0; i < 20; i += 1) await call('register', { body: { email: `${i}@example.test` } });
+    await expect(call('register', { body: { email: 'next@example.test' } })).rejects.toMatchObject({ status: 429 });
+    expect(setHeader).toHaveBeenCalledWith('Retry-After', '3600');
+    await expect(call('register', { ip: '203.0.113.2', body: { email: 'next@example.test' } })).resolves.toBe(true);
+    // Signing in from there still works.
+    await expect(call('refresh', {})).resolves.toBe(true);
+  });
 
   it('counts password changes for the signed-in person, not for the address in the body', async () => {
     const { call } = setup();

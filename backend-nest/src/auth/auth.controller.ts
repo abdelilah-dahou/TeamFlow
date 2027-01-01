@@ -20,14 +20,14 @@ import { Public } from '../common/decorators/public.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { LimitRequests } from '../rate-limit/limit-requests.js';
-import { PASSWORD_PER_ACCOUNT, SIGN_IN_PER_ADDRESS } from '../rate-limit/rate-limits.js';
+import { PASSWORD_PER_ACCOUNT, SIGN_IN_PER_ADDRESS, SIGN_UP_PER_ADDRESS } from '../rate-limit/rate-limits.js';
 
 /** The token of these routes cannot be guessed, so only the address counts. */
 const LimitSignIn = () => LimitRequests({ perAddress: SIGN_IN_PER_ADDRESS });
 
-const LimitPasswordTries = () =>
+const LimitPasswordTries = (perAddress = SIGN_IN_PER_ADDRESS) =>
   LimitRequests({
-    perAddress: SIGN_IN_PER_ADDRESS,
+    perAddress,
     perAccount: { ...PASSWORD_PER_ACCOUNT, of: ({ body, user }) => user?.id ?? body?.email },
   });
 
@@ -37,7 +37,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Public()
-  @LimitPasswordTries()
+  @LimitPasswordTries(SIGN_UP_PER_ADDRESS)
   @Post('register')
   @ApiOperation({ summary: 'Register a new user account' })
   async register(@Body() dto: RegisterDto) {

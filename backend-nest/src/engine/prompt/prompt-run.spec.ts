@@ -91,7 +91,7 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
     if (typeof answer === 'number') return Response.json({ error: { message: 'busy' } }, { status: answer });
     return Response.json({ id: 'x', object: 'chat.completion', created: 1, model: 'm', choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: answer } }], usage: { prompt_tokens: 1, completion_tokens: 2, total_tokens: 3 } });
   };
-  mocks.deps = { db, fetch, env: { OPENAI_API_KEY: 'invented', DEPLOY_HOOK_SECRET: 's', ...env }, now: () => NOW };
+  mocks.deps = { db, fetch, env: { AI_ACCESS_MODE: 'all', OPENAI_API_KEY: 'invented', DEPLOY_HOOK_SECRET: 's', ...env }, now: () => NOW };
   const launch = (body: string, author: any = person) => answerMentions(mocks.deps, { taskId: 7, body, author });
   /** Writes the comment and lets its run finish. */
   const comment = async (body: string, ...replies: (string | number)[]) => {
@@ -157,6 +157,14 @@ describe('who and what starts a run', () => {
     expect(data.agents.find(({ id }) => id === data.comments[1].authorId).agentKey).toBe('qa');
     expect(data.traces).toHaveLength(3);
     expect(mocks.start).not.toHaveBeenCalled();
+  });
+
+  it('says so when the workspace may not use the AI keys, below the saved comment', async () => {
+    const { launch, data, db, last } = setup({ env: { AI_ACCESS_MODE: '' } });
+    db.organization = { findUnique: async () => ({ aiAllowed: false }) };
+    expect(await launch('@qa look')).toBeNull();
+    expect(last()).toBe('I did not start on your comment. AI agents are not switched on for this workspace. The operator of this TeamFlow has to allow them first.');
+    expect(data.traces).toEqual([]);
   });
 
   it('finds each agent once, in order', () => {

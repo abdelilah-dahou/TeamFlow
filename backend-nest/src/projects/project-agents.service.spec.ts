@@ -54,6 +54,7 @@ beforeEach(() => {
   start.mockReset().mockResolvedValue({ runId: 'wrun_1' });
   for (const name of ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL', 'LLM_FIXTURES_DIR']) vi.stubEnv(name, '');
   vi.stubEnv('JWT_SECRET', 'plan-test-'.repeat(4));
+  vi.stubEnv('AI_ACCESS_MODE', 'all');
   for (const level of ['warn', 'error'] as const) vi.spyOn(console, level).mockImplementation(() => {});
 });
 afterEach(() => {
@@ -111,6 +112,17 @@ describe('a plan', () => {
     const { service, created } = setup();
     await expect(service.generateTasks(1, 'Sell', LEAD)).rejects.toMatchObject({ status: 503, response: { detail: 'Agent runs are not available right now.' } });
     expect(created).toEqual([]);
+  });
+
+  it('needs a workspace that may use the AI keys', async () => {
+    modelSays(plan([{ title: 'A' }]));
+    vi.stubEnv('AI_ACCESS_MODE', 'approved');
+    const { service, prisma, created } = setup();
+    prisma.organization = { findUnique: async () => ({ aiAllowed: false }) };
+    await expect(service.generateTasks(1, 'Sell', LEAD)).rejects.toMatchObject({ status: 403, response: { detail: expect.stringContaining('not switched on') } });
+    expect(created).toEqual([]);
+    prisma.organization = { findUnique: async () => ({ aiAllowed: true }) };
+    await expect(service.generateTasks(1, 'Sell', LEAD)).resolves.toMatchObject({ ok: true });
   });
 
   it('counts against the limits of the workspace, the platform and the day', async () => {

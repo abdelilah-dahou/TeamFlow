@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs';
+import { aiIsForAll, registrationIsOpen } from '../common/modes.js';
 import { hookWorkspace } from '../deployments/provider.js';
 import { configuredProviders } from '../engine/model/providers.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
@@ -77,6 +78,16 @@ function botRelay(env: Env): Finding {
   return finding('Bot relay', problems, 'on');
 }
 
+/** Who may make an account and who may use the AI keys. A mistyped value falls back to the strict one. */
+function access(env: Env): Finding {
+  const modes = { REGISTRATION_MODE: ['invited', 'open'], AI_ACCESS_MODE: ['approved', 'all'] };
+  const wrong = Object.entries(modes).filter(([name, words]) => has(env, name) && !words.includes(env[name]!.trim().toLowerCase()));
+  const problems = wrong.map(([name, words]) => `${name} must be "${words[0]}" or "${words[1]}"; "${words[0]}" counts now`);
+  const registration = registrationIsOpen(env) ? 'anybody may make an account' : 'accounts need an invitation link';
+  const agents = aiIsForAll(env) ? 'the agents of every workspace may use the AI keys' : 'the AI keys are for the workspaces platform staff allow';
+  return finding('Access', problems, `${registration}; ${agents}`);
+}
+
 /** Helpful on a developer's computer, dangerous on the internet. */
 function safety(env: Env): Finding {
   const onlyLocal = ['ALLOW_MOCK_BILLING', 'OUTBOUND_ALLOW_PRIVATE_HOSTS', 'AGENT_ALLOW_PLATFORM_GITHUB_TOKEN', 'ENABLE_API_DOCS'];
@@ -95,7 +106,7 @@ function releases(env: Env): Finding {
 }
 
 export function checkSettings(env: Env): Finding[] {
-  return [secrets, webAddress, signIn, modelProvider, deployments, payments, botRelay, releases, safety].map((check) => check(env));
+  return [secrets, webAddress, signIn, modelProvider, deployments, payments, botRelay, access, releases, safety].map((check) => check(env));
 }
 
 /** The driver's text can hold the address, so only its code is shown. */

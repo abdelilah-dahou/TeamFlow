@@ -8,6 +8,7 @@ export class Crash extends Error {}
 const RELATIONS: Record<string, Record<string, [table: string, key: string]>> = {
   agentExecutionTrace: { task: ['task', 'taskId'] },
   approvalRequest: { task: ['task', 'taskId'], decidedBy: ['user', 'decidedById'], trace: ['agentExecutionTrace', 'traceId'] },
+  membership: { user: ['user', 'userId'], organization: ['organization', 'organizationId'] },
   task: { project: ['project', 'projectId'], assignee: ['user', 'assigneeId'] },
 };
 const DEFAULTS: Record<string, () => Row> = {
@@ -119,6 +120,7 @@ export class FakeDatabase {
       if ('equals' in wanted) return isNull(wanted.equals) ? value === null : value === wanted.equals;
       if ('in' in wanted) return wanted.in.includes(value);
       if ('lt' in wanted) return value !== null && value < wanted.lt;
+      if ('gt' in wanted) return value !== null && value > wanted.gt;
       if ('not' in wanted) return isNull(wanted.not) ? value !== null : value !== wanted.not;
       throw new Error(`This fake database does not know ${key}: ${JSON.stringify(wanted)}`);
     });

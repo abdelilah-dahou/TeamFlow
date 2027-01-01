@@ -41,6 +41,7 @@ beforeEach(() => {
   vi.mocked(launchRun).mockClear();
   for (const name of ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL', 'LLM_FIXTURE_DIR']) vi.stubEnv(name, '');
   vi.stubEnv('JWT_SECRET', 'limits-test-'.repeat(4));
+  vi.stubEnv('AI_ACCESS_MODE', 'all');
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -227,4 +228,14 @@ describe('a ticket of a custom agent', () => {
     start.mockRejectedValue(new Error('offline'));
     await expect(customTicket().service.dispatch(11, user)).rejects.toMatchObject({ status: 503 });
   });
+});
+
+it('answers first that the workspace may not use the AI keys, also for a ticket that could not run anyway', async () => {
+  vi.stubEnv('AI_ACCESS_MODE', '');
+  const { service, prisma } = setup();
+  Object.assign(prisma, { organization: { findUnique: async () => ({ aiAllowed: false }) } });
+  const refusal = { status: 403, response: { detail: expect.stringContaining('AI agents are not switched on') } };
+  await expect(service.dispatch(11, user)).rejects.toMatchObject(refusal);
+  await expect(service.executeSwarmChain(11, '', user)).rejects.toMatchObject(refusal);
+  expect(prisma.task.findFirst).not.toHaveBeenCalled();
 });

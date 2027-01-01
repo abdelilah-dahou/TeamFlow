@@ -18,6 +18,12 @@ export class RegisterDto {
   @IsString()
   name?: string;
 
+  @ApiPropertyOptional({ description: 'The code of an invitation link: the account joins the workspace that invited it' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  invitation?: string;
+
   @ApiPropertyOptional({ example: 'TeamFlow HQ' })
   @IsOptional()
   @IsString()

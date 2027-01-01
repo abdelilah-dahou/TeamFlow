@@ -33,7 +33,7 @@ function setup(run: object | null, failure: object = {}) {
   const limits = fakeLimits();
   Object.assign(db, { $queryRaw: limits.countHit, rateLimitBucket: limits.rateLimitBucket });
   db.$transaction = (work: any) => work(db);
-  const deps = { db, env: {}, fetch, now: () => NOW } as any;
+  const deps = { db, env: { AI_ACCESS_MODE: 'all' }, fetch, now: () => NOW } as any;
   return { row, runs, again: () => runAgain(deps, row as any), created: () => runs.create.mock.calls[0]?.[0].data };
 }
 

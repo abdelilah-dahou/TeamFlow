@@ -26,7 +26,7 @@ describe('first admin', () => {
   it('creates the workspace, the owner seat and staff rights, and never shows the password', async () => {
     const { run, accounts, screen, db } = setup(['Owner@Example.test', 'Example Company', PASSWORD, PASSWORD]);
     await run();
-    expect(db.organization.create).toHaveBeenCalledWith({ data: { name: 'Example Company', subscriptionTier: 'growth' } });
+    expect(db.organization.create).toHaveBeenCalledWith({ data: { name: 'Example Company', subscriptionTier: 'growth', aiAllowed: true } });
     expect(accounts).toEqual([
       expect.objectContaining({
         email: 'owner@example.test',
@@ -34,6 +34,7 @@ describe('first admin', () => {
         isStaff: true,
         organizationId: 3,
         memberships: { create: { organizationId: 3, role: 'ceo' } },
+        foundedWorkspaces: { connect: { id: 3 } },
       }),
     ]);
     expect(await verifyPassword(PASSWORD, accounts[0].password)).toBe(true);

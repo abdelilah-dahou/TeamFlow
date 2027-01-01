@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
+import { fakeLimits } from './fake-limits.js';
 
 // Exercise compiled code so Nest's emitted DI metadata matches production.
 describe('HTTP authentication and tenant boundaries', () => {
@@ -16,11 +17,13 @@ describe('HTTP authentication and tenant boundaries', () => {
     isActive: true,
     memberships: [{ organizationId: 10, role: 'member' }],
   };
+  const limits = fakeLimits();
   const prisma = {
     user: { findUnique: vi.fn().mockResolvedValue(user) },
     comment: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn() },
     task: { findFirst: vi.fn().mockResolvedValue(null), update: vi.fn() },
     refreshSession: { findFirst: vi.fn().mockResolvedValue({ rotatedAt: null }) },
+    $queryRaw: vi.fn(limits.countHit),
   };
 
   beforeAll(async () => {

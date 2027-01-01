@@ -36,7 +36,7 @@ export async function answerMentions(
   } catch (error) {
     // The comment is saved already: an error here would make people write it again.
     logError(`Ticket ${taskId}: the mentioned agents were not started.`, error, deps.env);
-    if (error instanceof RunRefusedError && error.reason === 'too_many_runs') {
+    if (error instanceof RunRefusedError && ['too_many_runs', 'no_ai_access'].includes(error.reason)) {
       await explain(deps, { taskId, agentKey: agents[0], reason: error.message, author }).catch((problem) =>
         logError(`Ticket ${taskId}: the reason could not be written on the ticket.`, problem, deps.env),
       );

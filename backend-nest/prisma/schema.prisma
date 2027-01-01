@@ -27,8 +27,12 @@ model Organization {
   subscriptionTier     String   @default("starter") @map("subscription_tier") @db.VarChar(20)
   subscriptionStatus   String   @default("active") @map("subscription_status") @db.VarChar(20)
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Whether its agents may use the AI keys of the platform. Platform staff decide.
+  aiAllowed            Boolean  @default(false) @map("ai_allowed")
+  founderId            Int?     @map("founder_id")
 
-  users              User[]
+  founder            User?    @relation("WorkspaceFounder", fields: [founderId], references: [id], onDelete: SetNull)
+  users              User[]   @relation("ActiveWorkspace")
   memberships        Membership[]
   projects           Project[]
   tasks              Task[]
@@ -44,6 +48,7 @@ model Organization {
   slackIntegration   SlackIntegration?
   githubIntegration  GitHubIntegration?
 
+  @@index([founderId])
   @@map("organizations_organization")
 }
 
@@ -68,8 +73,9 @@ model User {
 
   // Active workspace and the role held in it; memberships are the source of truth.
   organizationId Int?          @map("organization_id")
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation("ActiveWorkspace", fields: [organizationId], references: [id], onDelete: Cascade)
 
+  foundedWorkspaces    Organization[]      @relation("WorkspaceFounder")
   memberships          Membership[]        @relation("MembershipUser")
   invitationsSent      Membership[]        @relation("MembershipInvitedBy")
   ownedProjects        Project[]           @relation("ProjectOwner")
@@ -105,6 +111,9 @@ model Membership {
   role           String   @default("member") @db.VarChar(20)
   status         String   @default("active") @db.VarChar(20)
   invitedById    Int?     @map("invited_by_id")
+  /// Of the code in a one-time invitation link; the code itself is never stored.
+  invitationHash      String?   @unique @map("invitation_hash") @db.VarChar(64)
+  invitationExpiresAt DateTime? @map("invitation_expires_at") @db.Timestamptz(6)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 

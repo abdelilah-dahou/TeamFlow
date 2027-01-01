@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import request from 'supertest';
+import { fakeLimits } from './fake-limits.js';
 
 // The compiled app with its real setup, a fake database and no Django service.
 describe('HTTP setup', () => {
@@ -19,12 +20,15 @@ describe('HTTP setup', () => {
     memberships: [{ organizationId: 10, role: 'ceo' }],
   };
   const project = { id: 5, organizationId: 10, ownerId: 1, githubRepo: 'acme/shop', members: [] };
+  const limits = fakeLimits();
   const prisma = {
     user: { findUnique: vi.fn().mockResolvedValue(owner) },
     refreshSession: { findFirst: vi.fn().mockResolvedValue({ rotatedAt: null }) },
     project: { findFirst: vi.fn().mockResolvedValue(project), findUnique: vi.fn().mockResolvedValue(project) },
     approvalRequest: { findMany: vi.fn().mockResolvedValue([]) },
     task: { findFirst: vi.fn().mockResolvedValue({ id: 7, project, assignee: null }) },
+    organization: { findUnique: vi.fn().mockResolvedValue({ aiAllowed: true }) },
+    $queryRaw: vi.fn(limits.countHit),
   };
 
   beforeAll(async () => {
@@ -91,7 +95,7 @@ describe('HTTP setup', () => {
       .expect(200);
     expect(response.body).toEqual([]);
     expect(prisma.approvalRequest.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { organizationId: 10, status: 'pending' } }),
+      expect.objectContaining({ where: { organizationId: 10, status: 'pending', task: expect.anything() } }),
     );
   });
 

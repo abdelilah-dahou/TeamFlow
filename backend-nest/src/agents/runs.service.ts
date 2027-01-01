@@ -11,6 +11,7 @@ import { ModelUnavailableError } from '../engine/model/errors.js';
 import { activeModel } from '../engine/model/providers.js';
 import { visibleTasks } from '../common/access.js';
 import { launchRun, type RunRequest } from '../engine/run-launcher.js';
+import { refuseWithoutAi } from '../engine/run-limits.js';
 import {
   dispatchKind,
   lacksRepository,
@@ -108,6 +109,9 @@ export class AgentRunsService {
     organizationId: number,
     kindOf: (ticket: TicketForRun) => RunKind,
   ) {
+    await refuseWithoutAi(this.deps(), organizationId).catch((error) => {
+      throw refusalAnswer(error);
+    });
     const ticket = await this.prisma.task.findFirst({
       where: { id: taskId, organizationId },
       include: TICKET_AGENT,

@@ -185,7 +185,8 @@ it('lets admins update accounts that belong only to their workspace', async () =
   expect(prisma.user.update).toHaveBeenCalledWith({ where: { id: 3 }, data: { userStatus: 'offline' } });
 });
 
-it('creates people with a seat and a workspace role', async () => {
+it('creates people with a seat and a workspace role, unless accounts need an invitation link', async () => {
+  vi.stubEnv('REGISTRATION_MODE', 'open');
   const prisma = prismaWith(person(), {});
   prisma.user.findUnique = vi.fn().mockResolvedValueOnce(null).mockResolvedValue(person());
   prisma.user.create = vi.fn().mockResolvedValue({ id: 3 });
@@ -207,4 +208,7 @@ it('creates people with a seat and a workspace role', async () => {
       memberships: { create: { organizationId: 2, role: 'member', invitedById: 9 } },
     }),
   });
+  vi.unstubAllEnvs();
+  await expect(service.create({ email: 'b@acme.test', password: 'secret-pass' }, owner)).rejects.toMatchObject({ status: 403, message: expect.stringContaining('invitation link') });
+  expect(prisma.user.create).toHaveBeenCalledTimes(1);
 });

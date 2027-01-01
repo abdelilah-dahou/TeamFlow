@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { isPrivileged, requireOrganization, type WorkspaceUser } from './access.js';
+import { foundWorkspace, whyNoWorkspace } from './found-workspace.js';
 
 /**
  * Roles a person can hold in a workspace. Specialist roles (pm, tech_lead,
@@ -109,7 +110,8 @@ interface SignInUser {
 /**
  * Settle a person's active workspace at sign-in: keep the current one while they
  * hold a seat there, otherwise move to their oldest seat, and found a personal
- * workspace when they have none.
+ * workspace when they have none. Without a workspace they can still sign in, to
+ * accept an invitation, when they may not found one.
  */
 export async function ensureActiveWorkspace<T extends SignInUser>(db: Db, user: T): Promise<T> {
   const seats = await db.membership.findMany({
@@ -124,14 +126,12 @@ export async function ensureActiveWorkspace<T extends SignInUser>(db: Db, user: 
     if (seat.organizationId !== user.organizationId) data.organizationId = seat.organizationId;
     if (seat.role !== user.role) data.role = seat.role;
   } else if (!(isPlatformStaff(user) && user.organizationId)) {
-    const org = await db.organization.create({
-      data: { name: personalWorkspaceName(user.name, user.email) },
-    });
-    Object.assign(data, {
-      organizationId: org.id,
-      role: 'ceo',
-      memberships: { create: { organizationId: org.id, role: 'ceo' } },
-    });
+    if (await whyNoWorkspace(db, user)) {
+      if (user.organizationId) Object.assign(data, { organizationId: null, role: 'member' });
+    } else {
+      const { id } = await foundWorkspace(db, user.id, { name: personalWorkspaceName(user.name, user.email) });
+      Object.assign(data, { organizationId: id, role: 'ceo' });
+    }
   }
   if (!Object.keys(data).length) return user;
   return (await db.user.update({ where: { id: user.id }, data })) as unknown as T;

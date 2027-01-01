@@ -81,6 +81,7 @@ describe('shared password verification', () => {
 });
 
 describe('authentication boundaries', () => {
+  beforeEach(() => vi.stubEnv('REGISTRATION_MODE', 'open'));
   it('does not authenticate inactive accounts', async () => {
     const prisma = {
       user: {
@@ -170,6 +171,7 @@ describe('authentication boundaries', () => {
           email: 'new@example.com',
           role: 'member',
         }),
+        update: vi.fn().mockResolvedValue({ id: 2, email: 'new@example.com', role: 'ceo' }),
       },
     };
     const prisma = {
@@ -186,13 +188,11 @@ describe('authentication boundaries', () => {
     expect(prisma.$transaction).toHaveBeenCalledOnce();
     expect(tx.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
-          role: 'ceo',
-          organizationId: 42,
-          memberships: { create: { organizationId: 42, role: 'ceo' } },
-        }),
+        data: expect.objectContaining({ role: 'ceo' }),
       }),
     );
+    expect(tx.organization.create.mock.calls[0][0].data).toMatchObject({ founderId: 2, memberships: { create: { userId: 2, role: 'ceo' } } });
+    expect(tx.user.update).toHaveBeenCalledWith({ where: { id: 2 }, data: { organizationId: 42 } });
   });
   it('keeps access and refresh tokens distinct', async () => {
     const prisma = {
@@ -329,6 +329,7 @@ describe('session lifecycle', () => {
 });
 
 describe('Clerk sign-in provisioning', () => {
+  beforeEach(() => vi.stubEnv('REGISTRATION_MODE', 'open'));
   function setup(existing: { linked?: any; byEmail?: any; seats?: any[] } = {}) {
     const tx = {
       user: {
@@ -346,7 +347,8 @@ describe('Clerk sign-in provisioning', () => {
         create: vi.fn(async ({ data }: any) => ({ id: 77, ...data })),
       },
     };
-    const prisma = { $transaction: vi.fn((fn: any) => fn(tx)) };
+    Object.assign(tx.organization, { count: async () => 0 });
+    const prisma = { $transaction: vi.fn((fn: any) => fn({ ...tx, $executeRaw: vi.fn() })) };
     const clerk = {
       verifyClerkSession: vi.fn().mockResolvedValue({
         clerk_id: 'user_abc',
@@ -365,17 +367,23 @@ describe('Clerk sign-in provisioning', () => {
     await service.clerkLogin({ token: 'verified' });
     expect(tx.organization.findFirst).not.toHaveBeenCalled();
     expect(tx.organization.create).toHaveBeenCalledOnce();
-    expect(tx.organization.create).toHaveBeenCalledWith({ data: { name: "Person's workspace" } });
-    expect(tx.user.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          clerkId: 'user_abc',
-          organizationId: 77,
-          role: 'ceo',
-          memberships: { create: { organizationId: 77, role: 'ceo' } },
-        }),
-      }),
-    );
+    expect(tx.organization.create).toHaveBeenCalledWith({ data: { name: "Person's workspace", founderId: 9, memberships: { create: { userId: 9, role: 'ceo' } } } });
+    expect(tx.user.create).toHaveBeenCalledWith({ data: expect.objectContaining({ clerkId: 'user_abc', role: 'ceo' }) });
+    expect(tx.user.update).toHaveBeenCalledWith({ where: { id: 9 }, data: { organizationId: 77 } });
+  });
+
+  it('makes no account and no workspace while accounts need an invitation link', async () => {
+    vi.stubEnv('REGISTRATION_MODE', 'invited');
+    const stranger = setup();
+    await expect(stranger.service.clerkLogin({ token: 'verified' })).rejects.toMatchObject({ status: 403, message: expect.stringContaining('invitation link') });
+    expect(stranger.tx.user.create).not.toHaveBeenCalled();
+
+    // A person whose seats are all gone still signs in, to accept an invitation.
+    const linked = { id: 3, email: 'person@gmail.com', name: 'Person', organizationId: 5, role: 'admin', userStatus: 'active', clerkId: 'user_abc', agentKey: '', isActive: true };
+    const left = setup({ linked });
+    await left.service.clerkLogin({ token: 'verified' });
+    expect(left.tx.organization.create).not.toHaveBeenCalled();
+    expect(left.tx.user.update).toHaveBeenCalledWith({ where: { id: 3 }, data: { organizationId: null, role: 'member' } });
   });
 
   it('links an existing member to their verified Clerk identity', async () => {
@@ -426,7 +434,6 @@ describe('Clerk sign-in provisioning', () => {
         userStatus: 'active',
         organizationId: 77,
         role: 'ceo',
-        memberships: { create: { organizationId: 77, role: 'ceo' } },
       },
     });
   });
@@ -545,11 +552,13 @@ describe('active workspace resolution', () => {
 });
 
 describe('Keycloak sign-in provisioning', () => {
+  beforeEach(() => vi.stubEnv('REGISTRATION_MODE', 'open'));
   function setup(claims: Record<string, unknown>, existingOrg: any = null) {
     const tx = {
       user: {
         findUnique: vi.fn().mockResolvedValue(null),
         create: vi.fn(async ({ data }: any) => ({ id: 12, isActive: true, ...data })),
+        update: vi.fn(async ({ data }: any) => ({ id: 12, ...data })),
       },
       organization: {
         findFirst: vi.fn().mockResolvedValue(existingOrg),
@@ -560,9 +569,10 @@ describe('Keycloak sign-in provisioning', () => {
     const keycloak = {
       verifyKeycloakToken: vi.fn().mockResolvedValue({ email: 'kc@acme.test', name: 'Kc Person', ...claims }),
     };
-    const service = new AuthService(prisma as any, new JwtService(), keycloak as any, undefined, memoryStore() as any);
+    const store = memoryStore();
+    const service = new AuthService(prisma as any, new JwtService(), keycloak as any, undefined, store as any);
     vi.spyOn(service, 'serializeUser').mockResolvedValue(null);
-    return { tx, service };
+    return { tx, service, store };
   }
 
   it('isolates new users into their own workspace even when an organization claim matches an existing tenant name', async () => {
@@ -570,20 +580,14 @@ describe('Keycloak sign-in provisioning', () => {
     await service.keycloakLogin({ token: 'verified' });
     expect(tx.organization.findFirst).not.toHaveBeenCalled();
     expect(tx.organization.create).toHaveBeenCalledWith({
-      data: { name: "Kc Person's workspace" },
+      data: { name: "Kc Person's workspace", founderId: 12, memberships: { create: { userId: 12, role: 'ceo' } } },
     });
-    expect(tx.user.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        role: 'ceo',
-        organizationId: 88,
-        memberships: { create: { organizationId: 88, role: 'ceo' } },
-      }),
-    });
+    expect(tx.user.update).toHaveBeenCalledWith({ where: { id: 12 }, data: { organizationId: 88 } });
   });
 
   it('leaves the workspace role of an existing person alone, whatever roles the token has', async () => {
     const { tx, service } = setup({ realm_access: { roles: ['admin'] } });
-    const person = { id: 7, email: 'kc@acme.test', agentKey: '', isActive: true, organizationId: 5, role: 'member', userStatus: 'active' };
+    const person = { id: 7, email: 'kc@acme.test', password: '!sso_keycloak_x', agentKey: '', isActive: true, organizationId: 5, role: 'member', userStatus: 'active' };
     const update = vi.fn();
     tx.user.findUnique.mockResolvedValue(person);
     Object.assign(tx, {
@@ -601,9 +605,31 @@ describe('Keycloak sign-in provisioning', () => {
     const { tx, service } = setup({});
     await service.keycloakLogin({ token: 'verified' });
     expect(tx.organization.findFirst).not.toHaveBeenCalled();
-    expect(tx.organization.create).toHaveBeenCalledWith({ data: { name: "Kc Person's workspace" } });
-    expect(tx.user.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ role: 'ceo', organizationId: 88 }),
-    });
+    expect(tx.organization.create).toHaveBeenCalledOnce();
+    expect(tx.user.create).toHaveBeenCalledWith({ data: expect.objectContaining({ role: 'ceo' }) });
+  });
+
+  it('makes no account while accounts need an invitation link', async () => {
+    vi.stubEnv('REGISTRATION_MODE', '');
+    const { tx, service } = setup({});
+    await expect(service.keycloakLogin({ token: 'verified' })).rejects.toMatchObject({ status: 403 });
+    expect(tx.user.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a password', 'pbkdf2_sha256$1000$salt$hash', true],
+    ['an invitation that was not answered', '!invited_abc', true],
+    ['Keycloak already', '!sso_keycloak_abc', false],
+    ['Clerk', '!sso_clerk_abc', false],
+  ])('ends the old way into an account that had %s', async (_name, password, ends) => {
+    const { tx, service, store } = setup({});
+    const person = { id: 7, email: 'kc@acme.test', agentKey: '', isActive: true, organizationId: 5, role: 'member', userStatus: 'active', password };
+    tx.user.findUnique.mockResolvedValue(person);
+    Object.assign(tx, { membership: { findMany: async () => [{ organizationId: 5, role: 'member' }] } });
+    tx.user.update.mockImplementation(async ({ data }: any) => ({ ...person, ...data }));
+    await service.keycloakLogin({ token: 'verified' });
+    if (ends) expect(tx.user.update).toHaveBeenCalledWith({ where: { id: 7 }, data: { password: expect.stringMatching(/^!sso_keycloak_/) } });
+    else expect(tx.user.update).not.toHaveBeenCalled();
+    expect(store.endAllSessions).toHaveBeenCalledTimes(ends ? 1 : 0);
   });
 });
