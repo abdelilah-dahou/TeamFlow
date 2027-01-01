@@ -23,7 +23,7 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
 - **Zero-Emoji Policy**: NEVER use raw emojis in UI code. All icons must be imported as vector components from `lucide-react` (with `aria-hidden="true"` when paired with labels).
 - **Interactive Feedback**: Always use **Sonner toasts** (`toast.success()`, `toast.error()`, `toast.promise()`) instead of browser dialogs or native `alert()`.
 - **Styling**: Carmin brand chart, through its token classes only: page `bg-bg`, cards `bg-surface border-line`, text `text-ink` / `text-ink-muted`, primary action `bg-red`. No hex values, no stock palette names in new code. See `STYLE_GUIDE.md`.
-- **Real-Time Streaming**: Stream reasoning steps via SSE from `/api/agents/events/stream/`. UI latency must remain under 200ms.
+- **Real-Time Streaming**: Stream reasoning steps via SSE from `/api/agents/events/stream/`. An event must be on the screen within 200ms after the browser receives it; the API looks for new events once a second. Keep the stream open only while a run is active, and close it when the tab is hidden.
 
 ### 2.2 Data Access & Boundaries
 - **Frontend**: NEVER connect directly to the database. All CRUD operations go through the NestJS Gateway (`/api/...`).

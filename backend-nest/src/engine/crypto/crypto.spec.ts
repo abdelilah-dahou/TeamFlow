@@ -8,15 +8,16 @@ import {
   verifySignature,
 } from './signatures.js';
 
+const PLACE = { organizationId: 8, field: 'github_token' as const };
 const keyed = (key: string) => ({ INTEGRATION_ENCRYPTION_KEY: key });
 
 checkFunctionData('encryption', {
   encrypt_integration_secret: (text: string, key: string, iv: string) =>
-    encryptIntegrationSecret(text, keyed(key), Buffer.from(iv, 'hex')),
-  decrypt_integration_secret: (stored: string, key: string) => decryptIntegrationSecret(stored, keyed(key)),
+    encryptIntegrationSecret(text, keyed(key), null, Buffer.from(iv, 'hex')),
+  decrypt_integration_secret: (stored: string, key: string) => decryptIntegrationSecret(stored, keyed(key), null),
   decrypt_refuses: (stored: string, key: string) => {
     try {
-      decryptIntegrationSecret(stored, keyed(key));
+      decryptIntegrationSecret(stored, keyed(key), null);
       return false;
     } catch {
       return true;
@@ -34,12 +35,21 @@ checkFunctionData('signatures', {
 
 it('never encrypts the same text to the same value', () => {
   const env = keyed('a test key');
-  const [one, two] = [encryptIntegrationSecret('value', env), encryptIntegrationSecret('value', env)];
+  const [one, two] = [encryptIntegrationSecret('value', env, PLACE), encryptIntegrationSecret('value', env, PLACE)];
   expect(one).not.toBe(two);
   expect(one).not.toContain('value');
-  expect(decryptIntegrationSecret(one, env)).toBe('value');
+  expect(decryptIntegrationSecret(one, env, PLACE)).toBe('value');
+});
+
+it.each([
+  ['another workspace', { ...PLACE, organizationId: 80 }],
+  ['another field', { ...PLACE, field: 'bot_token' as const }],
+  ['no place', null],
+])('cannot be read for %s', (_name, place) => {
+  const env = keyed('a test key');
+  expect(() => decryptIntegrationSecret(encryptIntegrationSecret('value', env, PLACE), env, place)).toThrow();
 });
 
 it('refuses to work without a key instead of using a known one', () => {
-  expect(() => encryptIntegrationSecret('value', {})).toThrow('INTEGRATION_ENCRYPTION_KEY');
+  expect(() => encryptIntegrationSecret('value', {}, PLACE)).toThrow('INTEGRATION_ENCRYPTION_KEY');
 });

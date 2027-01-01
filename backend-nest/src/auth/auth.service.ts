@@ -21,7 +21,6 @@ import { RefreshTokenStore } from './refresh-token.store.js';
 import { LogoutDto } from './dto/logout.dto.js';
 import {
   ensureActiveWorkspace,
-  humanRoleFor,
   isReservedAgentEmail,
   hasUsablePassword,
   personalWorkspaceName,
@@ -303,8 +302,6 @@ export class AuthService {
     const claims = await this.keycloakService.verifyKeycloakToken(token);
     const email = claims.email!.toLowerCase();
     const name = claims.name || claims.given_name || email.split('@')[0];
-    // Identity-provider roles are mapped onto the roles a person can hold.
-    const idpRole = this.keycloakService.extractRole(claims);
 
     const user = await this.prisma.$transaction(async (tx) => {
       const existingUser = await tx.user.findUnique({ where: { email } });
@@ -331,22 +328,7 @@ export class AuthService {
         });
       }
 
-      if (idpRole !== null && existingUser.organizationId !== null) {
-        const existingSeat = await tx.membership.findUnique({
-          where: {
-            userId_organizationId: {
-              userId: existingUser.id,
-              organizationId: existingUser.organizationId,
-            },
-          },
-        });
-        if (existingSeat && existingSeat.status === 'active') {
-          await tx.membership.update({
-            where: { id: existingSeat.id },
-            data: { role: humanRoleFor(idpRole) },
-          });
-        }
-      }
+      // Roles belong to a workspace and change on its members page; the token's roles say nothing about them.
       return ensureActiveWorkspace(tx, existingUser);
     });
 

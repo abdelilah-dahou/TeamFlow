@@ -100,6 +100,16 @@ class EventFeedTests(FeedTestCase):
         self.assertEqual(afters, ["0", "2"])
         self.assertEqual(self.sleeps, [0.5])
 
+    def test_follow_waits_longer_while_no_agent_works(self):
+        idle = httpx.Response(200, content=b"event: idle\ndata: {}\n\n")
+        busy = httpx.Response(200, content=sse(event(1)) + b"event: idle\ndata: {}\n\n")
+        last = httpx.Response(200, content=sse(event(2)))
+        replies = iter([idle] * 6 + [busy, last])
+        self.api.on("GET", "/agents/events/stream", lambda r: next(replies))
+
+        self.assertEqual([e["id"] for e in self.take(self.feed().follow(), 2)], [1, 2])
+        self.assertEqual(self.sleeps, [2.0, 4.0, 8.0, 16.0, 30.0, 30.0, 2.0])
+
     def test_messages_with_unicode_line_separators_arrive_whole(self):
         message = "Step one step two"
         payload = json.dumps(event(1, message), ensure_ascii=False)  # As JSON.stringify sends it.

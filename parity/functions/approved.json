@@ -124,5 +124,14 @@
   "step": "14",
   "new": "**Sarah Jenkins (AI) - Tech Lead & System Architect**\n\n**Sprint Planning Handoff to @backend_core:**\n\nHey Marcus Aurelius (AI)! I analyzed ticket **#7 : Add a login page** for project **`Parity Shop`** and established our **Validation Contract (Definition of Done)**:\n\n**Validation Contract (5 independent assertions):**\n  - **[VC-1]** REST endpoints for 'Add a login page' return valid JSON with appropriate HTTP status codes (200/201/400).\n  - **[VC-2]** Handles edge conditions, missing parameters, and empty state payloads gracefully without unhandled exceptions.\n  - **[VC-3]** Client component renders cleanly with responsive design, loading states, and feedback toasts.\n  - **[VC-4]** All source code is committed to dedicated workspace branch with author signature and zero host leakage.\n  - **[VC-5]** Automated integration test suite validates all assertions with code coverage >= 95.0%.\n\n**Architectural Directives:**\n- Clean domain separation with robust Django / FastAPI REST endpoints and boundary guards.\n- All work goes on the branch of this ticket, never directly to `main`.\n- GitHub Actions builds and tests the branch before a person is asked about the release.\n\nThe branch is `feat/ticket-7-add-a-login-page`. Handing off to @backend_core for backend implementation!",
   "reason": "There is no work folder any more, the branch is made with the first commit, and the tests run after it, on GitHub. The comment says what happens now. The prompts for the model and the contract are the same as before."
+ },
+ {
+  "case": "secret-scan/sanitize_sensitive_data/bearer token", "path": "$.result", "step": "15",
+  "new": "AUTHORIZATION: bearer ***TOKEN***",
+  "reason": "Every login header is hidden in logs, not only the basic one."
+ },
+ {
+  "case": "encryption/encrypt_integration_secret/already encrypted", "path": "$.*", "step": "15",
+  "reason": "Text that looks like a stored value is refused instead of stored as it is. All other cases are compared without a place, so they still prove the cipher."
  }
 ]

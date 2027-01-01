@@ -1,7 +1,7 @@
 import type { ApprovalRequest, Prisma } from '../../generated/prisma/client.js';
 import type { EngineDeps } from '../deps.js';
 import { recordAgentEvent } from '../events/agent-events.js';
-import { logFailure } from '../log-failure.js';
+import { logError } from '../safety/log-error.js';
 import { agentUser } from '../registry/agent-users.js';
 import { startOnce } from '../run-launcher.js';
 import { releaseWorkflow } from '../workflows/release.js';
@@ -99,7 +99,7 @@ export async function approveRelease(deps: EngineDeps, decision: Decision): Prom
     },
   });
   const workflowRunId = await startOnce(releaseWorkflow, [id], `approval:${id}`).catch(async (error) => {
-    logFailure(`The release of approval ${id} could not be started.`, error, deps.env);
+    logError(`The release of approval ${id} could not be started.`, error, deps.env);
     // The answer may have been lost after the start: then the release has begun, or finds that it may not.
     if (!(await askAgain(deps, approval))) return null;
     throw new DecisionRefusedError('not_started', 'The release could not be started, so nothing was merged. Approve it again in a moment.');

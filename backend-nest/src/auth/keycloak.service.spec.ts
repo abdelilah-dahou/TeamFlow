@@ -85,6 +85,7 @@ describe('KeycloakService', () => {
       aud: 'teamflow-app',
       exp: Math.floor(Date.now() / 1000) + 3600,
       email: 'sso.user@teamflow.dev',
+      email_verified: true,
       name: 'SSO User',
       realm_access: { roles: ['tech_lead'] },
     };
@@ -146,6 +147,7 @@ describe('KeycloakService', () => {
         iss: 'http://localhost:8080/realms/teamflow',
         aud: 'teamflow-app',
         exp: Math.floor(Date.now() / 1000) + 3600,
+        email_verified: true,
       };
       const token = createSignedToken(validHeader, noEmailPayload);
       await expect(service.verifyKeycloakToken(token)).rejects.toThrow(
@@ -163,47 +165,32 @@ describe('KeycloakService', () => {
         'Invalid Keycloak token audience',
       );
 
-      const unverifiedEmailToken = createSignedToken(validHeader, {
-        ...validPayload,
-        email_verified: false,
-      });
-      await expect(service.verifyKeycloakToken(unverifiedEmailToken)).rejects.toThrow(
-        'not verified',
-      );
-    });
-  });
-
-  describe('extractRole', () => {
-    it('extracts supported role from realm_access.roles', () => {
-      const claims = {
-        sub: 'u1',
-        iss: '',
-        exp: 0,
-        realm_access: { roles: ['offline_access', 'devops'] },
-      };
-      expect(service.extractRole(claims)).toBe('devops');
+      // Left out counts as not verified.
+      for (const email_verified of [false, undefined, 'true']) {
+        const token = createSignedToken(validHeader, { ...validPayload, email_verified });
+        await expect(service.verifyKeycloakToken(token)).rejects.toThrow('not verified');
+      }
     });
 
-    it('extracts supported role from resource_access[clientId].roles', () => {
-      const claims = {
-        sub: 'u1',
-        iss: '',
-        exp: 0,
-        resource_access: {
-          'teamflow-app': { roles: ['qa'] },
-        },
-      };
-      expect(service.extractRole(claims)).toBe('qa');
+    it('asks for unknown keys at most once a minute', async () => {
+      const token = createSignedToken({ ...validHeader, kid: 'unknown' }, validPayload);
+      for (let i = 0; i < 5; i += 1) {
+        await expect(service.verifyKeycloakToken(token)).rejects.toThrow('not found');
+      }
+      expect(httpServiceMock.axiosRef.get.mock.calls.length).toBeLessThanOrEqual(2);
     });
 
-    it('returns null if no supported role is matched', () => {
-      const claims = {
-        sub: 'u1',
-        iss: '',
-        exp: 0,
-        realm_access: { roles: ['default-roles-teamflow', 'custom_unknown'] },
-      };
-      expect(service.extractRole(claims)).toBeNull();
+    it('uses RSA keys only', async () => {
+      httpServiceMock.axiosRef.get.mockResolvedValue({ data: { keys: [{ ...jwk, kty: 'EC' }] } });
+      await expect(service.verifyKeycloakToken(createSignedToken(validHeader, validPayload))).rejects.toThrow('not found');
+    });
+
+    it('follows no redirect, for the keys or for a code', async () => {
+      await service.fetchJwks();
+      httpServiceMock.axiosRef.post.mockResolvedValue({ data: { access_token: 'mock-access-token' } });
+      await service.exchangeCodeForToken('valid-code', 'http://localhost:3000/auth/callback');
+      expect(httpServiceMock.axiosRef.get.mock.calls[0][1]).toMatchObject({ maxRedirects: 0 });
+      expect(httpServiceMock.axiosRef.post.mock.calls[0][2]).toMatchObject({ maxRedirects: 0 });
     });
   });
 });

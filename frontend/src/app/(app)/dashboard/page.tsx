@@ -41,7 +41,6 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
-const LANGFUSE_URL = process.env.NEXT_PUBLIC_LANGFUSE_URL;
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -96,19 +95,8 @@ export default function DashboardPage() {
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-control bg-surface-raised border border-line text-caption font-bold text-ink-muted">
             <Bot className="h-3.5 w-3.5 text-ink-muted" />
-            <span>Google Antigravity SDK active</span>
+            <span>Agents run on Vercel Workflow</span>
           </div>
-          {LANGFUSE_URL ? (
-            <a
-              href={LANGFUSE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonVariants({ variant: "secondary", className: "hidden md:inline-flex" })}
-            >
-              <Activity className="h-3.5 w-3.5 text-ink-muted" />
-              <span>Langfuse observability</span>
-            </a>
-          ) : null}
           <Link
             href="/projects"
             className={buttonVariants()}
@@ -229,14 +217,14 @@ export default function DashboardPage() {
               <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
               <Bot className="h-4 w-4 text-ink-muted" />
               <h3 className="text-sm font-bold text-ink">
-                LangGraph multi-agent cluster active
+                Multi-agent cluster active
               </h3>
               <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm">
                 {agentCluster.total_agent_seats} specialist seats
               </span>
             </div>
             <p className="text-xs text-ink-muted font-medium">
-              Orchestration: <strong className="text-ink">{agentCluster.orchestration_framework}</strong> · RAG: <strong className="text-ink">{agentCluster.vector_store} {agentCluster.rag_embeddings_count !== undefined ? `(${agentCluster.rag_embeddings_count} chunks)` : ""}</strong> · Traces: <strong className="text-ink">{agentCluster.observability}</strong>
+              Orchestration: <strong className="text-ink">{agentCluster.orchestration_framework}</strong> · RAG: <strong className="text-ink">{agentCluster.vector_store} {agentCluster.rag_embeddings_count !== undefined ? `(${agentCluster.rag_embeddings_count} chunks)` : ""}</strong>
             </p>
           </div>
 

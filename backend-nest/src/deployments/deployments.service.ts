@@ -8,6 +8,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { EngineDeps } from '../engine/deps.js';
+import { logError } from '../engine/safety/log-error.js';
 import { cut } from '../engine/safety/text-safety.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateDeploymentDto } from './dto/create-deployment.dto.js';
@@ -65,7 +66,7 @@ export class DeploymentsService {
       await this.prisma.notification.createMany({ data: recipients.map(({ id }) => ({ ...shared, recipientId: id })) });
     } catch (error) {
       // The provider is already at work: an error here would make people start it again.
-      console.error('Deployment notifications could not be created:', error);
+      logError('Deployment notifications could not be created:', error);
     }
   }
 

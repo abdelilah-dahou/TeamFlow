@@ -43,13 +43,6 @@ function SwarmTrace({ trace }: { trace: AgentExecutionTrace }) {
         <div>Duration: <span className="font-medium text-ink">{trace.duration_seconds}s</span></div>
         <div>Cost: <span className="font-medium text-ink">${trace.cost_usd}</span></div>
       </div>
-      {trace.langfuse_url && (
-        <div className="pt-2">
-          <a href={trace.langfuse_url} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink">
-            View full trace on Langfuse
-          </a>
-        </div>
-      )}
     </div>
   );
 }
@@ -211,7 +204,7 @@ export function SwarmRunnerModal({
 
         <div className="flex items-center justify-between pt-2 border-t border-line">
           <div className="flex items-center gap-2">
-            <Badge variant="default">LangGraph</Badge>
+            <Badge variant="default">Vercel Workflow</Badge>
           </div>
 
           <div className="flex items-center gap-2">

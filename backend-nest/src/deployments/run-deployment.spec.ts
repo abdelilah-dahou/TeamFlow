@@ -39,6 +39,17 @@ const describeRow = (row: any) => ({
   duration_seconds: row.durationSeconds, finished: row.finishedAt !== null,
 });
 
+/** The body as a provider sends it: a JSON object also names its deployment. */
+function aboutDeployment(body: string, id = 41) {
+  try {
+    const parsed = JSON.parse(body);
+    const isObject = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+    return isObject && !('deployment_id' in parsed) ? JSON.stringify({ ...parsed, deployment_id: id }) : body;
+  } catch {
+    return body;
+  }
+}
+
 async function report(deps: EngineDeps, body: string, signature = sign(body), id = 41) {
   try {
     return { status: 200, body: await providerCallback(deps, id, Buffer.from(body), signature) };
@@ -60,7 +71,9 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('the same answers as Python', () => {
   checkFunctionData('deployments', {
-    provider_callback: async (body: string, signature: string, secret: string, before: any) => {
+    // Python never asked for the id and ignored it, so its answers still count.
+    provider_callback: async (given: string, signature: string, secret: string, before: any) => {
+      const body = signature === 'right' ? aboutDeployment(given) : given;
       const { started_ago: ago = 90, commit_sha: commitSha, ...rest } = before;
       const { deps, store } = setup({ DEPLOY_HOOK_SECRET: secret }, { ...rest, commitSha, startedAt: new Date(NOW.getTime() - ago * 1000) });
       const answer = await report(deps, body, signature === 'right' ? sign(body, secret || 'none') : signature);
@@ -96,13 +109,13 @@ describe('the same answers as Python', () => {
 });
 
 describe('reports that come again, late or together', () => {
-  const success = '{"status":"success","logs":"released"}';
+  const success = '{"status":"success","logs":"released","deployment_id":41}';
 
   it.each(['success', 'failed', 'rolled_back', 'cancelled'])('a deployment that ended as %s never changes', async (status) => {
     const { deps, store, deployment } = setup(env, { ...running, status, finishedAt: NOW });
     const before = { ...store.row };
     for (const next of ['in_progress', 'success', 'failed', 'rolled_back', 'cancelled']) {
-      expect(await report(deps, JSON.stringify({ status: next, commit_sha: 'f'.repeat(40), logs: 'late' }))).toEqual({
+      expect(await report(deps, JSON.stringify({ status: next, commit_sha: 'f'.repeat(40), logs: 'late', deployment_id: 41 }))).toEqual({
         status: 409, body: { detail: 'Deployment already reached a final status.' },
       });
     }
@@ -112,12 +125,12 @@ describe('reports that come again, late or together', () => {
 
   it('two opposite reports at the same moment: the first one counts', async () => {
     const { deps, store } = setup(env, running);
-    const answers = await Promise.all([report(deps, success), report(deps, '{"status":"failed"}'), report(deps, success)]);
+    const answers = await Promise.all([report(deps, success), report(deps, '{"status":"failed","deployment_id":41}'), report(deps, success)]);
     expect(answers.map(({ status }) => status)).toEqual([200, 409, 409]);
     expect(store.row).toMatchObject({ status: 'success', logs: expect.not.stringContaining("'failed'") });
   });
 
-  it.each(['{"status":"in_progress","logs":"building"}', '{"status":"in_progress"}'])('%s ten times is logged once', async (body) => {
+  it.each(['{"status":"in_progress","logs":"building","deployment_id":41}', '{"status":"in_progress","deployment_id":"41"}'])('%s ten times is logged once', async (body) => {
     const { deps, store, deployment } = setup(env, running);
     for (let i = 0; i < 10; i += 1) expect(await report(deps, body)).toEqual({ status: 200, body: { id: 41, status: 'in_progress' } });
     expect(deployment.update).toHaveBeenCalledTimes(1);
@@ -126,16 +139,18 @@ describe('reports that come again, late or together', () => {
 
   it('keeps every different report, and a commit that comes later', async () => {
     const { deps, store } = setup(env, running);
-    await report(deps, '{"status":"in_progress","logs":"step one"}');
-    await report(deps, '{"status":"in_progress","logs":"one"}');
-    await report(deps, '{"status":"in_progress","logs":"step one"}');
-    await report(deps, '{"status":"in_progress","logs":"one","commit_sha":"abc1234"}');
+    for (const news of [{ logs: 'step one' }, { logs: 'one' }, { logs: 'step one' }, { logs: 'one', commit_sha: 'abc1234' }]) {
+      await report(deps, JSON.stringify({ status: 'in_progress', deployment_id: 41, ...news }));
+    }
     expect(store.row.logs.match(/Provider reported/g)).toHaveLength(3);
     expect(store.row.commitSha).toBe('abc1234');
   });
 
-  it('refuses a report that names another deployment', async () => {
+  it('refuses a report that names another deployment, or none', async () => {
     const { deps, store } = setup(env, running);
+    for (const body of ['{"status":"success"}', '{"status":"success","deployment_id":null}', '{"status":"success","deployment_id":""}']) {
+      expect(await report(deps, body)).toEqual({ status: 409, body: { detail: 'The report must name its deployment: deployment_id is missing.' } });
+    }
     expect((await report(deps, '{"status":"success","deployment_id":40}')).status).toBe(409);
     expect(store.row.status).toBe('in_progress');
     expect((await report(deps, '{"status":"success","deployment_id":41}')).status).toBe(200);
@@ -147,7 +162,7 @@ describe('reports that come again, late or together', () => {
 
   it('drops the character the database refuses', async () => {
     const { deps, store } = setup(env, running);
-    await report(deps, JSON.stringify({ status: 'success', logs: 'a\0b' }));
+    await report(deps, JSON.stringify({ status: 'success', logs: 'a\0b', deployment_id: 41 }));
     expect(store.row.logs).toContain('ab\n');
   });
 
@@ -169,7 +184,7 @@ describe('a provider that reports before its hook has answered', () => {
     ['breaks', async () => { throw new TypeError('fetch failed'); }, 'in_progress', 'in_progress'],
   ])('%s: its report stays (%#)', async (_, answer, reported, expected) => {
     const context = setup(env, undefined, async () => {
-      expect((await report(context.deps, JSON.stringify({ status: reported }))).status).toBe(200);
+      expect((await report(context.deps, JSON.stringify({ status: reported, deployment_id: 41 }))).status).toBe(200);
       return answer();
     });
     const { deployment, accepted } = await runDeployment(context.deps, request);

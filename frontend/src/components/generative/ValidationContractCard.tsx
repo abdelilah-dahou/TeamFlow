@@ -30,7 +30,6 @@ export interface ValidationContractData {
   automated_tests_total?: number;
   automated_tests_passed?: number;
   coverage_percentage?: number;
-  langfuse_trace_id?: string;
 }
 
 export function ValidationContractCard({

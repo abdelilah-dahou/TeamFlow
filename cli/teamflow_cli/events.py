@@ -16,6 +16,7 @@ from .errors import ApiError, CliError, ConnectionFailedError
 
 PAGE_SIZE = 200  # The largest page /agents/events returns.
 RECONNECT_DELAY = 0.5
+MAX_IDLE_DELAY = 30.0  # No event is lost by waiting: the next stream replays what was missed.
 MAX_BACKOFF = 10.0
 
 Event = dict[str, Any]
@@ -87,7 +88,8 @@ class EventFeed:
 
     The API ends each stream after a minute, and connections drop. The feed
     reconnects after the last event it delivered, so events are neither
-    repeated nor skipped.
+    repeated nor skipped. When no agent works, the API says so and ends the
+    stream at once; the feed then waits longer each time before it asks again.
     """
 
     def __init__(
@@ -135,8 +137,10 @@ class EventFeed:
         give callers regular chances to check timers.
         """
         failures = 0
+        quiet = 0  # Streams in a row that ended because no agent works.
         while True:
             error: Exception
+            idle = False
             try:
                 with self.client.stream(
                     "/agents/events/stream", params={**self.filters, "after": self.after}
@@ -144,7 +148,11 @@ class EventFeed:
                     failures = 0
                     parser = SSEParser()
                     for line in sse_lines(response.iter_text()):
-                        yield self._accept(parser.feed(line))
+                        message = parser.feed(line)
+                        idle = idle or (message is not None and message.event == "idle")
+                        event = self._accept(message)
+                        quiet = 0 if event is not None else quiet
+                        yield event
             except ApiError as exc:
                 if exc.status < 500:
                     raise
@@ -152,7 +160,8 @@ class EventFeed:
             except (ConnectionFailedError, httpx.HTTPError) as exc:
                 error = exc
             else:
-                self._sleep(RECONNECT_DELAY)
+                quiet = quiet + 1 if idle else 0
+                self._sleep(min(MAX_IDLE_DELAY, 2.0**quiet) if idle else RECONNECT_DELAY)
                 continue
             failures += 1
             delay = min(MAX_BACKOFF, 2.0 ** (failures - 1))

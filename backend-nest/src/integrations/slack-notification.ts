@@ -14,6 +14,9 @@ export interface SlackNotification {
 }
 type Result = { ok: true } | { ok: false; reason: string };
 
+export const savedWebhook = ({ webhookUrl, organizationId }: SlackIntegration, env: EngineDeps['env']) =>
+  unlock(webhookUrl, env, { organizationId, field: 'webhook_url' });
+
 /** Per type: the switch, the channel and the colour. Slack needs plain values: these are Carmin's. */
 const KINDS = {
   test: { enabled: () => true, channel: 'defaultChannel', color: '#52525b' },
@@ -66,7 +69,7 @@ export async function sendSlackNotification(
   notification: SlackNotification,
 ): Promise<Result> {
   const row = await db.slackIntegration.findUnique({ where: { organizationId } });
-  const address = row?.isEnabled ? unlock(row.webhookUrl, env) : '';
+  const address = row?.isEnabled ? savedWebhook(row, env) : '';
   if (!row || !address) return { ok: false, reason: 'No webhook configured' };
   const { enabled, channel, color } = KINDS[notification.type];
   if (!enabled(row)) return { ok: false, reason: 'Event type disabled' };

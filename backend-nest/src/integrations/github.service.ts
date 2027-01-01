@@ -7,6 +7,9 @@ import { lock, preview, unlock } from './stored-secret.js';
 
 const failed = (status: number, detail: string) => new HttpException({ ok: false, detail }, status);
 
+const savedToken = ({ githubToken, organizationId }: GitHubIntegration) =>
+  unlock(githubToken, process.env, { organizationId, field: 'github_token' });
+
 const accountColumns = (account: GitHubAccount, currentOrg: string) => ({
   accountLogin: account.login,
   accountName: account.name,
@@ -34,7 +37,7 @@ export class GitHubService {
 
   async connect(organizationId: number, body: unknown) {
     const input = checked(gitHubSettings, body);
-    const githubToken = lock(input.github_token, process.env);
+    const githubToken = lock(input.github_token, process.env, { organizationId, field: 'github_token' });
     const { id } = await this.row(organizationId);
     const saved = await this.prisma.gitHubIntegration.update({
       where: { id },
@@ -47,7 +50,7 @@ export class GitHubService {
         isEnabled: input.is_enabled,
       },
     });
-    const token = unlock(saved.githubToken, process.env) || platformGitHub(process.env).token;
+    const token = savedToken(saved) || platformGitHub(process.env).token;
     const { account } = token ? await gitHubAccount({ fetch, env: process.env }, token) : { account: null };
     return this.show(account ? await this.remember(saved, account) : saved);
   }
@@ -55,7 +58,7 @@ export class GitHubService {
   async test(organizationId: number, body: unknown) {
     const { github_token: given } = checked(gitHubToken, body);
     const row = await this.row(organizationId);
-    const token = given || unlock(row.githubToken, process.env) || platformGitHub(process.env).token;
+    const token = given || savedToken(row) || platformGitHub(process.env).token;
     if (!token) {
       throw failed(400, 'No GitHub Personal Access Token configured. Please provide a valid PAT.');
     }
@@ -95,7 +98,7 @@ export class GitHubService {
   }
 
   private show(row: GitHubIntegration) {
-    const token = unlock(row.githubToken, process.env);
+    const token = savedToken(row);
     return {
       id: row.id,
       organization: row.organizationId,

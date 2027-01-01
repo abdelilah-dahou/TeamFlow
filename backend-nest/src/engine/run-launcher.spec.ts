@@ -114,7 +114,8 @@ it('marks the run as failed when its workflow cannot start', async () => {
     data: { status: 'failed', finishedAt: NOW, graphState: { mode: 'graph', phase: 'start_failed' } },
   });
   // One text. The error itself holds the request that failed.
-  expect(log.mock.calls).toEqual([['Run 20 could not be started. Error: offline, token ***TOKEN***']]);
+  expect(log.mock.calls).toEqual([[expect.stringMatching(/^Run 20 could not be started\. Error: offline, token \*{3}TOKEN\*{3}\n +at /)]]);
+  expect(log.mock.calls[0][0]).not.toMatch(/invented-credential|PRIVATE-TEXT/);
   log.mockRestore();
 });
 

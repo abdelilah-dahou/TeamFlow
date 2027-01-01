@@ -14,28 +14,12 @@ export interface KeycloakClaims {
   name?: string;
   given_name?: string;
   family_name?: string;
-  realm_access?: { roles?: string[] };
-  resource_access?: Record<string, { roles?: string[] }>;
   organization?: string;
   org?: string;
   tenant?: string;
   workspace?: string;
   [key: string]: any;
 }
-
-const SUPPORTED_ROLES = new Set([
-  'ceo',
-  'pm',
-  'tech_lead',
-  'backend',
-  'frontend',
-  'devops',
-  'qa',
-  'designer',
-  'seo',
-  'admin',
-  'member',
-]);
 
 @Injectable()
 export class KeycloakService {
@@ -48,7 +32,9 @@ export class KeycloakService {
 
   private jwksCache = new Map<string, any>();
   private jwksFetchedAt = 0;
+  private lastForcedRefreshAt = 0;
   private readonly jwksTtlMs = 3600_000; // 1 hour
+  private readonly forcedRefreshIntervalMs = 60_000;
 
   constructor(private readonly httpService: HttpService) {
     this.keycloakUrl = (process.env.KEYCLOAK_URL || '').replace(/\/+$/, '');
@@ -82,6 +68,7 @@ export class KeycloakService {
             'Content-Type': 'application/x-www-form-urlencoded',
           },
           timeout: 10000,
+          maxRedirects: 0,
         },
       );
 
@@ -107,30 +94,27 @@ export class KeycloakService {
   async fetchJwks(forceRefresh = false): Promise<Map<string, any>> {
     this.requireConfiguration();
     const now = Date.now();
-    if (
-      !forceRefresh &&
-      this.jwksCache.size > 0 &&
-      now - this.jwksFetchedAt < this.jwksTtlMs
-    ) {
+    const fresh = this.jwksCache.size > 0 && now - this.jwksFetchedAt < this.jwksTtlMs;
+    if (fresh && (!forceRefresh || now - this.lastForcedRefreshAt < this.forcedRefreshIntervalMs)) {
       return this.jwksCache;
     }
+    if (forceRefresh) this.lastForcedRefreshAt = now;
 
     try {
       const response = await this.httpService.axiosRef.get(
         `${this.keycloakUrl}/protocol/openid-connect/certs`,
-        { timeout: 8000 },
+        { timeout: 8000, maxRedirects: 0 },
       );
       const keys = response.data?.keys;
       if (!Array.isArray(keys)) {
         throw new Error('Malformed JWKS response from Keycloak');
       }
 
-      this.jwksCache.clear();
+      const next = new Map<string, any>();
       for (const k of keys) {
-        if (k.kid) {
-          this.jwksCache.set(k.kid, k);
-        }
+        if (k?.kid && k.kty === 'RSA') next.set(k.kid, k);
       }
+      this.jwksCache = next;
       this.jwksFetchedAt = now;
       return this.jwksCache;
     } catch (err: any) {
@@ -239,7 +223,7 @@ export class KeycloakService {
       );
     }
 
-    if (payload.email_verified === false) {
+    if (payload.email_verified !== true) {
       throw new UnauthorizedException(
         'Keycloak email address is not verified',
       );
@@ -253,20 +237,6 @@ export class KeycloakService {
     }
 
     return payload;
-  }
-
-  extractRole(claims: KeycloakClaims): string | null {
-    const realmRoles = claims.realm_access?.roles || [];
-    const clientRoles =
-      claims.resource_access?.[this.clientId]?.roles || [];
-
-    const candidates = [...realmRoles, ...clientRoles];
-    for (const role of candidates) {
-      if (SUPPORTED_ROLES.has(role)) {
-        return role;
-      }
-    }
-    return null;
   }
 
   private validateRedirectUri(redirectUri: string): void {

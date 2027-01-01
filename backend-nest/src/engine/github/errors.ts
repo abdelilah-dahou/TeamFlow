@@ -1,4 +1,4 @@
-import { sanitizeSensitiveData } from '../safety/secret-scan.js';
+import { gitLogins, hideValues, sanitizeSensitiveData } from '../safety/secret-scan.js';
 import { neutralizeUntrustedMarkdown } from '../safety/text-safety.js';
 import type { Env } from './settings.js';
 
@@ -32,14 +32,12 @@ export class GitHubError extends Error {
   }
 }
 
-const HIDDEN = '***TOKEN***';
 const DEFAULT_WAIT_MS = 60_000;
 const SHORT_WAIT_MS = 5_000;
 
 /** Tokens GitHub did not make in a known form are hidden too, as written and as Git sends them. */
 export function hideToken(text: string, token: string, env: Env): string {
-  const known = token ? [Buffer.from(`x-access-token:${token}`).toString('base64'), encodeURIComponent(token), token] : [];
-  return sanitizeSensitiveData(known.reduce((clean, value) => clean.replaceAll(value, HIDDEN), text), env);
+  return sanitizeSensitiveData(hideValues(text, gitLogins(token)), env);
 }
 
 type Headers = Record<string, string | number | undefined>;

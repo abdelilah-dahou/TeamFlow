@@ -27,6 +27,7 @@ import {
   removeMember,
   unsupportedRole,
   hasVerifiedEmail,
+  invitationNumber,
 } from '../common/workspace.js';
 
 function serializeOrganization(org: Organization) {
@@ -38,6 +39,19 @@ function serializeOrganization(org: Organization) {
     created_at: org.createdAt.toISOString(),
   };
 }
+
+/** The same for every address: whether it has an account already is not for the workspace to know. */
+const serializeInvitation = (seat: { id: number }, email: string, role: string, organizationId: number) => ({
+  id: invitationNumber(seat),
+  email,
+  name: '',
+  role,
+  is_ai_agent: false,
+  user_status: 'pending',
+  membership_status: 'invited',
+  organization_id: organizationId,
+  message: 'Invitation created; they can accept it after signing in with this email',
+});
 
 @Injectable()
 export class OrganizationsService {
@@ -318,7 +332,7 @@ export class OrganizationsService {
             : 'User is already a member of this workspace organization',
         );
       }
-      await this.prisma.membership.create({
+      const invitation = await this.prisma.membership.create({
         data: {
           userId: existingUser.id,
           organizationId,
@@ -327,17 +341,7 @@ export class OrganizationsService {
           invitedById: user.id,
         },
       });
-      return {
-        id: existingUser.id,
-        email: existingUser.email,
-        name: existingUser.name,
-        role,
-        is_ai_agent: false,
-        user_status: existingUser.userStatus,
-        membership_status: 'invited',
-        organization_id: organizationId,
-        message: 'Invitation sent; it appears in their workspace list until they accept it',
-      };
+      return serializeInvitation(invitation, email, role, organizationId);
     }
 
     // A placeholder account holds the invitation until the person signs up with
@@ -353,18 +357,8 @@ export class OrganizationsService {
           create: { organizationId, role, status: 'invited', invitedById: user.id },
         },
       },
+      select: { memberships: { select: { id: true } } },
     });
-
-    return {
-      id: newUser.id,
-      email: newUser.email,
-      name: newUser.name,
-      role,
-      is_ai_agent: false,
-      user_status: newUser.userStatus,
-      membership_status: 'invited',
-      organization_id: organizationId,
-      message: 'Invitation created; they can accept it after signing up with this email',
-    };
+    return serializeInvitation(newUser.memberships[0], email, role, organizationId);
   }
 }

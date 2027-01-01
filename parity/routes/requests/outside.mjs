@@ -33,11 +33,15 @@ const slackEvents = [
   slackEvent('an hour old', challenge, () => SIGNATURES.slack(challenge, SECRETS.slack, Math.floor(Date.now() / 1000) - 3600)),
 ];
 
-const report = (name, body, { deployment = 'deployment', sign = body, secret = SECRETS.deployment } = {}) => ({
-  name: `deployment report: ${name}`, method: 'POST', path: (v) => `/api/deployments/${v[deployment]}/provider_callback/`,
-  raw: body, headers: SIGNATURES.deployment(sign, secret), via: 'django',
-});
-const success = JSON.stringify({ status: 'success', logs: 'déployé 🚀', commit_sha: 'a'.repeat(40) });
+// Django ignored the deployment_id in a report; the new version requires it.
+const report = (name, news, { deployment = 'deployment', sign, secret = SECRETS.deployment } = {}) => {
+  const raw = (v) => (typeof news === 'string' ? news : JSON.stringify({ ...news, deployment_id: v[deployment] }));
+  return {
+    name: `deployment report: ${name}`, method: 'POST', path: (v) => `/api/deployments/${v[deployment]}/provider_callback/`,
+    raw, headers: (v) => SIGNATURES.deployment(sign ?? raw(v), secret), via: 'django',
+  };
+};
+const success = { status: 'success', logs: 'déployé 🚀', commit_sha: 'a'.repeat(40) };
 const deployments = [
   { name: 'deployments: none', path: '/api/deployments', as: 'owner' },
   { name: 'deployments: a member cannot start one', method: 'POST', path: '/api/deployments/', as: 'member', body: (v) => ({ project: v.project }) },
@@ -51,13 +55,13 @@ const deployments = [
   report('wrong secret', success, { secret: 'other' }),
   report('signature of another text', success, { sign: '{}' }),
   report('not JSON', 'hello'),
-  report('unknown status', '{"status":"exploded"}'),
-  report('in progress', '{"status":"in_progress","logs":"building"}'),
+  report('unknown status', { status: 'exploded' }),
+  report('in progress', { status: 'in_progress', logs: 'building' }),
   report('success', success),
   report('the same again', success),
   { name: 'deployments: finished', path: (v) => `/api/deployments/${v.deployment}`, as: 'owner' },
   { name: 'deployments: roll back', method: 'POST', path: (v) => `/api/deployments/${v.deployment}/rollback/`, as: 'owner', save: { rollback: (b) => b.id } },
-  report('failure', '{"status":"failed"}', { deployment: 'rollback' }),
+  report('failure', { status: 'failed' }, { deployment: 'rollback' }),
   { name: 'deployments: list', path: (v) => `/api/deployments?project=${v.project}&status=failed`, as: 'owner' },
   { name: 'deployments: notifications', path: '/api/notifications', as: 'owner' },
 ];

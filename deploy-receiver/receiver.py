@@ -417,6 +417,7 @@ class DeployReceiver:
             sanitized_err = self._sanitize(str(exc))
             logger.error("Job error for deployment %s: %s", deployment_id, sanitized_err)
             self._send_callback(
+                deployment_id,
                 callback_url,
                 {
                     "status": "failed",
@@ -458,7 +459,7 @@ class DeployReceiver:
 
         if not railway_dep_id:
             logs = "Railway did not start a deployment within 120s."
-            self._send_callback(callback_url, {"status": "failed", "logs": logs})
+            self._send_callback(deployment_id, callback_url, {"status": "failed", "logs": logs})
             return
 
         self._track_and_report(
@@ -488,7 +489,7 @@ class DeployReceiver:
 
         if not target_dep_id:
             logs = "no earlier successful deployment to roll back to"
-            self._send_callback(callback_url, {"status": "failed", "logs": logs})
+            self._send_callback(deployment_id, callback_url, {"status": "failed", "logs": logs})
             return
 
         redeploy_res = self.railway_client.deployment_redeploy(target_dep_id)
@@ -578,7 +579,7 @@ class DeployReceiver:
         if reported_sha:
             payload["commit_sha"] = reported_sha
 
-        self._send_callback(callback_url, payload)
+        self._send_callback(deployment_id, callback_url, payload)
 
     def _format_logs(
         self,
@@ -625,10 +626,11 @@ class DeployReceiver:
 
         return self._sanitize(tail_text)
 
-    def _send_callback(self, callback_url: str, payload: dict) -> bool:
+    def _send_callback(self, deployment_id: int, callback_url: str, payload: dict) -> bool:
+        # The signature covers the body only, so the body says which deployment it is about.
         return send_callback(
             callback_url=callback_url,
-            payload=payload,
+            payload={"deployment_id": deployment_id, **payload},
             secret=self.config.deploy_hook_secret,
             transport=self.callback_transport,
         )

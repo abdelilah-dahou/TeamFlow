@@ -559,7 +559,6 @@ describe('Keycloak sign-in provisioning', () => {
     const prisma = { $transaction: vi.fn((fn: any) => fn(tx)) };
     const keycloak = {
       verifyKeycloakToken: vi.fn().mockResolvedValue({ email: 'kc@acme.test', name: 'Kc Person', ...claims }),
-      extractRole: vi.fn().mockReturnValue('backend'),
     };
     const service = new AuthService(prisma as any, new JwtService(), keycloak as any, undefined, memoryStore() as any);
     vi.spyOn(service, 'serializeUser').mockResolvedValue(null);
@@ -580,6 +579,22 @@ describe('Keycloak sign-in provisioning', () => {
         memberships: { create: { organizationId: 88, role: 'ceo' } },
       }),
     });
+  });
+
+  it('leaves the workspace role of an existing person alone, whatever roles the token has', async () => {
+    const { tx, service } = setup({ realm_access: { roles: ['admin'] } });
+    const person = { id: 7, email: 'kc@acme.test', agentKey: '', isActive: true, organizationId: 5, role: 'member', userStatus: 'active' };
+    const update = vi.fn();
+    tx.user.findUnique.mockResolvedValue(person);
+    Object.assign(tx, {
+      membership: {
+        findUnique: vi.fn().mockResolvedValue({ id: 3, status: 'active', role: 'member' }),
+        findMany: vi.fn().mockResolvedValue([{ organizationId: 5, role: 'member' }]),
+        update,
+      },
+    });
+    await service.keycloakLogin({ token: 'verified' });
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('makes new people the CEO of their own workspace without a claim', async () => {

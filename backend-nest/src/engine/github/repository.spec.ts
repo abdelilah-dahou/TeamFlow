@@ -31,12 +31,17 @@ describe('the repository of a project', () => {
     expect(() => githubAccount(null, depsFor(''))).toThrow('GitHub is not connected');
     expect(() => githubAccount(null, depsFor('', TOKEN, { GITHUB_TOKEN: 'operator' }))).toThrow('GitHub is not connected');
     expect(githubAccount(null, depsFor('', TOKEN, operator)).token).toBe('operator');
-    const saved = { isEnabled: true, githubOrg: ' own ', githubToken: 'own-token' };
+    const saved = { organizationId: 1, isEnabled: true, githubOrg: ' own ', githubToken: 'own-token' };
     expect(githubAccount(saved, depsFor('', TOKEN, operator))).toEqual({ token: 'own-token', org: 'own' });
     expect(githubAccount({ ...saved, isEnabled: false }, depsFor('', TOKEN, operator)).token).toBe('operator');
     const unreadable = { ...saved, githubToken: 'enc:v1:a.b.c' };
     expect(() => githubAccount(unreadable, depsFor('', TOKEN, operator))).toThrow('can no longer be read');
   });
+
+  it('refuses a token that was saved for another workspace', async () => {
+    const error = await failure(openProjectRepository(depsFor('parity-owner/shop', TOKEN, {}, { organizationId: 2 }), 1));
+    expect(error).toMatchObject({ problem: 'token_refused', message: expect.stringContaining('can no longer be read') });
+    expect(github.calls).toEqual([]);  });
 });
 
 describe('failures of GitHub', () => {
@@ -116,6 +121,13 @@ describe('a new repository', () => {
     expect(await failure(create({}, ''))).toMatchObject({ problem: 'no_token', status: 503 });
     expect(await failure(create({ org: 'Example-Org', name: 'platform' }))).toMatchObject({ problem: 'protected' });
     expect(github.calls.some((call) => call.startsWith('POST'))).toBe(false);
+  });
+
+  it('is not made under a protected name in the own account either', async () => {
+    const env = { AGENT_PROTECTED_REPOS: 'parity-owner/core' };
+    const error = await failure(createRepository(depsFor('', TOKEN, env), TOKEN, { name: 'core', org: 'missing-org' }));
+    expect(error).toMatchObject({ problem: 'protected' });
+    expect(github.calls.filter((call) => call.startsWith('POST'))).toEqual([expect.stringContaining('missing-org')]);
   });
 
   it("gives GitHub's reason when the name is refused", async () => {

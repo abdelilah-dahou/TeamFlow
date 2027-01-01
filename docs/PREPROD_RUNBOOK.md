@@ -209,10 +209,11 @@ A 2xx response marks the deployment `in_progress`; anything else marks it `faile
 **Callback** (`POST callback_url`, JSON, same signature header):
 
 ```json
-{ "status": "success", "logs": "...", "commit_sha": "abc1234" }
+{ "deployment_id": 42, "status": "success", "logs": "...", "commit_sha": "abc1234" }
 ```
 
-`status` is one of `in_progress`, `success`, `failed`, `rolled_back`, `cancelled`.
+`deployment_id` is required: send back the one from the request. A callback without it, or with
+another one, gets 409. `status` is one of `in_progress`, `success`, `failed`, `rolled_back`, `cancelled`.
 Unsigned callbacks get 401; callbacks after a final status get 409.
 
 ## 6. Operations, backups, and restore drill

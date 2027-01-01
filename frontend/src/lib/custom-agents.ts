@@ -28,8 +28,9 @@ export function assignedCustomAgent(members: User[], assignee: number | null | u
   return members.find((member) => member.id === assignee && isCustomAgent(member)) ?? null;
 }
 
-/** Agents that are turned off stay listed on tickets they hold but can't take new ones. */
+/** Agents that are turned off stay listed on tickets they hold but can't take new ones, and neither can people who have not joined yet. */
 export function canBeAssigned(user: User): boolean {
+  if (user.membership_status === "invited") return false;
   return !isCustomAgent(user) || user.is_active;
 }
 

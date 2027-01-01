@@ -2,7 +2,7 @@ import { setTimeout } from 'node:timers/promises';
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { isPrivileged, visibleProjects } from '../common/access.js';
-import { logFailure } from '../engine/log-failure.js';
+import { logError } from '../engine/safety/log-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId } from './agent-access.js';
 
@@ -147,7 +147,7 @@ export class AgentEventsService {
       await this.sendEvents(scope, query, res, gone.signal);
     } catch (error) {
       // The headers are sent: all that is left is to end, and the watcher calls again.
-      if (!gone.signal.aborted) logFailure('The live event stream stopped.', error, process.env);
+      if (!gone.signal.aborted) logError('The live event stream stopped:', error);
     }
     if (!res.writableEnded) res.end();
   }

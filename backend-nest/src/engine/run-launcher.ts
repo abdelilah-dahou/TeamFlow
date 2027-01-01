@@ -4,7 +4,7 @@ import { HookConflictError } from 'workflow/errors';
 import type { AgentExecutionTrace, Prisma } from '../generated/prisma/client.js';
 import type { EngineDeps } from './deps.js';
 import { recordAgentEvent } from './events/agent-events.js';
-import { logFailure } from './log-failure.js';
+import { logError } from './safety/log-error.js';
 import {
   lacksRepository,
   NO_REPOSITORY,
@@ -94,7 +94,7 @@ export async function launchRun(
     return { trace, alreadyRunning: false };
   } catch (error) {
     await failRuns(deps, { id: created.id }, 'start_failed');
-    logFailure(`Run ${created.id} could not be started.`, error, deps.env);
+    logError(`Run ${created.id} could not be started.`, error, deps.env);
     throw new RunRefusedError('start_failed', 'The run could not be started. Try again in a moment.');
   }
 }

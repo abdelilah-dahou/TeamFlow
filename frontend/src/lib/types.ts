@@ -174,7 +174,7 @@ export interface Deployment {
   logs?: string;
   duration_seconds?: number;
   triggered_by: number | null;
-  triggered_by_detail: User | null;
+  triggered_by_name?: string | null;
   started_at: string;
   finished_at: string | null;
 }
@@ -276,7 +276,6 @@ export interface AgentExecutionTrace {
   tokens_used: number;
   cost_usd: string | number;
   duration_seconds: number;
-  langfuse_url: string;
   created_at: string;
   finished_at?: string | null;
 }
@@ -318,7 +317,6 @@ export interface AgentClusterStatus {
   worker_queue_status?: "ready" | "offline";
   event_bus_status?: "ready" | "offline";
   vector_store: string;
-  observability: string;
   memory_queue: string;
   total_agent_seats: number;
   active_agents: Array<{

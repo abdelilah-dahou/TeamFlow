@@ -69,7 +69,11 @@ const env = () => ({
 export function depsFor(githubRepo: string | null, token = TOKEN, more: Record<string, string> = {}, integration = {}) {
   const all = { ...env(), ...more };
   const githubIntegration = {
-    isEnabled: true, githubOrg: '', githubToken: encryptIntegrationSecret(token, all), ...integration,
+    organizationId: 1,
+    isEnabled: true,
+    githubOrg: '',
+    githubToken: encryptIntegrationSecret(token, all, { organizationId: 1, field: 'github_token' }),
+    ...integration,
   };
   const db = { project: { findUnique: async () => (githubRepo === null ? null : { githubRepo, organization: { githubIntegration } }) } };
   return { db: db as any, fetch: watchedFetch, env: all, now: () => NOW };

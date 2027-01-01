@@ -31,6 +31,7 @@ describe('ClerkService', () => {
     iss: ISSUER,
     exp: now() + 3600,
     email: 'token.claim@teamflow.dev',
+    email_verified: true,
     name: 'Clerk User',
     ...extra,
   });
@@ -67,6 +68,7 @@ describe('ClerkService', () => {
     vi.stubEnv('NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', '');
     vi.stubEnv('CLERK_AUTHORIZED_PARTIES', '');
     vi.stubEnv('FRONTEND_URL', '');
+    vi.stubEnv('CORS_ALLOWED_ORIGINS', '');
     build();
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -142,8 +144,8 @@ describe('ClerkService', () => {
       ).rejects.toThrow('does not identify');
     });
 
-    it('checks the authorized party when origins are configured', async () => {
-      vi.stubEnv('CLERK_AUTHORIZED_PARTIES', 'https://app.example.test');
+    it.each(['CLERK_AUTHORIZED_PARTIES', 'FRONTEND_URL', 'CORS_ALLOWED_ORIGINS'])('checks the authorized party against %s', async (name) => {
+      vi.stubEnv(name, 'https://app.example.test');
       build();
       await expect(
         service.verifyClerkToken(sign(header, claims({ azp: 'https://evil.example' }))),
@@ -199,6 +201,12 @@ describe('ClerkService', () => {
       );
       await expect(
         service.verifyClerkSession({ token: sign(header, claims()) }),
+      ).rejects.toThrow('not verified');
+    });
+
+    it.each([false, undefined, 'true'])('takes an email from the token only when it says verified: %s', async (email_verified) => {
+      await expect(
+        service.verifyClerkSession({ token: sign(header, claims({ email_verified })) }),
       ).rejects.toThrow('not verified');
     });
 

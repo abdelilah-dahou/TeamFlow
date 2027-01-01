@@ -43,7 +43,7 @@ describe('OrganizationsService', () => {
         findUniqueOrThrow: vi.fn(),
         findFirst: vi.fn().mockResolvedValue(null),
         create: vi.fn().mockImplementation(({ data }) =>
-          Promise.resolve({ id: 201, ...data }),
+          Promise.resolve({ id: 201, ...data, memberships: [{ id: 500 }] }),
         ),
         update: vi.fn().mockImplementation(({ where, data }) =>
           Promise.resolve({ id: where.id, email: 'ceo@acme.com', role: 'ceo', ...data }),
@@ -339,6 +339,22 @@ describe('OrganizationsService', () => {
       await expect(service.updateMemberRole(owner, 3, 'member')).rejects.toThrow('not a member');
     });
 
+    it('manages an invitation by its own number, not by the number of the account', async () => {
+      const invitation = { id: 40, userId: 3, organizationId: 10, role: 'member', status: 'invited' };
+      prismaMock.membership.findUnique.mockResolvedValue(invitation);
+      await expect(service.updateMemberRole(owner, 3, 'admin')).rejects.toThrow('not a member');
+      await expect(service.removeMember(owner, 3)).rejects.toThrow('not a member');
+
+      prismaMock.membership.findFirst.mockResolvedValue(invitation);
+      prismaMock.membership.update.mockResolvedValue({ ...invitation, role: 'admin' });
+      expect(await service.updateMemberRole(owner, -40, 'admin')).toEqual({ user_id: -40, organization_id: 10, role: 'admin' });
+      expect(prismaMock.membership.findFirst).toHaveBeenCalledWith({ where: { id: 40, organizationId: 10, status: 'invited' } });
+      expect(prismaMock.user.updateMany).not.toHaveBeenCalled();
+      prismaMock.user.findUniqueOrThrow.mockResolvedValue({ id: 3, organizationId: 99 });
+      await service.removeMember(owner, -40);
+      expect(prismaMock.membership.delete).toHaveBeenCalledWith({ where: { id: 40 } });
+    });
+
     it('removes a member and their project access here', async () => {
       prismaMock.membership.findUnique.mockResolvedValue({
         id: 8, userId: 3, organizationId: 10, role: 'member', status: 'active',
@@ -401,6 +417,23 @@ describe('OrganizationsService', () => {
       });
       expect(prismaMock.user.update).not.toHaveBeenCalled();
       expect(res.membership_status).toBe('invited');
+    });
+
+    it('gives the same answer whether the address has an account or not', async () => {
+      const invite = () => service.inviteMember(owner, { email: 'person@other.com', name: 'Typed Name' });
+      const created = { id: 41 };
+      prismaMock.membership.create.mockResolvedValue(created);
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 50, email: 'person@other.com', name: 'Real Name', userStatus: 'active', agentKey: '', memberships: [],
+      });
+      const known = await invite();
+      prismaMock.user.findUnique.mockResolvedValue(null);
+      prismaMock.user.create.mockResolvedValue({ id: 51, email: 'person@other.com', memberships: [created] });
+      expect(await invite()).toEqual(known);
+      expect(known).toEqual({
+        id: -41, email: 'person@other.com', name: '', role: 'member', is_ai_agent: false, user_status: 'pending',
+        membership_status: 'invited', organization_id: 10, message: expect.any(String),
+      });
     });
 
     it('rejects duplicates and AI agent seats', async () => {

@@ -6,15 +6,11 @@ import {
   Cpu,
   Coins,
   Clock,
-  ExternalLink,
   Zap,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { safeExternalHref } from "@/lib/safe-url";
 
-export interface LangfuseSessionData {
+export interface AgentRunData {
   session_id: string;
-  langfuse_url?: string;
   total_tokens?: number;
   prompt_tokens?: number;
   completion_tokens?: number;
@@ -24,24 +20,13 @@ export interface LangfuseSessionData {
   steps_count?: number;
 }
 
-export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
+export function AgentRunCard({ data }: { data: AgentRunData }) {
   const formattedCost =
     typeof data.cost_usd === "number"
       ? `$${data.cost_usd.toFixed(4)}`
       : data.cost_usd
       ? String(data.cost_usd)
       : null;
-
-  const langfuseHost = process.env.NEXT_PUBLIC_LANGFUSE_URL?.replace(/\/$/, "");
-  const langfuseProjectId = process.env.NEXT_PUBLIC_LANGFUSE_PROJECT_ID;
-  const hostUrl = safeExternalHref(
-    data.langfuse_url ||
-      (langfuseHost && langfuseProjectId
-        ? `${langfuseHost}/project/${langfuseProjectId}/traces?search=${encodeURIComponent(
-            data.session_id
-          )}`
-        : "")
-  );
 
   return (
     <div className="rounded-card border border-line bg-surface shadow-float overflow-hidden">
@@ -54,10 +39,7 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
           <div>
             <div className="flex items-center gap-2">
               <span className="type-overline text-ink">
-                Langfuse LLM telemetry
-              </span>
-              <span className="text-caption font-mono bg-surface-raised text-ink-muted border border-line px-1.5 py-0.5 rounded-sm">
-                Traced
+                Agent run
               </span>
             </div>
             <div className="text-caption font-mono text-ink-muted truncate max-w-xs mt-0.5">
@@ -65,22 +47,6 @@ export function LangfuseSessionCard({ data }: { data: LangfuseSessionData }) {
             </div>
           </div>
         </div>
-
-        {hostUrl ? (
-          <a
-            href={hostUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-          >
-            <span>Open in Langfuse</span>
-            <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
-          </a>
-        ) : (
-          <span className="inline-flex items-center px-3 py-1.5 rounded-control border border-line bg-surface-raised text-ink-muted text-xs font-bold">
-            Langfuse unavailable
-          </span>
-        )}
       </div>
 
       {/* Metrics Row */}

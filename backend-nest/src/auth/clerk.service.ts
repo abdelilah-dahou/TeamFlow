@@ -72,7 +72,10 @@ export class ClerkService {
       process.env.CLERK_ISSUER || issuerFromPublishableKey(this.publishableKey)
     ).replace(/\/+$/, '');
     this.authorizedParties = (
-      process.env.CLERK_AUTHORIZED_PARTIES || process.env.FRONTEND_URL || ''
+      process.env.CLERK_AUTHORIZED_PARTIES ||
+      process.env.FRONTEND_URL ||
+      process.env.CORS_ALLOWED_ORIGINS ||
+      ''
     )
       .split(',')
       .map((origin) => origin.trim().replace(/\/+$/, ''))
@@ -297,7 +300,7 @@ export class ClerkService {
       return this.getUserProfile(claims.sub);
     }
 
-    if (claims.email_verified === false) {
+    if (claims.email_verified !== true) {
       throw new UnauthorizedException('Clerk session email is not verified');
     }
     const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';

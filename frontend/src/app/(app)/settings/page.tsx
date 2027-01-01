@@ -438,7 +438,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-line">
+      <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-line">
         <button
           onClick={() => setActiveTab("profile")}
           className={`pb-3 px-3 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
@@ -881,7 +881,7 @@ export default function SettingsPage() {
                   : "bg-surface-raised border-line text-ink-muted"
               }`}>
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Langfuse tracing: {currentOrg?.limits?.unlimited_traces ? "Unlimited" : "Standard"}</span>
+                <span>Run history: {currentOrg?.limits?.unlimited_traces ? "Unlimited" : "Standard"}</span>
               </span>
             </div>
           </div>
@@ -1467,7 +1467,7 @@ export default function SettingsPage() {
             Download your full project records, ticket logs, comments, and audit histories in standard portable formats.
           </p>
 
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={() => handleExportData("json")}
               className={buttonVariants()}

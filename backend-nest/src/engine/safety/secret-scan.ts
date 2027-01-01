@@ -49,23 +49,33 @@ const GITHUB_TOKEN = new RegExp(
   `${WORD_START}(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})(?![${WORD}])`,
   'gu',
 );
-const BASIC_HEADER = new RegExp(`${anyCase('authorization')}:[${SPACE}]*${anyCase('basic')}[${SPACE}]+[A-Za-z0-9+/=]+`, 'gu');
+const SCHEME = `(${['basic', 'bearer', 'token'].map(anyCase).join('|')})[${SPACE}]+`;
+const LOGIN_HEADER = new RegExp(`${anyCase('authorization')}${QUOTE}?[${SPACE}]*:[${SPACE}]*${QUOTE}?${SCHEME}[^${SPACE}"',;]+`, 'gu');
+const QUOTED_LOGIN = new RegExp(`(${QUOTE})${SCHEME}[^${SPACE}"']+(?=\\1)`, 'gu');
 const GIT_LOGIN = new RegExp(`x-access-token:[^@${SPACE}/]+`, 'gu');
 const ADDRESS_LOGIN = new RegExp(`https://[^@${SPACE}/]+@`, 'gu');
 
+/** Hides values as they are written and as addresses and forms carry them. */
+export function hideValues(text: string, values: readonly string[], hidden = HIDDEN): string {
+  const forms = values.filter(Boolean).flatMap((value) => {
+    const inForm = new URLSearchParams({ value }).toString().slice('value='.length);
+    return [value, encodeURIComponent(Buffer.from(value).toString()), inForm];
+  });
+  return forms.sort((a, b) => b.length - a.length).reduce((clean, form) => clean.replaceAll(form, hidden), text);
+}
+
+/** A GitHub token, and the login Git makes of it. */
+export const gitLogins = (token: string | undefined) =>
+  token ? [token, Buffer.from(`x-access-token:${token}`).toString('base64')] : [];
+
 /** Takes GitHub logins out of Git and GitHub output, before it is logged or shown to a model. */
 export function sanitizeSensitiveData(text: unknown, env: Record<string, string | undefined>): string {
-  let result = text === null || text === undefined ? '' : String(text);
-  const token = env.GITHUB_TOKEN ?? env.GH_TOKEN;
-  if (token) {
-    result = result
-      .replaceAll(token, HIDDEN)
-      .replaceAll(Buffer.from(`x-access-token:${token}`).toString('base64'), HIDDEN);
-  }
+  const written = text === null || text === undefined ? '' : String(text);
   const { host } = new URL(env.GITHUB_WEB_URL || 'https://github.com');
-  return result
+  return hideValues(written, [env.GITHUB_TOKEN, env.GH_TOKEN].flatMap(gitLogins))
     .replace(GITHUB_TOKEN, HIDDEN)
-    .replace(BASIC_HEADER, `AUTHORIZATION: basic ${HIDDEN}`)
+    .replace(LOGIN_HEADER, (_header, scheme: string) => `AUTHORIZATION: ${scheme.toLowerCase()} ${HIDDEN}`)
+    .replace(QUOTED_LOGIN, (_login, quote: string, scheme: string) => `${quote}${scheme} ${HIDDEN}`)
     .replace(GIT_LOGIN, `x-access-token:${HIDDEN}`)
     .replace(ADDRESS_LOGIN, (login, at: number, whole: string) =>
       whole.startsWith(host, at + login.length) ? 'https://***@' : login,

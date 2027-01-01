@@ -125,7 +125,7 @@ export default function DeploymentsPage() {
       </div>
 
       {/* Deployments Table */}
-      <div className="overflow-hidden rounded-card border border-line bg-surface">
+      <div className="relative overflow-x-auto rounded-card border border-line bg-surface">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-line bg-bg text-caption font-bold text-ink-muted">
             <tr>
@@ -162,10 +162,10 @@ export default function DeploymentsPage() {
                   <span className="font-mono text-caption text-ink-muted font-semibold">{d.commit_sha || "—"}</span>
                 </td>
                 <td className="px-5 py-4">
-                  {d.triggered_by_detail ? (
+                  {d.triggered_by_name ? (
                     <div className="flex items-center gap-2">
-                      <Avatar name={d.triggered_by_detail.name} email={d.triggered_by_detail.email} size={22} />
-                      <span className="text-ink font-medium">{d.triggered_by_detail.name}</span>
+                      <Avatar name={d.triggered_by_name} size={22} />
+                      <span className="text-ink font-medium">{d.triggered_by_name}</span>
                     </div>
                   ) : (
                     <span className="text-ink-muted italic">Automated CI</span>

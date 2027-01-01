@@ -1,12 +1,16 @@
 import { HttpException } from '@nestjs/common';
 import { z } from 'zod';
+import { looksEncrypted } from '../engine/crypto/integration-secrets.js';
 
 const text = (max: number) =>
   z.string('Not a valid string.').trim().max(max, `Ensure this field has no more than ${max} characters.`);
 const channel = text(100).min(1, 'This field may not be blank.').optional();
 const flag = z.boolean('Must be a valid boolean.').optional();
 /** Goes into a request header, so no spaces, line breaks or other languages. */
-const token = text(500).regex(/^[\x21-\x7E]*$/, 'Not a valid token.').optional();
+const token = text(500)
+  .regex(/^[\x21-\x7E]*$/, 'Not a valid token.')
+  .refine((value) => !looksEncrypted(value), 'Not a valid token.')
+  .optional();
 
 export const gitHubSettings = z.object({
   github_token: token,

@@ -22,6 +22,7 @@ export interface Repository {
 }
 
 interface SavedIntegration {
+  organizationId: number;
   isEnabled: boolean;
   githubToken: string;
   githubOrg: string;
@@ -32,7 +33,8 @@ const NOT_CONNECTED = 'GitHub is not connected. Connect GitHub in the integratio
 function savedToken(integration: SavedIntegration | null | undefined, deps: GitHubDeps): string {
   if (!integration?.isEnabled) return '';
   try {
-    return decryptIntegrationSecret(integration.githubToken, deps.env).trim();
+    const { githubToken, organizationId } = integration;
+    return decryptIntegrationSecret(githubToken, deps.env, { organizationId, field: 'github_token' }).trim();
   } catch {
     // Not the operator's token instead: the workspace chose its own account.
     throw new GitHubError('token_refused', 'The saved GitHub token can no longer be read. Connect GitHub again.');
@@ -109,7 +111,10 @@ export async function createRepository(
     private: wanted.isPrivate ?? false,
     auto_init: true,
   };
-  const forUser = () => client.repos.createForAuthenticatedUser(settings);
+  const forUser = () => {
+    refuseProtected(`${login}/${wanted.name}`, deps);
+    return client.repos.createForAuthenticatedUser(settings);
+  };
   let owner = org;
   const create = async () => {
     if (org.toLowerCase() === login.toLowerCase()) return forUser();
