@@ -176,21 +176,26 @@ export class AgentEventsService {
     }
   }
 
-  /** Whether a run is at work in what is watched. */
+  /** Whether a run, or the release a person approved, is at work in what is watched. */
   private async isWorking({ organizationId, project }: EventScope, { projectId, taskId, sessionId }: StreamQuery) {
-    const run = await this.prisma.agentExecutionTrace.findFirst({
-      where: {
-        status: 'running',
-        createdAt: { gt: new Date(Date.now() - DEAD_AFTER_MS) },
-        ...(sessionId && { sessionId }),
-        ...(taskId && { taskId }),
-        task: {
-          project: { AND: [{ organizationId }, project ?? {}, projectId ? { id: projectId } : {}] },
-        },
+    const alive = { gt: new Date(Date.now() - DEAD_AFTER_MS) };
+    const ticket = {
+      ...(taskId && { taskId }),
+      task: {
+        project: { AND: [{ organizationId }, project ?? {}, projectId ? { id: projectId } : {}] },
       },
+    };
+    const run = await this.prisma.agentExecutionTrace.findFirst({
+      where: { ...ticket, status: 'running', createdAt: alive, ...(sessionId && { sessionId }) },
       select: { id: true },
     });
-    return Boolean(run);
+    if (run) return true;
+    // "approved" until the release has its result.
+    const release = await this.prisma.approvalRequest.findFirst({
+      where: { ...ticket, status: 'approved', decidedAt: alive, ...(sessionId && { trace: { sessionId } }) },
+      select: { id: true },
+    });
+    return Boolean(release);
   }
 
   private eventsAfter(scope: EventScope, { projectId, taskId, sessionId }: StreamQuery, after: number) {

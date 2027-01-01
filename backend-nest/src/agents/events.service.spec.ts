@@ -60,7 +60,7 @@ describe('the live stream', () => {
   const event = (id: number) => ({ id, message: `event ${id}`, createdAt: new Date('2026-09-06T12:00:00Z') });
 
   /** Each look at the database takes the next run state and the next events. */
-  function watch(looks: { working: boolean; events?: object[] }[], who: object = user) {
+  function watch(looks: { working: boolean; releasing?: boolean; events?: object[] }[], who: object = user) {
     const sent: string[] = [];
     const listeners: Record<string, () => void> = {};
     const res = {
@@ -74,6 +74,7 @@ describe('the live stream', () => {
     const at = () => looks[Math.min(look, looks.length - 1)];
     const prisma = {
       agentExecutionTrace: { findFirst: vi.fn(async (_: any) => { look += 1; return at().working ? { id: 1 } : null; }) },
+      approvalRequest: { findFirst: vi.fn(async (_: any) => (at().releasing ? { id: 2 } : null)) },
       agentEvent: { findMany: vi.fn(async (_: any) => at().events ?? []) },
     };
     const done = new AgentEventsService(prisma as any).streamEvents(who, { taskId: 11, after: 5 }, res);
@@ -113,6 +114,14 @@ describe('the live stream', () => {
     expect(sent.map((text) => text.split('\n')[0])).toEqual(['id: 6', ': keep-alive', 'id: 7', 'event: idle']);
     expect(sent.at(-1)).toContain('"last_event_id":7');
     expect(res.writableEnded).toBe(true);
+  });
+
+  it('stays open during the release that a person approved', async () => {
+    const releasing = { working: false, releasing: true };
+    const { sent, done, prisma } = watch([releasing, releasing, { working: false, events: [event(8)] }, { working: false }]);
+    await done;
+    expect(sent.map((text) => text.split('\n')[0])).toEqual([': keep-alive', ': keep-alive', 'id: 8', ': keep-alive', 'event: idle']);
+    expect(prisma.approvalRequest.findFirst.mock.calls[0][0].where).toMatchObject({ status: 'approved', taskId: 11 });
   });
 
   it('stops asking the database when the page is closed', async () => {
