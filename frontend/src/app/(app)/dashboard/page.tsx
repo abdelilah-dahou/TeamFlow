@@ -50,6 +50,7 @@ export default function DashboardPage() {
   const { data: seoAudits = [] } = useSeoAudits();
   const { data: activityFeed = [] } = useActivityFeed();
   const { data: agentCluster = null } = useAgentClusterStatus();
+  const agentsReady = agentCluster?.model_engine_status !== "offline" && agentCluster?.worker_queue_status !== "offline";
   const [showSwarmModal, setShowSwarmModal] = useState(false);
 
   const loading = pLoading || tLoading || dLoading;
@@ -214,10 +215,10 @@ export default function DashboardPage() {
         <div className="rounded-card bg-surface border border-line p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+              <span className={`flex shrink-0 h-2 w-2 rounded-full ${agentsReady ? "bg-success-text animate-pulse" : "bg-ink-disabled"}`}></span>
               <Bot className="h-4 w-4 text-ink-muted" />
               <h3 className="text-sm font-bold text-ink">
-                Multi-agent cluster active
+                {agentsReady ? "Multi-agent cluster active" : "AI agents are not available right now"}
               </h3>
               <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm">
                 {agentCluster.total_agent_seats} specialist seats

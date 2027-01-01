@@ -33,6 +33,7 @@ describe('configuration check', () => {
     ['Sign-in', { CLERK_SECRET_KEY: 'set' }],
     ['Sign-in', { KEYCLOAK_URL: 'set' }],
     ['Model provider', { GEMINI_API_KEY: '' }],
+    ['Model provider', { GEMINI_API_KEY: ' ', AGENT_RUNS_ENABLED: 'true' }],
     ['Deployments', { DEPLOY_HOOK_URL_STAGING: 'set', DEPLOY_HOOK_WORKSPACE_ID: '4' }],
     ['Deployments', { DEPLOY_HOOK_URL_STAGING: 'set', DEPLOY_HOOK_SECRET: 'set' }],
     ['Deployments', { DEPLOY_HOOK_URL_STAGING: 'set', DEPLOY_HOOK_SECRET: 'set', DEPLOY_HOOK_WORKSPACE_ID: 'set' }],
@@ -53,6 +54,12 @@ describe('configuration check', () => {
 
   it('allows local-only settings on a computer', () => {
     expect(failures({ ...ready, VERCEL: '', ALLOW_MOCK_BILLING: 'true' })).toEqual([]);
+  });
+
+  it('accepts a missing model key only while the agents are off, or when it is on Vercel', () => {
+    const find = (env: object) => checkSettings({ ...ready, GEMINI_API_KEY: '', ...env }).find(({ name }) => name === 'Model provider');
+    expect(find({ AGENT_RUNS_ENABLED: 'false' })).toMatchObject({ status: 'WARN', detail: expect.stringContaining('no key yet') });
+    expect(find({ AGENT_RUNS_ENABLED: 'true', MODEL_KEY_ON_VERCEL: 'yes' })).toMatchObject({ status: 'OK', detail: expect.stringContaining('on Vercel') });
   });
 
   it('warns that a release without a person is no longer possible', () => {

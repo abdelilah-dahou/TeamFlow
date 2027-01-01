@@ -4,6 +4,7 @@ import { RegisterDto } from '../auth/dto/register.dto.js';
 import { hashPassword } from '../auth/security.js';
 import { isReservedAgentEmail } from '../common/workspace.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
+import { OWNER, OWNER_WORKSPACE } from './make-owner.js';
 import { SetupError, type Terminal } from './terminal.js';
 
 /** Names somebody could try. The password is only ever typed, so that no file or list of processes keeps it. */
@@ -40,18 +41,15 @@ export async function createFirstAdmin(db: PrismaClient, terminal: Terminal): Pr
   const hash = await hashPassword(password);
   try {
     await db.$transaction(async (tx) => {
-      // The Growth plan, as this command always gave: without Stripe nobody could move the workspace to it.
-      // Its agents may use the AI keys from the start; later workspaces wait for platform staff.
-      const { id } = await tx.organization.create({ data: { name: workspace, subscriptionTier: 'growth', aiAllowed: true } });
+      const { id } = await tx.organization.create({ data: { name: workspace, ...OWNER_WORKSPACE } });
       await tx.user.create({
         data: {
           email,
           password: hash,
           name: email.split('@')[0],
-          role: 'ceo',
-          isStaff: true,
+          ...OWNER,
           organizationId: id,
-          memberships: { create: { organizationId: id, role: 'ceo' } },
+          memberships: { create: { organizationId: id, role: OWNER.role } },
           foundedWorkspaces: { connect: { id } },
         },
       });

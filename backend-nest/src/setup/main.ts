@@ -3,6 +3,7 @@ import { closeDatabasePool, databaseClient } from '../prisma/database.js';
 import { checkDatabase, checkMigrations, checkSettings } from './check-config.js';
 import { checkModel } from './check-model.js';
 import { createFirstAdmin, refusePasswordOutsideKeyboard } from './first-admin.js';
+import { makeOwner } from './make-owner.js';
 import { exportAgents, importAgents } from './move-agents.js';
 import { withOwnerDatabase } from './owner-database.js';
 import { checkReference } from './reference.js';
@@ -31,6 +32,7 @@ const COMMANDS: Record<string, (args: string[]) => unknown> = {
     refusePasswordOutsideKeyboard(args, env);
     return withOwnerDatabase(env, (db) => createFirstAdmin(db, terminal));
   },
+  'make-owner': (args) => withOwnerDatabase(env, (db) => makeOwner(db, terminal, args)),
   'check-config': checkConfig,
   'check-model': () => checkModel({ env, fetch, now: () => new Date() }, terminal),
   'agents-export': async (args) => {

@@ -61,6 +61,21 @@ function sendToVercel(copy, part, version) {
   if (status !== 0) throw new Error('Vercel did not accept this version. What was online stays online.');
 }
 
+/**
+ * On Windows a program that Vercel's command line leaves behind can hold the folder for a while. That says
+ * nothing about the version, so it is only a warning, and it never replaces the error of a failed build.
+ */
+async function removeCopy(copy) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return rmSync(copy, { recursive: true, force: true });
+    } catch (error) {
+      if (attempt === 10) return console.warn(`WARNING: the temporary folder ${copy} is still in use (${error.code}). It only holds the files that were sent; delete it later.`);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+}
+
 async function main([name, option]) {
   if (!Object.hasOwn(PARTS, name ?? '') || (option && option !== '--dry-run')) throw new Error('Use: deploy.mjs <api|web> [--dry-run]');
   if (git('status', '--porcelain', '--untracked-files=no')) throw new Error('Commit your changes first: only committed files go online.');
@@ -76,7 +91,7 @@ async function main([name, option]) {
     if (option) return console.log('Dry run: nothing was sent.');
     sendToVercel(copy, part, version);
   } finally {
-    rmSync(copy, { recursive: true, force: true });
+    await removeCopy(copy);
   }
   await waitForVersion(part, version);
   console.log(`Version ${version} is online at ${process.env[part.address]}.`);

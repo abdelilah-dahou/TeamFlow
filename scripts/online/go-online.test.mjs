@@ -54,11 +54,11 @@ const go = (parts = [], env = {}) => start('go-online.mjs', ['--yes-go-online', 
 /** A program of the repository that notes which settings it got, and repeats its secrets on purpose. */
 const pretend = (name) => `
   import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-  const { DATABASE_URL = '', DIRECT_URL = '', VERCEL = '', STRIPE_SECRET_KEY = '', VERCEL_TOKEN = '' } = process.env;
+  const { DATABASE_URL = '', DIRECT_URL = '', VERCEL = '', STRIPE_SECRET_KEY = '', VERCEL_TOKEN = '', MODEL_KEY_ON_VERCEL = '' } = process.env;
   const name = ${JSON.stringify(name)} + (process.argv[2] ? '-' + process.argv[2] : '');
   const log = ${JSON.stringify(join(box, 'programs.json'))};
   const before = existsSync(log) ? JSON.parse(readFileSync(log, 'utf8')) : [];
-  writeFileSync(log, JSON.stringify([...before, { name, has: { DATABASE_URL: !!DATABASE_URL, DIRECT_URL: !!DIRECT_URL, VERCEL, STRIPE_SECRET_KEY, VERCEL_TOKEN } }]));
+  writeFileSync(log, JSON.stringify([...before, { name, args: process.argv.slice(3), MODEL_KEY_ON_VERCEL, has: { DATABASE_URL: !!DATABASE_URL, DIRECT_URL: !!DIRECT_URL, VERCEL, STRIPE_SECRET_KEY, VERCEL_TOKEN } }]));
   console.log(name + ' says ' + DATABASE_URL + ' ' + DIRECT_URL + ' ' + process.env.JWT_SECRET);
   console.error(${JSON.stringify(OWNER_PASSWORD)});
   process.exit(JSON.parse(readFileSync(${JSON.stringify(plantFile)}, 'utf8')).fails === name ? 1 : 0);`;
@@ -201,7 +201,7 @@ test('the plan and a start without the approval make nothing', async () => {
   const plan = await start('go-online.mjs', ['--plan']);
   assert.equal(plan.code, 0, plan.output);
   for (const wanted of [/Project teamflow-api: would be made/, /DATABASE_URL: secret, Production only/, /1_first/, /TO DO {2}The Gemini key/]) assert.match(plan.output, wanted);
-  for (const args of [[], ['api'], ['--yes'], ['--plan', '--yes-go-online'], ['--yes-go-online', 'everything']]) {
+  for (const args of [[], ['api'], ['--yes'], ['--plan', '--yes-go-online'], ['--yes-go-online', 'everything'], ['--yes-go-online', '--keys-later'], ['--yes-go-online', 'api', '--key-later']]) {
     const { code, output } = await start('go-online.mjs', args);
     assert.equal(code, 1);
     assert.match(output, /Nothing was done/);
@@ -322,6 +322,89 @@ test('agents-on and agents-off; a switch turned off on Vercel is not turned on a
   assert.match((await go()).output, /Somebody switched the agents off/);
   assert.equal((await go(['agents-off'])).code, 0);
   assert.equal(value(), 'false');
+});
+
+const KEY = 'GEMINI_API_KEY';
+const keyOnVercel = () => state().projects[0].envs.find(({ key }) => key === KEY);
+/** What the owner does on vercel.com, without us. */
+const typeOnVercel = (env) => {
+  const changed = state();
+  const [api] = changed.projects;
+  api.envs = [...api.envs.filter(({ key }) => key !== KEY), ...(env ? [{ key: KEY, type: 'sensitive', target: ['production'], updatedAt: 1, ...env }] : [])];
+  write(stateFile, JSON.stringify(changed));
+};
+
+test('goes online without the key; the owner adds it on Vercel, where every later run leaves it alone', async () => {
+  rmSync(join(online, 'gemini.env'));
+  const plan = await start('go-online.mjs', ['--plan', '--key-later', '--private-try-out']);
+  assert.match(plan.output, /setting GEMINI_API_KEY: NOT sent/);
+  assert.match(plan.output, /later {2}The Gemini key/);
+  const first = await go(['--key-later']);
+  assert.equal(first.code, 0, first.output);
+  assert.deepEqual([...first.output.matchAll(/^(\w+): passed$/gm)].map(([, name]) => name), DONE);
+  assert.match(first.output, /GEMINI_API_KEY: not sent\. The Gemini key is missing\./);
+  assert.equal(keyOnVercel(), undefined);
+  assert.ok(!(KEY in settings('api.env')));
+
+  for (const wrong of [null, { target: ['preview'] }]) {
+    typeOnVercel(wrong);
+    assert.match((await go(['--key-later', 'agents-on'])).output, /STOPPED: The Gemini key is missing.*agents stay off/);
+    assert.equal(made().agentRuns, false);
+  }
+  typeOnVercel(null);
+  assert.match((await go()).output, /STOPPED: The Gemini key is missing/);
+
+  typeOnVercel({});
+  const typed = keyOnVercel();
+  assert.match((await start('go-online.mjs', ['--plan'])).output, /setting GEMINI_API_KEY: on Vercel already, stays as it is/);
+  for (const args of [[], ['--key-later'], ['agents-on'], []]) {
+    rmSync(join(box, 'programs.json'), { force: true });
+    const { code, output } = await go(args);
+    assert.equal(code, 0, output);
+    assert.match(output, /GEMINI_API_KEY: on Vercel already, stays as it is/);
+    assert.equal(programs()[0].MODEL_KEY_ON_VERCEL, 'yes');
+  }
+  assert.deepEqual(keyOnVercel(), typed);
+  assert.equal(settings('api.env').AGENT_RUNS_ENABLED, 'true');
+  typeOnVercel(null);
+  assert.match((await go(['--key-later', 'settings'])).output, /STOPPED: The Gemini key is missing/);
+  assert.equal((await go(['--key-later', 'agents-off'])).code, 0);
+});
+
+test('a key changed on Vercel wins over the one of this computer, and is never read', async () => {
+  await go();
+  const sent = keyOnVercel();
+  assert.equal((await go(['settings'])).code, 0);
+  assert.notEqual(keyOnVercel().updatedAt, sent.updatedAt, 'our own key is sent again');
+  typeOnVercel({ type: 'encrypted', value: 'invented-readable-value' });
+  const { code, output } = await go(['settings']);
+  assert.equal(code, 0, output);
+  assert.match(output, /stays as it is\. The one of this computer is not used/);
+  assert.match(output, /WARNING, GEMINI_API_KEY: it can be read on Vercel/);
+  assert.equal(keyOnVercel().value, 'invented-readable-value');
+  for (const name of ['made.json', 'api.env']) assert.ok(!readFileSync(join(online, name), 'utf8').includes('invented-readable-value'));
+  assert.doesNotMatch(output, /invented-readable-value/);
+  typeOnVercel({ target: ['production', 'preview'] });
+  assert.match((await go(['settings'])).output, /GEMINI_API_KEY on Vercel is not for Production only/);
+});
+
+test('make-owner passes on what was asked, as the owner role, only when the tables are ready', async () => {
+  assert.match((await start('make-owner.mjs', ['--list'])).output, /tables are not ready yet/);
+  await go();
+  rmSync(join(box, 'programs.json'));
+  assert.equal((await start('make-owner.mjs', ['--list'])).code, 0);
+  assert.match((await start('make-owner.mjs', ['--account', '7'])).output, /sign out and in again at https:\/\/teamflow-invented\.vercel\.app/);
+  assert.deepEqual(programs().map(({ name, args, has }) => [name, ...args, has.DIRECT_URL, has.DATABASE_URL]), [
+    ['setup-make-owner', '--list', true, false],
+    ['setup-make-owner', '--account', '7', true, false],
+  ]);
+  write(plantFile, '{"fails":"setup-make-owner"}');
+  const { code, output } = await start('make-owner.mjs', ['--account', '7']);
+  assert.equal(code, 1);
+  assert.match(output, /No account was changed/);
+  const file = join(online, 'owner.env');
+  write(file, readFileSync(file, 'utf8').replace('@127.0.0.1', '@db.example.invalid'));
+  assert.match((await start('make-owner.mjs', ['--list'])).output, /does not point to the Supabase project/);
 });
 
 test('undo: lists, asks, and removes only what was made', async () => {

@@ -2,6 +2,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { exists, readMade, SETTINGS } from './files.mjs';
+import { lookForKey } from './key.mjs';
 import { commit, existingProjects, missingLimits, PARTS, readSwitches } from './parts.mjs';
 import { ROOT } from './run.mjs';
 import { TARGET } from './target.mjs';
@@ -9,7 +10,7 @@ import { differences, teamId, wantedProject } from './vercel.mjs';
 
 const say = (text = '') => console.log(text);
 
-async function planProjects(made) {
+async function planProjects(made, keyNote) {
   const team = await teamId();
   const found = await existingProjects(team, made);
   say(`\nVERCEL, team ${TARGET.team} (signed in)`);
@@ -22,7 +23,7 @@ async function planProjects(made) {
     say(`    folder ${rootDirectory}, ${framework ?? 'no framework preset'}, Node ${nodeVersion}, region ${TARGET.region} (Paris)`);
     say('    Standard Protection, system variables available, not connected to GitHub');
     say(`    address: ${made.projects[part]?.address ?? `free, ends in .vercel.app. Vercel chooses it: ${name}.vercel.app may belong to somebody else`}`);
-    for (const [key, { secret }] of Object.entries(SETTINGS[part])) say(`    setting ${key}: ${secret ? 'secret' : 'not secret'}, Production only`);
+    for (const [key, { secret }] of Object.entries(SETTINGS[part])) say(`    setting ${key}: ${(key === 'GEMINI_API_KEY' && keyNote) || `${secret ? 'secret' : 'not secret'}, Production only`}`);
   }
   const missing = missingLimits();
   if (missing.length) say(`  This version of the app does not read ${missing.join(' and ')} yet, so agents cannot be switched on.`);
@@ -38,22 +39,30 @@ async function planDatabase() {
   say('  Nothing else is made, changed or removed there.');
 }
 
-async function planOwner(tryOut) {
+async function planOwner(tryOut, keyState) {
   say('\nSTILL TO DO BY THE OWNER');
   const words = { OK: 'done ', WARN: 'later', FAIL: 'TO DO' };
   for (const { title, link, status, detail } of await readSwitches(tryOut)) {
     say(`  ${words[status]}  ${title}${status === 'OK' ? '' : `\n           now: ${detail}\n           ${link}`}`);
   }
   if (tryOut) say('  "later" means: no condition for a private try-out, but it must be done before real users come.');
-  say(`  ${exists('gemini.env') ? 'done ' : 'TO DO'}  The Gemini key: owner-gemini-key.cmd`);
-  say('  after  The first admin: owner-first-admin.cmd, when all parts have passed');
+  say(`  ${keyState}  The Gemini key: owner-gemini-key.cmd here, or GEMINI_API_KEY on vercel.com, for Production`);
+  say('  after  The owner account: owner-first-admin.cmd here, or they register on the site and we run make-owner.mjs');
 }
 
-export async function plan({ tryOut }) {
+/** What is said about the key, and why it is not sent, if so. */
+async function planKey(keyLater) {
+  if ((await lookForKey()).typedThere) return ['done ', 'on Vercel already, stays as it is'];
+  if (exists('gemini.env')) return ['done ', null];
+  return [keyLater ? 'later' : 'TO DO', keyLater ? 'NOT sent. The owner adds it on Vercel later; until then the agents stay off' : null];
+}
+
+export async function plan({ tryOut, keyLater }) {
   const made = readMade();
+  const [keyState, keyNote] = await planKey(keyLater);
   say('PLAN. Nothing is made or changed by this command.');
   say(`Version ${commit().slice(0, 12)} of this computer. Nothing is pushed to GitHub.`);
-  await planProjects(made);
+  await planProjects(made, keyNote);
   await planDatabase();
   say(`\nTHIS COMPUTER, folder ${TARGET.folder}`);
   for (const name of ['random.env', 'api.env', 'web.env', 'owner.env', 'made.json']) {
@@ -63,5 +72,5 @@ export async function plan({ tryOut }) {
   say(`  Read only: ${TARGET.secretsFolder}${needed.length ? `. MISSING: ${needed.join(', ')}` : ''}`);
   say('\nORDER. It stops at the first problem.');
   PARTS.forEach(({ name, what }, index) => say(`  ${index + 1}. ${name.padEnd(9)} ${what}`));
-  await planOwner(tryOut);
+  await planOwner(tryOut, keyState);
 }
