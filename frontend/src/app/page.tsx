@@ -891,7 +891,7 @@ export default function LandingPage() {
             <div className="space-y-4">
               <div>
                 <h4 className="text-base font-bold text-ink">Enterprise</h4>
-                <p className="text-xs text-ink-muted mt-1">Dedicated security, Clerk SSO, and custom agent roles.</p>
+                <p className="text-xs text-ink-muted mt-1">{CLERK_PUBLISHABLE_KEY ? "Dedicated security, Clerk SSO, and custom agent roles." : "Dedicated security and custom agent roles."}</p>
               </div>
               <div className="flex items-baseline gap-1">
                 <span className="type-numeric text-ink">$199</span>
@@ -899,7 +899,7 @@ export default function LandingPage() {
               </div>
               <ul className="space-y-2.5 text-xs text-ink pt-2">
                 <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Everything in Growth</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Clerk SSO & multi-tenant IAM</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> {CLERK_PUBLISHABLE_KEY ? "Clerk SSO & multi-tenant IAM" : "Multi-tenant IAM"}</li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Dedicated Langfuse trace retention</li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> 99.99% SLA & priority concierge</li>
               </ul>
@@ -928,7 +928,9 @@ export default function LandingPage() {
               <span>All systems operational</span>
             </div>
             <Link href="/login" className="hover:text-ink transition">Sign in</Link>
-            <button onClick={loginWithClerk} className="hover:text-ink transition cursor-pointer">Clerk auth</button>
+            {Boolean(CLERK_PUBLISHABLE_KEY) && (
+              <button onClick={loginWithClerk} className="hover:text-ink transition cursor-pointer">Clerk auth</button>
+            )}
             <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition">Swagger API</a>
             {SOURCE_REPOSITORY_URL ? <a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition">Source</a> : null}
           </div>

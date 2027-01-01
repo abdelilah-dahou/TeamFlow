@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
 import { CustomAgentsController } from './custom-agents.controller.js';
+import { CustomAgentsService } from './custom-agents.service.js';
 
 @Module({
-  imports: [HttpModule],
   controllers: [CustomAgentsController],
+  providers: [CustomAgentsService],
 })
 export class CustomAgentsModule {}

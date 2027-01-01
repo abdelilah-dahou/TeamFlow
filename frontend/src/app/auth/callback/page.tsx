@@ -56,9 +56,8 @@ export default function AuthCallbackPage() {
       }
 
       if (!code && !token) {
-        setError(
-          "No authorization code or authentication token found in callback response. Please try signing in again."
-        );
+        // Nobody was sent here by a sign-in service.
+        router.replace("/login");
         return;
       }
 
@@ -96,7 +95,7 @@ export default function AuthCallbackPage() {
           <Wordmark />
         </div>
         <h2 className="text-base font-bold text-ink">
-          {error ? "SSO authentication notice" : "Authenticating with Keycloak..."}
+          {error ? "SSO authentication notice" : "Signing you in..."}
         </h2>
         <p className="mt-2 text-xs text-ink-muted leading-relaxed">
           {error

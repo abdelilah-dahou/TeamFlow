@@ -1,5 +1,5 @@
 import type { Prisma, Task } from '../../generated/prisma/client.js';
-import { cut, withoutNul } from '../../deployments/provider.js';
+import { cut, withoutNul } from '../safety/text-safety.js';
 import type { EngineDeps } from '../deps.js';
 import { recordAgentEvent } from '../events/agent-events.js';
 import { commitTicketAnswer } from '../github/ticket-change.js';

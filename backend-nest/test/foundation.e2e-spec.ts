@@ -62,10 +62,6 @@ describe('HTTP setup and features that are not available yet', () => {
 
   it.each([
     ['post', 'agents/swarm-chain/7/'],
-    ['get', 'agents/custom/'],
-    ['get', 'agents/bots/7/'],
-    ['post', 'agents/bot-relay/claim/'],
-    ['get', 'queues/metrics/'],
   ] as const)('answers a clear 503: %s %s', async (method, path, body?: object) => {
     const client = request(app.getHttpServer());
     const response = await client[method](`/api/${path}`)

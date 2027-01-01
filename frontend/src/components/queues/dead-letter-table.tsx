@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { runName } from "@/lib/queues";
 import type { DeadLetterMessage } from "@/lib/types";
 import { StatusBadge } from "./status-badge";
 
@@ -12,7 +13,7 @@ interface DeadLetterTableProps {
 
 export function DeadLetterTable({ messages, replayingId, onOpen, onReplay }: DeadLetterTableProps) {
   return (
-    <div className="overflow-x-auto rounded-control border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-control border border-line bg-surface">
       <table className="w-full border-collapse text-left text-xs">
         <thead>
           <tr className="border-b border-line bg-bg text-caption text-ink-muted">
@@ -36,11 +37,11 @@ export function DeadLetterTable({ messages, replayingId, onOpen, onReplay }: Dea
                 <button
                   type="button"
                   onClick={() => onOpen(message)}
-                  className="block max-w-full cursor-pointer truncate rounded-sm font-mono font-bold text-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="block max-w-full cursor-pointer truncate rounded-sm font-bold text-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                  {message.task_name}
+                  {runName(message.task_name)}
                 </button>
-                <span className="block truncate font-mono text-caption text-ink-muted">{message.queue_name}</span>
+                <span className="block truncate font-mono text-caption text-ink-muted">{message.task_id}</span>
               </td>
               <td className="max-w-xs px-4 py-3">
                 <span className="block truncate font-semibold text-red-text">{message.exception_class}</span>
@@ -58,7 +59,7 @@ export function DeadLetterTable({ messages, replayingId, onOpen, onReplay }: Dea
                     isLoading={replayingId === message.id}
                     disabled={replayingId !== null}
                     onClick={() => onReplay(message.id)}
-                    aria-label={`Replay ${message.task_name}`}
+                    aria-label={`Replay ${runName(message.task_name)}`}
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     Replay

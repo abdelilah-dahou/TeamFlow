@@ -55,7 +55,7 @@ describe('configuration check', () => {
     const check = (DATABASE_URL: string, vector = true) => checkDatabase({ DATABASE_URL }, () => answering(vector));
     expect(await check(local)).toMatchObject({ status: 'OK' });
     expect((await check(local, false)).detail).toBe('the vector extension is not installed');
-    expect((await check('postgresql://app:nobody-should-see@db.example.test/db')).detail).toContain('DATABASE_CA_CERT');
+    expect((await check(local.replace('localhost', 'db.example.test'))).detail).toContain('DATABASE_CA_CERT');
     expect((await check('nobody-should-see')).detail).toBe('DATABASE_URL is not set to the address of a database');
     const broken: any = { $queryRaw: async () => Promise.reject(new Error('nobody-should-see')), $disconnect: async () => undefined };
     expect((await checkDatabase({ DATABASE_URL: local }, () => broken)).detail).toBe('could not be read (no code)');

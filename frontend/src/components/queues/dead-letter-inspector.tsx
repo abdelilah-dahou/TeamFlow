@@ -5,6 +5,7 @@ import { Copy, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { runName } from "@/lib/queues";
 import type { DeadLetterMessage } from "@/lib/types";
 import { StatusBadge } from "./status-badge";
 
@@ -41,17 +42,15 @@ export function DeadLetterInspector({ message, replaying, onClose, onReplay }: I
   }, [canReplay, message.id, onReplay]);
 
   const facts = [
-    ["Task ID", message.task_id],
+    ["Run ID", message.task_id],
     ["Queue", message.queue_name],
-    ["Exchange", message.exchange || "None"],
-    ["Routing key", message.routing_key || "None"],
     ["Retries", String(message.retry_count)],
     ["Failed at", new Date(message.created_at).toLocaleString()],
     ["Last replayed", message.last_replayed_at ? new Date(message.last_replayed_at).toLocaleString() : "Never"],
   ];
 
   return (
-    <Modal isOpen onClose={onClose} title="Failed task" description={message.task_name} maxWidth="3xl">
+    <Modal isOpen onClose={onClose} title="Failed task" description={runName(message.task_name)} maxWidth="3xl">
       <div className="space-y-4 text-xs">
         <div>
           <StatusBadge status={message.status} />
@@ -66,18 +65,18 @@ export function DeadLetterInspector({ message, replaying, onClose, onReplay }: I
             </div>
           ))}
         </dl>
-        <section>
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-ink">Traceback</h3>
-            {message.traceback && (
+        {message.traceback && (
+          <section>
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-ink">Traceback</h3>
               <Button variant="ghost" size="sm" onClick={() => void copy(message.traceback)}>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 Copy
               </Button>
-            )}
-          </div>
-          <pre className={CODE}>{message.traceback || "No traceback was recorded."}</pre>
-        </section>
+            </div>
+            <pre className={CODE}>{message.traceback}</pre>
+          </section>
+        )}
         <section>
           <h3 className="font-bold text-ink">Arguments and payload</h3>
           <pre className={CODE}>

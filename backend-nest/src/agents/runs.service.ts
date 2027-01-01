@@ -7,14 +7,17 @@ import {
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import type { Prisma } from '../generated/prisma/client.js';
+import { TICKET_AGENT, ticketAgent, type TicketAgent } from '../custom-agents/ticket-agent.js';
+import type { EngineDeps } from '../engine/deps.js';
+import { ModelUnavailableError } from '../engine/model/errors.js';
+import { activeModel } from '../engine/model/providers.js';
 import { visibleTasks } from '../common/access.js';
 import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
-import { launchRun, RunRefusedError } from '../engine/run-launcher.js';
+import { launchRun, RunRefusedError, type RunRequest } from '../engine/run-launcher.js';
 import {
   dispatchKind,
   lacksRepository,
   NO_REPOSITORY,
-  REPOSITORY_RULE_FIELDS,
   type RunKind,
   type TicketForRun,
 } from '../engine/repository-rule.js';
@@ -120,7 +123,7 @@ export class AgentRunsService {
   ) {
     const ticket = await this.prisma.task.findFirst({
       where: { id: taskId, organizationId },
-      include: REPOSITORY_RULE_FIELDS,
+      include: TICKET_AGENT,
     });
     if (!ticket) throw new NotFoundException(`Task #${taskId} not found`);
     if (lacksRepository(kindOf(ticket), ticket)) {
@@ -129,54 +132,37 @@ export class AgentRunsService {
     return ticket;
   }
 
+  /** The ticket's own agent works on it when it is assigned to one; any other ticket goes to the graph. */
   async dispatch(taskId: number, user: any) {
     const organizationId = agentOrganizationId(user);
     assertMayRunAgents(user);
     const ticket = await this.requireRunnableTicket(taskId, organizationId, dispatchKind);
-    // Until step 10 is merged, custom agents are the one kind that still runs in Python.
-    if (dispatchKind(ticket) === 'custom') return this.dispatchInPython(taskId, user);
-    const deps = { db: this.prisma, fetch, env: process.env, now: () => new Date() };
+    const agent = ticketAgent(ticket);
+    if (!agent) return this.start({ taskId, kind: 'graph' }, 'Multi-agent swarm queued.');
+
+    if (!(await activeModel(this.deps()))) throw new HttpException({ detail: new ModelUnavailableError().message }, 503);
+    const { name, agentKey } = agent.user;
+    const queued = {
+      message: `The ticket is queued for ${name}.`,
+      remainingWork: ['read the ticket', 'do the work', 'report back'],
+    };
+    const state = { custom_agent_id: agent.id, agents: [agentKey] };
+    return this.start({ taskId, kind: 'custom', state, queued }, `${name} queued.`);
+  }
+
+  private deps = (): EngineDeps => ({ db: this.prisma, fetch, env: process.env, now: () => new Date() });
+
+  private async start(request: RunRequest, message: string) {
     try {
-      const { trace } = await launchRun(deps, { taskId, kind: 'graph' });
-      const row = await this.prisma.agentExecutionTrace.findUniqueOrThrow({ where: { id: trace.id }, include: TRACE_INCLUDE });
-      return { message: 'Multi-agent swarm queued.', trace: toTrace(row), task_status: ticket.status };
+      const { trace } = await launchRun(this.deps(), request);
+      const { task, ...row } = await this.prisma.agentExecutionTrace.findUniqueOrThrow({
+        where: { id: trace.id },
+        include: { task: { select: { ...TRACE_INCLUDE.task.select, status: true } } },
+      });
+      return { message, trace: toTrace({ ...row, task }), task_status: task.status };
     } catch (error) {
       if (error instanceof RunRefusedError) throw new HttpException({ detail: error.message }, REFUSAL_STATUS[error.reason]);
       throw error;
-    }
-  }
-
-  private async dispatchInPython(taskId: number, user: any) {
-    const baseUrl = requirePythonServiceUrl();
-    try {
-      const response = await this.httpService.axiosRef.post(
-        `${baseUrl}/api/agents/dispatch/${taskId}/`,
-        {},
-        { headers: bridgeHeaders(user), timeout: 10000 },
-      );
-      if (response.status !== 202)
-        throw new Error('Unexpected dispatch response');
-      return response.data;
-    } catch (error) {
-      const upstream = (
-        error as { response?: { status?: number; data?: { detail?: unknown } } }
-      ).response;
-      const status = upstream?.status;
-      if (status === 403 || status === 404) {
-        throw new HttpException(
-          'Agent dispatch denied by Python service',
-          status,
-        );
-      }
-      // Django refused before queueing anything, and says why (no model, agent off).
-      const detail = [upstream?.data?.detail].flat()[0];
-      if ((status === 400 || status === 503) && typeof detail === 'string') {
-        throw new HttpException({ detail }, status);
-      }
-      // A timeout may occur after acceptance. Do not retry or fabricate a trace.
-      throw new ServiceUnavailableException(
-        'Agent dispatch could not be confirmed. Check execution traces before retrying.',
-      );
     }
   }
 

@@ -72,6 +72,16 @@ services:
       AGENT_MAX_RUNS: ${AGENT_MAX_RUNS:-20}
       # Locks the GitHub and Slack tokens people save. With another key they must connect again.
       INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:?Run node scripts/next-env.mjs}
+      # Agents need one of the three; without any, a run answers 503 and records nothing.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      # Lets the relay on the bots' computer fetch tickets; off until both are set. See docs/BOT_RELAY.md.
+      BOT_RELAY_SECRET: ${BOT_RELAY_SECRET:-}
+      BOT_RELAY_WORKSPACE_ID: ${BOT_RELAY_WORKSPACE_ID:-}
       # Empty: buying a plan answers 503.
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}

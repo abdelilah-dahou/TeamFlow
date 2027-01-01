@@ -50,9 +50,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const rawBackendUrl =
       process.env.INTERNAL_API_URL ||
-      (process.env.RAILWAY_SERVICE_TEAMFLOW_BACKEND_URL
-        ? `https://${process.env.RAILWAY_SERVICE_TEAMFLOW_BACKEND_URL}`
-        : "") ||
       process.env.NEXT_PUBLIC_BACKEND_URL ||
       "http://localhost:8001";
 
@@ -63,6 +60,10 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `${backendUrl}/api/:path*/`,
       },
+      // AI tools connect to TeamFlow at /mcp and read there where to sign in.
+      ...["/mcp", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"].map(
+        (source) => ({ source, destination: `${backendUrl}${source}` })
+      ),
     ];
   },
 };

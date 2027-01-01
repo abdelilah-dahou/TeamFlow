@@ -83,5 +83,74 @@
   "case": "approvals: *", "path": "$.body.detail", "step": "14",
   "new": "Approval request not found.",
   "reason": "Still a 404. The old text named a Python class, which says nothing to a person."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.broker",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.queues",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.outbox_summary",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.runs",
+  "step": "15",
+  "new": {
+   "available": true,
+   "kinds": [],
+   "message": "Agents answer with Ollama (parity).",
+   "running": 0,
+   "started_24h": 0
+  },
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: failed tasks",
+  "path": "$.body.results[0].exchange",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: failed tasks",
+  "path": "$.body.results[0].routing_key",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: one failed task",
+  "path": "$.body.exchange",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: one failed task",
+  "path": "$.body.routing_key",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: discard all",
+  "path": "$.body.amqp_messages_purged",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no RabbitMQ queue to empty. The number of discarded failures stays."
  }
 ]

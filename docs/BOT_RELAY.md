@@ -34,7 +34,7 @@ Orca only delivers mail between addresses, and an ordinary process has none. Thi
 
 - **No open port.** The relay only makes outbound calls, to TeamFlow over `https://` or to `localhost`.
 - **Its own secret.** It opens the two relay endpoints for one workspace and nothing else in the API.
-- **Fixed list of bots**, in TeamFlow (`backend/agents/bot_relay.py`) and again in the relay
+- **Fixed list of bots**, in TeamFlow (`backend-nest/src/bot-relay/send-to-bot.ts`) and again in the relay
   (`cli/teamflow_cli/bot_relay.py`). The message goes to the bot's id, not to its name.
 - **Untrusted ticket text.** It's passed as input data, never through a shell or a command line. In the message
   it sits between markers that change every time, and the bot is told it's untrusted.
@@ -59,7 +59,7 @@ Make a secret:
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Set both in the root `.env`, then recreate the `backend` container:
+Set both in `.env.next`, then recreate the `api` container of `docker-compose.next.yml`:
 
 | Setting | Value |
 |---|---|
@@ -108,6 +108,6 @@ Any one of these is enough:
 
 - Press Ctrl+C in the relay's terminal.
 - Set `BOT_RELAY_ENABLED=false` in `bot-relay.env`, for the next start.
-- Clear `BOT_RELAY_SECRET` in TeamFlow and recreate `backend`. The relay stops at its next call, and the button disappears.
+- Clear `BOT_RELAY_SECRET` in TeamFlow and recreate `api`. The relay stops at its next call, and the button disappears.
 
 A bot that already has a ticket keeps working on it. Stop that in Orca.

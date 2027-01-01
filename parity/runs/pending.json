@@ -1,8 +1,4 @@
 {
- "10": [
-  "custom agent: text only",
-  "custom agent: writes code"
- ],
  "14": [
   "chain: passes, and the release is refused",
   "chain: does not pass"

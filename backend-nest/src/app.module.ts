@@ -48,7 +48,7 @@ import { AppController } from './app.controller.js';
     // Background runs. The routes it adds are private: Vercel signs its calls, and a local API
     // must listen on this computer only.
     WorkflowModule.forRoot({
-      dirs: ['src/engine/workflows'],
+      dirs: ['src/engine/workflows', 'src/queues/workflows'],
       // "npm run build" makes the bundles; only start:dev and start:debug make them at startup.
       skipBuild: !/^start:(dev|debug)$/.test(process.env.npm_lifecycle_event ?? ''),
       // Our own worker (local, Docker) has to be started and stopped; Vercel runs its own.

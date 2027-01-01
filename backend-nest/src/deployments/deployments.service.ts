@@ -8,9 +8,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { EngineDeps } from '../engine/deps.js';
+import { cut } from '../engine/safety/text-safety.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateDeploymentDto } from './dto/create-deployment.dto.js';
-import { cut, DeploymentNotConfiguredError } from './provider.js';
+import { DeploymentNotConfiguredError } from './provider.js';
 import { providerCallback } from './provider-callback.js';
 import { mayDeploy } from './rights.js';
 import { runDeployment, type DeploymentRequest } from './run-deployment.js';

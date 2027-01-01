@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { EngineDeps } from '../engine/deps.js';
+import { cut, withoutNul } from '../engine/safety/text-safety.js';
 
 /**
  * TeamFlow does not build or host generated apps. A deployment is handed to an outside deploy
@@ -24,12 +25,6 @@ export interface HookAnswer {
 }
 
 const read = (env: Env, name: string) => (env[name] ?? '').trim();
-
-/** The first `count` characters, with an emoji as one character. */
-export const cut = (text: string, count: number) => Array.from(text).slice(0, count).join('');
-
-/** PostgreSQL refuses this character in a text. */
-export const withoutNul = (text: string) => text.replaceAll('\0', '');
 
 export function hookUrlFor(env: Env, environment: string): string {
   const url = read(env, `DEPLOY_HOOK_URL_${environment.toUpperCase()}`);

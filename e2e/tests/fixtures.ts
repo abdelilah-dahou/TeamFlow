@@ -40,6 +40,21 @@ export async function createProject(page: Page, name: string): Promise<void> {
   await expect(page.getByText(name).first()).toBeVisible();
 }
 
+/** Creates a project without a repository and one ticket in it, and opens the ticket. */
+export async function openNewTicket(page: Page): Promise<void> {
+  const project = uniqueName('E2E Board');
+  await createProject(page, project);
+  await page.locator('a[href^="/projects/"]', { hasText: project }).first().click();
+  await expect(page).toHaveURL(/\/projects\/[^/?#]+$/);
+
+  const title = uniqueName('E2E ticket');
+  await page.getByRole('button', { name: 'Create new ticket' }).click();
+  await page.getByPlaceholder('e.g. Implement user login with JWT').fill(title);
+  await page.getByRole('button', { name: 'Create ticket', exact: true }).click();
+  await page.getByText(title).first().click();
+  await expect(page.getByText('Google Antigravity SDK & swarm')).toBeVisible();
+}
+
 /** Unique, readable names for things a test creates. */
 export function uniqueName(prefix: string): string {
   return `${prefix} ${randomUUID().slice(0, 8)}`;

@@ -26,3 +26,9 @@ export function neutralizeUntrustedMarkdown(text: string | null | undefined): st
   const visible = stripCardMarkers(text ?? '');
   return visible.replace(/`{3,}/g, (run) => "'".repeat(run.length));
 }
+
+/** PostgreSQL refuses this character in a text. */
+export const withoutNul = (text: string) => text.replaceAll('\0', '');
+
+/** The first characters, counted as people do: an emoji is one, and is never cut in two. */
+export const cut = (text: string, count: number) => Array.from(text).slice(0, count).join('');

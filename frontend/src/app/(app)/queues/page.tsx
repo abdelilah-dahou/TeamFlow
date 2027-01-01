@@ -26,7 +26,7 @@ export default function QueuesPage() {
         alert
         icon={Lock}
         title="You don't have access to queues"
-        text="The queue is shared by every workspace, so only TeamFlow platform administrators can open this page."
+        text="The list covers every workspace, so only TeamFlow platform administrators can open this page."
       />
     );
   }
@@ -43,7 +43,7 @@ export default function QueuesPage() {
         <div>
           <h1 className="text-3xl font-bold text-ink">Queues and failed tasks</h1>
           <p className="mt-1 max-w-2xl text-xs text-ink-muted">
-            Background tasks that failed, in every workspace. Replay runs a task again; purge discards it.
+            Agent runs that failed, in every workspace. Replay runs one again; purge discards it.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">

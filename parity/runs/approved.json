@@ -5411,5 +5411,68 @@
   "step": "14",
   "new": "https://github.com/parity-owner/graph-moved/pull/1",
   "reason": "The ticket shows its pull request as soon as it is open. The old graph lost the link when a release was needed or QA stopped."
+ },
+ {
+  "case": "custom agent: text only",
+  "path": "$.github.branches*.commits*",
+  "step": "10",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "custom agent: text only",
+  "path": "$.tickets[0].runs[0].graph_state.celery_task_id",
+  "step": "10",
+  "new": "<missing>",
+  "reason": "There is no Celery any more. The run keeps the id of its Vercel Workflow in its own column."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.github.branches*.commits*",
+  "step": "10",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.github.pulls[0].body",
+  "step": "10",
+  "new": "## Autonomous Engineering PR by Carl (custom)\n\n**Project:** Custom code\n**Ticket:** #<id> - Add an API for totals\n\n### Modified Files\n- `app/totals.py`\n\n### Build & Verification\n- Build Status: PASSED\n- Output: Static checks PASSED (0 files checked, 0 errors)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].comments[1].body",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].events[2].message",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].runs[0].graph_state.celery_task_id",
+  "step": "10",
+  "new": "<missing>",
+  "reason": "There is no Celery any more. The run keeps the id of its Vercel Workflow in its own column."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].runs[0].steps[0].message",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "custom agent: writes code",
+  "path": "$.tickets[0].ticket.comments[1].body",
+  "step": "10",
+  "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
  }
 ]

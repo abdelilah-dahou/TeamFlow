@@ -1,5 +1,5 @@
+import { cut, withoutNul } from '../engine/safety/text-safety.js';
 import type { Deployment } from '../generated/prisma/client.js';
-import { cut, withoutNul } from './provider.js';
 
 /** What the database holds and what a report may change. */
 export type DeploymentState = Pick<Deployment, 'id' | 'status' | 'commitSha' | 'logs' | 'startedAt'>;

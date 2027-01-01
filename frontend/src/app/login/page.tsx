@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { ApiError, register } from "@/lib/api";
+import { ApiError, isTooMany, register, waitingTime } from "@/lib/api";
 import { toast } from "sonner";
 import { Sparkles, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -46,7 +46,9 @@ export default function LoginPage() {
       toast.success(`Welcome back, ${email}!`);
       router.replace("/dashboard");
     } catch (err) {
-      if (err instanceof ApiError) {
+      if (isTooMany(err)) {
+        toast.error(`Too many sign-in attempts. Try again ${waitingTime(err.retryAfter)}.`);
+      } else if (err instanceof ApiError) {
         const data = err.data as Record<string, unknown> | null;
         const detail =
           (data && (data.detail as string)) ||

@@ -1,5 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client.js';
-import { cut, withoutNul } from '../../deployments/provider.js';
+import { cut, withoutNul } from '../safety/text-safety.js';
 import type { EngineDeps } from '../deps.js';
 import { strip } from '../code/python-text.js';
 import { ModelResponseInvalidError } from '../model/errors.js';
