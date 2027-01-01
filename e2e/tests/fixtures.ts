@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export interface Account {
@@ -75,7 +75,17 @@ export async function registerAccount(request: APIRequestContext): Promise<Accou
   return account;
 }
 
+/** Out of 198.18.0.0/15, the addresses kept for tests. */
+const visitorAddress = () => `198.${randomInt(18, 20)}.${randomInt(256)}.${randomInt(1, 255)}`;
+
 export const test = base.extend<{ account: Account }>({
+  /**
+   * Each test is a visitor with an address of its own, as real people are. From one address, the
+   * whole suite would reach the API's limit of sign-ins a minute. Online the proxy sets this header.
+   */
+  extraHTTPHeaders: async ({}, use) => {
+    await use({ 'X-Forwarded-For': visitorAddress() });
+  },
   /** The sign-up journey itself goes through the UI; every other test starts from this. */
   account: async ({ request }, use) => {
     await use(await registerAccount(request));
