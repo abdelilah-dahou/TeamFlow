@@ -39,7 +39,7 @@ describe('make an account the owner', () => {
   it('does not let a name fake a line of the list', async () => {
     const { run, screen } = setup([person(1, { organization: { name: 'A"\nid 9\u001b[31m\u202e\u2028' } })]);
     await run('--list');
-    expect(screen[1]).toContain('workspace "A"?id 9?[31m??"');
+    expect(screen[1]).toContain('workspace "A??id 9?[31m??"');
   });
 
   it('gives exactly one account what first-admin gives, and leaves the password alone', async () => {

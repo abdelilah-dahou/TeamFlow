@@ -13,8 +13,8 @@ export const OWNER_WORKSPACE = { subscriptionTier: 'growth', aiAllowed: true };
 const USE = 'Use --list, or --account <id>, with --second-owner behind it when there is an owner already. Nothing was changed.';
 const LISTED = 50;
 
-/** Anybody can register, so a name can hold line breaks or colour codes that would fake a line of this list. */
-const shown = (text: string) => `"${text.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '?').slice(0, 80)}"`;
+/** Anybody can register, so a name can hold quotes, line breaks or colour codes that would fake a part of this list. */
+const shown = (text: string) => `"${text.replace(/["\p{C}\p{Zl}\p{Zp}]/gu, '?').slice(0, 80)}"`;
 
 const isAgent = ({ agentKey, email }: { agentKey: string; email: string }) => agentKey !== '' || isReservedAgentEmail(email);
 
