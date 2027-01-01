@@ -3,7 +3,7 @@
 //   node scripts/online/with.mjs <settings file> [--as-online] <command> [arguments]
 //
 // The file is one of those made by settings.mjs. Empty settings are left out. --as-online makes
-// "npm run check:config" judge the settings as Vercel would.
+// "node dist/setup/main.js check-config" judge the settings as Vercel would (run "npm run build" first).
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
