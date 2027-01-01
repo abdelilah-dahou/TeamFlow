@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { AgentExecutionTrace, DeadLetter, Prisma } from '../generated/prisma/client.js';
 import type { EngineDeps } from '../engine/deps.js';
 import type { RunKind } from '../engine/repository-rule.js';
-import { launchRun, RunRefusedError, startOnce } from '../engine/run-launcher.js';
+import { launchRun, startOnce } from '../engine/run-launcher.js';
+import { RunRefusedError } from '../engine/run-limits.js';
 import { simulatedFailureWorkflow, TEST_FAILURE } from './workflows/simulated-failure.js';
 
 /** Why a failure was not run again, in words for the person who asked. */

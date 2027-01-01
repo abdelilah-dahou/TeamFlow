@@ -15,6 +15,26 @@ export const SIGN_IN_PER_ADDRESS: Limit = { name: 'sign-in', hits: 40, seconds: 
 /** For one account from all addresses together, against guessing its password. */
 export const PASSWORD_PER_ACCOUNT: Limit = { name: 'password', hits: 10, seconds: 5 * 60 };
 
+/** For signed-in people a whole office may sit behind one address; each of them has a limit of their own. */
+export const SIGNED_IN_PER_ADDRESS: Limit = { name: 'signed-in', hits: 300, seconds: 60 };
+/** What starts agents or asks a model. The places for runs are counted apart, in engine/run-limits.ts. */
+export const AGENT_STARTS: Limit = { name: 'agent-starts', hits: 30, seconds: 60 };
+/** A comment may mention agents. */
+export const COMMENTS: Limit = { name: 'comments', hits: 60, seconds: 60 };
+/** Accounts and invitations, which tell one address from another and write a row each. */
+export const NEW_PEOPLE: Limit = { name: 'new-people', hits: 30, seconds: 10 * 60 };
+export const NEW_WORKSPACES: Limit = { name: 'new-workspaces', hits: 10, seconds: 60 * 60 };
+
+/** The name a count is stored under. */
+export function limitKey({ name }: Pick<Limit, 'name'>, who: string): string {
+  return `${name}:${fingerprint(who)}`;
+}
+
+/** Starts a count again from nothing. */
+export async function forgetHits(db: Pick<PrismaClient, 'rateLimitBucket'>, limit: Limit, who: string): Promise<void> {
+  await db.rateLimitBucket.deleteMany({ where: { key: limitKey(limit, who) } });
+}
+
 /**
  * Counts one request. Returns 0 when it is allowed, or the seconds to wait.
  *
@@ -22,7 +42,7 @@ export const PASSWORD_PER_ACCOUNT: Limit = { name: 'password', hits: 10, seconds
  * moment cannot both take the last place. The time is the database's, the same for everyone.
  */
 export async function countHit(db: Pick<PrismaClient, '$queryRaw'>, limit: Limit, who: string): Promise<number> {
-  const key = `${limit.name}:${fingerprint(who)}`;
+  const key = limitKey(limit, who);
   const [bucket] = await db.$queryRaw<{ hits: number; wait: number }[]>`
     INSERT INTO rate_limit_bucket AS bucket (key, hits, resets_at)
     VALUES (${key}, 1, now() + ${limit.seconds}::int * interval '1 second')

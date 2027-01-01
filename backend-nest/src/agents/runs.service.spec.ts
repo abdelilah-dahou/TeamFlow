@@ -1,4 +1,6 @@
-import { launchRun, RunRefusedError } from '../engine/run-launcher.js';
+import { fakeLimits } from '../../test/fake-limits.js';
+import { launchRun } from '../engine/run-launcher.js';
+import { RunRefusedError } from '../engine/run-limits.js';
 import { AgentRunsService } from './runs.service.js';
 
 const { start } = vi.hoisted(() => ({ start: vi.fn() }));
@@ -38,6 +40,7 @@ const agentSeat = (agent = {}, seat = {}) => ({
 beforeEach(() => {
   vi.mocked(launchRun).mockClear();
   for (const name of ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL', 'LLM_FIXTURE_DIR']) vi.stubEnv(name, '');
+  vi.stubEnv('JWT_SECRET', 'limits-test-'.repeat(4));
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -175,7 +178,8 @@ describe('a ticket of a custom agent', () => {
     Object.assign(prisma.task, { findUnique: async () => ticket, findUniqueOrThrow: async () => ticket });
     Object.assign(prisma.agentEvent, { createMany, findUniqueOrThrow: async () => ({ id: 1 }) });
     const count = vi.fn().mockResolvedValue(0);
-    Object.assign(prisma, { $transaction: (work: any) => work(prisma), $executeRaw: async () => 1 });
+    const limits = fakeLimits();
+    Object.assign(prisma, { $transaction: (work: any) => work(prisma), $executeRaw: async () => 1, $queryRaw: limits.countHit, rateLimitBucket: limits.rateLimitBucket });
     Object.assign(prisma.agentExecutionTrace, {
       create, count, findFirst: async () => null, update: async () => run, updateMany: async () => ({ count: 1 }),
       findUniqueOrThrow: async () => ({ ...run, task: { title: 'Notes', projectId: 5, project: { name: 'Shop' }, status: 'todo' } }),

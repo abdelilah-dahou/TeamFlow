@@ -1,4 +1,5 @@
 import { RUN_WORKFLOWS } from '../engine/workflows/index.js';
+import { fakeLimits } from '../../test/fake-limits.js';
 import { runAgain } from './run-again.js';
 
 const { start } = vi.hoisted(() => ({ start: vi.fn() }));
@@ -29,6 +30,8 @@ function setup(run: object | null, failure: object = {}) {
   };
   const ticket = { id: 11, organizationId: 3, project: { githubRepo: 'acme/shop', organizationId: 3 }, assignee: null };
   const db: any = { agentExecutionTrace: runs, deadLetter: list, task: { findUnique: async () => ticket }, $executeRaw: async () => 1 };
+  const limits = fakeLimits();
+  Object.assign(db, { $queryRaw: limits.countHit, rateLimitBucket: limits.rateLimitBucket });
   db.$transaction = (work: any) => work(db);
   const deps = { db, env: {}, fetch, now: () => NOW } as any;
   return { row, runs, again: () => runAgain(deps, row as any), created: () => runs.create.mock.calls[0]?.[0].data };
@@ -37,10 +40,12 @@ function setup(run: object | null, failure: object = {}) {
 const workflow = vi.fn();
 const before = { ...RUN_WORKFLOWS };
 beforeEach(() => {
+  vi.stubEnv('JWT_SECRET', 'limits-test-'.repeat(4));
   Object.assign(RUN_WORKFLOWS, { graph: workflow, chain: workflow, custom: workflow, prompt: workflow });
   start.mockReset().mockResolvedValue({ runId: 'wrun_2' });
 });
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const kind of Object.keys(RUN_WORKFLOWS)) delete RUN_WORKFLOWS[kind as keyof typeof RUN_WORKFLOWS];
   Object.assign(RUN_WORKFLOWS, before);
 });

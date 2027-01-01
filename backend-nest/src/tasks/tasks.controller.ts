@@ -23,6 +23,8 @@ import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { QaRejectDto } from './dto/qa-reject.dto.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { LimitPerPerson } from '../rate-limit/limit-requests.js';
+import { COMMENTS } from '../rate-limit/rate-limits.js';
 
 @ApiTags('tasks')
 @ApiBearerAuth()
@@ -127,6 +129,7 @@ export class TasksController {
     return this.tasksService.qaReject(id, dto.reason, user);
   }
 
+  @LimitPerPerson(COMMENTS)
   @Post(':id/comments')
   @ApiOperation({ summary: 'Add a comment / update thread on a task' })
   async addComment(

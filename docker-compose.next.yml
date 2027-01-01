@@ -71,6 +71,7 @@ services:
       AGENT_RUNS_ENABLED: ${AGENT_RUNS_ENABLED:-true}
       AGENT_MAX_RUNS_PER_WORKSPACE: ${AGENT_MAX_RUNS_PER_WORKSPACE:-3}
       AGENT_MAX_RUNS: ${AGENT_MAX_RUNS:-20}
+      AGENT_MAX_RUNS_PER_DAY: ${AGENT_MAX_RUNS_PER_DAY:-50}
       # Locks the GitHub and Slack tokens people save. With another key they must connect again.
       INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:?Run node scripts/next-env.mjs}
       # Agents need one of the three; without any, a run answers 503 and records nothing.

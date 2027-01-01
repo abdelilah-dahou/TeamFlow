@@ -18,6 +18,8 @@ import { TasksService } from './tasks.service.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { LimitPerPerson } from '../rate-limit/limit-requests.js';
+import { COMMENTS } from '../rate-limit/rate-limits.js';
 
 @ApiTags('comments')
 @ApiBearerAuth()
@@ -37,6 +39,7 @@ export class CommentsController {
     return this.tasksService.getComments(user, taskId);
   }
 
+  @LimitPerPerson(COMMENTS)
   @Post()
   @ApiOperation({ summary: 'Post a comment to a task' })
   async create(@Body() dto: CreateCommentDto, @CurrentUser() user: any) {

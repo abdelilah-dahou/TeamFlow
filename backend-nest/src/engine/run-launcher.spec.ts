@@ -1,5 +1,6 @@
 import { HookConflictError } from 'workflow/errors';
 import { failStaleRuns, launchRun, startOnce } from './run-launcher.js';
+import { limitKey } from '../rate-limit/rate-limits.js';
 import { RUN_WORKFLOWS } from './workflows/index.js';
 
 const { start } = vi.hoisted(() => ({ start: vi.fn() }));
@@ -18,18 +19,25 @@ function setup(ticket: unknown = linked) {
     count: vi.fn().mockResolvedValue(0),
   };
   const db: any = { task: { findUnique: vi.fn().mockResolvedValue(ticket) }, agentExecutionTrace, $executeRaw: vi.fn() };
+  const day = { hits: 1, plans: [] as { key: string }[] };
+  db.$queryRaw = vi.fn(async () => [{ hits: day.hits, wait: 7201 }]);
+  db.rateLimitBucket = { findMany: vi.fn(async () => day.plans) };
   db.$transaction = (work: any) => work(db);
-  return { runs: agentExecutionTrace, deps: { db, env: {}, fetch, now: () => NOW } as any };
+  return { day, runs: agentExecutionTrace, deps: { db, env: {}, fetch, now: () => NOW } as any };
 }
 
 const realGraph = RUN_WORKFLOWS.graph;
 const graph = vi.fn();
 RUN_WORKFLOWS.prompt = graph;
 beforeEach(() => {
+  vi.stubEnv('JWT_SECRET', 'launcher-test-'.repeat(3));
   RUN_WORKFLOWS.graph = graph;
   start.mockReset().mockResolvedValue({ runId: 'wrun_1' });
 });
-afterEach(() => void (RUN_WORKFLOWS.graph = realGraph));
+afterEach(() => {
+  vi.unstubAllEnvs();
+  RUN_WORKFLOWS.graph = realGraph;
+});
 
 it('records the run, then starts its workflow with the row id only', async () => {
   const { deps, runs } = setup();
@@ -83,6 +91,34 @@ describe('the limits', () => {
     expect(start).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [50, {}, false], [51, {}, true], [5, { AGENT_MAX_RUNS_PER_DAY: '4' }, true], [51, { AGENT_MAX_RUNS_PER_DAY: 'none' }, true], [90, { AGENT_MAX_RUNS_PER_DAY: '90' }, false],
+  ])('start number %i of a day with %j: refused is %s', async (hits, env, refused) => {
+    const { deps, runs, day } = setup();
+    Object.assign(deps.env, env);
+    day.hits = hits;
+    const run = launchRun(deps, { taskId: 11, kind: 'custom' });
+    if (refused) await expect(run).rejects.toMatchObject({ reason: 'too_many_runs', message: expect.stringMatching(/within a day.*in 3 hours/) });
+    else await run;
+    expect(runs.create).toHaveBeenCalledTimes(refused ? 0 : 1);
+  });
+
+  it('do not count a start that another limit refused', async () => {
+    const { run, deps } = launch({ workspace: 3, platform: 3 });
+    await expect(run).rejects.toThrow('already has 3');
+    expect(deps.db.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('give a plan at work in the workspace one of its places', async () => {
+    const { deps, runs, day } = setup();
+    deps.env.AGENT_MAX_RUNS_PER_WORKSPACE = '1';
+    day.plans = [{ key: limitKey({ name: 'agent-plan' }, '4') }];
+    await launchRun(deps, { taskId: 11, kind: 'graph' });
+    day.plans = [{ key: limitKey({ name: 'agent-plan' }, '3') }];
+    await expect(launchRun(deps, { taskId: 11, kind: 'graph' })).rejects.toThrow('already has 1');
+    expect(runs.create).toHaveBeenCalledTimes(1);
+  });
+
   it('count only one start at a time, after giving up on dead runs of every ticket', async () => {
     const { run, deps, runs } = launch({ workspace: 0, platform: 0 });
     await run;
@@ -90,6 +126,17 @@ describe('the limits', () => {
     const order = [runs.findMany, deps.db.$executeRaw, runs.count, runs.create].map((call) => call.mock.invocationCallOrder[0]);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
+});
+
+it('starts no answer to a comment next to anything that runs on the ticket, and asks inside the lock', async () => {
+  const { deps, runs } = setup();
+  const answer = { id: 19, kind: 'prompt', status: 'running' };
+  runs.findFirst.mockImplementation(async ({ where }: any) => (where.kind ? null : answer));
+  expect(await launchRun(deps, { taskId: 11, kind: 'prompt' })).toEqual({ trace: answer, alreadyRunning: true });
+  expect(deps.db.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(runs.findFirst.mock.invocationCallOrder[0]);
+  expect(runs.create).not.toHaveBeenCalled();
+  // A run does start next to an answer, as before.
+  expect((await launchRun(deps, { taskId: 11, kind: 'graph' })).alreadyRunning).toBe(false);
 });
 
 it('records nothing for a kind that is not available, switched off, or lacks a repository', async () => {

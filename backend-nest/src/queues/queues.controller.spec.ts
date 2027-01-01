@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { QueuesController } from './queues.controller.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { QueuesService } from './queues.service.js';
 
 const ROUTES: ['get' | 'post', string, string, unknown[]][] = [
@@ -21,9 +22,13 @@ describe('queue routes', () => {
   const queues = Object.fromEntries(ROUTES.map(([, , name]) => [name, vi.fn(async () => ({ ok: true }))]));
 
   beforeAll(async () => {
+    vi.stubEnv('JWT_SECRET', 'limits-test-'.repeat(4));
     const module = await Test.createTestingModule({
       controllers: [QueuesController],
-      providers: [{ provide: QueuesService, useValue: queues }],
+      providers: [
+        { provide: QueuesService, useValue: queues },
+        { provide: PrismaService, useValue: { $queryRaw: async () => [{ hits: 1, wait: 60 }] } },
+      ],
     })
       // Sign-in itself (401) is covered by the HTTP test of the whole app.
       .overrideGuard(JwtAuthGuard)
@@ -38,7 +43,10 @@ describe('queue routes', () => {
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }));
     await app.init();
   });
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    vi.unstubAllEnvs();
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     user = { id: 1, organizationId: 3, role: 'ceo', isStaff: true };

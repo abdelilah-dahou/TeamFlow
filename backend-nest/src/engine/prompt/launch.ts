@@ -6,7 +6,8 @@ import { agentUser } from '../registry/agent-users.js';
 import { extractAgentTags } from '../registry/mentions.js';
 import { resolveAgentKey } from '../registry/registry.js';
 import { AGENT_SEATS } from '../registry/seats.js';
-import { failStaleRuns, launchRun, RunRefusedError } from '../run-launcher.js';
+import { failStaleRuns, launchRun } from '../run-launcher.js';
+import { RunRefusedError } from '../run-limits.js';
 import type { PromptState } from './run-state.js';
 
 /** The agents a comment asks, each once and in order. */
@@ -30,8 +31,8 @@ export async function answerMentions(
   const state: Omit<PromptState, 'mode' | 'phase'> = { prompt: body, agents, askedBy: author.id, deployment: 'none', answered: 0 };
   try {
     await failStaleRuns(deps, { taskId });
-    if (await deps.db.agentExecutionTrace.findFirst({ where: { taskId, status: 'running' } })) return null;
-    return (await launchRun(deps, { taskId, kind: 'prompt', state })).trace;
+    const { trace, alreadyRunning } = await launchRun(deps, { taskId, kind: 'prompt', state });
+    return alreadyRunning ? null : trace;
   } catch (error) {
     // The comment is saved already: an error here would make people write it again.
     logError(`Ticket ${taskId}: the mentioned agents were not started.`, error, deps.env);

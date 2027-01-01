@@ -10,7 +10,7 @@ import type { EngineDeps } from '../engine/deps.js';
 import { ModelUnavailableError } from '../engine/model/errors.js';
 import { activeModel } from '../engine/model/providers.js';
 import { visibleTasks } from '../common/access.js';
-import { launchRun, RunRefusedError, type RunRequest } from '../engine/run-launcher.js';
+import { launchRun, type RunRequest } from '../engine/run-launcher.js';
 import {
   dispatchKind,
   lacksRepository,
@@ -20,6 +20,7 @@ import {
 } from '../engine/repository-rule.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId, assertMayRunAgents } from './agent-access.js';
+import { refusalAnswer } from './run-refused.js';
 
 export const TRACE_INCLUDE = {
   task: {
@@ -53,14 +54,6 @@ export function toTrace(t: TraceRow) {
     finished_at: t.finishedAt ? t.finishedAt.toISOString() : null,
   };
 }
-
-const REFUSAL_STATUS: Record<RunRefusedError['reason'], number> = {
-  no_ticket: 404,
-  no_repository: 400,
-  too_many_runs: 429,
-  not_available: 503,
-  start_failed: 503,
-};
 
 @Injectable()
 export class AgentRunsService {
@@ -155,8 +148,7 @@ export class AgentRunsService {
       });
       return { message, trace: toTrace({ ...row, task }), task_status: task.status };
     } catch (error) {
-      if (error instanceof RunRefusedError) throw new HttpException({ detail: error.message }, REFUSAL_STATUS[error.reason]);
-      throw error;
+      throw refusalAnswer(error);
     }
   }
 

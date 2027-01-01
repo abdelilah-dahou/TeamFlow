@@ -11,7 +11,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { countHit, visitorOf, type Limit } from './rate-limits.js';
+import { countHit, SIGNED_IN_PER_ADDRESS, visitorOf, type Limit } from './rate-limits.js';
 
 type LimitedRequest = Request & { user?: { id: number } };
 
@@ -58,3 +58,7 @@ export class RequestLimitGuard implements CanActivate {
  */
 export const LimitRequests = (limits: RequestLimits) =>
   applyDecorators(SetMetadata(LIMITS, limits), UseGuards(RequestLimitGuard));
+
+/** Limits what one signed-in person may ask for, whatever addresses it comes from. */
+export const LimitPerPerson = (limit: Limit) =>
+  LimitRequests({ perAddress: SIGNED_IN_PER_ADDRESS, perAccount: { ...limit, of: ({ user }) => user?.id } });

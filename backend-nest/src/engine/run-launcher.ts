@@ -11,31 +11,11 @@ import {
   REPOSITORY_RULE_FIELDS,
   type RunKind,
 } from './repository-rule.js';
-import { wholeNumber } from './whole-number.js';
+import { oneStartAtATime, refuseWhenOff, RunRefusedError, takePlace } from './run-limits.js';
 import { RUN_WORKFLOWS } from './workflows/index.js';
 
 /** A run without news for this long is dead: its worker is gone. Same limit as before. */
 const STALE_AFTER_MS = 20 * 60 * 1000;
-
-type Refusal = 'no_ticket' | 'no_repository' | 'not_available' | 'start_failed' | 'too_many_runs';
-
-/** How many runs may work at the same time: every kind of run counts. */
-function runLimits(env: EngineDeps['env']) {
-  return {
-    workspace: wholeNumber(env.AGENT_MAX_RUNS_PER_WORKSPACE, 3),
-    platform: wholeNumber(env.AGENT_MAX_RUNS, 20),
-  };
-}
-
-/** Why a run did not start, in words for the person who asked. */
-export class RunRefusedError extends Error {
-  constructor(
-    readonly reason: Refusal,
-    message: string,
-  ) {
-    super(message);
-  }
-}
 
 /**
  * Start a workflow at most once per key while its run lives. Every background start in
@@ -72,9 +52,8 @@ export async function launchRun(
 ): Promise<{ trace: AgentExecutionTrace; alreadyRunning: boolean }> {
   const { taskId, kind } = request;
   const workflow = RUN_WORKFLOWS[kind];
-  if (!workflow || deps.env.AGENT_RUNS_ENABLED === 'false') {
-    throw new RunRefusedError('not_available', 'Agent runs are not available right now.');
-  }
+  refuseWhenOff(deps.env);
+  if (!workflow) throw new RunRefusedError('not_available', 'Agent runs are not available right now.');
   const ticket = await deps.db.task.findUnique({
     where: { id: taskId },
     include: { ...REPOSITORY_RULE_FIELDS, project: { select: { githubRepo: true, organizationId: true } } },
@@ -85,7 +64,7 @@ export async function launchRun(
   // Those of every ticket: a run that died must not hold a place.
   await failStaleRuns(deps);
   const created = await createRun(deps, request, ticket.organizationId ?? ticket.project.organizationId);
-  if (!created) return { trace: await runningRun(deps, taskId), alreadyRunning: true };
+  if (!created) return { trace: await runningRun(deps, request), alreadyRunning: true };
 
   try {
     if (request.queued) await announce(deps, created, request.queued);
@@ -125,7 +104,7 @@ async function failRuns(deps: EngineDeps, where: Prisma.AgentExecutionTraceWhere
   return runs.length;
 }
 
-/** Null when the ticket already has a running run. */
+/** Null when something runs on the ticket that this run may not work next to. */
 async function createRun(
   deps: EngineDeps,
   { taskId, kind, state }: RunRequest,
@@ -134,11 +113,9 @@ async function createRun(
   const sessionId = `${kind}-task-${taskId}-${randomBytes(5).toString('hex')}`;
   try {
     return await deps.db.$transaction(async (tx) => {
-      // One start at a time: two at the same moment would both see the last free place.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(714001)`;
-      const isRunning = kind !== 'prompt' && (await tx.agentExecutionTrace.findFirst({ where: activeRun(taskId) }));
-      if (isRunning) return null;
-      await refuseTooMany(tx, runLimits(deps.env), organizationId);
+      await oneStartAtATime(tx);
+      if (await tx.agentExecutionTrace.findFirst({ where: inTheWay(taskId, kind) })) return null;
+      await takePlace(tx, deps, organizationId);
       return tx.agentExecutionTrace.create({
         data: { taskId, kind, sessionId, graphState: { ...state, mode: kind, phase: 'queued' } },
       });
@@ -149,23 +126,11 @@ async function createRun(
   }
 }
 
-async function refuseTooMany(db: Prisma.TransactionClient, limits: ReturnType<typeof runLimits>, organizationId: number | null) {
-  const status = 'running';
-  const task = { OR: [{ organizationId }, { organizationId: null, project: { organizationId } }] };
-  if ((await db.agentExecutionTrace.count({ where: { status, task } })) >= limits.workspace) {
-    const message = `This workspace already has ${limits.workspace} agent run(s) at work, which is its limit. Try again when one has ended.`;
-    throw new RunRefusedError('too_many_runs', message);
-  }
-  if ((await db.agentExecutionTrace.count({ where: { status } })) >= limits.platform) {
-    throw new RunRefusedError('too_many_runs', 'All places for agent runs are taken right now. Try again in a few minutes.');
-  }
-}
+/** A run starts next to an answer to a comment, but such an answer starts next to nothing. */
+const inTheWay = (taskId: number, kind: RunKind) => ({ taskId, status: 'running', ...(kind !== 'prompt' && { kind: { not: 'prompt' } }) });
 
-/** Answers to comments do not count here: several may run next to each other and next to a run. */
-const activeRun = (taskId: number) => ({ taskId, status: 'running', kind: { not: 'prompt' } });
-
-async function runningRun(deps: EngineDeps, taskId: number) {
-  const trace = await deps.db.agentExecutionTrace.findFirst({ where: activeRun(taskId) });
+async function runningRun(deps: EngineDeps, { taskId, kind }: RunRequest) {
+  const trace = await deps.db.agentExecutionTrace.findFirst({ where: inTheWay(taskId, kind) });
   // It ended between the two questions.
   if (!trace) throw new RunRefusedError('start_failed', 'The previous run has just ended. Try again.');
   return trace;

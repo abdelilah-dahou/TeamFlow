@@ -13,6 +13,8 @@ type Entry = Record<string, unknown>;
 const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 // As long as the web app waited before.
 const TIMEOUT_S = 90;
+/** More than a sprint holds. Every ticket is a row, a comment and work for agents later. */
+const MAX_TICKETS = 30;
 
 export interface PlannedTicket {
   title: string;
@@ -38,14 +40,17 @@ export function readPlan(answer: string, defaultTitle: string): { tickets: Plann
   if (!isEntry(plan) || !Array.isArray(plan.tickets) || !plan.tickets.length || !plan.tickets.every(isEntry)) {
     throw new ModelResponseInvalidError();
   }
-  const tickets = plan.tickets.map((ticket: Entry) => ({
+  const asked = plan.tickets.length;
+  const tickets = plan.tickets.slice(0, MAX_TICKETS).map((ticket: Entry) => ({
     title: cut(textOf(ticket.title).trim() || defaultTitle, 255),
     taskType: ['bug', 'task'].includes(word(ticket.type)) ? word(ticket.type) : 'feature',
     priority: PRIORITIES.includes(word(ticket.priority)) ? word(ticket.priority) : 'medium',
     description: textOf(ticket.description),
     dialogue: stripCardMarkers(textOf(ticket.dialogue)),
   }));
-  return { tickets, summary: textOf(plan.pm_summary) || `Created ${tickets.length} tickets.` };
+  const summary = textOf(plan.pm_summary) || `Created ${tickets.length} tickets.`;
+  const left = asked > MAX_TICKETS ? ` Only the first ${MAX_TICKETS} of ${asked} tickets were created.` : '';
+  return { tickets, summary: summary + left };
 }
 
 export interface PlanRequest {

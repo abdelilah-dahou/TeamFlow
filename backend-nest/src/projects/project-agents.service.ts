@@ -6,11 +6,14 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { assertMayRunAgents } from '../agents/agent-access.js';
+import { refusalAnswer } from '../agents/run-refused.js';
 import { isPrivileged, type WorkspaceUser } from '../common/access.js';
 import type { EngineDeps } from '../engine/deps.js';
 import { ModelError, ModelResponseInvalidError } from '../engine/model/errors.js';
 import { decomposePlan } from '../engine/pm/decompose-plan.js';
-import { startOnce } from '../engine/run-launcher.js';
+import { failStaleRuns, startOnce } from '../engine/run-launcher.js';
+import { withPlanningPlace } from '../engine/run-limits.js';
 import { logError } from '../engine/safety/log-error.js';
 import { repositoryWorkflow } from '../engine/workflows/repository.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -24,6 +27,9 @@ export interface RepositoryOptions {
   /** Ignored: the project has its own description. */
   description?: unknown;
 }
+
+/** Longer than any real plan; what is longer only costs money. */
+const MAX_PLAN = 20_000;
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
@@ -40,7 +46,7 @@ export class ProjectAgentsService {
   }
 
   private async projectOf(id: number, user: Person) {
-    const project = await this.prisma.project.findUnique({ where: { id }, include: { members: { select: { userId: true } } } });
+    const project = await this.prisma.project.findUnique({ where: { id }, });
     if (!project) throw new NotFoundException(`Project with ID ${id} not found`);
     const { organizationId } = project;
     if (!organizationId || organizationId !== user.organizationId) throw new ForbiddenException('Access denied across tenants');
@@ -49,10 +55,9 @@ export class ProjectAgentsService {
 
   async generateTasks(projectId: number, plan: unknown, user: Person) {
     if (!text(plan)) throw new BadRequestException('A plan or feature prompt is required.');
+    if (Array.from(text(plan)).length > MAX_PLAN) throw new BadRequestException(`The plan is too long: at most ${MAX_PLAN} characters.`);
     const project = await this.projectOf(projectId, user);
-    if (!isPrivileged(user) && project.ownerId !== user.id && !project.members.some(({ userId }) => userId === user.id)) {
-      throw new ForbiddenException('You are not a member of this project');
-    }
+    assertMayRunAgents(user, 'turn a plan into tickets');
     const { ticketIds, summary } = await this.decompose({ project, creator: user, plan: text(plan) });
     const tickets = await this.prisma.task.findMany({ where: { id: { in: ticketIds } }, include: TASK_DETAILS, orderBy: { id: 'asc' } });
     return {
@@ -66,9 +71,11 @@ export class ProjectAgentsService {
 
   private async decompose(request: Parameters<typeof decomposePlan>[1]) {
     try {
-      return await decomposePlan(this.deps(), request);
+      const deps = this.deps();
+      await failStaleRuns(deps);
+      return await withPlanningPlace(deps, request.project.organizationId, () => decomposePlan(deps, request));
     } catch (error) {
-      if (!(error instanceof ModelError)) throw error;
+      if (!(error instanceof ModelError)) throw refusalAnswer(error);
       if (error.status === 503) throw new ServiceUnavailableException(error.message);
       throw new BadGatewayException(
         error instanceof ModelResponseInvalidError ? 'The PM agent could not decompose the plan' : error.message,

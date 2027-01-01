@@ -18,6 +18,8 @@ import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { LimitPerPerson } from '../rate-limit/limit-requests.js';
+import { AGENT_STARTS } from '../rate-limit/rate-limits.js';
 
 @ApiTags('projects')
 @ApiBearerAuth()
@@ -88,6 +90,7 @@ export class ProjectsController {
     return this.projectsService.remove(id, user);
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post([
     ':id/pm_generate_tasks',
     ':id/pm_generate_tasks/',
@@ -103,6 +106,7 @@ export class ProjectsController {
     return this.agents.generateTasks(id, body?.plan, user);
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post([
     ':id/devops_create_repo',
     ':id/devops_create_repo/',

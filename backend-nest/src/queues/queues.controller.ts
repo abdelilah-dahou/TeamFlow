@@ -15,6 +15,8 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { PlatformStaffGuard } from '../common/guards/platform-staff.guard.js';
 import { ListDeadLettersDto, SimulateFailureDto } from './dto/queues.dto.js';
 import { QueuesService } from './queues.service.js';
+import { LimitPerPerson } from '../rate-limit/limit-requests.js';
+import { AGENT_STARTS } from '../rate-limit/rate-limits.js';
 
 /**
  * Background runs that failed, for the people who run TeamFlow. The list covers every
@@ -45,6 +47,7 @@ export class QueuesController {
     return this.queues.detail(id);
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post('dlq/replay-all')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Run every pending failure again' })
@@ -59,6 +62,7 @@ export class QueuesController {
     return this.queues.purgeAll();
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post('dlq/:id/replay')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Run one failure again' })
@@ -66,6 +70,7 @@ export class QueuesController {
     return this.queues.replay(id);
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post('simulate-failure')
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({ summary: 'Start a background run that fails on purpose, to test this page' })

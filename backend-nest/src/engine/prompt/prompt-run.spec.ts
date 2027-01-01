@@ -1,4 +1,5 @@
 import { promptWorkflow } from '../workflows/prompt.js';
+import { fakeLimits } from '../../../test/fake-limits.js';
 import { answerMentions, mentionedAgents } from './launch.js';
 import { ticketUpdate } from './publish.js';
 
@@ -29,12 +30,14 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
   const matches = (row: any, where: any) =>
     (where.id === undefined || row.id === where.id) && (!where.status || row.status === where.status) && !where.createdAt &&
     (!where.graphState || row.graphState[where.graphState.path[0]] === where.graphState.equals);
+  const limits = fakeLimits();
   const db: any = {
     $transaction: async (work: any) => {
       const before = structuredClone(data);
       try { return await work(db); } catch (error) { Object.assign(data, before); throw error; }
     },
-    $queryRaw: async () => [{ filePath: 'a.md', content: 'text' }],
+    $queryRaw: async (sql: TemplateStringsArray, key: string) => (limits.isCount(sql) ? limits.countHit(sql, key) : [{ filePath: 'a.md', content: 'text' }]),
+    rateLimitBucket: limits.rateLimitBucket,
     $executeRaw: async () => 1,
     task: {
       findUnique: async () => ({ ...data.task, project, assignee: null }),
@@ -103,12 +106,16 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
 const STAGING = { DEPLOY_HOOK_URL_STAGING: 'https://hook.test/x', DEPLOY_HOOK_WORKSPACE_ID: '3' };
 
 beforeEach(() => {
+  vi.stubEnv('JWT_SECRET', 'limits-test-'.repeat(4));
   mocks.sleep.mockReset();
   mocks.start.mockReset().mockResolvedValue({ runId: 'wrun_1' });
   mocks.commit.mockReset().mockResolvedValue({ report: '', commit: null, pullRequest: null });
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 
 describe('who and what starts a run', () => {
   it('starts one run for a privileged person who mentions an agent, with ids only for Vercel', async () => {

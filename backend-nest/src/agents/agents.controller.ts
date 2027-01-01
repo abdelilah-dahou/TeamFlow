@@ -20,6 +20,8 @@ import { AgentRunsService } from './runs.service.js';
 import { AgentStatusService } from './status.service.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { LimitPerPerson } from '../rate-limit/limit-requests.js';
+import { AGENT_STARTS } from '../rate-limit/rate-limits.js';
 
 @ApiTags('agents')
 @Controller('agents')
@@ -69,6 +71,7 @@ export class AgentsController {
     return this.runs.getTracesForTask(taskId, user);
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post(['dispatch/:taskId', 'dispatch/:taskId/'])
   @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(JwtAuthGuard)
@@ -83,6 +86,7 @@ export class AgentsController {
     return this.runs.dispatch(taskId, user);
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post(['swarm-chain/:taskId', 'swarm-chain/:taskId/'])
   @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(JwtAuthGuard)
@@ -132,6 +136,7 @@ export class AgentsController {
     return this.approvals.getApproval(user, approvalId);
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post(['approvals/:approvalId/approve', 'approvals/:approvalId/approve/'])
   @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(JwtAuthGuard)
@@ -159,6 +164,7 @@ export class AgentsController {
     return this.approvals.rejectRelease(user, approvalId, body?.reason || '');
   }
 
+  @LimitPerPerson(AGENT_STARTS)
   @Post(['ingest-rag', 'ingest-rag/'])
   @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(JwtAuthGuard)
