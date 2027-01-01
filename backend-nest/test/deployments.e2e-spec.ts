@@ -50,7 +50,7 @@ describe('deployment provider callback over HTTP', () => {
   };
 
   it('needs no sign-in, and checks the signature over the exact bytes', async () => {
-    const body = '{ "status" : "success",\n "logs":"déployé 🚀" }';
+    const body = '{ "deployment_id":3, "status" : "success",\n "logs":"déployé 🚀" }';
     expect((await send(body, sign(JSON.stringify(JSON.parse(body))))).status).toBe(401);
     const answer = await send(body, sign(body));
     expect([answer.status, answer.body]).toEqual([200, { id: 3, status: 'success' }]);
@@ -67,10 +67,10 @@ describe('deployment provider callback over HTTP', () => {
   });
 
   it('answers 409 to a repeated and to a late report, and keeps the first result', async () => {
-    const body = '{"status":"success"}';
-    await send(body, sign(body));
+    const body = '{"deployment_id":3,"status":"success"}';
+    expect((await send(body, sign(body))).status).toBe(200);
     const kept = { ...row };
-    for (const late of [body, '{"status":"failed","logs":"late"}', '{"status":"in_progress"}']) {
+    for (const late of [body, '{"deployment_id":3,"status":"failed","logs":"late"}', '{"deployment_id":3,"status":"in_progress"}']) {
       expect((await send(late, sign(late))).status).toBe(409);
     }
     expect(row).toEqual(kept);
