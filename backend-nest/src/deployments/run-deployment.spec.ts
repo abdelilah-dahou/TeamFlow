@@ -64,7 +64,7 @@ const request: DeploymentRequest = {
   project: { id: 3, name: 'Shop', githubRepo: 'o/shop' }, environment: 'staging', branch: 'main', commitSha: '',
   actor: { id: 5, name: 'Olivia' }, organizationId: 1,
 };
-const env = { DEPLOY_HOOK_URL_STAGING: 'https://hook.test/x', DEPLOY_HOOK_SECRET: SECRET };
+const env = { DEPLOY_HOOK_URL_STAGING: 'https://hook.test/x', DEPLOY_HOOK_SECRET: SECRET, DEPLOY_HOOK_WORKSPACE_ID: '1' };
 
 beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => {}));
 afterEach(() => vi.restoreAllMocks());
@@ -83,7 +83,7 @@ describe('the same answers as Python', () => {
       const timeouts = vi.spyOn(AbortSignal, 'timeout');
       timeouts.mockClear();
       const { deps, store, sent } = setup(
-        { DEPLOY_HOOK_URL_STAGING: settings.hook ?? '', DEPLOY_HOOK_SECRET: settings.secret ?? '', DEPLOY_CALLBACK_BASE_URL: settings.callback ?? '' },
+        { DEPLOY_HOOK_URL_STAGING: settings.hook ?? '', DEPLOY_HOOK_SECRET: settings.secret ?? '', DEPLOY_CALLBACK_BASE_URL: settings.callback ?? '', DEPLOY_HOOK_WORKSPACE_ID: '1' },
         undefined,
         async () => {
           if (reply.fails === 'Timeout') throw new DOMException('late', 'TimeoutError');
@@ -95,7 +95,7 @@ describe('the same answers as Python', () => {
         await runDeployment(deps, {
           project: { id: 3, name: asked.project, githubRepo: asked.github_repo ?? '' },
           environment: asked.environment ?? 'staging', branch: asked.branch ?? 'main', commitSha: asked.commit_sha ?? '',
-          actor: { id: 5, ...asked.actor }, organizationId: null, action: asked.action,
+          actor: { id: 5, ...asked.actor }, organizationId: 1, action: asked.action,
         });
       } catch (error) {
         if (!(error instanceof DeploymentNotConfiguredError)) throw error;
@@ -199,6 +199,28 @@ describe('the hook', () => {
     const { deps, sent } = setup(env, undefined, async () => ({ status: 302 }));
     expect((await runDeployment(deps, request)).accepted).toBe(false);
     expect(sent).toMatchObject([{ redirect: 'manual' }]);
+  });
+
+  it.each([undefined, '', '0', 'one', '1.5', '2', '1 2'])('is refused when it belongs to workspace %j, not to the one that asks', async (owner) => {
+    const { deps, sent, deployment } = setup({ ...env, DEPLOY_HOOK_WORKSPACE_ID: owner as string });
+    await expect(runDeployment(deps, request)).rejects.toThrow(DeploymentNotConfiguredError);
+    expect(sent).toEqual([]);
+    expect(deployment.create).not.toHaveBeenCalled();
+  });
+
+  it('is refused for a request without a workspace', async () => {
+    await expect(runDeployment(setup(env).deps, { ...request, organizationId: null })).rejects.toThrow('this workspace');
+  });
+
+  it('names the workspace in the signed body', async () => {
+    const { deps, sent } = setup(env);
+    await runDeployment(deps, request);
+    // The exact text: the approved difference of the function data covers this one key and nothing else.
+    expect(sent[0].body).toBe(
+      '{"action":"deploy","branch":"main","callback_url":"","commit_sha":"","deployment_id":41,"environment":"staging",' +
+        '"github_repo":"o/shop","organization_id":1,"project":"Shop","project_id":3}',
+    );
+    expect(sent[0].headers['X-TeamFlow-Signature']).toBe(sign(sent[0].body));
   });
 
   it('is refused online without a secret, before anything is recorded', async () => {

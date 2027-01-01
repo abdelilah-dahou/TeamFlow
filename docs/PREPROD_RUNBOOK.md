@@ -192,6 +192,7 @@ reports (`backend/deployments/providers.py`).
 {
   "action": "deploy",
   "deployment_id": 42,
+  "organization_id": 3,
   "project_id": 7,
   "project": "Payments",
   "github_repo": "your-org/payments",
@@ -202,7 +203,8 @@ reports (`backend/deployments/providers.py`).
 }
 ```
 
-`action` is `deploy` or `rollback`. The body is signed with
+`action` is `deploy` or `rollback`. `organization_id` is the workspace that asked. The hook belongs to one
+workspace, the one `DEPLOY_HOOK_WORKSPACE_ID` names; without it nobody can deploy. The body is signed with
 `X-TeamFlow-Signature: sha256=<hex HMAC-SHA256 of the raw body using DEPLOY_HOOK_SECRET>`.
 A 2xx response marks the deployment `in_progress`; anything else marks it `failed`.
 

@@ -50,7 +50,7 @@ function setup() {
   mocks.repository = { fullName: 'o/shop', defaultBranch: 'main', at: { owner: 'o', repo: 'shop' }, client: { pulls: github }, deps: { env: {} } };
   const provider = { asked: [] as any[], status: 200 };
   const fetch = (_url: string, init: any) => db.contact(() => { provider.asked.push(JSON.parse(init.body)); return new Response('ok', { status: provider.status }); });
-  mocks.deps = { db: db.client, fetch, env: { DEPLOY_HOOK_URL_STAGING: 'https://provider.test/hook' }, now: () => clock.now };
+  mocks.deps = { db: db.client, fetch, env: { DEPLOY_HOOK_URL_STAGING: 'https://provider.test/hook', DEPLOY_HOOK_WORKSPACE_ID: '3' }, now: () => clock.now };
 
   // The engine keeps what was started, also when our process stops, and allows one run per key.
   const engine = { runs: [] as { key: string; id: string; args: unknown[]; done: boolean }[], fails: false };

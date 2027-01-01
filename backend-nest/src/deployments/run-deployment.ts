@@ -53,7 +53,7 @@ export async function runDeployment(
   request: DeploymentRequest,
 ): Promise<{ deployment: Deployment; accepted: boolean }> {
   const { project, environment, commitSha, actor, organizationId, action = 'deploy' } = request;
-  const url = hookUrlFor(deps.env, environment);
+  const url = hookUrlFor(deps.env, environment, organizationId);
   const branch = request.branch || 'main';
   const what = `${action === 'deploy' ? 'Deploy' : 'Rollback'} of ${branch}${commitSha && ` @ ${commitSha}`}`;
   const now = deps.now();
@@ -73,6 +73,7 @@ export async function runDeployment(
   const answer = await callHook(deps, url, {
     action,
     deployment_id: created.id,
+    organization_id: organizationId as number,
     project_id: project.id,
     project: project.name,
     github_repo: project.githubRepo,

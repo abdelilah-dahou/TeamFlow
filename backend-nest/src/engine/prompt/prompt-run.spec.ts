@@ -100,7 +100,7 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
   return { data, db, asked, hooks, launch, comment, person, last: () => data.comments.at(-1).body as string };
 }
 
-const STAGING = { DEPLOY_HOOK_URL_STAGING: 'https://hook.test/x' };
+const STAGING = { DEPLOY_HOOK_URL_STAGING: 'https://hook.test/x', DEPLOY_HOOK_WORKSPACE_ID: '3' };
 
 beforeEach(() => {
   mocks.sleep.mockReset();

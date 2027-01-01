@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs';
+import { hookWorkspace } from '../deployments/provider.js';
 import { configuredProviders } from '../engine/model/providers.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { addressProblem, withOwnerDatabase } from './owner-database.js';
@@ -54,8 +55,10 @@ function modelProvider(env: Env): Finding {
 
 function deployments(env: Env): Finding {
   const hooks = ['DEV', 'STAGING', 'PRODUCTION'].map((name) => `DEPLOY_HOOK_URL_${name}`).filter((name) => has(env, name));
-  const refused = hooks.length > 0 && !has(env, 'DEPLOY_HOOK_SECRET');
-  return finding('Deployments', refused ? ['a deploy hook is set but DEPLOY_HOOK_SECRET is not; its reports would be refused'] : [], hooks.length ? `set: ${hooks.join(', ')}` : 'off');
+  const problems = [];
+  if (hooks.length && !has(env, 'DEPLOY_HOOK_SECRET')) problems.push('a deploy hook is set but DEPLOY_HOOK_SECRET is not; its reports would be refused');
+  if (hooks.length && !hookWorkspace(env)) problems.push('a deploy hook is set but DEPLOY_HOOK_WORKSPACE_ID does not name a workspace; none may use it');
+  return finding('Deployments', problems, hooks.length ? `set: ${hooks.join(', ')}` : 'off');
 }
 
 function payments(env: Env): Finding {

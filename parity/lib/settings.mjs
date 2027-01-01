@@ -19,6 +19,7 @@ export const shared = (fakes) => ({
   ALLOW_MOCK_BILLING: 'true',
   DEPLOY_HOOK_URL_STAGING: `${fakes}/hook`,
   DEPLOY_HOOK_SECRET: SECRETS.deployment,
+  DEPLOY_HOOK_WORKSPACE_ID: '1',
   DEPLOY_CALLBACK_BASE_URL: 'http://api.test',
   SLACK_SIGNING_SECRET: SECRETS.slack,
   BOT_RELAY_SECRET: SECRETS.relay,

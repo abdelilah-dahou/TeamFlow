@@ -29,6 +29,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', hook);
   vi.stubEnv('DEPLOY_HOOK_URL_STAGING', 'https://deploy.example.invalid/staging');
   vi.stubEnv('DEPLOY_HOOK_SECRET', 'hook-secret');
+  vi.stubEnv('DEPLOY_HOOK_WORKSPACE_ID', '3');
 });
 afterEach(() => {
   vi.unstubAllEnvs();

@@ -1,12 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { EngineDeps } from '../engine/deps.js';
 import { cut, withoutNul } from '../engine/safety/text-safety.js';
+import { wholeNumber } from '../engine/whole-number.js';
 
 /**
  * TeamFlow does not build or host generated apps. A deployment is handed to an outside deploy
  * hook, and TeamFlow records only what that provider reports.
  *
  * DEPLOY_HOOK_URL_DEV, _STAGING, _PRODUCTION   address per environment; empty means not configured
+ * DEPLOY_HOOK_WORKSPACE_ID                     the one workspace that may use them; without it none may
  * DEPLOY_HOOK_SECRET                           signs requests to the hook and reports coming back
  * DEPLOY_CALLBACK_BASE_URL                     public address of this API, for those reports
  * DEPLOY_HOOK_TIMEOUT_SECONDS                  15 when empty
@@ -26,13 +28,21 @@ export interface HookAnswer {
 
 const read = (env: Env, name: string) => (env[name] ?? '').trim();
 
-export function hookUrlFor(env: Env, environment: string): string {
+/** The hook is one for the whole platform, so it serves one workspace; null when none is named. */
+export function hookWorkspace(env: Env): number | null {
+  return wholeNumber(env.DEPLOY_HOOK_WORKSPACE_ID, 0) || null;
+}
+
+export function hookUrlFor(env: Env, environment: string, organizationId: number | null): string {
   const url = read(env, `DEPLOY_HOOK_URL_${environment.toUpperCase()}`);
   if (!url) {
     throw new DeploymentNotConfiguredError(`No deployment provider is configured for the '${environment}' environment.`);
   }
   if (env.NODE_ENV === 'production' && !read(env, 'DEPLOY_HOOK_SECRET')) {
     throw new DeploymentNotConfiguredError('Deployments need DEPLOY_HOOK_SECRET, which is not configured.');
+  }
+  if (organizationId === null || hookWorkspace(env) !== organizationId) {
+    throw new DeploymentNotConfiguredError('The deployment provider of this installation is not set up for this workspace.');
   }
   return url;
 }

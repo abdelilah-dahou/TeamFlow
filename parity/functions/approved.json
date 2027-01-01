@@ -1,5 +1,17 @@
 [
  {
+  "case": "deployments/start_deployment/*",
+  "path": "$.result.sent[0].body",
+  "step": "review-2",
+  "reason": "Wanted: the one deployment hook of the platform belongs to one workspace, and the signed body names the workspace that asked (organization_id), so the receiver can check it too. The test \"names the workspace in the signed body\" pins the rest of the text."
+ },
+ {
+  "case": "deployments/start_deployment/*",
+  "path": "$.result.sent[0].headers.X-TeamFlow-Signature",
+  "step": "review-2",
+  "reason": "Wanted: the one deployment hook of the platform belongs to one workspace, and the signed body names the workspace that asked (organization_id), so the receiver can check it too. The signature is over this body."
+ },
+ {
   "case": "deployments/provider_callback/commit null",
   "path": "$.result.deployment.commit_sha",
   "new": "ccccccc",
