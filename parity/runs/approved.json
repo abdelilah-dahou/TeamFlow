@@ -6012,5 +6012,9 @@
   "step": "14",
   "new": "The tested commit `<commit 5>` is the newest one of the branch `feat/ticket-<id>-add-an-api-for-totals` on GitHub.",
   "reason": "There is no work folder to look at. The clause is decided by comparing the newest commit of the branch on GitHub with the commit that was tested."
+ },
+ {
+  "case": "graph: passes, is approved and merged", "path": "$.received[0].body.organization_id", "step": "review-2",
+  "reason": "Wanted: the one deployment hook of the platform belongs to one workspace, and the signed body names the workspace that asked, so the receiver can check it too."
  }
 ]
