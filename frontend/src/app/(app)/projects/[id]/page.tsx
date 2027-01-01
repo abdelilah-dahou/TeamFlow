@@ -297,6 +297,12 @@ export default function ProjectBoardPage() {
     load();
   }, [load]);
 
+  /** Keeps the board current with its open ticket. A late answer must not open a closed one again. */
+  const showTicket = useCallback((updated: Task) => {
+    setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    setSelected((open) => (open?.id === updated.id ? updated : open));
+  }, []);
+
 
   async function moveTask(task: Task, toStatus: TaskStatus) {
     if (task.status === toStatus) return;
@@ -799,10 +805,7 @@ export default function ProjectBoardPage() {
           teamMembers={teamMembers}
           currentUserRole={user?.role}
           onClose={() => setSelected(null)}
-          onChanged={(updated) => {
-            setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-            setSelected(updated);
-          }}
+          onChanged={showTicket}
         />
       )}
 
@@ -1284,9 +1287,14 @@ function TaskDetailPanel({
   };
 
   const refresh = useCallback(() => {
-    apiFetch<Task>(`/tasks/${task.id}/`).then(setDetail);
+    apiFetch<Task>(`/tasks/${task.id}/`)
+      .then((current) => {
+        setDetail(current);
+        onChanged(current);
+      })
+      .catch(() => {});
     getAgentTraces(task.id).then(setTraces).catch(() => {});
-  }, [task.id]);
+  }, [task.id, onChanged]);
 
   useEffect(() => {
     refresh();
