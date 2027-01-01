@@ -181,5 +181,27 @@
  {
   "case": "people: list", "path": "$.body[*]", "step": "15",
   "reason": "People who have not accepted yet come last, without the name and status of their account. The exact list is checked in src/users/users.service.spec.ts."
+ },
+ {
+  "case": "*", "path": "$.body.user.organization_ai_allowed", "step": "review-2",
+  "new": true,
+  "reason": "New: the web pages learn with the account whether the workspace may use AI agents (owner decision: only workspaces that platform staff switched on). Nothing else in the answer changed."
+ },
+ {
+  "case": "who am I", "path": "$.body.organization_ai_allowed", "step": "review-2",
+  "new": true,
+  "reason": "New: the web pages learn with the account whether the workspace may use AI agents (owner decision: only workspaces that platform staff switched on)."
+ },
+ {
+  "case": "workspace: invite*", "path": "$.body.invitation_code", "step": "review-2",
+  "reason": "Wanted: the inviting person gets a one-time code for the invitation link, the only time it is seen. It is random, so only the field is approved; registration.spec.ts checks the code."
+ },
+ {
+  "case": "workspace: invite*", "path": "$.body.invitation_expires_at", "step": "review-2",
+  "reason": "Wanted: says until when the invitation link works."
+ },
+ {
+  "case": "deployments: *", "path": "$.received[0].body.organization_id", "step": "review-2",
+  "reason": "Wanted: the one deployment hook of the platform belongs to one workspace, and the signed body names the workspace that asked, so the receiver can check it too."
  }
 ]
