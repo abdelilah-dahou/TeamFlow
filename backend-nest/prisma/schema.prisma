@@ -288,8 +288,7 @@ model PulseNote {
   userId         Int          @map("user_id")
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, date], name: "pulse_unique_daily_note_per_user")
-  @@index([organizationId, userId, date])
+  @@unique([organizationId, userId, date], name: "pulse_unique_daily_note_per_workspace")
   @@map("pulse_pulsenote")
 }
 

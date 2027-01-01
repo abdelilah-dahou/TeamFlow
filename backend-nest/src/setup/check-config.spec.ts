@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { checkDatabase, checkMigrations, checkSettings } from './check-config.js';
 
 const ready = {
@@ -55,8 +56,9 @@ describe('configuration check', () => {
     expect((await checkDatabase({ DATABASE_URL: local }, () => broken)).detail).toBe('could not be read (no code)');
 
     const migrations = (names: string[]) => checkMigrations({ DIRECT_URL: local }, async () => names.map((name) => ({ name })) as any);
-    expect(await migrations(['20261231170000_init'])).toMatchObject({ status: 'OK' });
-    expect(await migrations([])).toMatchObject({ status: 'FAIL', detail: 'not applied: 20261231170000_init' });
+    const all = readdirSync('prisma/migrations').filter((name) => /^\d/.test(name));
+    expect(await migrations(all)).toMatchObject({ status: 'OK' });
+    expect(await migrations(all.slice(1))).toMatchObject({ status: 'FAIL', detail: 'not applied: 20261231170000_init' });
     expect(await checkMigrations({})).toMatchObject({ status: 'WARN' });
   });
 });
