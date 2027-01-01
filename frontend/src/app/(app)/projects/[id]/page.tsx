@@ -398,7 +398,7 @@ export default function ProjectBoardPage() {
             </span>
             {project.github_repo && (
               <a
-                href={`https://github.com/${project.github_repo}`}
+                href={safeExternalHref(`https://github.com/${project.github_repo}`) ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-raised border border-line hover:border-line-strong text-caption font-bold text-ink-muted hover:text-ink transition font-mono"
@@ -2026,8 +2026,7 @@ function TaskDetailPanel({
                           <div className="text-ink font-normal leading-relaxed">
                             <GenerativeMessageRenderer
                               content={c.body}
-                              senderName={c.author_detail?.name}
-                              senderRole={c.author_detail?.role}
+                              writtenByAgent={isAi}
                             />
                           </div>
                         </div>
@@ -2553,7 +2552,8 @@ function SwarmLiveFeedModal({
                 <div className="text-xs text-ink font-normal leading-relaxed pl-1">
                   <GenerativeMessageRenderer
                     content={item.message}
-                    senderName={item.sender_name}
+                    // Events can quote what a person wrote, such as a ticket's title.
+                    writtenByAgent={false}
                     metadata={item.metadata}
                   />
                 </div>

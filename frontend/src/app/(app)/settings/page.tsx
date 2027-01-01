@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { apiErrorDetail, apiFetch, isTooMany, setTokens } from "@/lib/api";
 import { useQueryParam } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth";
+import { safeExternalHref } from "@/lib/safe-url";
 import { Avatar, HUMAN_ROLE_OPTIONS, ROLE_COLORS, ROLE_LABELS, roleLabel } from "@/lib/ui";
 import { useRegistrationMode } from "@/lib/registration";
 import type { HumanRole, InvitedMember } from "@/lib/types";
@@ -1188,7 +1189,7 @@ export default function SettingsPage() {
                 </div>
 
                 <a
-                  href={githubAccount.html_url}
+                  href={safeExternalHref(githubAccount.html_url) ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: "secondary", size: "sm", className: "shrink-0 self-start sm:self-auto" })}

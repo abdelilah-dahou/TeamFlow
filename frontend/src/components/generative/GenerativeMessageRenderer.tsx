@@ -1,91 +1,36 @@
 "use client";
 
 import React from "react";
-import { ValidationContractCard, type ValidationContractData } from "./ValidationContractCard";
-import { PullRequestCard, type PullRequestData } from "./PullRequestCard";
-import { DeploymentStatusCard, type DeploymentCardData } from "./DeploymentStatusCard";
+import { cardInText, readDeployment, readPullRequest, readValidation } from "./card-data";
+import { ValidationContractCard } from "./ValidationContractCard";
+import { PullRequestCard } from "./PullRequestCard";
+import { DeploymentStatusCard } from "./DeploymentStatusCard";
 
 export interface GenerativeMessageRendererProps {
   content: string;
-  senderName?: string;
-  senderRole?: string;
+  /** The server says an agent wrote this text. Only then can the text hold cards. */
+  writtenByAgent: boolean;
+  /** Written by the server itself, never by a person. */
   metadata?: Record<string, unknown>;
   interactive?: boolean;
 }
 
-export function GenerativeMessageRenderer({
-  content,
-  metadata,
-  interactive = true,
-}: GenerativeMessageRendererProps) {
-  // Check if metadata holds structured generative cards
-  const validationContract = metadata?.validation_contract as ValidationContractData | undefined;
-  const pullRequest = metadata?.pull_request as PullRequestData | undefined;
-  const deployment = metadata?.deployment as DeploymentCardData | undefined;
+const CARD_BLOCK = /```json:teamflow-[\s\S]*?```/g;
 
-  // In-line parser for JSON codeblocks that might be generative cards
-  let parsedCard: {
-    type: "validation" | "pr" | "deployment";
-    data: unknown;
-  } | null = null;
-
-  if (content.includes("```json:teamflow-") || content.includes("```json:generative-")) {
-    try {
-      if (content.includes("json:teamflow-validation")) {
-        const jsonMatch = content.match(/```json:teamflow-validation\s*([\s\S]*?)\s*```/);
-        if (jsonMatch) {
-          parsedCard = { type: "validation", data: JSON.parse(jsonMatch[1]) };
-        }
-      } else if (content.includes("json:teamflow-pr")) {
-        const jsonMatch = content.match(/```json:teamflow-pr\s*([\s\S]*?)\s*```/);
-        if (jsonMatch) {
-          parsedCard = { type: "pr", data: JSON.parse(jsonMatch[1]) };
-        }
-      } else if (content.includes("json:teamflow-deployment")) {
-        const jsonMatch = content.match(/```json:teamflow-deployment\s*([\s\S]*?)\s*```/);
-        if (jsonMatch) {
-          parsedCard = { type: "deployment", data: JSON.parse(jsonMatch[1]) };
-        }
-      }
-    } catch (e) {
-      console.warn("Could not parse in-line generative component:", e);
-    }
-  }
+export function GenerativeMessageRenderer({ content, writtenByAgent, metadata, interactive = true }: GenerativeMessageRendererProps) {
+  const inText = (kind: Parameters<typeof cardInText>[1]) => (writtenByAgent ? cardInText(content, kind) : null);
+  const validation = readValidation(metadata?.validation_contract ?? inText("validation"));
+  const pullRequest = readPullRequest(metadata?.pull_request ?? inText("pr"));
+  const deployment = readDeployment(metadata?.deployment ?? inText("deployment"));
+  // What a person wrote shows as they wrote it.
+  const text = writtenByAgent ? content.replace(CARD_BLOCK, "").trim() : content;
 
   return (
     <div className="space-y-3">
-      {/* Primary Text Content */}
-      <div className="text-xs text-ink leading-relaxed whitespace-pre-wrap">
-        {content.replace(/```json:teamflow-[\s\S]*?```/g, "").trim()}
-      </div>
-
-      {/* Hydrated Generative Cards */}
-      {(validationContract || (parsedCard && parsedCard.type === "validation")) && (
-        <div className="mt-2">
-          <ValidationContractCard
-            contract={
-              validationContract || (parsedCard?.data as ValidationContractData)
-            }
-            interactive={interactive}
-          />
-        </div>
-      )}
-
-      {(pullRequest || (parsedCard && parsedCard.type === "pr")) && (
-        <div className="mt-2">
-          <PullRequestCard
-            data={pullRequest || (parsedCard?.data as PullRequestData)}
-          />
-        </div>
-      )}
-
-      {(deployment || (parsedCard && parsedCard.type === "deployment")) && (
-        <div className="mt-2">
-          <DeploymentStatusCard
-            data={deployment || (parsedCard?.data as DeploymentCardData)}
-          />
-        </div>
-      )}
+      <div className="text-xs text-ink leading-relaxed whitespace-pre-wrap">{text}</div>
+      {validation && <ValidationContractCard contract={validation} interactive={interactive} />}
+      {pullRequest && <PullRequestCard data={pullRequest} />}
+      {deployment && <DeploymentStatusCard data={deployment} />}
     </div>
   );
 }

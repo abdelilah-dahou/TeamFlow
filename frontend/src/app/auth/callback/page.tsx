@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, setTokens } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { readSsoAnswer } from "@/lib/sso-callback";
 import type { User } from "@/lib/types";
 import { Wordmark } from "@/components/Wordmark";
 import { buttonVariants } from "@/components/ui/button";
@@ -25,39 +26,19 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     async function processAuth() {
-      // 1. Check for error parameters in query string
-      const searchParams = new URLSearchParams(window.location.search);
-      const urlError = searchParams.get("error_description") || searchParams.get("error");
-      if (urlError) {
-        setError(`Keycloak error: ${urlError}`);
-        return;
-      }
-
-      // 2. Verify OAuth state parameter when stored in sessionStorage
       const expectedState = window.sessionStorage.getItem("keycloak_oauth_state");
-      const returnedState =
-        searchParams.get("state") ||
-        new URLSearchParams(window.location.hash.substring(1)).get("state");
-      if (expectedState) {
-        window.sessionStorage.removeItem("keycloak_oauth_state");
-        if (!returnedState || returnedState !== expectedState) {
-          setError("Invalid OAuth state parameter. Please start sign-in again.");
-          return;
-        }
-      }
-
-      // 3. Extract authorization code from query params OR fragment token (never query-string bearer tokens)
-      const code = searchParams.get("code");
-      const hash = window.location.hash.substring(1);
-      const hashParams = new URLSearchParams(hash);
-      const token = hashParams.get("access_token") || hashParams.get("id_token");
+      window.sessionStorage.removeItem("keycloak_oauth_state");
+      const answer = readSsoAnswer(window.location.search, window.location.hash, expectedState);
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }
-
-      if (!code && !token) {
+      if (!answer) {
         // Nobody was sent here by a sign-in service.
         router.replace("/login");
+        return;
+      }
+      if ("problem" in answer) {
+        setError(answer.problem);
         return;
       }
 
@@ -68,9 +49,9 @@ export default function AuthCallbackPage() {
           {
             method: "POST",
             body: {
-              code: code || undefined,
+              code: answer.code,
               redirect_uri: redirectUri,
-              token: token || undefined,
+              token: answer.token,
             },
             auth: false,
           }

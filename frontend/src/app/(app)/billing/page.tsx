@@ -2,11 +2,19 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
+import { safeExternalHref } from "@/lib/safe-url";
 import { createCheckoutSession, createPortalSession, mockConfirmSubscription } from "@/lib/api";
 import { useBillingPlans } from "@/lib/queries";
 import { toast } from "sonner";
 import { CreditCard, CheckCircle2, XCircle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+
+/** Payment pages are always on another site; anything but a web address is refused. */
+function openPayment(url: string) {
+  const address = safeExternalHref(url);
+  if (!address) throw new Error("The payment page has no valid address.");
+  window.location.assign(address);
+}
 
 const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -44,7 +52,7 @@ export default function BillingPage() {
         await refreshUser();
         toast.success(`Successfully upgraded to ${tier.toUpperCase()} plan (Developer mock mode).`);
       } else {
-        window.location.assign(session.url);
+        openPayment(session.url);
       }
     } catch (err: unknown) {
       toast.error((err as Error).message || "Failed to initiate subscription.");
@@ -60,7 +68,7 @@ export default function BillingPage() {
       if (session.mock) {
         toast.info("Redirecting to customer portal (Stripe test mode).");
       } else {
-        window.location.assign(session.url);
+        openPayment(session.url);
       }
     } catch (err: unknown) {
       toast.error((err as Error).message || "Failed to load customer portal.");

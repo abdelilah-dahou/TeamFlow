@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch, ApiError, normalizeList } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { safeExternalHref } from "@/lib/safe-url";
 import ComplianceLoading from "./loading";
 import type { Project, SEOAudit } from "@/lib/types";
 import { Badge } from "@/lib/ui";
@@ -155,7 +156,7 @@ export default function CompliancePage() {
             <div className="flex items-start justify-between border-b border-line pb-4">
               <div>
                 <a
-                  href={a.url}
+                  href={safeExternalHref(a.url) ?? undefined}
                   target="_blank"
                   rel="noreferrer"
                   className="font-bold text-ink hover:text-ink transition text-base block truncate max-w-xs flex items-center gap-1"

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useProjects, useCreateProjectMutation } from "@/lib/queries";
 import { useDebounce } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth";
+import { safeExternalHref } from "@/lib/safe-url";
 import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import ProjectsLoading from "./loading";
@@ -73,7 +74,7 @@ export default function ProjectsPage() {
                 <div className="flex flex-col gap-1">
                   <span className="font-bold text-on-red">DevOps agent provisioned GitHub repo</span>
                   <a
-                    href={res.html_url}
+                    href={safeExternalHref(res.html_url) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-info-text hover:underline inline-flex items-center gap-1 font-mono"
@@ -404,7 +405,7 @@ export default function ProjectsPage() {
                       {p.github_repo && (
                         <div className="mt-0.5">
                           <a
-                            href={`https://github.com/${p.github_repo}`}
+                            href={safeExternalHref(`https://github.com/${p.github_repo}`) ?? undefined}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-caption text-info-text hover:underline font-mono"
