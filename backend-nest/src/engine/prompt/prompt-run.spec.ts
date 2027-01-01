@@ -70,7 +70,7 @@ function setup({ ticket = {}, user = {}, env = {} }: { ticket?: object; user?: o
     deployment: { create: async (args: any) => { data.deployments.push({ id: 41, ...args.data }); return data.deployments.at(-1); }, findUnique: async () => data.deployments[0], update: async (args: any) => change(data.deployments[0], args.data) },
     user: {
       findFirst: async ({ where }: any) => {
-        if (where.id) return where.id === person.id && person.isActive ? person : null;
+        if (where.id) return where.id === person.id && person.isActive && (!where.OR || person.memberships.length) ? person : null;
         const found = data.agents.find(({ agentKey }) => agentKey === where.agentKey);
         if (!found) data.agents.push({ id: 100 + data.agents.length, agentKey: where.agentKey, name: where.agentKey, email: `${where.agentKey}@example.test` });
         return found ?? data.agents.at(-1);
@@ -215,6 +215,15 @@ describe('a run', () => {
     await promptWorkflow(run.id);
     expect(count()).toEqual(before);
     expect(run.status).toBe('completed');
+  });
+
+  it('tells nobody who has left the workspace meanwhile', async () => {
+    const { launch, data, person } = setup();
+    const run = await launch('@qa look');
+    person.memberships = [];
+    await promptWorkflow(run!.id);
+    expect(data.comments).toHaveLength(2);
+    expect(data.notifications).toEqual([]);
   });
 
   it('ends as failed after an unexpected error, without its text', async () => {

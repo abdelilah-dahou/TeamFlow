@@ -1,4 +1,5 @@
 import type { Prisma, Task } from '../../generated/prisma/client.js';
+import { workspaceUserWhere } from '../../common/access.js';
 import { cut, withoutNul } from '../safety/text-safety.js';
 import type { EngineDeps } from '../deps.js';
 import { recordAgentEvent } from '../events/agent-events.js';
@@ -112,7 +113,7 @@ async function writeAnswer(deps: EngineDeps, run: PromptRun, agentKey: string, k
     await tx.taskActivity.create(
       activity('antigravity_prompt_executed', { agent: name, session_id: run.sessionId, new_status: after.status }, 1),
     );
-    const person = await tx.user.findFirst({ where: { id: state.askedBy, organizationId }, select: { id: true } });
+    const person = await tx.user.findFirst({ where: { id: state.askedBy, ...workspaceUserWhere(organizationId) }, select: { id: true } });
     if (person) {
       await tx.notification.create({
         data: {

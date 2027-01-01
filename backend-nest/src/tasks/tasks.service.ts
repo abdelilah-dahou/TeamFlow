@@ -2,6 +2,7 @@ import {
   visibleTasks,
   requireProject,
   requireTenantUsers,
+  workspaceUserWhere,
 } from '../common/access.js';
 import {
   Injectable,
@@ -301,9 +302,9 @@ export class TasksService {
         },
       });
 
-      if (dto.status === 'qa') {
+      if (dto.status === 'qa' && updatedTask.organizationId) {
         const qaUsers = await this.prisma.user.findMany({
-          where: { organizationId: currentUser.organizationId, role: 'qa' },
+          where: { role: 'qa', ...workspaceUserWhere(updatedTask.organizationId) },
         });
         for (const q of qaUsers) {
           await this.prisma.notification.create({
