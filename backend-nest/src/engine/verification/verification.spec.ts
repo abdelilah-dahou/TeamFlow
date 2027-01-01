@@ -9,6 +9,14 @@ import { VERIFICATION_WORKFLOW } from './workflow-file.js';
 const PYTHON = { 'README.md': '# Shop\n', 'requirements.txt': 'pytest\n', 'app/totals.py': 'old\n' };
 const RUNS = 'GET /actions/runs';
 
+it('has no secret to give away: the test run reads the code and nothing else', () => {
+  // A ticket or a file can talk an agent into code that runs here, so nothing worth stealing may be here.
+  const permissions = VERIFICATION_WORKFLOW.split('\n').flatMap((line, at, all) => (/^\s*permissions:/.test(line) ? [line, all[at + 1]] : []));
+  expect(permissions).toEqual(['permissions:', '  contents: read']);
+  expect(VERIFICATION_WORKFLOW).not.toMatch(/\$\{\{/);
+  expect(VERIFICATION_WORKFLOW).not.toMatch(/secrets|github\.token|GITHUB_TOKEN|GH_TOKEN|id-token|write|pull_request_target|workflow_run|self-hosted|environment:|^\s*env:/im);
+});
+
 type Change = Parameters<typeof change>[0];
 
 /** A project with one commit an agent made. */
