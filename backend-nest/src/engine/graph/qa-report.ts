@@ -5,7 +5,7 @@ import type { DeveloperRole } from './prompts.js';
 import { heading } from './turns.js';
 
 export const MOST_REJECTIONS = 3;
-const SHOWN_LINES = 40;
+export const SHOWN_LINES = 40;
 
 type Env = Record<string, string | undefined>;
 

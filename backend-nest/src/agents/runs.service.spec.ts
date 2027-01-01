@@ -26,11 +26,9 @@ function setup() {
       create: vi.fn(),
     },
   };
-  const http = { axiosRef: { post: vi.fn(), get: vi.fn() } };
   return {
     prisma,
-    http,
-    service: new AgentRunsService(prisma as any, http as any),
+    service: new AgentRunsService(prisma as any),
   };
 }
 const NO_MODEL = { detail: expect.stringContaining('No language model is configured') };
@@ -38,9 +36,8 @@ const agentSeat = (agent = {}, seat = {}) => ({
   agentKey: 'custom-nora', name: 'Nora', isActive: true, organizationId: 3, customAgent: { id: 4, canWriteCode: false, ...agent }, ...seat,
 });
 beforeEach(() => {
+  vi.mocked(launchRun).mockClear();
   for (const name of ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_BASE_URL', 'LLM_FIXTURE_DIR']) vi.stubEnv(name, '');
-  vi.stubEnv('PYTHON_AI_JWT_SECRET', 'c'.repeat(48));
-  vi.stubEnv('PYTHON_AI_SERVICE_URL', 'https://ai.example');
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -50,21 +47,19 @@ it('rejects users without a tenant before querying traces', async () => {
   expect(prisma.agentExecutionTrace.findMany).not.toHaveBeenCalled();
 });
 it('rejects nonprivileged dispatches', async () => {
-  const { service, http } = setup();
+  const { service } = setup();
   await expect(
     service.dispatch(11, { ...user, role: 'member' }),
   ).rejects.toThrow('Only Tech Lead');
-  expect(http.axiosRef.post).not.toHaveBeenCalled();
 });
 
 it('requires a task in the caller organization', async () => {
-  const { service, prisma, http } = setup();
+  const { service, prisma } = setup();
   prisma.task.findFirst.mockResolvedValue(null as any);
   await expect(service.dispatch(11, user)).rejects.toThrow('not found');
   expect(prisma.task.findFirst).toHaveBeenCalledWith(
     expect.objectContaining({ where: { id: 11, organizationId: 3 } }),
   );
-  expect(http.axiosRef.post).not.toHaveBeenCalled();
 });
 
 it('fetches task traces scoped to organization or 404s', async () => {
@@ -104,24 +99,6 @@ it('fetches task traces scoped to organization or 404s', async () => {
   });
 });
 
-it('executes swarm chain with privileged user and forwarded instruction', async () => {
-  const { service, http } = setup();
-  await expect(
-    service.executeSwarmChain(11, 'Build feature', { ...user, role: 'member' }),
-  ).rejects.toThrow('Only Tech Lead');
-
-  const data = { message: 'Swarm chain queued', task_id: 11, task_status: 'in_progress', trace: { id: 30 } };
-  http.axiosRef.post.mockResolvedValue({ status: 202, data });
-
-  const res = await service.executeSwarmChain(11, 'Build feature', user);
-  expect(res).toEqual(data);
-  expect(http.axiosRef.post).toHaveBeenCalledWith(
-    expect.stringContaining('/api/agents/swarm-chain/11/'),
-    { instruction: 'Build feature' },
-    expect.anything(),
-  );
-});
-
 describe('a ticket for the graph', () => {
   const graphSetup = () => {
     const made = setup();
@@ -136,14 +113,24 @@ describe('a ticket for the graph', () => {
     return made;
   };
 
-  it('starts here, never in the Python service', async () => {
-    const { service, http } = graphSetup();
+  it('starts the graph', async () => {
+    const { service } = graphSetup();
     vi.mocked(launchRun).mockResolvedValueOnce({ trace: { id: 20 }, alreadyRunning: false } as any);
     expect(await service.dispatch(11, user)).toMatchObject({
       message: 'Multi-agent swarm queued.', task_status: 'todo', trace: { id: 20, task: 11, status: 'running', project_name: 'Shop' },
     });
     expect(launchRun).toHaveBeenCalledWith(expect.anything(), { taskId: 11, kind: 'graph' });
-    expect(http.axiosRef.post).not.toHaveBeenCalled();
+  });
+
+  it('starts the chain with the instruction of the person, and only for people who may', async () => {
+    const { service } = graphSetup();
+    await expect(service.executeSwarmChain(11, 'x', { ...user, role: 'member' })).rejects.toThrow('Only Tech Lead');
+    expect(launchRun).not.toHaveBeenCalled();
+    vi.mocked(launchRun).mockResolvedValueOnce({ trace: { id: 20 }, alreadyRunning: false } as any);
+    expect(await service.executeSwarmChain(11, ' Keep it small ', user)).toMatchObject({
+      message: 'Multi-agent swarm chain queued for ticket #11.', task_id: 11, task_status: 'todo', trace: { id: 20, task: 11 },
+    });
+    expect(launchRun).toHaveBeenCalledWith(expect.anything(), { taskId: 11, kind: 'chain', state: { instruction: 'Keep it small' } });
   });
 
   it.each([
@@ -155,7 +142,7 @@ describe('a ticket for the graph', () => {
 });
 
 it('refuses code-writing agents in a project without a GitHub repository', async () => {
-  const { service, prisma, http } = setup();
+  const { service, prisma } = setup();
   const ticket = (canWriteCode?: boolean) =>
     prisma.task.findFirst.mockResolvedValue({
       id: 11,
@@ -172,7 +159,6 @@ it('refuses code-writing agents in a project without a GitHub repository', async
   await expect(service.dispatch(11, user)).rejects.toMatchObject(refusal);
   ticket(false);
   await expect(service.dispatch(11, user)).rejects.toMatchObject({ status: 503, response: NO_MODEL });
-  expect(http.axiosRef.post).not.toHaveBeenCalled();
 });
 
 describe('a ticket of a custom agent', () => {
@@ -181,7 +167,7 @@ describe('a ticket of a custom agent', () => {
     costUsd: { toNumber: () => 0 }, durationSeconds: 0, createdAt: new Date(), finishedAt: null,
   };
   function customTicket(assignee: unknown = agentSeat()) {
-    const { service, prisma, http } = setup();
+    const { service, prisma } = setup();
     const ticket = { id: 11, projectId: 5, organizationId: 3, project: { githubRepo: '', organizationId: 3 }, assignee };
     prisma.task.findFirst.mockResolvedValue(ticket as any);
     const createMany = vi.fn();
@@ -194,15 +180,15 @@ describe('a ticket of a custom agent', () => {
       create, count, findFirst: async () => null, update: async () => run, updateMany: async () => ({ count: 1 }),
       findUniqueOrThrow: async () => ({ ...run, task: { title: 'Notes', projectId: 5, project: { name: 'Shop' }, status: 'todo' } }),
     });
-    return { service, http, create, createMany, count };
+    return { service, create, createMany, count };
   }
   beforeEach(() => {
     vi.stubEnv('OPENAI_API_KEY', 'invented');
     start.mockReset().mockResolvedValue({ runId: 'wrun_1' });
   });
 
-  it('is announced and started here, never by the Python service', async () => {
-    const { service, http, create, createMany } = customTicket();
+  it('is announced, then started', async () => {
+    const { service, create, createMany } = customTicket();
     expect(await service.dispatch(11, user)).toMatchObject({
       message: 'Nora queued.', task_status: 'todo', trace: { id: 20, task: 11, task_title: 'Notes', project_name: 'Shop' },
     });
@@ -214,7 +200,6 @@ describe('a ticket of a custom agent', () => {
     });
     expect(createMany.mock.invocationCallOrder[0]).toBeLessThan(start.mock.invocationCallOrder[0]);
     expect(start.mock.calls[0][1]).toEqual([20]);
-    expect(http.axiosRef.post).not.toHaveBeenCalled();
   });
 
   it('is refused with a reason when it cannot start', async () => {

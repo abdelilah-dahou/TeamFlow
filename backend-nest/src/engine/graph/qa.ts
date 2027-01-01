@@ -25,12 +25,14 @@ async function keep(deps: EngineDeps, run: GraphRun, result: VerificationResult 
 export async function startTests(deps: EngineDeps, traceId: number, turn: Turn): Promise<Look> {
   const run = await loadTurn(deps, traceId, turn);
   if (!run || run.state.verification) return DECIDED;
-  await announce(deps, run, 'qa', {
-    type: 'progress',
-    message: 'I am evaluating the recorded implementation result against the current QA gate.',
-    currentWork: 'Evaluating QA decision',
-    remainingWork: ['record QA evidence', 'release handoff'],
-  });
+  if (run.state.mode === 'graph') {
+    await announce(deps, run, 'qa', {
+      type: 'progress',
+      message: 'I am evaluating the recorded implementation result against the current QA gate.',
+      currentWork: 'Evaluating QA decision',
+      remainingWork: ['record QA evidence', 'release handoff'],
+    });
+  }
   const { head_sha: sha = '', files_modified: files = [] } = run.state;
   return keep(deps, run, await startVerification(deps, { projectId: run.task.projectId, sha, filesWritten: files.length }));
 }

@@ -7,14 +7,13 @@ import { reasonFor } from '../github/errors.js';
 import { openPullRequest, type PullRequest } from '../github/pull-requests.js';
 import { branchHead } from '../github/read.js';
 import { openProjectRepository, type Repository } from '../github/repository.js';
-import { ModelError } from '../model/errors.js';
-import { attemptModel, firstAttempt, textOrError, type ModelProgress } from '../model/generate-text.js';
-import type { ModelResult } from '../model/types.js';
+import type { ModelProgress } from '../model/generate-text.js';
 import { agentUser } from '../registry/agent-users.js';
 import { agentSpec } from '../registry/registry.js';
 import { neutralizeUntrustedMarkdown } from '../safety/text-safety.js';
 import { VERIFICATION_WORKFLOW } from '../verification/workflow-file.js';
-import { saveState, type GraphRun, type Turn } from './graph-state.js';
+import { askForTurn, whyNoAnswer } from './ask.js';
+import type { GraphRun, Turn } from './graph-state.js';
 import { developerBranch, developerCommitMessage, developerPrompt } from './prompts.js';
 import { announce, finishTurn, heading, loadTurn, presentTurn, type Outcome } from './turns.js';
 
@@ -47,24 +46,10 @@ export async function startWork(deps: EngineDeps, traceId: number, turn: Turn): 
   }
 }
 
-/**
- * Makes at most one request to the model. Null when the answer is in the run's row; otherwise
- * when and with what to try again.
- */
-export async function askDeveloper(
-  deps: EngineDeps,
-  traceId: number,
-  turn: Turn,
-  progress: ModelProgress | null,
-): Promise<{ next: ModelProgress; waitMs: number } | null> {
-  const run = await loadTurn(deps, traceId, turn);
-  if (!run || run.state.answer) return null;
-  const prompt = developerPrompt(run.state.developer!, run.task, run.state.retrieved_context ?? []);
-  const step = await attemptModel(deps, prompt, progress ?? firstAttempt(deps));
-  if ('next' in step) return step;
-  const { text, error, attempts, totalTokens } = step.result;
-  await saveState(deps, run, { answer: { text, error, attempts, tokens: totalTokens ?? 0 } });
-  return null;
+export function askDeveloper(deps: EngineDeps, traceId: number, turn: Turn, progress: ModelProgress | null) {
+  return askForTurn(deps, traceId, turn, progress, ({ task, state }) =>
+    developerPrompt(state.developer!, task, state.retrieved_context ?? []),
+  );
 }
 
 /** Nothing was built: the ticket keeps its status, and the run says why it stopped. */
@@ -77,17 +62,6 @@ function blocked(run: GraphRun, reason: string, currentWork = 'Failed to generat
     tokens: run.state.answer?.tokens,
     next: { status: 'failed', error: reason },
   };
-}
-
-function whyNoAnswer({ state }: GraphRun): string | null {
-  try {
-    textOrError({ text: null, attempts: 0, error: null, ...state.answer } as ModelResult);
-    return null;
-  } catch (error) {
-    if (!(error instanceof ModelError)) throw error;
-    if (!state.answer?.attempts) return 'No language model is configured, so no code was generated.';
-    return `The language model gave no answer, so no code was generated: ${neutralizeUntrustedMarkdown(error.message)}`;
-  }
 }
 
 const notWritten = (refused: readonly RefusedFile[]) => refused.map(({ path, reason }) => `${code(path)} (${reason})`).join(', ');

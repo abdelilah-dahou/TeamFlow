@@ -5474,5 +5474,543 @@
   "step": "10",
   "new": "Done.\n\nFILE: app/totals.py\nCODE:\n\"\"\"Totals — prix en €.\"\"\"\n\n\ndef total(items):\n    return sum(items)\n---\n\n### Project Modifications: `Custom code`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Carl `<custom-carl+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(custom): Add an API for totals](https://github.com/parity-owner/custom-code/pull/1)",
   "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. The code stands above the report already and the pull request shows the diff. Python is compiled by GitHub Actions, not by the quick checks."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.github.branches*.commits[0]",
+  "step": "14",
+  "new": "Cleopatra (AI) <frontend1+organization-<id>@agents.example.test>\tfeat(frontend): Add an API for totals [ticket #<id>]",
+  "reason": "The commits carry the address of the agent, as in the ticket graph. The old chain left the address empty."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.github.branches*.commits[1]",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) <backend1+organization-<id>@agents.example.test>\tfeat(backend): Add an API for totals [ticket #<id>]",
+  "reason": "The commits carry the address of the agent, as in the ticket graph. The old chain left the address empty."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.github.branches*.commits[4]",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.github.branches.main.commits[2]",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Autonomous Engineering PR by Marcus Aurelius (AI) (backend)\n\n**Project:** Chain pass\n**Ticket:** #<id> - Add an API for totals\n\n### Modified Files\n- `app/totals.py`\n\n### Build & Verification\n- Build Status: PASSED\n- Output: Static checks PASSED (0 files checked, 0 errors)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. Quick checks count only the files they can read; GitHub Actions compiles Python."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].approvals[0].description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-add-an-api-for-totals at <commit 5> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].approvals[0].head_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].approvals[0].pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/chain-pass/pull/1",
+  "reason": "The ticket, the approval and the confirmation card name the pull request. The old chain opened one and left the link empty everywhere, so the release could not go through it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0]*comments[0].body",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - Tech Lead & System Architect**\n\n**Sprint Planning Handoff to @backend_core:**\n\nHey Marcus Aurelius (AI)! I analyzed ticket **#<id> : Add an API for totals** for project **`Chain pass`** and established our **Validation Contract (Definition of Done)**:\n\n**Validation Contract (5 independent assertions):**\n  - **[VC-1]** REST endpoints for 'Add an API for totals' return valid JSON with appropriate HTTP status codes (200/201/400).\n  - **[VC-2]** Handles edge conditions, missing parameters, and empty state payloads gracefully without unhandled exceptions.\n  - **[VC-3]** Client component renders cleanly with responsive design, loading states, and feedback toasts.\n  - **[VC-4]** All source code is committed to dedicated workspace branch with author signature and zero host leakage.\n  - **[VC-5]** Automated integration test suite validates all assertions with code coverage >= 95.0%.\n\n**Architectural Directives:**\n- Clean domain separation with robust Django / FastAPI REST endpoints and boundary guards.\n- All work goes on the branch of this ticket, never directly to `main`.\n- GitHub Actions builds and tests the branch before a person is asked about the release.\n\nThe branch is `feat/ticket-<id>-add-an-api-for-totals`. Handing off to @backend_core for backend implementation!",
+  "reason": "There is no work folder any more, the branch is made with the first commit, and the tests run after it, on GitHub. The plan says what happens now."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - Senior Backend Engineer (Core Systems)**\n\n**Sprint Daily Standup & Handoff to @frontend_app & @tech_lead:**\n\nHey Cleopatra (AI)! This is the backend step for **#<id> : Add an API for totals**.\n\n- **Branch:** `feat/ticket-<id>-add-an-api-for-totals`\n\n### Project Modifications: `Chain pass`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Marcus Aurelius (AI) `<backend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(backend): Add an API for totals](https://github.com/parity-owner/chain-pass/pull/1)\n\nGitHub Actions tests the branch in the QA step. Ready for @frontend_app Next.js frontend UI integration!",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0]*comments[2].body",
+  "step": "14",
+  "new": "**Cleopatra (AI) - Senior Frontend Engineer (Next.js & App Surfaces)**\n\n**Sprint Daily Standup & Handoff to @qa & @tech_lead:**\n\nHey Alan Turing (AI)! This is the frontend step for **#<id> : Add an API for totals**.\n\n### Project Modifications: `Chain pass`\n- File Modified: `src/app/total/page.tsx`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (1 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 5>` (Author: Cleopatra (AI) `<frontend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(frontend): Add an API for totals](https://github.com/parity-owner/chain-pass/pull/1)\n\nTicket moved to **QA / Ready for Test** for @qa Validation Contract check.",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0]*comments[4].body",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-add-an-api-for-totals` at `<commit 5>` into `main`, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].events[6].metadata.confirmation_description",
+  "step": "14",
+  "new": "Merge feat/ticket-<id>-add-an-api-for-totals at <commit 5> into main, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].events[6].metadata.tool_args.head_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].events[6].metadata.tool_args.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/chain-pass/pull/1",
+  "reason": "The ticket, the approval and the confirmation card name the pull request. The old chain opened one and left the link empty everywhere, so the release could not go through it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.events_count",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "The steps of the run already show how many there are, and nothing reads this number."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.approval_id",
+  "step": "14",
+  "new": "<id>",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.branch",
+  "step": "14",
+  "new": "feat/ticket-<id>-add-an-api-for-totals",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.developer",
+  "step": "14",
+  "new": "frontend",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.files_modified",
+  "step": "14",
+  "new": [
+   "app/totals.py",
+   "src/app/total/page.tsx"
+  ],
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.head_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.instruction",
+  "step": "14",
+  "new": "Keep it small",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.pr_number",
+  "step": "14",
+  "new": 1,
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/chain-pass/pull/1",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.qa_rejection_reason",
+  "step": "14",
+  "new": "",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.qa_result",
+  "step": "14",
+  "new": "passed",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].graph_state.retrieved_context",
+  "step": "14",
+  "new": [],
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[0].content",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - Tech Lead & System Architect**\n\n**Sprint Planning Handoff to @backend_core:**\n\nHey Marcus Aurelius (AI)! I analyzed ticket **#<id> : Add an API for totals** for project **`Chain pass`** and established our **Validation Contract (Definition of Done)**:\n\n**Validation Contract (5 independent assertions):**\n  - **[VC-1]** REST endpoints for 'Add an API for totals' return valid JSON with appropriate HTTP status codes (200/201/400).\n  - **[VC-2]** Handles edge conditions, missing parameters, and empty state payloads gracefully without unhandled exceptions.\n  - **[VC-3]** Client component renders cleanly with responsive design, loading states, and feedback toasts.\n  - **[VC-4]** All source code is committed to dedicated workspace branch with author signature and zero host leakage.\n  - **[VC-5]** Automated integration test suite validates all assertions with code coverage >= 95.0%.\n\n**Architectural Directives:**\n- Clean domain separation with robust Django / FastAPI REST endpoints and boundary guards.\n- All work goes on the branch of this ticket, never directly to `main`.\n- GitHub Actions builds and tests the branch before a person is asked about the release.\n\nThe branch is `feat/ticket-<id>-add-an-api-for-totals`. Handing off to @backend_core for backend implementation!",
+  "reason": "There is no work folder any more, the branch is made with the first commit, and the tests run after it, on GitHub. The plan says what happens now."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[0].agent_role",
+  "step": "14",
+  "new": "Sarah Jenkins (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[0].message",
+  "step": "14",
+  "new": "Validation Contract & Architecture Handoff",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[1].content",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - Senior Backend Engineer (Core Systems)**\n\n**Sprint Daily Standup & Handoff to @frontend_app & @tech_lead:**\n\nHey Cleopatra (AI)! This is the backend step for **#<id> : Add an API for totals**.\n\n- **Branch:** `feat/ticket-<id>-add-an-api-for-totals`\n\n### Project Modifications: `Chain pass`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Marcus Aurelius (AI) `<backend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(backend): Add an API for totals](https://github.com/parity-owner/chain-pass/pull/1)\n\nGitHub Actions tests the branch in the QA step. Ready for @frontend_app Next.js frontend UI integration!",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[1].agent_role",
+  "step": "14",
+  "new": "Marcus Aurelius (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Backend Code & Handoff",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[2].content",
+  "step": "14",
+  "new": "**Cleopatra (AI) - Senior Frontend Engineer (Next.js & App Surfaces)**\n\n**Sprint Daily Standup & Handoff to @qa & @tech_lead:**\n\nHey Alan Turing (AI)! This is the frontend step for **#<id> : Add an API for totals**.\n\n### Project Modifications: `Chain pass`\n- File Modified: `src/app/total/page.tsx`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (1 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 5>` (Author: Cleopatra (AI) `<frontend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(frontend): Add an API for totals](https://github.com/parity-owner/chain-pass/pull/1)\n\nTicket moved to **QA / Ready for Test** for @qa Validation Contract check.",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[2].agent_role",
+  "step": "14",
+  "new": "Cleopatra (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[2].message",
+  "step": "14",
+  "new": "Frontend Code & QA Ready",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[3].agent_role",
+  "step": "14",
+  "new": "Alan Turing (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[3].message",
+  "step": "14",
+  "new": "Contract Validation Signoff",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[4].content",
+  "step": "14",
+  "new": "**Joan of Arc (AI) - devops**\n\nQA passed. The release is waiting for approval by a workspace owner or admin: merge `feat/ticket-<id>-add-an-api-for-totals` at `<commit 5>` into `main`, then request a staging deployment.",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[4].agent_role",
+  "step": "14",
+  "new": "Joan of Arc (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].runs[0].steps[4].message",
+  "step": "14",
+  "new": "DevOps Release Gate",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].ticket.activities[0].details.sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "Only the number of the commit moves by one, because GitHub makes the first commit of a new repository itself. The approval names the commit that QA tested."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/chain-pass/pull/1",
+  "reason": "The ticket, the approval and the confirmation card name the pull request. The old chain opened one and left the link empty everywhere, so the release could not go through it."
+ },
+ {
+  "case": "chain: passes, and the release is refused",
+  "path": "$.tickets[0].ticket.validation_contract[3].evidence",
+  "step": "14",
+  "new": "The tested commit `<commit 5>` is the newest one of the branch `feat/ticket-<id>-add-an-api-for-totals` on GitHub.",
+  "reason": "There is no work folder to look at. The clause is decided by comparing the newest commit of the branch on GitHub with the commit that was tested."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.github.branches*.commits[0]",
+  "step": "14",
+  "new": "Cleopatra (AI) <frontend1+organization-<id>@agents.example.test>\tfeat(frontend): Add an API for totals [ticket #<id>]",
+  "reason": "The commits carry the address of the agent, as in the ticket graph. The old chain left the address empty."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.github.branches*.commits[1]",
+  "step": "14",
+  "new": "Marcus Aurelius (AI) <backend1+organization-<id>@agents.example.test>\tfeat(backend): Add an API for totals [ticket #<id>]",
+  "reason": "The commits carry the address of the agent, as in the ticket graph. The old chain left the address empty."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.github.branches*.commits[4]",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.github.branches.main.commits[2]",
+  "step": "14",
+  "new": "parity-owner <parity-owner@example.test>\tInitial commit",
+  "reason": "GitHub itself makes the first commit of a new repository (auto_init): files can only be committed through its API once there is one. TeamFlow's own first files follow in the second commit, as before."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.github.pulls[0].body",
+  "step": "14",
+  "new": "## Autonomous Engineering PR by Marcus Aurelius (AI) (backend)\n\n**Project:** Chain fail\n**Ticket:** #<id> - Add an API for totals\n\n### Modified Files\n- `app/totals.py`\n\n### Build & Verification\n- Build Status: PASSED\n- Output: Static checks PASSED (0 files checked, 0 errors)",
+  "reason": "Agents commit through GitHub's API, so there is no work folder and no \"git pull\" to report. Quick checks count only the files they can read; GitHub Actions compiles Python."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0]*comments[0].body",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - Tech Lead & System Architect**\n\n**Sprint Planning Handoff to @backend_core:**\n\nHey Marcus Aurelius (AI)! I analyzed ticket **#<id> : Add an API for totals** for project **`Chain fail`** and established our **Validation Contract (Definition of Done)**:\n\n**Validation Contract (5 independent assertions):**\n  - **[VC-1]** REST endpoints for 'Add an API for totals' return valid JSON with appropriate HTTP status codes (200/201/400).\n  - **[VC-2]** Handles edge conditions, missing parameters, and empty state payloads gracefully without unhandled exceptions.\n  - **[VC-3]** Client component renders cleanly with responsive design, loading states, and feedback toasts.\n  - **[VC-4]** All source code is committed to dedicated workspace branch with author signature and zero host leakage.\n  - **[VC-5]** Automated integration test suite validates all assertions with code coverage >= 95.0%.\n\n**Architectural Directives:**\n- Clean domain separation with robust Django / FastAPI REST endpoints and boundary guards.\n- All work goes on the branch of this ticket, never directly to `main`.\n- GitHub Actions builds and tests the branch before a person is asked about the release.\n\nThe branch is `feat/ticket-<id>-add-an-api-for-totals`. Handing off to @backend_core for backend implementation!",
+  "reason": "There is no work folder any more, the branch is made with the first commit, and the tests run after it, on GitHub. The plan says what happens now."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0]*comments[1].body",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - Senior Backend Engineer (Core Systems)**\n\n**Sprint Daily Standup & Handoff to @frontend_app & @tech_lead:**\n\nHey Cleopatra (AI)! This is the backend step for **#<id> : Add an API for totals**.\n\n- **Branch:** `feat/ticket-<id>-add-an-api-for-totals`\n\n### Project Modifications: `Chain fail`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Marcus Aurelius (AI) `<backend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(backend): Add an API for totals](https://github.com/parity-owner/chain-fail/pull/1)\n\nGitHub Actions tests the branch in the QA step. Ready for @frontend_app Next.js frontend UI integration!",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0]*comments[2].body",
+  "step": "14",
+  "new": "**Cleopatra (AI) - Senior Frontend Engineer (Next.js & App Surfaces)**\n\n**Sprint Daily Standup & Handoff to @qa & @tech_lead:**\n\nHey Alan Turing (AI)! This is the frontend step for **#<id> : Add an API for totals**.\n\n### Project Modifications: `Chain fail`\n- File Modified: `src/app/total/page.tsx`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (1 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 5>` (Author: Cleopatra (AI) `<frontend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(frontend): Add an API for totals](https://github.com/parity-owner/chain-fail/pull/1)\n\nTicket moved to **QA / Ready for Test** for @qa Validation Contract check.",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.events_count",
+  "step": "14",
+  "new": "<missing>",
+  "reason": "The steps of the run already show how many there are, and nothing reads this number."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.branch",
+  "step": "14",
+  "new": "feat/ticket-<id>-add-an-api-for-totals",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.developer",
+  "step": "14",
+  "new": "frontend",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.files_modified",
+  "step": "14",
+  "new": [
+   "app/totals.py",
+   "src/app/total/page.tsx"
+  ],
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.head_sha",
+  "step": "14",
+  "new": "<commit 5>",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.instruction",
+  "step": "14",
+  "new": "Keep it small",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.pr_number",
+  "step": "14",
+  "new": 1,
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/chain-fail/pull/1",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.qa_rejection_reason",
+  "step": "14",
+  "new": "GitHub Actions verification failed at step(s): Build and test",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.qa_result",
+  "step": "14",
+  "new": "failed",
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].graph_state.retrieved_context",
+  "step": "14",
+  "new": [],
+  "reason": "The run keeps what the next step and a restart need: the instruction, the branch, the tested commit, the pull request, the files and the result of QA. The old chain held this in the memory of one process, so a restart lost it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[0].content",
+  "step": "14",
+  "new": "**Sarah Jenkins (AI) - Tech Lead & System Architect**\n\n**Sprint Planning Handoff to @backend_core:**\n\nHey Marcus Aurelius (AI)! I analyzed ticket **#<id> : Add an API for totals** for project **`Chain fail`** and established our **Validation Contract (Definition of Done)**:\n\n**Validation Contract (5 independent assertions):**\n  - **[VC-1]** REST endpoints for 'Add an API for totals' return valid JSON with appropriate HTTP status codes (200/201/400).\n  - **[VC-2]** Handles edge conditions, missing parameters, and empty state payloads gracefully without unhandled exceptions.\n  - **[VC-3]** Client component renders cleanly with responsive design, loading states, and feedback toasts.\n  - **[VC-4]** All source code is committed to dedicated workspace branch with author signature and zero host leakage.\n  - **[VC-5]** Automated integration test suite validates all assertions with code coverage >= 95.0%.\n\n**Architectural Directives:**\n- Clean domain separation with robust Django / FastAPI REST endpoints and boundary guards.\n- All work goes on the branch of this ticket, never directly to `main`.\n- GitHub Actions builds and tests the branch before a person is asked about the release.\n\nThe branch is `feat/ticket-<id>-add-an-api-for-totals`. Handing off to @backend_core for backend implementation!",
+  "reason": "There is no work folder any more, the branch is made with the first commit, and the tests run after it, on GitHub. The plan says what happens now."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[0].agent_role",
+  "step": "14",
+  "new": "Sarah Jenkins (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[0].message",
+  "step": "14",
+  "new": "Validation Contract & Architecture Handoff",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[1].content",
+  "step": "14",
+  "new": "**Marcus Aurelius (AI) - Senior Backend Engineer (Core Systems)**\n\n**Sprint Daily Standup & Handoff to @frontend_app & @tech_lead:**\n\nHey Cleopatra (AI)! This is the backend step for **#<id> : Add an API for totals**.\n\n- **Branch:** `feat/ticket-<id>-add-an-api-for-totals`\n\n### Project Modifications: `Chain fail`\n- File Modified: `app/totals.py`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (0 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 4>` (Author: Marcus Aurelius (AI) `<backend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(backend): Add an API for totals](https://github.com/parity-owner/chain-fail/pull/1)\n\nGitHub Actions tests the branch in the QA step. Ready for @frontend_app Next.js frontend UI integration!",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[1].agent_role",
+  "step": "14",
+  "new": "Marcus Aurelius (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[1].message",
+  "step": "14",
+  "new": "Backend Code & Handoff",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[2].content",
+  "step": "14",
+  "new": "**Cleopatra (AI) - Senior Frontend Engineer (Next.js & App Surfaces)**\n\n**Sprint Daily Standup & Handoff to @qa & @tech_lead:**\n\nHey Alan Turing (AI)! This is the frontend step for **#<id> : Add an API for totals**.\n\n### Project Modifications: `Chain fail`\n- File Modified: `src/app/total/page.tsx`\n\n### Build & Static Analysis Verification\n- Build Result: Static checks PASSED (1 files checked, 0 errors)\n\n### Autonomous Git Lifecycle\n- Branch: `feat/ticket-<id>-add-an-api-for-totals`\n- Commit SHA: `<commit 5>` (Author: Cleopatra (AI) `<frontend1+organization-<id>@agents.example.test>`)\n- Pull Request: [#<id> - feat(frontend): Add an API for totals](https://github.com/parity-owner/chain-fail/pull/1)\n\nTicket moved to **QA / Ready for Test** for @qa Validation Contract check.",
+  "reason": "The report comes from the commit on GitHub: there is no work folder, the pull request shows the diff, and quick checks count only the files they can read. It no longer calls the work complete, verified or fully developed before QA tested it. In a new repository the commit numbers move by one."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[2].agent_role",
+  "step": "14",
+  "new": "Cleopatra (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[2].message",
+  "step": "14",
+  "new": "Frontend Code & QA Ready",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[3].agent_role",
+  "step": "14",
+  "new": "Alan Turing (AI)",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].runs[0].steps[3].message",
+  "step": "14",
+  "new": "Contract Validation Rejection",
+  "reason": "The ticket page shows these two fields of a step. The old chain did not fill them, so its steps were shown empty. The old fields are still there."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].ticket.pr_url",
+  "step": "14",
+  "new": "https://github.com/parity-owner/chain-fail/pull/1",
+  "reason": "The ticket, the approval and the confirmation card name the pull request. The old chain opened one and left the link empty everywhere, so the release could not go through it."
+ },
+ {
+  "case": "chain: does not pass",
+  "path": "$.tickets[0].ticket.validation_contract[3].evidence",
+  "step": "14",
+  "new": "The tested commit `<commit 5>` is the newest one of the branch `feat/ticket-<id>-add-an-api-for-totals` on GitHub.",
+  "reason": "There is no work folder to look at. The clause is decided by comparing the newest commit of the branch on GitHub with the commit that was tested."
  }
 ]

@@ -52,7 +52,7 @@ if (chosen.help) {
   if (!list.length) throw new Error(`No scenario contains "${chosen.only}".`);
   const names = new Set(list.map(({ name }) => name));
   const kept = chosen.record ? null : readJson(file('./saved-answers.json'));
-  const { results, notes, saved } = await collectAll(python, list, chosen.plant ? plant(kept) : kept, Number(chosen.stacks ?? 2));
+  const { results, notes, saved } = await collectAll(python, list, chosen.plant ? plant(only(kept, names)) : kept, Number(chosen.stacks ?? 2));
   if (chosen.record) {
     const bad = Object.values(results).filter((result) => result.stopped || result.not_available).length;
     if (bad) throw new Error(`${bad} scenario(s) did not finish. Nothing was saved.`);

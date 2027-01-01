@@ -3,6 +3,7 @@ import type { EngineDeps } from '../deps.js';
 import { recordAgentEvent, type NewAgentEvent } from '../events/agent-events.js';
 import { agentUser } from '../registry/agent-users.js';
 import { agentSpec } from '../registry/registry.js';
+import { WORDS } from './words.js';
 import { asJson, atTurn, loadRun, type GraphRun, type GraphState, type Turn } from './graph-state.js';
 
 /** The longest way through the graph needs twelve: the plan, the SEO step, three rounds of code, review and tests, and the release. */
@@ -10,13 +11,13 @@ const MOST_TURNS = 15;
 /** The same time after which a run without news counts as dead. */
 const LONGEST_RUN_MS = 20 * 60 * 1000;
 
-type Event = Pick<NewAgentEvent, 'type' | 'message' | 'currentWork' | 'remainingWork' | 'recipientKey' | 'metadata' | 'senderKey'>;
+export type Event = Pick<NewAgentEvent, 'type' | 'message' | 'currentWork' | 'remainingWork' | 'recipientKey' | 'metadata' | 'senderKey'>;
 type End = { status: 'completed' | 'failed' | 'awaiting_approval'; error?: string };
 
 /** What one turn leaves behind. */
 export interface Outcome {
-  /** One line for the list of steps of the run. */
-  step: { action: string; message: string } & Prisma.InputJsonObject;
+  /** One line for the list of steps of the run. The chain writes whole lines, with the id of the comment. */
+  step: ({ action: string; message: string } & Prisma.InputJsonObject) | ((commentId: number | null) => Prisma.InputJsonObject);
   comment?: string;
   activities?: [action: string, details: Prisma.InputJsonObject][];
   event: Event;
@@ -40,23 +41,9 @@ export async function beginRun(deps: EngineDeps, traceId: number): Promise<Turn 
   const run = await loadRun(deps, traceId);
   if (!run) return null;
   if (run.state.turn) return run.state.turn;
-  await recordAgentEvent(deps, {
-    ...eventOf(run),
-    type: 'queued',
-    message: 'The autonomous graph run is queued and waiting for an agent worker.',
-    currentWork: 'Waiting for worker capacity',
-    remainingWork: ['ticket analysis', 'specialist work', 'review', 'QA', 'release handoff'],
-    stepKey: stepKey(run, 'queued'),
-  });
-  await recordAgentEvent(deps, {
-    ...eventOf(run),
-    type: 'started',
-    senderKey: 'tech_lead',
-    message: 'I am reviewing the ticket context and deciding which specialist should take the first work item.',
-    currentWork: 'Analyzing ticket scope and project context',
-    remainingWork: ['specialist work', 'review', 'QA decision', 'release handoff'],
-    stepKey: stepKey(run, 'started'),
-  });
+  const { queued, started } = WORDS[run.state.mode];
+  await recordAgentEvent(deps, { ...eventOf(run), ...queued, stepKey: stepKey(run, 'queued') });
+  await recordAgentEvent(deps, { ...eventOf(run), ...started, stepKey: stepKey(run, 'started') });
   const turn: Turn = { number: 1, node: 'lead' };
   const graphState = asJson({ ...run.state, phase: 'running', turn });
   await deps.db.agentExecutionTrace.updateMany({ where: { id: traceId, status: 'running' }, data: { graphState } });
@@ -82,15 +69,9 @@ export async function announce(deps: EngineDeps, run: GraphRun, agentKey: string
   await recordAgentEvent(deps, { ...eventOf(run), senderKey: agentKey, ...event, stepKey: stepKey(run, event.type) });
 }
 
-const RUN_FINISHED: Event = {
-  type: 'completed',
-  message: 'The orchestration run has finished. Review the recorded artifacts and validation evidence before accepting the result.',
-  currentWork: 'Run completed',
-  remainingWork: [],
-};
-const runFailed = (reason: string): Event => ({
+const runFailed = ({ state }: GraphRun, reason: string): Event => ({
   type: 'failed',
-  message: `The orchestration run stopped because: ${reason}`,
+  message: `The ${WORDS[state.mode].name} stopped because: ${reason}`,
   currentWork: 'Run failed',
   remainingWork: ['resolve the reported blocker', 'retry the run'],
 });
@@ -99,6 +80,12 @@ function endOf(run: GraphRun, next: Outcome['next']): End | null {
   if (typeof next === 'object') return next;
   if (run.state.turn!.number < MOST_TURNS) return null;
   return { status: 'failed', error: `it did not come to an end within ${MOST_TURNS} turns` };
+}
+
+/** A run that waits for a person has not ended for them, and the chain's last agent has said it all. */
+function lastEvent(run: GraphRun, { status, error }: End): Event | null {
+  if (status === 'failed') return runFailed(run, error!);
+  return status === 'completed' ? WORDS[run.state.mode].finished : null;
 }
 
 function endedRow(deps: EngineDeps, run: GraphRun, { status, error }: End): Prisma.AgentExecutionTraceUpdateManyMutationInput {
@@ -133,7 +120,7 @@ export async function finishTurn(
     const inside = { ...deps, db: tx as EngineDeps['db'] };
     const { step, comment, activities = [], event, state, tokens = 0, next } = await decide(tx, agent.id);
     const now = deps.now();
-    if (comment) await tx.comment.create({ data: { taskId: run.taskId, authorId: agent.id, body: comment, stepKey: stepKey(run, 'comment') } });
+    const written = comment && await tx.comment.create({ data: { taskId: run.taskId, authorId: agent.id, body: comment, stepKey: stepKey(run, 'comment') } });
     for (const [index, [action, details]] of activities.entries()) {
       // One millisecond apart: people read them in this order.
       const createdAt = new Date(now.getTime() + index);
@@ -141,13 +128,14 @@ export async function finishTurn(
     }
     await recordAgentEvent(inside, { ...eventOf(run), senderKey: agentKey, ...event, stepKey: stepKey(run, 'done') });
 
-    const said = { node: agentKey, agent_role: role, ...step, timestamp: now.toISOString() };
+    const line = typeof step === 'function' ? step(written ? written.id : null) : { node: agentKey, agent_role: role, ...step };
+    const said = { ...line, timestamp: now.toISOString() };
     const steps = [...(run.steps as Prisma.InputJsonArray), said];
     const { answer: _answer, verification: _verification, ...kept } = run.state;
     run.state = { ...kept, ...state };
     const end = endOf(run, next);
-    if (end && end.status !== 'awaiting_approval') {
-      const last = end.status === 'failed' ? runFailed(end.error!) : RUN_FINISHED;
+    const last = end && lastEvent(run, end);
+    if (last) {
       await recordAgentEvent(inside, { ...eventOf(run), ...last, stepKey: stepKey(run, 'end') });
     }
     const turn = { number: run.state.turn!.number + 1, node: next as Turn['node'] };
@@ -158,7 +146,7 @@ export async function finishTurn(
 
 /** Ends a run that cannot go on. */
 async function stopRun(deps: EngineDeps, run: GraphRun, reason: string): Promise<void> {
-  await recordAgentEvent(deps, { ...eventOf(run), ...runFailed(reason), stepKey: `run:${run.id}:stopped` });
+  await recordAgentEvent(deps, { ...eventOf(run), ...runFailed(run, reason), stepKey: `run:${run.id}:stopped` });
   await deps.db.agentExecutionTrace.updateMany({
     where: { id: run.id, status: 'running' },
     data: endedRow(deps, run, { status: 'failed', error: reason }),

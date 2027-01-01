@@ -97,7 +97,7 @@ export class AgentsController {
   ) {
     return this.runs.executeSwarmChain(
       taskId,
-      body?.instruction || '',
+      typeof body?.instruction === 'string' ? body.instruction : '',
       user,
     );
   }

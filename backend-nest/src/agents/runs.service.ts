@@ -3,16 +3,13 @@ import {
   HttpException,
   Injectable,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
 import type { Prisma } from '../generated/prisma/client.js';
 import { TICKET_AGENT, ticketAgent, type TicketAgent } from '../custom-agents/ticket-agent.js';
 import type { EngineDeps } from '../engine/deps.js';
 import { ModelUnavailableError } from '../engine/model/errors.js';
 import { activeModel } from '../engine/model/providers.js';
 import { visibleTasks } from '../common/access.js';
-import { bridgeHeaders, requirePythonServiceUrl } from '../common/python-bridge.js';
 import { launchRun, RunRefusedError, type RunRequest } from '../engine/run-launcher.js';
 import {
   dispatchKind,
@@ -67,10 +64,7 @@ const REFUSAL_STATUS: Record<RunRefusedError['reason'], number> = {
 
 @Injectable()
 export class AgentRunsService {
-  constructor(
-    private prisma: PrismaService,
-    private httpService: HttpService,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
   async getTraces(user: any) {
     const traces = await this.prisma.agentExecutionTrace.findMany({
@@ -166,33 +160,13 @@ export class AgentRunsService {
     }
   }
 
+  /** Every agent once, in a fixed order, whoever the ticket is assigned to. */
   async executeSwarmChain(taskId: number, instruction: string, user: any) {
     const organizationId = agentOrganizationId(user);
     assertMayRunAgents(user);
     await this.requireRunnableTicket(taskId, organizationId, () => 'chain');
-    const baseUrl = requirePythonServiceUrl();
-    try {
-      const response = await this.httpService.axiosRef.post(
-        `${baseUrl}/api/agents/swarm-chain/${taskId}/`,
-        { instruction: instruction || '' },
-        { headers: bridgeHeaders(user), timeout: 15000 },
-      );
-      if (response.status !== 202 && response.status !== 200) {
-        throw new Error('Unexpected swarm-chain response');
-      }
-      return response.data;
-    } catch (error) {
-      const status = (error as { response?: { status?: number } }).response
-        ?.status;
-      if (status === 403 || status === 404) {
-        throw new HttpException(
-          'Swarm chain execution denied by Python service',
-          status,
-        );
-      }
-      throw new ServiceUnavailableException(
-        'Swarm chain execution could not be confirmed. Check execution traces before retrying.',
-      );
-    }
+    const state = { instruction: instruction.trim() };
+    const started = await this.start({ taskId, kind: 'chain', state }, `Multi-agent swarm chain queued for ticket #${taskId}.`);
+    return { ...started, task_id: taskId };
   }
 }

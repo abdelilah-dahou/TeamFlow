@@ -6,7 +6,7 @@ import type { Request, Response } from 'express';
 import request from 'supertest';
 
 // The compiled app with its real setup, a fake database and no Django service.
-describe('HTTP setup and features that are not available yet', () => {
+describe('HTTP setup', () => {
   let app: NestExpressApplication;
   let access: string;
   const owner = {
@@ -31,7 +31,6 @@ describe('HTTP setup and features that are not available yet', () => {
     vi.stubEnv('JWT_SECRET', 'http-test-access-secret-'.repeat(3));
     vi.stubEnv('JWT_REFRESH_SECRET', 'http-test-refresh-secret-'.repeat(3));
     vi.stubEnv('CORS_ALLOWED_ORIGINS', 'http://web.test');
-    vi.stubEnv('PYTHON_AI_SERVICE_URL', '');
     vi.stubEnv('ALLOW_MOCK_BILLING', '');
     const compiled = '../dist';
     const { AppModule } = (await import(`${compiled}/app.module.js`)) as typeof import('../src/app.module.js');
@@ -58,17 +57,6 @@ describe('HTTP setup and features that are not available yet', () => {
   afterAll(async () => {
     await app?.close();
     vi.unstubAllEnvs();
-  });
-
-  it.each([
-    ['post', 'agents/swarm-chain/7/'],
-  ] as const)('answers a clear 503: %s %s', async (method, path, body?: object) => {
-    const client = request(app.getHttpServer());
-    const response = await client[method](`/api/${path}`)
-      .auth(access, { type: 'bearer' })
-      .send(body ?? {});
-    expect(response.body.message).toBe('This feature is not available in this version of TeamFlow yet.');
-    expect(response.status).toBe(503);
   });
 
   it('refuses a code agent in a project without a repository, before anything else', async () => {

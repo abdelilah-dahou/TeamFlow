@@ -45,7 +45,7 @@ it('commits the files on the branch of the ticket and opens a pull request, once
 });
 
 it('does nothing for an answer without files', async () => {
-  expect(await commitTicketAnswer(depsFor('o/r'), request({ answer: 'Use a list.' }))).toEqual({ report: '', commit: null, pullRequest: null });
+  expect(await commitTicketAnswer(depsFor('o/r'), request({ answer: 'Use a list.' }))).toEqual({ report: '', commit: null, pullRequest: null, files: [], problem: '' });
   expect(github.calls).toEqual([]);
 });
 

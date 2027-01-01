@@ -1,20 +1,11 @@
-import { getStepMetadata, RetryableError, sleep } from 'workflow';
+import { getStepMetadata } from 'workflow';
 import { engineDeps } from '../deps.js';
-import { GitHubError } from '../github/errors.js';
 import { askDeveloper, handInWork, startWork } from '../graph/developer.js';
 import type { Turn } from '../graph/graph-state.js';
 import { takeLeadTurn, takeSeoTurn } from '../graph/lead.js';
-import { lookAtTests, reportTests, startTests } from '../graph/qa.js';
-import { askForRelease } from '../graph/release-gate.js';
-import { beginRun, failRun } from '../graph/turns.js';
+import { reportTests } from '../graph/qa.js';
 import type { ModelProgress } from '../model/generate-text.js';
-import type { PendingVerification } from '../verification/result.js';
-import { waitForVerification } from '../verification/wait.js';
-
-async function begin(traceId: number) {
-  'use step';
-  return beginRun(engineDeps(), traceId);
-}
+import { askUntilDone, begin, fail, release, waitForTests, withPause } from './turn-steps.js';
 
 async function plan(traceId: number, turn: Turn) {
   'use step';
@@ -35,22 +26,7 @@ ask.maxRetries = 0;
 
 async function handIn(traceId: number, turn: Turn) {
   'use step';
-  const { stepId, attempt, maxAttempts } = getStepMetadata();
-  try {
-    return await handInWork(engineDeps(), traceId, turn, { stepId, isLastTry: attempt >= maxAttempts });
-  } catch (error) {
-    throw withPause(error);
-  }
-}
-
-async function test(traceId: number, turn: Turn) {
-  'use step';
-  return startTests(engineDeps(), traceId, turn);
-}
-
-async function look(traceId: number, turn: Turn, pending: PendingVerification) {
-  'use step';
-  return lookAtTests(engineDeps(), traceId, turn, pending);
+  return withPause((step) => handInWork(engineDeps(), traceId, turn, step));
 }
 
 async function report(traceId: number, turn: Turn) {
@@ -58,38 +34,14 @@ async function report(traceId: number, turn: Turn) {
   return reportTests(engineDeps(), traceId, turn, getStepMetadata().stepId);
 }
 
-async function release(traceId: number, turn: Turn) {
-  'use step';
-  const { attempt, maxAttempts } = getStepMetadata();
-  try {
-    return await askForRelease(engineDeps(), traceId, turn, attempt >= maxAttempts);
-  } catch (error) {
-    throw withPause(error);
-  }
-}
-
-async function fail(traceId: number) {
-  'use step';
-  await failRun(engineDeps(), traceId);
-}
-
-/** GitHub says when it may be asked again. */
-function withPause(error: unknown) {
-  return error instanceof GitHubError && error.retryAt ? new RetryableError(error.message, { retryAfter: error.retryAt }) : error;
-}
-
 async function develop(traceId: number, turn: Turn) {
   await start(traceId, turn);
-  let step = await ask(traceId, turn, null);
-  while (step) {
-    if (step.waitMs) await sleep(step.waitMs);
-    step = await ask(traceId, turn, step.next);
-  }
+  await askUntilDone((progress) => ask(traceId, turn, progress));
   return handIn(traceId, turn);
 }
 
 async function verify(traceId: number, turn: Turn) {
-  await waitForVerification(await test(traceId, turn), (pending) => look(traceId, turn, pending), (ms) => sleep(ms));
+  await waitForTests(traceId, turn);
   return report(traceId, turn);
 }
 

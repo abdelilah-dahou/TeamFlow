@@ -12,13 +12,16 @@ export interface Turn {
 }
 
 /**
- * Where a graph run stands, in the run's own row. The web app and the CLI read `phase`, `error`,
+ * Where a run of several agents stands, in the run's own row: of the graph, or of the chain,
+ * which takes the same kind of turns in a fixed order. The web app and the CLI read `phase`, `error`,
  * `pr_url`, `branch` and `retrieved_context`.
  */
 export type GraphState = {
-  mode: 'graph';
+  mode: 'graph' | 'chain';
   phase: string;
   turn?: Turn;
+  /** What the person asked of the chain. */
+  instruction?: string;
   retrieved_context?: string[];
   subtasks?: { role: string; task: string }[];
   /** Who writes the code. */

@@ -26,13 +26,20 @@ export interface TicketChange {
   report: string;
   commit: CommitResult | null;
   pullRequest: PullRequest | null;
+  /** The agent's own files on the branch, without TeamFlow's test run. */
+  files: string[];
+  /** Why none of the files of the answer was saved; empty when they were, or when there were none. */
+  problem: string;
 }
 
-const NOTHING: TicketChange = { report: '', commit: null, pullRequest: null };
+const NOTHING: TicketChange = { report: '', commit: null, pullRequest: null, files: [], problem: '' };
 const code = (text: string) => `\`${neutralizeUntrustedMarkdown(text)}\``;
 
 const skipped = (refused: readonly RefusedFile[]) =>
   refused.map(({ path, reason }) => `- Skipped unsafe path: ${code(path)} (${reason})`);
+
+const notAllowed = (refused: readonly RefusedFile[]) =>
+  `None of the files may be written, so nothing was saved: ${refused.map(({ path, reason }) => `${code(path)} (${reason})`).join(', ')}.`;
 
 function pullRequestText({ ticket, agent }: TicketAnswer, written: readonly string[], checks: ReturnType<typeof runStaticChecks>) {
   return [
@@ -57,7 +64,7 @@ export async function commitTicketAnswer(deps: EngineDeps, request: TicketAnswer
   const finish = (lines: string[], more: Partial<TicketChange> = {}): TicketChange => ({
     ...NOTHING, ...more, report: [...report, ...lines].join('\n'),
   });
-  if (!files.length) return finish([...skipped(refused), '- Nothing was saved.']);
+  if (!files.length) return finish([...skipped(refused), '- Nothing was saved.'], { problem: notAllowed(refused) });
 
   const checks = runStaticChecks(files);
   const title = `feat(${agent.role}): ${ticket.title}`;
@@ -74,22 +81,26 @@ export async function commitTicketAnswer(deps: EngineDeps, request: TicketAnswer
       verificationWorkflow: VERIFICATION_WORKFLOW,
     });
   } catch (error) {
-    return finish([...skipped(refused), `- Nothing was saved: ${reasonFor(error, isLastTry)}`]);
+    const problem = reasonFor(error, isLastTry);
+    return finish([...skipped(refused), `- Nothing was saved: ${problem}`], { problem: `Nothing was saved: ${problem}` });
   }
+  const all = [...refused, ...commit.refused];
+  const saved = files.map(({ path }) => path).filter((path) => !commit.refused.some((one) => one.path === path));
+  const done = { commit, files: saved, problem: saved.length ? '' : notAllowed(all) };
 
   const written = commit.written.map((path) => `- File Modified: ${code(path)}`);
-  report.push(...skipped([...refused, ...commit.refused]), ...(commit.committed ? written : []));
+  report.push(...skipped(all), ...(commit.committed ? written : []));
   report.push('\n### Build & Static Analysis Verification', `- ${checks.success ? 'Build Result' : 'Build Warning'}: ${checks.output}`);
   report.push('\n### Autonomous Git Lifecycle');
-  if (!commit.committed) return finish(['- Commit: no new changes to commit'], { commit });
+  if (!commit.committed) return finish(['- Commit: no new changes to commit'], done);
 
   report.push(`- Branch: ${code(commit.branch)}`, `- Commit SHA: \`${commit.sha.slice(0, 7)}\` (Author: ${agent.name} \`<${agent.email}>\`)`);
   try {
     const body = pullRequestText(request, commit.written, checks);
     const pullRequest = await openPullRequest(repository, { title: `${title} (#${ticket.id})`, body, branch: commit.branch });
     const label = neutralizeUntrustedMarkdown(`#${ticket.id} - ${title}`).replace(/[[\]]/g, String.raw`\$&`);
-    return finish([`- Pull Request: [${label}](${pullRequest.url})`], { commit, pullRequest });
+    return finish([`- Pull Request: [${label}](${pullRequest.url})`], { ...done, pullRequest });
   } catch (error) {
-    return finish([`- Pull Request: none opened. ${reasonFor(error, isLastTry)}`], { commit });
+    return finish([`- Pull Request: none opened. ${reasonFor(error, isLastTry)}`], done);
   }
 }
