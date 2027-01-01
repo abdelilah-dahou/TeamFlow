@@ -23,4 +23,8 @@ describe("custom agents", () => {
   it("offers everyone but agents that are turned off", () => {
     expect(members.filter(canBeAssigned)).toEqual([person, athena, notes]);
   });
+
+  it("does not offer people who have not accepted their invitation", () => {
+    expect(canBeAssigned({ ...person, id: -5, name: "", membership_status: "invited" })).toBe(false);
+  });
 });

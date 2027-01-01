@@ -35,6 +35,7 @@ function prismaWith(user: any, extra: any = {}) {
       count: vi.fn().mockResolvedValue(0),
       findUnique: vi.fn().mockResolvedValue({ id: 5, organizationId: 2, role: 'member' }),
       update: vi.fn().mockResolvedValue({ id: 5, organizationId: 2, role: 'admin' }),
+      findMany: vi.fn().mockResolvedValue([]),
     },
     ...extra,
   };
@@ -82,7 +83,7 @@ it('reports the role and task counts of the viewing workspace', async () => {
   expect(query.include.assignedTasks.where).toEqual({ organizationId: 2 });
   expect(query.where.AND[0]).toEqual({
     OR: [
-      { agentKey: '', memberships: { some: { organizationId: 2 } } },
+      { agentKey: '', memberships: { some: { organizationId: 2, status: 'active' } } },
       { agentKey: { not: '' }, organizationId: 2 },
     ],
   });
@@ -94,6 +95,48 @@ it('reports the role and task counts of the viewing workspace', async () => {
     organization_name: 'Acme',
     open_tasks_count: 1,
     closed_tasks_count: 1,
+  });
+});
+
+describe('an invitation', () => {
+  const invitation = {
+    id: 40, organizationId: 2, userId: 3, role: 'admin', status: 'invited', createdAt: new Date('2026-05-05T00:00:00Z'),
+    user: { email: 'person@acme.test' },
+  };
+  const withInvitation = () => {
+    const prisma = prismaWith(person({ memberships: [{ organizationId: 2, role: 'admin', status: 'invited' }] }));
+    prisma.user.findMany.mockResolvedValue([]);
+    prisma.membership.findMany.mockResolvedValue([invitation]);
+    return { prisma, service: new UsersService(prisma) };
+  };
+
+  it('shows the address, the role and nothing of the account', async () => {
+    const { prisma, service } = withInvitation();
+    expect(await service.findAll(owner)).toEqual([{
+      id: -40, email: 'person@acme.test', name: '', role: 'admin', agent_key: '', is_ai_agent: false,
+      membership_status: 'invited', user_status: 'pending', avatar_url: '', bio: '', is_active: true,
+      date_joined: '2026-05-05T00:00:00.000Z', organization: 2, organization_name: 'Acme',
+      organization_tier: 'starter', organization_status: 'active', open_tasks_count: 0, closed_tasks_count: 0,
+    }]);
+    expect(prisma.membership.findMany.mock.calls[0][0].include).toEqual({ user: { select: { email: true } } });
+  });
+
+  it('is found by its address and role, never by the name or status of the account', async () => {
+    const { prisma, service } = withInvitation();
+    await service.findAll(owner, { search: 'person', role: 'admin' });
+    expect(prisma.membership.findMany.mock.calls[0][0].where).toEqual({
+      organizationId: 2, status: 'invited', role: 'admin',
+      user: { email: { contains: 'person', mode: 'insensitive' } },
+    });
+    expect(await service.findAll(owner, { user_status: 'active' })).toEqual([]);
+    expect(await service.findAll(owner, { user_status: 'pending' })).toHaveLength(1);
+  });
+
+  it('opens no profile, to read or to change', async () => {
+    const { prisma, service } = withInvitation();
+    await expect(service.findOne(3, owner)).rejects.toThrow('Access denied');
+    await expect(service.update(3, { bio: 'x' }, owner)).rejects.toThrow('Access denied');
+    expect(prisma.user.update).not.toHaveBeenCalled();
   });
 });
 

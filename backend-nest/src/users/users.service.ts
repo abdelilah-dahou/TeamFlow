@@ -1,4 +1,4 @@
-import { requireOrganization, isPrivileged } from '../common/access.js';
+import { requireOrganization, isPrivileged, workspaceUserWhere } from '../common/access.js';
 import {
   Injectable,
   NotFoundException,
@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import {
   MANAGER_ROLES,
   changeMemberRole,
+  invitationNumber,
   isHumanRole,
   isPlatformStaff,
   isReservedAgentEmail,
@@ -22,6 +23,15 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
 type Seat = { role: string; status: string } | undefined;
+type PeopleQuery = { role?: string; user_status?: string; search?: string };
+
+const contains = (search: string) => ({ contains: search, mode: 'insensitive' as const });
+
+const workspaceFields = (workspace: Organization | null | undefined) => ({
+  organization_name: workspace?.name,
+  organization_tier: workspace?.subscriptionTier ?? 'starter',
+  organization_status: workspace?.subscriptionStatus ?? 'active',
+});
 
 @Injectable()
 export class UsersService {
@@ -64,19 +74,53 @@ export class UsersService {
         ? user.dateJoined.toISOString()
         : new Date().toISOString(),
       organization: org?.id ?? user.organizationId,
-      organization_name: org?.name,
-      organization_tier: org?.subscriptionTier ?? 'starter',
-      organization_status: org?.subscriptionStatus ?? 'active',
+      ...workspaceFields(org),
       open_tasks_count: openCount,
       closed_tasks_count: closedCount,
     };
+  }
+
+  /**
+   * People who have not accepted yet, by the address the workspace typed. Nothing here, and
+   * nothing that finds them, comes from the account behind it.
+   */
+  private async invitations(organizationId: number, workspace: Organization | null, query: PeopleQuery) {
+    if (query.user_status && query.user_status !== 'pending') return [];
+    const seats = await this.prisma.membership.findMany({
+      where: {
+        organizationId,
+        status: 'invited',
+        ...(query.role && { role: query.role }),
+        ...(query.search && { user: { email: contains(query.search) } }),
+      },
+      include: { user: { select: { email: true } } },
+      orderBy: { user: { email: 'asc' } },
+    });
+    return seats.map((seat) => ({
+      id: invitationNumber(seat),
+      email: seat.user.email,
+      name: '',
+      role: seat.role,
+      agent_key: '',
+      is_ai_agent: false,
+      membership_status: 'invited',
+      user_status: 'pending',
+      avatar_url: '',
+      bio: '',
+      is_active: true,
+      date_joined: seat.createdAt.toISOString(),
+      organization: organizationId,
+      ...workspaceFields(workspace),
+      open_tasks_count: 0,
+      closed_tasks_count: 0,
+    }));
   }
 
   private belongsTo(user: any, organizationId: number | null | undefined): boolean {
     if (!organizationId) return false;
     return user.agentKey
       ? user.organizationId === organizationId
-      : (user.memberships ?? []).some((m: any) => m.organizationId === organizationId);
+      : (user.memberships ?? []).some((m: any) => m.organizationId === organizationId && m.status === 'active');
   }
 
   private async findInWorkspace(id: number, currentUser: any) {
@@ -104,24 +148,16 @@ export class UsersService {
 
   async findAll(
     currentUser: any,
-    query?: { role?: string; user_status?: string; search?: string },
+    query: PeopleQuery = {},
   ) {
     const organizationId = currentUser.organizationId;
     if (!organizationId) {
       return [await this.serializeIn(currentUser.id, currentUser)];
     }
 
-    // People with a seat here (including pending invitations) and the
-    // workspace's AI agents, built-in and custom.
-    const and: Prisma.UserWhereInput[] = [
-      {
-        OR: [
-          { agentKey: '', memberships: { some: { organizationId } } },
-          { agentKey: { not: '' }, organizationId },
-        ],
-      },
-    ];
-    if (query?.role) {
+    // People with a seat here and the workspace's AI agents, built-in and custom.
+    const and: Prisma.UserWhereInput[] = [workspaceUserWhere(organizationId)];
+    if (query.role) {
       and.push({
         OR: [
           { agentKey: '', memberships: { some: { organizationId, role: query.role } } },
@@ -129,14 +165,14 @@ export class UsersService {
         ],
       });
     }
-    if (query?.user_status) {
+    if (query.user_status) {
       and.push({ userStatus: query.user_status });
     }
-    if (query?.search) {
+    if (query.search) {
       and.push({
         OR: [
-          { email: { contains: query.search, mode: 'insensitive' } },
-          { name: { contains: query.search, mode: 'insensitive' } },
+          { email: contains(query.search) },
+          { name: contains(query.search) },
         ],
       });
     }
@@ -150,7 +186,10 @@ export class UsersService {
       }),
     ]);
 
-    return users.map((u) => this.mapUser(u, workspace, u.memberships[0]));
+    return [
+      ...users.map((u) => this.mapUser(u, workspace, u.memberships[0])),
+      ...(await this.invitations(organizationId, workspace, query)),
+    ];
   }
 
   async findOne(id: number, currentUser: any) {

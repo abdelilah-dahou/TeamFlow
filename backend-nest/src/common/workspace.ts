@@ -164,11 +164,21 @@ export async function assertCanLeave(
   }
 }
 
+/**
+ * The number an invitation has in lists of people. Below zero, so it is never the number of an
+ * account: until the person accepts, the workspace learns nothing but the address it typed.
+ */
+export const invitationNumber = (seat: { id: number }) => -seat.id;
+
 async function requireSeat(db: Db, organizationId: number, userId: number) {
+  if (userId < 0) {
+    const invitation = await db.membership.findFirst({ where: { id: -userId, organizationId, status: 'invited' } });
+    if (invitation) return invitation;
+  }
   const seat = await db.membership.findUnique({
     where: { userId_organizationId: { userId, organizationId } },
   });
-  if (seat) return seat;
+  if (seat && seat.status !== 'invited') return seat;
   const agent = await db.user.findFirst({
     where: { id: userId, organizationId, agentKey: { not: '' } },
     select: { id: true },
@@ -177,7 +187,7 @@ async function requireSeat(db: Db, organizationId: number, userId: number) {
   throw new NotFoundException('This person is not a member of your workspace');
 }
 
-/** Change a person's role in the actor's workspace. */
+/** Change the role of a person, or of an invitation, in the actor's workspace. */
 export async function changeMemberRole(db: Db, actor: WorkspaceUser, targetId: number, role: string) {
   const organizationId = requireOrganization(actor);
   if (!isPrivileged(actor)) {
@@ -192,7 +202,9 @@ export async function changeMemberRole(db: Db, actor: WorkspaceUser, targetId: n
     await assertAnotherOwner(db, organizationId, targetId);
   }
   const updated = await db.membership.update({ where: { id: seat.id }, data: { role } });
-  await db.user.updateMany({ where: { id: targetId, organizationId }, data: { role } });
+  if (seat.status !== 'invited') {
+    await db.user.updateMany({ where: { id: targetId, organizationId }, data: { role } });
+  }
   return updated;
 }
 

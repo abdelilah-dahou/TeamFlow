@@ -147,5 +147,34 @@
   "step": "15",
   "new": "<missing>",
   "reason": "There is no RabbitMQ queue to empty. The number of discarded failures stays."
+ },
+ {
+  "case": "workspace: invite", "path": "$.body.message", "step": "15",
+  "new": "Invitation created; they can accept it after signing in with this email",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite", "path": "$.body.name", "step": "15",
+  "new": "",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite", "path": "$.body.user_status", "step": "15",
+  "new": "pending",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite someone new", "path": "$.body.message", "step": "15",
+  "new": "Invitation created; they can accept it after signing in with this email",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite someone new", "path": "$.body.name", "step": "15",
+  "new": "",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "people: list", "path": "$.body[*]", "step": "15",
+  "reason": "People who have not accepted yet come last, without the name and status of their account. The exact list is checked in src/users/users.service.spec.ts."
  }
 ]
