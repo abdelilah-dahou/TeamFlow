@@ -1,67 +1,54 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { ApiError, isTooMany, register, waitingTime } from "@/lib/api";
-import { toast } from "sonner";
+import { useSignUp, type SignUp } from "@/lib/registration";
 import { Sparkles, ShieldCheck } from "lucide-react";
+import { AccountForm } from "@/components/auth/AccountForm";
+import { LinkProblem, SignUpClosed } from "@/components/auth/SignUpNotice";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Wordmark } from "@/components/Wordmark";
 import { buttonVariants } from "@/components/ui/button";
-import { fieldClasses } from "@/components/ui/input";
 
 const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-export default function LoginPage() {
-  const { user, loading, login } = useAuth();
-  const router = useRouter();
+type Mode = "login" | "register";
 
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [organizationName, setOrganizationName] = useState("");
-  const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const baseId = useId();
+function headings(mode: Mode, signUp: SignUp): { title: string; text: string } {
+  if (mode === "login") {
+    const text = CLERK_PUBLISHABLE_KEY ? "Enter your email or use Clerk to continue" : "Enter your email and password to continue";
+    return { title: "Welcome back", text };
+  }
+  if (signUp.state === "invited") {
+    return { title: `Join ${signUp.invitation.workspace}`, text: "You are invited. Choose a password to make your account" };
+  }
+  if (signUp.state === "open") return { title: "Create an account", text: "Enter your workspace details to get started" };
+  return { title: "Create an account", text: signUp.state === "loading" ? "One moment…" : "Accounts are made by invitation" };
+}
+
+function Register({ signUp }: { signUp: SignUp }) {
+  if (signUp.state === "loading") return null;
+  return (
+    <>
+      {signUp.state !== "invited" && signUp.problem && <LinkProblem>{signUp.problem}</LinkProblem>}
+      {signUp.state === "closed" ? <SignUpClosed /> : <AccountForm mode="register" signUp={signUp} />}
+    </>
+  );
+}
+
+export default function LoginPage() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const { code, signUp } = useSignUp();
+  const [chosen, setMode] = useState<Mode | null>(null);
+  // Whoever opens an invitation link came to make an account.
+  const mode = chosen ?? (code ? "register" : "login");
+  const { title, text } = headings(mode, signUp);
 
   useEffect(() => {
     if (!loading && user) router.replace("/dashboard");
   }, [user, loading, router]);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      if (mode === "register") {
-        await register({
-          email,
-          name,
-          password,
-          organization_name: organizationName || undefined,
-        });
-        toast.success("Account created");
-      }
-      await login(email, password);
-      toast.success(`Welcome back, ${email}!`);
-      router.replace("/dashboard");
-    } catch (err) {
-      if (isTooMany(err)) {
-        toast.error(`Too many sign-in attempts. Try again ${waitingTime(err.retryAfter)}.`);
-      } else if (err instanceof ApiError) {
-        const data = err.data as Record<string, unknown> | null;
-        const detail =
-          (data && (data.detail as string)) ||
-          (data && Object.values(data).flat().join(" ")) ||
-          "Invalid credentials. Please try again.";
-        toast.error(String(detail));
-      } else {
-        toast.error("Network error — please verify server status.");
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   function loginWithClerk() {
     router.push(mode === "register" ? "/sign-up" : "/sign-in");
@@ -114,17 +101,15 @@ export default function LoginPage() {
               <Wordmark />
             </div>
             <h1 className="text-2xl font-bold text-ink">
-              {mode === "login" ? "Welcome back" : "Create an account"}
+              {title}
             </h1>
             <p className="text-xs text-ink-muted">
-              {mode === "login"
-                ? (CLERK_PUBLISHABLE_KEY ? "Enter your email or use Clerk to continue" : "Enter your email and password to continue")
-                : "Enter your workspace details to get started"}
+              {text}
             </p>
           </div>
 
           {/* Clerk SSO Button */}
-          {Boolean(CLERK_PUBLISHABLE_KEY) && (
+          {Boolean(CLERK_PUBLISHABLE_KEY) && (mode === "login" || signUp.state === "open") && (
             <div className="space-y-3">
               <button
                 type="button"
@@ -144,84 +129,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={onSubmit} className="space-y-3.5">
-            {mode === "register" && (
-              <>
-                <div className="space-y-1">
-                  <label htmlFor={`${baseId}-name`} className="mb-1.5 block text-xs font-semibold text-ink">
-                    Full name
-                  </label>
-                  <input
-                    id={`${baseId}-name`}
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Morgan"
-                    className={fieldClasses}
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor={`${baseId}-organization`} className="mb-1.5 block text-xs font-semibold text-ink">
-                    Company / organization
-                  </label>
-                  <input
-                    id={`${baseId}-organization`}
-                    type="text"
-                    required
-                    value={organizationName}
-                    onChange={(e) => setOrganizationName(e.target.value)}
-                    placeholder="Acme Corp"
-                    className={fieldClasses}
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="space-y-1">
-              <label htmlFor={`${baseId}-email`} className="mb-1.5 block text-xs font-semibold text-ink">
-                Email
-              </label>
-              <input
-                id={`${baseId}-email`}
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.example"
-                className={fieldClasses}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor={`${baseId}-password`} className="mb-1.5 block text-xs font-semibold text-ink">
-                Password
-              </label>
-              <input
-                id={`${baseId}-password`}
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className={fieldClasses}
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className={buttonVariants({ className: "w-full" })}
-            >
-              {submitting
-                ? "Processing..."
-                : mode === "login"
-                ? "Sign in to workspace"
-                : "Create account"}
-            </button>
-          </form>
+          {mode === "login" ? <AccountForm mode="login" signUp={signUp} /> : <Register signUp={signUp} />}
 
           {/* Toggle Login / Register */}
           <div className="text-center text-xs text-ink-muted">

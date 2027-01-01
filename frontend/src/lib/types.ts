@@ -19,6 +19,12 @@ export type HumanRole = "ceo" | "admin" | "member";
 /** A person's seat in a workspace: joined, or invited and not yet accepted. */
 export type MembershipStatus = "active" | "invited";
 
+/** The answer to an invitation: the only time its code is seen. */
+export interface InvitedMember extends User {
+  invitation_code: string;
+  invitation_expires_at: string;
+}
+
 export interface User {
   id: number;
   email: string;
@@ -39,6 +45,8 @@ export interface User {
   organization_name?: string;
   organization_tier?: string;
   organization_status?: string;
+  /** The operator lets this workspace use AI agents. */
+  organization_ai_allowed?: boolean;
   open_tasks_count?: number;
   closed_tasks_count?: number;
 }

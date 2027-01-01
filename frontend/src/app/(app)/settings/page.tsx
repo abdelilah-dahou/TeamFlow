@@ -7,7 +7,8 @@ import { apiErrorDetail, apiFetch, isTooMany, setTokens } from "@/lib/api";
 import { useQueryParam } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth";
 import { Avatar, HUMAN_ROLE_OPTIONS, ROLE_COLORS, ROLE_LABELS, roleLabel } from "@/lib/ui";
-import type { HumanRole } from "@/lib/types";
+import { useRegistrationMode } from "@/lib/registration";
+import type { HumanRole, InvitedMember } from "@/lib/types";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import {
@@ -47,6 +48,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { InvitationLinkModal } from "@/components/InvitationLinkModal";
 
 interface SlackIntegrationResponse {
   webhook_configured?: boolean;
@@ -158,6 +160,8 @@ export default function SettingsPage() {
   const switchOrgMutation = useSwitchOrganizationMutation();
   const leaveOrgMutation = useLeaveOrganizationMutation();
   const inviteMemberMutation = useInviteMemberMutation();
+  const mayFoundWorkspace = useRegistrationMode() === "open" || Boolean(user?.is_staff);
+  const [invited, setInvited] = useState<InvitedMember | null>(null);
 
   const [workspaceNameDraft, setWorkspaceName] = useState<string | null>(null);
   const [showCreateOrg, setShowCreateOrg] = useState(false);
@@ -210,11 +214,12 @@ export default function SettingsPage() {
     e.preventDefault();
     if (!inviteEmail.trim()) return;
     try {
-      await inviteMemberMutation.mutateAsync({
+      const answer = await inviteMemberMutation.mutateAsync({
         email: inviteEmail.trim(),
         name: inviteName.trim() || undefined,
         role: inviteRole,
       });
+      setInvited(answer);
       setInviteEmail("");
       setInviteName("");
       setShowInviteForm(false);
@@ -427,6 +432,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
+      {invited && <InvitationLinkModal invited={invited} onClose={() => setInvited(null)} />}
       {/* Header */}
       <div className="border-b border-line pb-6">
         <h1 className="text-2xl sm:text-3xl font-bold text-ink">
@@ -900,14 +906,16 @@ export default function SettingsPage() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowCreateOrg(!showCreateOrg)}
-                className={buttonVariants({ size: "sm" })}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>New workspace</span>
-              </button>
+              {mayFoundWorkspace && (
+                <button
+                  type="button"
+                  onClick={() => setShowCreateOrg(!showCreateOrg)}
+                  className={buttonVariants({ size: "sm" })}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>New workspace</span>
+                </button>
+              )}
             </div>
 
             {/* Create Workspace Form (Toggleable) */}
@@ -927,7 +935,7 @@ export default function SettingsPage() {
                     className={fieldClasses}
                   />
                   <p className="mt-1 text-caption text-ink-muted">
-                    You become its CEO and keep your other workspaces. New workspaces start on the Starter plan; upgrade from Billing.
+                    You become its CEO and keep your other workspaces. You can make three. New workspaces start on the Starter plan; upgrade from Billing.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 justify-end">
@@ -1090,7 +1098,7 @@ export default function SettingsPage() {
                       ))}
                     </select>
                     <p className="mt-1 text-caption text-ink-muted">
-                      They join once they sign in with this email and accept the invitation.
+                      You get a link to copy and send them. They make their account with it, or sign in and accept.
                     </p>
                   </div>
 
@@ -1105,7 +1113,7 @@ export default function SettingsPage() {
                       ) : (
                         <Send className="h-3.5 w-3.5" />
                       )}
-                      <span>Send invitation</span>
+                      <span>Create invitation</span>
                     </button>
                   </div>
                 </form>

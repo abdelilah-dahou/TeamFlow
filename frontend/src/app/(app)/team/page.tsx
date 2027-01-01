@@ -9,7 +9,7 @@ import {
   useUpdateMemberRoleMutation,
 } from "@/lib/queries";
 import TeamLoading from "./loading";
-import type { HumanRole, User } from "@/lib/types";
+import type { HumanRole, InvitedMember, User } from "@/lib/types";
 import {
   Avatar,
   ROLE_COLORS,
@@ -19,7 +19,9 @@ import {
   roleLabel,
 } from "@/lib/ui";
 import { isCustomAgent } from "@/lib/custom-agents";
+import { AiAccessNotice } from "@/components/AiAccessNotice";
 import { CustomAgentModal } from "@/components/CustomAgentModal";
+import { InvitationLinkModal } from "@/components/InvitationLinkModal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Bot, UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
 import { fieldClasses } from "@/components/ui/input";
@@ -31,6 +33,7 @@ export default function TeamPage() {
   const updateRole = useUpdateMemberRoleMutation();
   const removeMember = useRemoveMemberMutation();
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [invited, setInvited] = useState<InvitedMember | null>(null);
   const [editingMember, setEditingMember] = useState<User | null>(null);
   const [editRole, setEditRole] = useState<HumanRole>("member");
   const [confirmRemoval, setConfirmRemoval] = useState(false);
@@ -58,11 +61,12 @@ export default function TeamPage() {
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await inviteMember.mutateAsync({
+      const answer = await inviteMember.mutateAsync({
         email: newEmail.trim(),
         name: newName.trim() || undefined,
         role: newRole,
       });
+      setInvited(answer);
       setShowInviteModal(false);
       setNewEmail("");
       setNewName("");
@@ -134,6 +138,8 @@ export default function TeamPage() {
           </div>
         )}
       </div>
+
+      <AiAccessNotice />
 
       {/* Team Cards Grid */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -234,6 +240,8 @@ export default function TeamPage() {
         />
       )}
 
+      {invited && <InvitationLinkModal invited={invited} onClose={() => setInvited(null)} />}
+
       {/* Invite Member Modal */}
       {showInviteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
@@ -282,7 +290,7 @@ export default function TeamPage() {
                   ))}
                 </select>
                 <p className="mt-1 text-caption text-ink-muted">
-                  They see the invitation after signing in with this email, and join once they accept it.
+                  You get a link to copy and send them. They make their account with it, or sign in and accept.
                 </p>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
@@ -299,7 +307,7 @@ export default function TeamPage() {
                   className={buttonVariants()}
                 >
                   {inviteMember.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>Send invitation</span>
+                  <span>Create invitation</span>
                 </button>
               </div>
             </form>

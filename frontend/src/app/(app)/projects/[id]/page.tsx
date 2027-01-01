@@ -24,6 +24,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
 import { useAgentClusterStatus } from "@/lib/queries";
+import { AiAccessNotice } from "@/components/AiAccessNotice";
 import { BotHandoffPanel } from "@/components/BotHandoffPanel";
 import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
 import type {
@@ -836,6 +837,7 @@ export default function ProjectBoardPage() {
             </div>
 
             <form onSubmit={handlePmGenerateTasks} className="space-y-4">
+              <AiAccessNotice />
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Feature vision / sprint roadmap plan
@@ -1578,6 +1580,9 @@ function TaskDetailPanel({
               )}
             </div>
 
+            <div className="mt-3 empty:hidden">
+              <AiAccessNotice />
+            </div>
             {!hasRepository && (
               <div className="mt-3">
                 <RepositoryNotice>

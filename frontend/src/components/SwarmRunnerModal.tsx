@@ -7,6 +7,7 @@ import { Sparkles } from "lucide-react";
 import { useProjects, useTasks } from "@/lib/queries";
 import { executeSwarmChain, apiErrorDetail, getAgentTraces } from "@/lib/api";
 import { useAgentStream } from "@/lib/useAgentStream";
+import { AiAccessNotice } from "./AiAccessNotice";
 import { RepositoryNotice } from "./RepositoryNotice";
 import { AgentReasoningTerminal } from "./generative/AgentReasoningTerminal";
 import type { AgentExecutionTrace, Project, Task } from "@/lib/types";
@@ -173,6 +174,8 @@ export function SwarmRunnerModal({
             </Button>
           </div>
         </div>
+
+        <AiAccessNotice />
 
         {needsRepository && (
           <RepositoryNotice>

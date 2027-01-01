@@ -190,6 +190,8 @@ export async function register(payload: {
   name: string;
   password: string;
   organization_name?: string;
+  /** The code of an invitation link. */
+  invitation?: string;
 }) {
   return apiFetch("/auth/register/", {
     method: "POST",

@@ -11,6 +11,7 @@ import { Avatar, AgentTypeBadge } from "@/lib/ui";
 import { toast } from "sonner";
 import { BrandMark, Wordmark } from "@/components/Wordmark";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NoWorkspace } from "@/components/NoWorkspace";
 import { WorkspaceInvitations } from "@/components/WorkspaceInvitations";
 import {
   LayoutDashboard,
@@ -19,6 +20,7 @@ import {
   Rocket,
   SearchCheck,
   Settings,
+  Power,
   CreditCard,
   Bell,
   LogOut,
@@ -37,9 +39,13 @@ const NAV = [
   { href: "/team", label: "People & AI agents", icon: Users },
   { href: "/deployments", label: "Deployments", icon: Rocket },
   { href: "/queues", label: "Queues & DLQ", icon: Layers },
+  { href: "/ai-access", label: "AI access", icon: Power },
   { href: "/compliance", label: "SEO audits", icon: SearchCheck },
   { href: "/settings", label: "Workspace settings", icon: Settings },
 ];
+
+/** Pages for the people who run TeamFlow itself. */
+const STAFF_PAGES = ["/queues", "/ai-access"];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
@@ -102,8 +108,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const unreadCount = notifications.filter((n) => !n.is_read).length;
   const isAi = Boolean(user.is_ai_agent);
 
-  // The server refuses everyone else; this only hides a link that would lead nowhere.
-  const navItems = NAV.filter((item) => item.href !== "/queues" || user.is_staff);
+  // The server refuses everyone else; this only hides links that would lead nowhere.
+  const navItems = NAV.filter((item) => user.is_staff || !STAFF_PAGES.includes(item.href));
+  const needsWorkspace = !user.organization && !user.is_staff;
   if (user.role === "admin" || user.role === "ceo") {
     navItems.push({ href: "/billing", label: "Billing & plans", icon: CreditCard });
   }
@@ -450,7 +457,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           className="flex-1 overflow-auto p-6 lg:p-8 bg-bg text-ink focus:outline-none transition-colors duration-150"
         >
           <WorkspaceInvitations />
-          {children}
+          {needsWorkspace ? <NoWorkspace /> : children}
         </main>
       </div>
     </div>
