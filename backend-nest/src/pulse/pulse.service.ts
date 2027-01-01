@@ -86,6 +86,16 @@ export class PulseService {
     };
   }
 
+  /** A session keeps its time, but names a ticket only while the person may open it. */
+  private async showSession(user: any, session: any) {
+    const planItem = session?.planItem;
+    const seen = planItem && (await this.prisma.task.findFirst({
+      where: { id: planItem.taskId, ...visibleTasks(user) },
+      select: { id: true },
+    }));
+    return this.mapSession(planItem && !seen ? { ...session, planItem: { ...planItem, task: null } } : session);
+  }
+
   private formatPlanItem(item: any, user: any) {
     const isDone = item.task.status === 'done';
     const canComplete =
@@ -136,6 +146,7 @@ export class PulseService {
         userId: user.id,
         organizationId,
         date: targetDate,
+        task: visibleTasks(user),
       },
       include: {
         task: {
@@ -227,6 +238,7 @@ export class PulseService {
         userId: user.id,
         organizationId,
         date: { gte: weekStart, lte: targetDate },
+        task: visibleTasks(user),
       },
       include: {
         task: true,
@@ -254,7 +266,7 @@ export class PulseService {
       this.formatPlanItem(item, user),
     );
 
-    const formattedSession = this.mapSession(activeSession);
+    const formattedSession = await this.showSession(user, activeSession);
 
     return {
       date: targetDateStr,
@@ -357,6 +369,7 @@ export class PulseService {
         userId: user.id,
         organizationId: user.organizationId,
         date: targetDate,
+        task: visibleTasks(user),
       },
       include: {
         task: {
@@ -469,7 +482,7 @@ export class PulseService {
       },
     });
 
-    return this.mapSession(session);
+    return this.showSession(user, session);
   }
 
   async pauseFocusSession(user: any, id: number) {
@@ -508,7 +521,7 @@ export class PulseService {
       },
     });
 
-    return this.mapSession(updated);
+    return this.showSession(user, updated);
   }
 
   async resumeFocusSession(user: any, id: number) {
@@ -545,7 +558,7 @@ export class PulseService {
       },
     });
 
-    return this.mapSession(updated);
+    return this.showSession(user, updated);
   }
 
   async completeFocusSession(user: any, id: number) {
@@ -585,6 +598,6 @@ export class PulseService {
       },
     });
 
-    return this.mapSession(updated);
+    return this.showSession(user, updated);
   }
 }

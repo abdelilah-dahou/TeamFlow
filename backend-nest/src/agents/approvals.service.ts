@@ -6,6 +6,7 @@ import {
   type Decision,
 } from '../engine/release/decide.js';
 import { releaseDescription, releaseTitle } from '../engine/release/request.js';
+import { visibleTasks } from '../common/access.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { agentOrganizationId } from './agent-access.js';
@@ -57,7 +58,7 @@ export class ApprovalsService {
 
   async listApprovals(user: any, taskId?: number, status?: string) {
     const rows = await this.prisma.approvalRequest.findMany({
-      where: { organizationId: agentOrganizationId(user), ...(taskId && { taskId }), ...(status && { status }) },
+      where: { organizationId: agentOrganizationId(user), task: visibleTasks(user), ...(taskId && { taskId }), ...(status && { status }) },
       include: APPROVAL_INCLUDE,
       orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }],
     });
@@ -66,7 +67,7 @@ export class ApprovalsService {
 
   async getApproval(user: any, approvalId: number) {
     const row = await this.prisma.approvalRequest.findFirst({
-      where: { id: approvalId, organizationId: agentOrganizationId(user) },
+      where: { id: approvalId, organizationId: agentOrganizationId(user), task: visibleTasks(user) },
       include: APPROVAL_INCLUDE,
     });
     if (!row) throw new NotFoundException({ detail: 'Approval request not found.' });

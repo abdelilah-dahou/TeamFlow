@@ -1,4 +1,5 @@
 import { approveRelease, DecisionRefusedError, rejectRelease } from '../engine/release/decide.js';
+import { visibleTasks } from '../common/access.js';
 import { ApprovalsService } from './approvals.service.js';
 
 vi.mock('../engine/release/decide.js', async (original) => ({
@@ -36,16 +37,16 @@ it('lists the approvals of the own workspace, newest first, in the known form', 
     },
   ]);
   expect(approvalRequest.findMany).toHaveBeenCalledWith(
-    expect.objectContaining({ where: { organizationId: 3, taskId: 12, status: 'pending' }, orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }] }),
+    expect.objectContaining({ where: { organizationId: 3, task: visibleTasks(member), taskId: 12, status: 'pending' }, orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }] }),
   );
   await service.listApprovals(member);
-  expect(approvalRequest.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: { organizationId: 3 } }));
+  expect(approvalRequest.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: { organizationId: 3, task: visibleTasks(member) } }));
 });
 
 it("shows one approval, and not another workspace's", async () => {
   const { service, approvalRequest } = setup();
   expect(await service.getApproval(member, 5)).toMatchObject({ id: 5, task: 12 });
-  expect(approvalRequest.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 5, organizationId: 3 } }));
+  expect(approvalRequest.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 5, organizationId: 3, task: visibleTasks(member) } }));
   approvalRequest.findFirst.mockResolvedValue(null);
   await expect(service.getApproval(member, 5)).rejects.toMatchObject({ status: 404 });
 });
