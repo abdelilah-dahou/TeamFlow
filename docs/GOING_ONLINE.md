@@ -72,6 +72,21 @@ Not needed for the private try-out. **They must be changed before you invite any
 You also need then: a paid Supabase plan (the free one makes no backups), and Vercel Pro if anybody pays
 you or you use TeamFlow for business ([Vercel's rule](https://vercel.com/docs/plans/hobby)).
 
+### If you are not at this computer
+
+Say yes first (step 3). Your site goes online without the key, with the agents off. Then, from a phone or any computer,
+instead of steps 2 and 4:
+
+1. **Your account.** Open the address we send you and choose **Sign up**. Under **Company / organization**, type the name of your
+   workspace. Choose a password that only you know. Then tell us your e-mail, that name and the time, never the password.
+   We make that account the owner. After our message, sign out and in again.
+   **You should see:** **AI access** in the menu.
+2. **The key.** Make it with its limit (step 1). Open [this form at Vercel](https://vercel.com/asta-builds-projects/teamflow-api/settings/environment-variables?create=1&key=GEMINI_API_KEY&envs=production&type=secret).
+   `GEMINI_API_KEY`, **Production** and **Secret** are filled in already. Paste the key as the value and click **Save**. Then tell us it is there.
+   **You should see:** `GEMINI_API_KEY` in the list, for Production only. Nobody can read it there, not even we.
+
+The agents stay off until you say yes to step 6.
+
 ### If something goes wrong
 
 | What | What you do |
@@ -95,12 +110,27 @@ All commands run in the top folder of the repository.
 | `node scripts/online/go-online.mjs --yes-go-online --private-try-out` | Does all parts, in order. **Only after the owner said yes** |
 | `... --yes-go-online --private-try-out api web outside` | Does only these parts |
 | `... --yes-go-online --private-try-out agents-on` (or `agents-off`) | Switches the agents on or off, and puts the API online again |
+| `... --private-try-out --key-later` | The same, without the Gemini key. For an owner who adds it on Vercel |
+| `node scripts/online/make-owner.mjs --list` | Shows who has registered: id, e-mail, workspace, time. Changes nothing |
+| `node scripts/online/make-owner.mjs --account <id>` | Makes exactly this account the owner |
 | `node scripts/online/undo.mjs --list` | Lists what these commands made |
 | `node scripts/online/undo.mjs` | Asks in a real terminal, then removes only that |
 
 Leave `--private-try-out` out as soon as the owner has changed the two switches. Without it an open switch
 stops everything. With it an open switch is a warning, but reading any data or a list of tables from
 outside still stops everything.
+
+### An owner who is not at this computer
+
+1. `--plan`, the owner's yes, then `--yes-go-online`, all with `--private-try-out --key-later`. The key is not sent, and the agents are off.
+2. The owner registers on the site. `make-owner.mjs --list`, **compare e-mail, workspace and time with what the owner said**,
+   then `--account <id>`. Anybody can register and nobody's e-mail is verified, so never choose by the e-mail alone. It
+   refuses an agent, a workspace that somebody else made, and a second owner without `--second-owner`. It never touches a password.
+3. The owner adds the key on Vercel. After their yes to the first AI test: `--yes-go-online --private-try-out agents-on`. It refuses
+   until the key is there for Production, and puts the API online again, because Vercel gives a new key only to a new version.
+
+A key typed on Vercel always stays: later runs look at its name and date, never at its value, and do not replace it, also when
+there is a key on this computer too. From then on `--key-later` is not needed.
 
 It needs, once: `npm ci --legacy-peer-deps` in `backend-nest`, `vercel login` on this computer, and a
 commit without changes beside it. Vercel's command line is pinned to 69.12.0 and runs through `npx`.
@@ -147,7 +177,7 @@ with this computer. The owner does that, not an agent.
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Yes | API | Made once. New values sign everybody out |
 | `INTEGRATION_ENCRYPTION_KEY` | Yes | API | Made once. **Never change it** |
 | `CRON_SECRET` | Yes | API | Made once. Vercel sends it with the daily clean-up |
-| `GEMINI_API_KEY` | Yes | API | Typed by the owner |
+| `GEMINI_API_KEY` | Yes | API | Typed by the owner, here or on Vercel |
 | `CORS_ALLOWED_ORIGINS` | No | API | The address of the web app |
 | `AGENT_EMAIL_DOMAIN` | No | API | `agents.teamflow.invalid`, see below |
 | `AGENT_PROTECTED_REPOS` | No | API | TeamFlow's own repositories: agents may never write to them |
@@ -181,6 +211,7 @@ finds one.
 1. The owner has said yes, and the spend cap is set.
 2. One very small, real request. `<folder>` is `.teamflow-online` in the user's folder; run it in `backend-nest`:
    `node ../scripts/online/with.mjs <folder>/api.env node dist/setup/main.js check-model`. It prints `Answer: "OK"`.
+   When the key is only on Vercel, leave this out: nobody can read it here. Step 4 is the first test then.
 3. `agents-on`. The owner's own workspace is allowed from the start.
 4. One ticket for a text agent, in a project without a repository.
 5. One code ticket, in a new, empty, private GitHub repository made only for this. The release waits for the
@@ -212,7 +243,7 @@ So a migration may only add things, and the API must also work with the web app 
 | The new version is broken | Vercel, `teamflow`: **Instant Rollback**, then the same in `teamflow-api`. **Web app first** |
 | Agents must stop | `agents-off`. Runs that have started still end. Faster: the owner deletes the key |
 | A migration failed halfway | Nothing after it was done, and the old version keeps running. Repair it with a new migration |
-| A secret was seen | Gemini: the owner makes a new key, then `settings check migrate access api`. `CRON_SECRET` or `JWT_...`: change that line in `random.env`, then the same parts. `INTEGRATION_ENCRYPTION_KEY`: first plan how people connect again |
+| A secret was seen | Gemini: the owner makes a new key, here (then `settings check migrate access api`) or on Vercel (then `agents-on`). `CRON_SECRET` or `JWT_...`: change that line in `random.env`, then the same parts. `INTEGRATION_ENCRYPTION_KEY`: first plan how people connect again |
 | Everything must go | `undo.mjs`. It removes both projects and, if wanted, the settings files. **The tables stay**: they can hold people's work, and the free plan has no backup |
 
 - A rollback changes neither the database nor the settings the old version was built with. On the free plan it goes back

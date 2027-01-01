@@ -118,8 +118,11 @@ export async function projectAddress(team, project) {
 const listSettings = async (team, project) => {
   const { envs } = await ask(`/v10/projects/${project.id}/env`, { query: { teamId: team } });
   if (!Array.isArray(envs)) throw new Stop('Vercel did not list the settings.');
-  return envs;
+  // What a secret says is dropped at once, also when somebody saved it in a way that can be read.
+  return envs.map(({ value, ...env }) => (SETTINGS.api[env.key]?.secret ? env : { ...env, value }));
 };
+const places = ({ target }) => [target].flat();
+
 const typeOf = ({ secret }) => (secret ? 'sensitive' : 'plain');
 
 /** These open the database to the app, or switch off a protection. */
@@ -128,15 +131,20 @@ const NEVER = ['DIRECT_URL', 'ALLOW_MOCK_BILLING', 'OUTBOUND_ALLOW_PRIVATE_HOSTS
 function settingsProblem(part, envs) {
   const forbidden = envs.find(({ key }) => NEVER.includes(key));
   if (forbidden) return `${forbidden.key} is set on Vercel and must never be there. Remove it first.`;
-  const open = envs.find(({ key, target }) => key in SETTINGS[part] && [target].flat().join() !== 'production');
+  const open = envs.find(({ key, target }) => key in SETTINGS[part] && places({ target }).join() !== 'production');
   return open ? `${open.key} on Vercel is not for Production only. Remove it there first.` : null;
 }
 
-/** Sends one part's settings for Production only, and checks that they arrived that way. */
+/** One setting as Vercel lists it for Production, or undefined. */
+export async function storedForProduction(team, project, key) {
+  return (await listSettings(team, project)).find((env) => env.key === key && places(env).includes('production'));
+}
+
+/** Sends the settings there are values for, for Production only, and checks that they arrived that way. Others stay as they are. */
 export async function sendSettings(team, project, part, values) {
   const before = settingsProblem(part, await listSettings(team, project));
   if (before) throw new Stop(before);
-  const body = Object.entries(SETTINGS[part]).map(([key, setting]) => ({ key, value: values[key], type: typeOf(setting), target: ['production'] }));
+  const body = Object.entries(SETTINGS[part]).filter(([key]) => key in values).map(([key, setting]) => ({ key, value: values[key], type: typeOf(setting), target: ['production'] }));
   // One by one: this command line breaks a list given through stdin.
   for (const setting of body) {
     const { failed = [] } = await ask(`/v10/projects/${project.id}/env`, { method: 'POST', query: { teamId: team, upsert: 'true' }, body: setting });

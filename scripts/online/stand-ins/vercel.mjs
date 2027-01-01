@@ -49,7 +49,7 @@ if (rest === '/env') {
   if (Array.isArray(body)) refuse('fetch failed');
   if (body && body.key !== plant.loses) {
     const item = body;
-    const kept = { key: item.key, type: plant.readable === item.key ? 'plain' : item.type, target: item.target };
+    const kept = { key: item.key, type: plant.readable === item.key ? 'plain' : item.type, target: item.target, updatedAt: state.calls.length };
     project.envs = [...project.envs.filter(({ key }) => key !== item.key), kept.type === 'plain' ? { ...kept, value: item.value } : kept];
   }
   answer(body ? { created: body, failed: [] } : { envs: project.envs });

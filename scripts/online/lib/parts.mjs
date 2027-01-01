@@ -2,7 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildSettings, LIMITS, publishableKey, readMade, readSettings, requireInputs, requireRightDatabase, saveMade, Stop } from './files.mjs';
+import { buildSettings, exists, LIMITS, publishableKey, readMade, readSettings, requireInputs, requireRightDatabase, saveMade, Stop } from './files.mjs';
+import { findKey, lookForKey, noteSentKey, tellAboutKey } from './key.mjs';
 import { CHECKS, runCheck } from './outside.mjs';
 import { plainEnvironment, ROOT, run, vercelEnvironment } from './run.mjs';
 import { TARGET } from './target.mjs';
@@ -48,7 +49,7 @@ export function readSwitches(tryOut) {
 }
 
 /** Before anything is made: the owner's own steps are done, and this computer has what it needs. */
-async function owner({ tryOut }) {
+async function owner({ tryOut, keyLater }) {
   for (const { title, link, status, detail } of await readSwitches(tryOut)) {
     if (/^(could not be checked|nothing is proven)/.test(detail)) {
       throw new Stop(`Supabase did not answer as expected (${detail}). If the project is paused, the owner clicks "Resume project" at ${TARGET.supabase.dashboard}`);
@@ -56,8 +57,10 @@ async function owner({ tryOut }) {
     if (status === 'FAIL') throw new Stop(`The Supabase switch "${title}" is not right yet: ${detail}. The owner changes it at ${link}`);
     console.log(status === 'OK' ? `  ${title}: right` : `  WARNING, ${title}: ${detail}. Before real users come: ${link}`);
   }
-  requireInputs();
-  console.log('  Gemini key, database passwords and certificate: here');
+  const here = exists('gemini.env');
+  requireInputs({ withoutKey: here || keyLater || (await lookForKey()).onVercel });
+  console.log('  Database passwords and certificate: here');
+  console.log(`  Gemini key: ${here ? 'here' : 'not on this computer. Agents need it on Vercel, added there by the owner'}`);
 }
 
 /** True for the project this command made, also when it stopped just after asking Vercel for it. */
@@ -108,19 +111,23 @@ async function ourProjects(made) {
   return { team, found };
 }
 
-async function settings({ agentsChanged }) {
+async function settings({ agentsChanged, keyLater }) {
   const made = readMade();
   const { team, found } = await ourProjects(made);
   if (made.agentRuns && !agentsChanged && (await visibleValue(team, found.api, 'AGENT_RUNS_ENABLED')) === 'false') {
     throw new Stop('Somebody switched the agents off on Vercel. Say what you want first: agents-on or agents-off.');
   }
-  buildSettings(made);
+  const key = await findKey(team, found.api);
+  if (!key.send) requireInputs({ withoutKey: keyLater || key.onVercel });
+  buildSettings(made, { sendKey: key.send });
   for (const part of ['api', 'web']) {
     requireRightDatabase(readSettings(`${part}.env`));
     for (const { key, type } of await sendSettings(team, found[part], part, readSettings(`${part}.env`))) {
       console.log(`  ${TARGET.projects[part].name}: ${key} set (${type === 'sensitive' ? 'secret' : 'not secret'}, Production only)`);
     }
   }
+  if (key.send) await noteSentKey(team, found.api);
+  else tellAboutKey(key);
 }
 
 async function program(command, args, options, problem) {
@@ -136,7 +143,9 @@ export async function buildApi() {
 
 async function check() {
   await buildApi();
-  const env = { ...plainEnvironment(), ...requireRightDatabase(readSettings('api.env')), VERCEL: '1' };
+  const sent = requireRightDatabase(readSettings('api.env'));
+  const stored = !sent.GEMINI_API_KEY && (await lookForKey()).onVercel;
+  const env = { ...plainEnvironment(), ...sent, VERCEL: '1', ...(stored ? { MODEL_KEY_ON_VERCEL: 'yes' } : {}) };
   await program(process.execPath, ['dist/setup/main.js', 'check-config'], { cwd: API, env }, 'The settings are not right; the line with FAIL says which one.');
 }
 

@@ -1,6 +1,6 @@
 // The settings files outside the repository. None of their values is ever shown.
 //   random.env   secrets made here, once
-//   gemini.env   the key the owner typed
+//   gemini.env   the key the owner typed here; missing when they add it on vercel.com
 //   public.env   Supabase's publishable key: no secret, but secret scanners take it for one
 //   made.json    what was made on Vercel, and which parts passed; no secrets
 //   api.env, web.env   sent to Vercel     owner.env   stays on this computer
@@ -58,9 +58,12 @@ export function publishableKey() {
   return key;
 }
 
+/** One sentence, then what the owner does. The address comes last, so that it can be clicked. */
+export const keyMissing = (so = '') => `The Gemini key is missing${so}. The owner types it once here with owner-gemini-key.cmd, or adds it on Vercel: https://vercel.com/${TARGET.team}/${TARGET.projects.api.name}/settings/environment-variables?create=1&key=GEMINI_API_KEY&envs=production&type=secret`;
+
 /** What others put on this computer before we start. */
-export function requireInputs() {
-  if (!exists('gemini.env')) throw new Stop('The Gemini key is missing. The owner types it once: owner-gemini-key.cmd.');
+export function requireInputs({ withoutKey = false } = {}) {
+  if (!withoutKey && !exists('gemini.env')) throw new Stop(keyMissing(', and --key-later was not given'));
   for (const name of ['TEAMFLOW_APP_PASSWORD', 'TEAMFLOW_OWNER_PASSWORD']) password(name);
   certificate();
 }
@@ -113,19 +116,19 @@ const databaseAddress = (role, secret, port, options = '') => {
   return `postgresql://${role}${userSuffix}:${secret}@${host}:${port}/${name}${options}`;
 };
 
-/** Writes api.env, web.env and owner.env from what this computer has. */
-export function buildSettings(made) {
+/** Writes api.env, web.env and owner.env from what this computer has. Without `sendKey` the model key is left out. */
+export function buildSettings(made, { sendKey }) {
   if (!made.projects.api?.address || !made.projects.web?.address) throw new Stop('The two Vercel projects are not made yet. Run the part "projects" first.');
-  requireInputs();
+  requireInputs({ withoutKey: !sendKey });
   const known = {
     made,
     random: randomSecrets(),
     certificate: certificate(),
-    gemini: readSettings('gemini.env').GEMINI_API_KEY,
+    gemini: sendKey && readSettings('gemini.env').GEMINI_API_KEY,
     appAddress: databaseAddress('teamflow_app', password('TEAMFLOW_APP_PASSWORD'), TARGET.database.appPort, '?pgbouncer=true'),
   };
   for (const part of ['api', 'web']) {
-    const values = Object.entries(SETTINGS[part]).map(([name, { value }]) => [name, value(known)]);
+    const values = Object.entries(SETTINGS[part]).filter(([name]) => sendKey || name !== 'GEMINI_API_KEY').map(([name, { value }]) => [name, value(known)]);
     const empty = values.filter(([, value]) => !value).map(([name]) => name);
     if (empty.length) throw new Stop(`No value for ${empty.join(', ')}.`);
     saveSettings(`${part}.env`, Object.fromEntries(values));

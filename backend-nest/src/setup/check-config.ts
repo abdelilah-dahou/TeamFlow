@@ -49,8 +49,13 @@ function signIn(env: Env): Finding {
   return finding('Sign-in', half.map(({ label, needs }) => `${label} is half set: it needs ${needs}, or neither`), `e-mail and password; ${states}`);
 }
 
+/** MODEL_KEY_ON_VERCEL: the command that goes online saw a key there, where nobody can read it. */
 function modelProvider(env: Env): Finding {
   const names = configuredProviders({ env, fetch, now: () => new Date() }).map(({ label }) => label);
+  if (!names.length && has(env, 'MODEL_KEY_ON_VERCEL')) return finding('Model provider', [], 'the key is on Vercel already; its value cannot be checked here');
+  if (!names.length && env.AGENT_RUNS_ENABLED === 'false') {
+    return { name: 'Model provider', status: 'WARN', detail: 'no key yet, and the agents are off. Add GEMINI_API_KEY before they are switched on' };
+  }
   return finding('Model provider', names.length ? [] : ['GEMINI_API_KEY, OPENAI_API_KEY and OLLAMA_BASE_URL are all unset; agents cannot work'], `set: ${names.join(', ')}`);
 }
 
