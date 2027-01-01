@@ -3,7 +3,6 @@
 import React from "react";
 import { ValidationContractCard, type ValidationContractData } from "./ValidationContractCard";
 import { PullRequestCard, type PullRequestData } from "./PullRequestCard";
-import { LangfuseSessionCard, type LangfuseSessionData } from "./LangfuseSessionCard";
 import { DeploymentStatusCard, type DeploymentCardData } from "./DeploymentStatusCard";
 
 export interface GenerativeMessageRendererProps {
@@ -22,12 +21,11 @@ export function GenerativeMessageRenderer({
   // Check if metadata holds structured generative cards
   const validationContract = metadata?.validation_contract as ValidationContractData | undefined;
   const pullRequest = metadata?.pull_request as PullRequestData | undefined;
-  const langfuseSession = metadata?.langfuse_session as LangfuseSessionData | undefined;
   const deployment = metadata?.deployment as DeploymentCardData | undefined;
 
   // In-line parser for JSON codeblocks that might be generative cards
   let parsedCard: {
-    type: "validation" | "pr" | "langfuse" | "deployment";
+    type: "validation" | "pr" | "deployment";
     data: unknown;
   } | null = null;
 
@@ -86,12 +84,6 @@ export function GenerativeMessageRenderer({
           <DeploymentStatusCard
             data={deployment || (parsedCard?.data as DeploymentCardData)}
           />
-        </div>
-      )}
-
-      {langfuseSession && (
-        <div className="mt-2">
-          <LangfuseSessionCard data={langfuseSession} />
         </div>
       )}
     </div>

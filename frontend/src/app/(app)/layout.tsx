@@ -340,7 +340,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* Live Swarm Status Pill */}
             <div className="hidden lg:inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
               <span className="flex shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-              <span>LangGraph swarm online (9 AI agent seats)</span>
+              <span>AI agent swarm (10 seats)</span>
             </div>
           </div>
 

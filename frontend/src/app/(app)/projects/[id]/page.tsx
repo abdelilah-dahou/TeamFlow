@@ -86,7 +86,7 @@ import {
   AgentReasoningTerminal,
   ValidationContractCard,
   PullRequestCard,
-  LangfuseSessionCard,
+  AgentRunCard,
   AgentToolConfirmationModal,
   GenerativeMessageRenderer,
 } from "@/components/generative";
@@ -1524,11 +1524,11 @@ function TaskDetailPanel({
                   <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
                   <Bot className="h-3.5 w-3.5 text-ink-muted" />
                   <span className="type-overline text-ink-muted">
-                    Google Antigravity SDK & swarm
+                    AI agents & swarm
                   </span>
                 </div>
                 <p className="text-xs text-ink-muted font-medium">
-                  Autonomous agents grounded in pgvector RAG, traced with Langfuse and Antigravity SDK.
+                  Autonomous agents grounded in pgvector RAG, with every run kept on the ticket.
                 </p>
               </div>
 
@@ -1874,10 +1874,9 @@ function TaskDetailPanel({
 
                 {latestTrace ? (
                   <div className="space-y-4">
-                    <LangfuseSessionCard
+                    <AgentRunCard
                       data={{
                         session_id: latestTrace.session_id,
-                        langfuse_url: latestTrace.langfuse_url,
                         total_tokens: latestTrace.tokens_used,
                         cost_usd: latestTrace.cost_usd,
                         duration_seconds: latestTrace.duration_seconds,
@@ -1952,7 +1951,7 @@ function TaskDetailPanel({
                     <Bot className="h-8 w-8 text-ink-muted mx-auto" />
                     <h4 className="text-xs font-bold text-ink">No multi-agent swarm executed yet</h4>
                     <p className="text-xs text-ink-muted max-w-xs mx-auto">
-                      Run the autonomous LangGraph swarm on this ticket to decompose tasks, write code, run QA, and trigger deployments.
+                      Run the autonomous agent swarm on this ticket to decompose tasks, write code, run QA, and trigger deployments.
                     </p>
                     {canRun && (
                       <button

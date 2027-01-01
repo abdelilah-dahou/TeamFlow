@@ -22,11 +22,11 @@ export const metadata: Metadata = {
     template: "%s | TeamFlow",
   },
   description:
-    "Autonomous software engineering management platform with LangGraph orchestration, pgvector RAG, and Langfuse tracing.",
+    "Autonomous software engineering management platform with durable agent workflows, pgvector RAG, and a run history on every ticket.",
   keywords: [
     "AI agents",
     "virtual tech company",
-    "LangGraph",
+    "agent workflows",
     "pgvector",
     "Kanban",
     "software engineering",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "TeamFlow — Enterprise multi-agent virtual tech management",
     description:
-      "Autonomous software engineering management platform with LangGraph orchestration, pgvector RAG, and Langfuse tracing.",
+      "Autonomous software engineering management platform with durable agent workflows, pgvector RAG, and a run history on every ticket.",
     ...(appUrl ? { url: appUrl } : {}),
     siteName: "TeamFlow",
     locale: "en_US",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "TeamFlow — Enterprise multi-agent virtual tech management",
     description:
-      "Autonomous software engineering management platform with LangGraph orchestration, pgvector RAG, and Langfuse tracing.",
+      "Autonomous software engineering management platform with durable agent workflows, pgvector RAG, and a run history on every ticket.",
   },
   robots: {
     index: true,

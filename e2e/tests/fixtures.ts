@@ -52,7 +52,7 @@ export async function openNewTicket(page: Page): Promise<void> {
   await page.getByPlaceholder('e.g. Implement user login with JWT').fill(title);
   await page.getByRole('button', { name: 'Create ticket', exact: true }).click();
   await page.getByText(title).first().click();
-  await expect(page.getByText('Google Antigravity SDK & swarm')).toBeVisible();
+  await expect(page.getByText('AI agents & swarm')).toBeVisible();
 }
 
 /** Unique, readable names for things a test creates. */
