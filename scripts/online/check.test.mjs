@@ -1,0 +1,150 @@
+// Plants one problem at a time in a small copy of an online TeamFlow: the check must find each one.
+//   node --test "scripts/online/*.test.mjs"
+import assert from 'node:assert/strict';
+import { createServer as createHttp } from 'node:http';
+import { createServer as createTcp } from 'node:net';
+import { after, before, beforeEach, test } from 'node:test';
+import { CHECKS, checkFromOutside } from './lib/outside.mjs';
+
+const GOOD_HEADERS = {
+  'strict-transport-security': 'max-age=63072000; includeSubDomains',
+  'x-frame-options': 'DENY',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=()',
+  'content-security-policy': "default-src 'self'; frame-ancestors 'none'; object-src 'none'",
+  'x-web-version': 'abc123',
+};
+const PAGES = ['/', '/login', '/dashboard', '/projects'];
+const SEALED = { code: 'PGRST106', message: 'Invalid schema: public' };
+
+/** What the healthy copy answers: [status, body, headers]. */
+function healthy({ method, url }) {
+  const path = url.split('?')[0];
+  if (path === '/rest/v1/accounts_user') return [406, JSON.stringify(SEALED)];
+  if (PAGES.includes(path)) return [200, '<title>TeamFlow</title>', GOOD_HEADERS];
+  if (path === '/api/health') return [200, '{"status":"ok","database":"connected"}', { 'x-api-version': 'abc123' }];
+  if (path === '/api/docs') return [404, ''];
+  if (method === 'POST') return [400, ''];
+  return [401, ''];
+}
+
+const servers = {};
+/** Path -> answer, for the planted problem of one test. */
+let planted = {};
+let target;
+let postgres;
+
+const refusal = (code, text) => {
+  const fields = Buffer.from(`SFATAL\0C${code}\0M${text}\0\0`);
+  const head = Buffer.from([0x45, 0, 0, 0, 0]);
+  head.writeInt32BE(fields.length + 4, 1);
+  return Buffer.concat([head, fields]);
+};
+const ASKS_FOR_PASSWORD = Buffer.from([0x52, 0, 0, 0, 8, 0, 0, 0, 10]);
+
+const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
+
+before(async () => {
+  servers.http = createHttp((req, res) => {
+    const [status, body, headers] = planted[req.url.split('?')[0]]?.(req) ?? healthy(req);
+    res.writeHead(status, headers).end(body);
+  });
+  servers.postgres = createTcp((socket) => {
+    socket.on('error', () => {});
+    socket.once('data', (data) => socket.write(data.readInt32BE(4) === 80877103 ? postgres.offer : postgres.answer));
+  });
+  const [http, tcp] = [await listen(servers.http), await listen(servers.postgres)];
+  const base = `http://127.0.0.1:${http}`;
+  target = { web: base, api: base, supabase: base, supabaseKey: 'public-key', databases: [{ host: '127.0.0.1', port: tcp }], databaseUser: 'teamflow_app.invented' };
+});
+beforeEach(() => {
+  planted = {};
+  postgres = { offer: 'S', answer: refusal('ESSLREQUIRED', 'SSL connection is required for user: teamflow_app') };
+});
+after(() => {
+  servers.http.close();
+  servers.postgres.close();
+});
+
+const problems = async (changes = {}) =>
+  (await checkFromOutside({ ...target, ...changes })).filter(({ status }) => status === 'FAIL').map(({ name, detail }) => `${name}: ${detail}`);
+
+test('a healthy version passes every check that can run', async () => {
+  const results = await checkFromOutside(target);
+  assert.deepEqual(results.filter(({ status }) => status !== 'OK').map(({ name }) => name), ['Only https']);
+});
+
+const without = (name) => () => [200, 'TeamFlow', Object.fromEntries(Object.entries(GOOD_HEADERS).filter(([key]) => key !== name))];
+const withHeader = (name, value) => () => [200, 'TeamFlow', { ...GOOD_HEADERS, [name]: value }];
+const ok = () => [200, '[]'];
+const PLANTS = {
+  'a page is broken': ['/projects', () => [500, ''], /^Pages answer: \/projects answered 500/],
+  'a page belongs to something else': ['/', () => [200, 'Parked domain', GOOD_HEADERS], /^Pages answer: \/ does not look/],
+  'framing is allowed': ['/login', without('x-frame-options'), /^Security headers: \/login: x-frame-options/],
+  'https may be dropped': ['/', withHeader('strict-transport-security', 'max-age=0'), /^Security headers: .*strict-transport/],
+  'the content rules are gone': ['/', without('content-security-policy'), /^Security headers: .*content-security/],
+  'the database is down': ['/api/health', () => [503, '{"database":"disconnected"}', { 'x-api-version': 'abc123' }], /^API and database healthy: .*not reachable/],
+  'projects are open': ['/api/projects', ok, /^API closed without a sign-in: .*\/api\/projects answered 200/],
+  'the event stream is open': ['/api/agents/events/stream', ok, /^API closed .*events\/stream answered 200/],
+  'an invented session is accepted': ['/api/auth/me', ({ headers }) => [headers.authorization ? 200 : 401, '{}'], /^API closed .*invented session got 200/],
+  'the API description is public': ['/api/docs', ok, /^API description closed/],
+  'anyone can start background work': ['/__workflow_nest_flow', ok, /^Background work closed: \/__workflow_nest_flow/],
+  'an unsigned payment event is accepted': ['/api/billing/webhook', ok, /^Unsigned calls refused/],
+  'a wrongly signed payment event is accepted': ['/api/billing/webhook', ({ headers }) => [headers['stripe-signature'] ? 200 : 400, ''], /^Unsigned calls refused/],
+  'the clean-up needs no secret': ['/api/system/daily-cleanup', ok, /^Clean-up needs its secret: .*without a secret/],
+  'the clean-up accepts any secret': ['/api/system/daily-cleanup', ({ headers }) => [headers.authorization ? 200 : 401, ''], /^Clean-up .*to a wrong secret/],
+  'the web app is older than the API': ['/', withHeader('x-web-version', 'old999'), /^Web and API .*web app is old999, the API is abc123/],
+  'the version is not known': ['/', withHeader('x-web-version', 'unknown'), /^Web and API .*does not say/],
+  'the Data API shows a table': ['/rest/v1/accounts_user', ok, /^Supabase Data API off: .*can be READ/],
+  'the Data API is on but closed': ['/rest/v1/accounts_user', () => [401, '{"code":"42501"}'], /^Supabase Data API off: .*switch it off/],
+  'the Supabase key is wrong': ['/rest/v1/accounts_user', () => [401, '{"message":"Invalid API key"}'], /^Supabase Data API off: nothing is proven/],
+};
+for (const [name, [path, answer, expected]] of Object.entries(PLANTS)) {
+  test(`found: ${name}`, async () => {
+    planted = { [path]: answer };
+    const found = await problems();
+    assert.equal(found.length, 1, found.join('\n'));
+    assert.match(found[0], expected);
+  });
+}
+
+const DATABASE_PLANTS = {
+  'accepts a connection without encryption': [{ offer: 'S', answer: ASKS_FOR_PASSWORD }, /without encryption is accepted/],
+  'offers no encryption': [{ offer: 'N', answer: ASKS_FOR_PASSWORD }, /not offered/],
+  'refuses for another reason': [{ offer: 'S', answer: refusal('XX000', 'Tenant or user not found') }, /nothing is proven/],
+};
+for (const [name, [answers, expected]] of Object.entries(DATABASE_PLANTS)) {
+  test(`found: the database ${name}`, async () => {
+    postgres = answers;
+    const found = await problems();
+    assert.equal(found.length, 1, found.join('\n'));
+    assert.match(found[0], expected);
+  });
+}
+
+test('found: another version than expected is online', async () => {
+  assert.deepEqual(await problems({ version: 'abc123def456' }), []);
+  assert.match((await problems({ version: 'fff' }))[0], /abc123 is online, not fff/);
+});
+
+test('found: the web app uses another API', async () => {
+  const other = createHttp((req, res) => res.writeHead(200, { 'x-web-version': 'abc123', 'x-api-version': 'old999' }).end());
+  const versions = CHECKS.find(({ name }) => name.startsWith('Web and API'));
+  assert.match(await versions.run({ ...target, web: `http://127.0.0.1:${await listen(other)}` }), /forwards to another API/);
+  other.close();
+});
+
+test('found: http:// stays unencrypted', async () => {
+  const onlyHttps = CHECKS.find(({ name }) => name === 'Only https');
+  const online = { web: target.web.replace('http:', 'https:'), api: target.api.replace('http:', 'https:') };
+  assert.match(await onlyHttps.run(online), /does not move on/);
+  planted = { '/': () => [308, '', { location: 'https://teamflow.example/' }] };
+  assert.equal(await onlyHttps.run(online), null);
+});
+
+test('an address that does not answer fails; a check without its settings is only skipped', async () => {
+  const results = await checkFromOutside({ ...target, web: 'http://127.0.0.1:1', supabaseKey: undefined, databases: [] });
+  assert.equal(results.find(({ name }) => name === 'Pages answer').status, 'FAIL');
+  assert.equal(results.filter(({ status }) => status === 'SKIP').length, 3);
+});

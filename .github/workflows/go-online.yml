@@ -1,0 +1,126 @@
+name: Put online (Vercel)
+
+# Only starts by hand, from main: Actions > "Put online (Vercel)" > Run workflow.
+# Order: checks, database changes after a person's approval, API, web app, check from outside.
+# What to set up first: docs/GOING_ONLINE.md. Without that, the first job stops everything.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: put-online
+  cancel-in-progress: false
+
+jobs:
+  ready:
+    name: Main, tested, and the approval is switched on
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Only main goes online."; exit 1
+          fi
+          passed="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=success" --jq .total_count)"
+          if [ "$passed" -eq 0 ]; then
+            echo "::error::The CI Pipeline has not passed for this commit."; exit 1
+          fi
+          # GitHub makes a missing environment by itself, without any protection, so look first.
+          reviewers="$(gh api "repos/$REPO/environments/online-database" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' || echo 0)"
+          if [ "$reviewers" != "1" ]; then
+            echo "::error::The environment online-database has no required reviewer."; exit 1
+          fi
+
+  migrate:
+    name: Database changes (waits for approval)
+    needs: ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: online-database
+    defaults:
+      run:
+        working-directory: backend-nest
+    steps:
+      # Pinned to a commit, because these jobs hold secrets: checkout v7.0.1, setup-node v6.4.0.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 22
+      - name: Install
+        run: npm ci --legacy-peer-deps
+      # Only "prisma migrate deploy": it applies what is in the repository and never resets anything.
+      - name: Apply the migrations
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
+        run: npm run -s db:migrate
+      - name: Check the access rules
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_CA_CERT: ${{ secrets.DATABASE_CA_CERT }}
+          REQUIRE_API_ROLES: "1"
+        run: npm run -s db:check-access
+
+  # The API first: it also has to work with the web version that is still online.
+  deploy:
+    name: API, then web app
+    needs: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: online
+    env:
+      API_URL: ${{ vars.API_URL }}
+      WEB_URL: ${{ vars.WEB_URL }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_API_PROJECT_ID: ${{ vars.VERCEL_API_PROJECT_ID }}
+      VERCEL_WEB_PROJECT_ID: ${{ vars.VERCEL_WEB_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 22
+      - name: API
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/online/deploy.mjs api
+      - name: Web app
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/online/deploy.mjs web
+
+  check:
+    name: Check from outside
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: online
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 22
+      - name: Check
+        env:
+          WEB_URL: ${{ vars.WEB_URL }}
+          API_URL: ${{ vars.API_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+          EXPECTED_VERSION: ${{ github.sha }}
+        run: node scripts/online/check.mjs

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { apiAddress, releaseVersion } from "./src/lib/api-address";
 
 const securityHeaders = [
   {
@@ -32,6 +33,9 @@ const securityHeaders = [
   },
 ];
 
+// Lets the outside check see whether the web app and the API come from the same commit.
+const versionHeader = { key: "X-Web-Version", value: releaseVersion() };
+
 const nextConfig: NextConfig = {
   output: "standalone",
   images: {
@@ -43,17 +47,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        headers: [...securityHeaders, versionHeader],
       },
     ];
   },
   async rewrites() {
-    const rawBackendUrl =
-      process.env.INTERNAL_API_URL ||
-      process.env.NEXT_PUBLIC_BACKEND_URL ||
-      "http://localhost:8001";
-
-    const backendUrl = rawBackendUrl.replace(/\/$/, "");
+    const backendUrl = apiAddress();
 
     return [
       {

@@ -1,0 +1,162 @@
+// The checks of scripts/online/check.mjs. Each one returns null when all is well, or says what is wrong.
+import { plainConnectionProblem } from './postgres.mjs';
+
+const TIMEOUT_MS = 20000;
+const REFUSED = [401, 403];
+const WRONG_SECRET = 'Bearer outside-check-wrong-secret';
+
+/** One address per part of the API that holds people's data. All need a sign-in. */
+const PRIVATE_PATHS = [
+  'auth/me', 'users', 'organizations', 'organizations/current', 'projects', 'tasks', 'tasks/my_tasks', 'comments',
+  'agents/status', 'agents/traces', 'agents/approvals', 'agents/events', 'agents/events/stream', 'agents/custom',
+  'deployments', 'integrations/github', 'notifications', 'pulse/dashboard', 'queues/metrics', 'seo/audits',
+  'system/self-test/outside-check',
+];
+/** Only Vercel's own queue may call these. */
+const BACKGROUND_PATHS = ['/.well-known/workflow/v1/flow', '/__workflow_nest_flow', '/api/.well-known/workflow/v1/flow'];
+
+const HEADERS = {
+  'strict-transport-security': /max-age=(?!0\b)\d{7,}/,
+  'x-frame-options': /^DENY$/i,
+  'x-content-type-options': /^nosniff$/i,
+  'referrer-policy': /./,
+  'permissions-policy': /camera=\(\)/,
+  'content-security-policy': /default-src 'self'.*frame-ancestors 'none'.*object-src 'none'/,
+};
+
+async function request(url, options = {}) {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const response = await fetch(url, { redirect: 'manual', ...options, signal });
+  // A live stream never ends by itself, so a body is only read when a check needs it.
+  const body = options.readBody ? await response.text() : '';
+  if (!options.readBody) await response.body?.cancel();
+  return { status: response.status, headers: response.headers, body };
+}
+
+/** Runs `check` for each item at once and joins what is wrong. */
+async function each(items, check) {
+  const problems = await Promise.all(items.map(check));
+  return problems.flat().filter(Boolean).join('; ') || null;
+}
+
+const pages = ({ web }) => each(['/', '/login', '/dashboard', '/projects'], async (path) => {
+  const { status, body } = await request(web + path, { readBody: true });
+  if (status !== 200) return `${path} answered ${status}`;
+  return body.includes('TeamFlow') ? null : `${path} does not look like TeamFlow`;
+});
+
+const securityHeaders = ({ web }) => each(['/', '/login'], async (path) => {
+  const { headers } = await request(web + path);
+  return Object.entries(HEADERS)
+    .filter(([name, wanted]) => !wanted.test(headers.get(name) ?? ''))
+    .map(([name]) => `${path}: ${name} is missing or weak`);
+});
+
+const encryptedOnly = ({ web, api }) => each([web, api], async (base) => {
+  const { status, headers } = await request(base.replace('https:', 'http:'));
+  const moved = status >= 300 && status < 400 && headers.get('location')?.startsWith('https://');
+  return moved ? null : `http:// of ${new URL(base).host} does not move on to https://`;
+});
+
+const health = ({ web, api }) => each([web, api], async (base) => {
+  const { status, body } = await request(`${base}/api/health`, { readBody: true });
+  const healthy = status === 200 && body.includes('"database":"connected"');
+  return healthy ? null : `${base}/api/health answered ${status}${status === 503 ? ', the database is not reachable' : ''}`;
+});
+
+const closedWithoutSignIn = ({ web, api }) => each([web, api], async (base) => {
+  const wrong = await each(PRIVATE_PATHS, async (path) => {
+    const { status } = await request(`${base}/api/${path}`);
+    return REFUSED.includes(status) ? null : `/api/${path} answered ${status}`;
+  });
+  const { status } = await request(`${base}/api/auth/me`, { headers: { authorization: 'Bearer not-a-session' } });
+  const forged = REFUSED.includes(status) ? null : `an invented session got ${status}`;
+  return [wrong, forged].filter(Boolean).map((problem) => `${base}: ${problem}`);
+});
+
+const docsClosed = ({ web, api }) => each([web, api], async (base) => {
+  const { status } = await request(`${base}/api/docs`);
+  return status === 404 || REFUSED.includes(status) ? null : `${base}/api/docs answered ${status}`;
+});
+
+const backgroundWork = ({ api }) => each(BACKGROUND_PATHS, async (path) => {
+  const { status } = await request(api + path, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+  return status >= 400 ? null : `${path} accepted a stranger's call (${status})`;
+});
+
+const unsignedCalls = ({ web, api }) => each([web, api], (base) => each(
+  ['/api/billing/webhook', '/api/deployments/1/provider_callback'],
+  (path) => each([{}, { 'stripe-signature': 't=1,v1=00', 'x-teamflow-signature': 'sha256=00' }], async (signature) => {
+    const headers = { 'content-type': 'application/json', ...signature };
+    const { status } = await request(base + path, { method: 'POST', headers, body: '{"type":"outside.check"}' });
+    // 503: payments or deploy callbacks are switched off, so nothing is accepted either.
+    return [400, 401, 403, 404, 503].includes(status) ? null : `${base}${path} answered ${status}`;
+  }),
+));
+
+const cleanUp = ({ web, api }) => each([web, api], (base) => each([{}, { authorization: WRONG_SECRET }], async (headers) => {
+  const { status } = await request(`${base}/api/system/daily-cleanup`, { headers });
+  return REFUSED.includes(status) ? null : `${base} answered ${status} ${headers.authorization ? 'to a wrong' : 'without a'} secret`;
+}));
+
+async function versions({ web, api, version }) {
+  const [page, direct, forwarded] = await Promise.all([request(web), request(`${api}/api/health`), request(`${web}/api/health`)]);
+  const webVersion = page.headers.get('x-web-version');
+  const apiVersion = direct.headers.get('x-api-version');
+  if (!webVersion || !apiVersion || [webVersion, apiVersion].includes('unknown')) return 'the web app or the API does not say which version it is';
+  if (webVersion !== apiVersion) return `the web app is ${webVersion}, the API is ${apiVersion}`;
+  if (forwarded.headers.get('x-api-version') !== apiVersion) return 'the web app forwards to another API than the one given';
+  return version && !version.startsWith(webVersion) ? `${webVersion} is online, not ${version.slice(0, 12)}` : null;
+}
+
+/**
+ * With the Data API off, Supabase keeps the service running but shows it an empty schema, so asking
+ * for "public" gives PGRST106. Any other answer means it is on, or that nothing is proven.
+ */
+async function dataApi({ supabase, supabaseKey }) {
+  const headers = { apikey: supabaseKey, 'accept-profile': 'public' };
+  const { status, body } = await request(`${supabase}/rest/v1/accounts_user?select=id&limit=1`, { headers, readBody: true });
+  const code = /"code"\s*:\s*"(\w+)"/.exec(body)?.[1] ?? 'no code';
+  if (code === 'PGRST106') return null;
+  if (status === 200) return 'the Data API is ON and a table can be READ by anyone';
+  if (code === '42501' || code.startsWith('PGRST2')) return 'the Data API is on; the tables are closed, but switch it off';
+  return `nothing is proven: it answered ${status} (${code}). Is the publishable key right?`;
+}
+
+const databases = ({ databases: list, databaseUser }) => each(list, async ({ host, port }) => {
+  const problem = await plainConnectionProblem({ host, port, user: databaseUser, timeoutMs: TIMEOUT_MS });
+  return problem && `port ${port}: ${problem}`;
+});
+
+const isOnline = ({ web, api }) => [web, api].every((url) => url.startsWith('https:'));
+
+/** `needs` says what is missing when a check cannot run. */
+export const CHECKS = [
+  { name: 'Pages answer', run: pages },
+  { name: 'Security headers', run: securityHeaders },
+  { name: 'Only https', run: encryptedOnly, needs: (target) => !isOnline(target) && 'these are not https:// addresses' },
+  { name: 'API and database healthy', run: health },
+  { name: 'API closed without a sign-in', run: closedWithoutSignIn },
+  { name: 'API description closed', run: docsClosed },
+  { name: 'Background work closed', run: backgroundWork },
+  { name: 'Unsigned calls refused', run: unsignedCalls },
+  { name: 'Clean-up needs its secret', run: cleanUp },
+  { name: 'Web and API are the same version', run: versions },
+  { name: 'Supabase Data API off', run: dataApi, needs: ({ supabase, supabaseKey }) => !(supabase && supabaseKey) && 'give SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY' },
+  { name: 'Database refuses unencrypted connections', run: databases, needs: ({ databases: list }) => !list.length && 'give DATABASE_HOST' },
+];
+
+/** All checks, in order. A check that breaks has not passed. */
+export async function checkFromOutside(target) {
+  const results = [];
+  for (const { name, run, needs } of CHECKS) {
+    const missing = needs?.(target);
+    if (missing) {
+      results.push({ name, status: 'SKIP', detail: missing });
+      continue;
+    }
+    const problem = await run(target).catch((error) => `could not be checked (${error.cause?.code ?? error.message})`);
+    results.push({ name, status: problem ? 'FAIL' : 'OK', detail: problem ?? '' });
+  }
+  return results;
+}

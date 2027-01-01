@@ -58,6 +58,7 @@ services:
     environment:
       PORT: 8001
       NODE_ENV: production
+      RELEASE_VERSION: ${RELEASE_VERSION:-local}
       DATABASE_URL: postgresql://teamflow_app:${TEAMFLOW_APP_PASSWORD}@db:5432/teamflow
       WORKFLOW_TARGET_WORLD: "@workflow/world-postgres"
       WORKFLOW_POSTGRES_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/teamflow_workflow
@@ -97,6 +98,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: /api
         INTERNAL_API_URL: http://api:8001
+        RELEASE_VERSION: ${RELEASE_VERSION:-local}
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
     restart: unless-stopped
     ports:
