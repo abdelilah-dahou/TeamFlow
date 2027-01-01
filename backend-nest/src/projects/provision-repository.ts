@@ -5,6 +5,7 @@ import { GitHubError } from '../engine/github/errors.js';
 import { branchHead, readFile, readTree } from '../engine/github/read.js';
 import { createRepository, githubAccount, type Repository } from '../engine/github/repository.js';
 import { githubSettings } from '../engine/github/settings.js';
+import { logFailure } from '../engine/log-failure.js';
 import { agentUser } from '../engine/registry/agent-users.js';
 import { VERIFICATION_WORKFLOW } from '../engine/verification/workflow-file.js';
 import { scaffold } from './scaffold.js';
@@ -141,7 +142,7 @@ export async function provisionRepository(deps: EngineDeps, request: RepositoryR
   } catch (error) {
     const known = error instanceof GitHubError;
     if (!isLastTry && (!known || error.retryAt)) throw error;
-    if (!known) console.error(`Project ${project.id}: its repository could not be created.`, error);
+    if (!known) logFailure(`Project ${project.id}: its repository could not be created.`, error, deps.env);
     outcome = { error: known ? error.message : 'An internal error stopped it. Try again later.' };
   }
   // It ran before, and only its answer was lost.

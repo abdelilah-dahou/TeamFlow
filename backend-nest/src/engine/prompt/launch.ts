@@ -1,6 +1,7 @@
 import { isPrivileged, type WorkspaceUser } from '../../common/access.js';
 import type { AgentExecutionTrace } from '../../generated/prisma/client.js';
 import type { EngineDeps } from '../deps.js';
+import { logFailure } from '../log-failure.js';
 import { agentUser } from '../registry/agent-users.js';
 import { extractAgentTags } from '../registry/mentions.js';
 import { resolveAgentKey } from '../registry/registry.js';
@@ -33,9 +34,11 @@ export async function answerMentions(
     return (await launchRun(deps, { taskId, kind: 'prompt', state })).trace;
   } catch (error) {
     // The comment is saved already: an error here would make people write it again.
-    console.warn(`Ticket ${taskId}: the mentioned agents were not started.`, error instanceof RunRefusedError ? error.message : error);
+    logFailure(`Ticket ${taskId}: the mentioned agents were not started.`, error, deps.env);
     if (error instanceof RunRefusedError && error.reason === 'too_many_runs') {
-      await explain(deps, { taskId, agentKey: agents[0], reason: error.message, author }).catch(console.error);
+      await explain(deps, { taskId, agentKey: agents[0], reason: error.message, author }).catch((problem) =>
+        logFailure(`Ticket ${taskId}: the reason could not be written on the ticket.`, problem, deps.env),
+      );
     }
     return null;
   }

@@ -55,7 +55,7 @@ it.each(['seen before', 'refused by the database'])('returns the running run of 
 });
 
 describe('the limits', () => {
-  const launch = (counts: { workspace: number; platform: number }, env = {}, kind: 'graph' | 'prompt' = 'graph') => {
+  const launch = (counts: { workspace: number; platform: number }, env = {}, kind: 'graph' | 'prompt' | 'custom' = 'graph') => {
     const { deps, runs } = setup();
     Object.assign(deps.env, env);
     runs.count.mockImplementation(async ({ where }: any) => (where.task ? counts.workspace : counts.platform));
@@ -75,7 +75,7 @@ describe('the limits', () => {
     ['a second one when one is allowed', { workspace: 1, platform: 1 }, { AGENT_MAX_RUNS_PER_WORKSPACE: '1' }, 'already has 1'],
     ['a fourth one when the setting is no number', { workspace: 3, platform: 3 }, { AGENT_MAX_RUNS_PER_WORKSPACE: 'many' }, 'already has 3'],
   ])('refuse %s, and record nothing', async (_name, counts, env, text) => {
-    for (const kind of ['graph', 'prompt'] as const) {
+    for (const kind of ['graph', 'prompt', 'custom'] as const) {
       const { run, runs } = launch(counts, env, kind);
       await expect(run).rejects.toMatchObject({ reason: 'too_many_runs', message: expect.stringContaining(text) });
       expect(runs.create).not.toHaveBeenCalled();
@@ -102,15 +102,20 @@ it('records nothing for a kind that is not available, switched off, or lacks a r
 });
 
 it('marks the run as failed when its workflow cannot start', async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   const { deps, runs } = setup();
+  const key = `ghp_${'a1'.repeat(18)}`;
   runs.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 20, graphState: { mode: 'graph' } }]);
-  start.mockRejectedValue(new Error('offline'));
+  const request = { headers: { authorization: 'invented-credential' }, body: 'PRIVATE-TEXT' };
+  start.mockRejectedValue(Object.assign(new Error(`offline, token ${key}`), { request }));
   await expect(launchRun(deps, { taskId: 11, kind: 'graph' })).rejects.toMatchObject({ reason: 'start_failed' });
   expect(runs.updateMany).toHaveBeenCalledWith({
     where: { id: 20, status: 'running' },
     data: { status: 'failed', finishedAt: NOW, graphState: { mode: 'graph', phase: 'start_failed' } },
   });
+  // One text. The error itself holds the request that failed.
+  expect(log.mock.calls).toEqual([['Run 20 could not be started. Error: offline, token ***TOKEN***']]);
+  log.mockRestore();
 });
 
 it('gives the running workflow when the same key is started twice', async () => {
