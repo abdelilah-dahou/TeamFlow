@@ -2,6 +2,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import type { EngineDeps } from '../deps.js';
 import { commentOnPullRequest } from '../github/pull-requests.js';
 import { openProjectRepository } from '../github/repository.js';
+import { errorText } from '../safety/log-error.js';
 import { sanitizeSensitiveData } from '../safety/secret-scan.js';
 import type { PendingVerification, VerificationResult } from '../verification/result.js';
 import { checkVerification, startVerification } from '../verification/verify-commit.js';
@@ -112,7 +113,7 @@ async function tellPullRequest(deps: EngineDeps, run: GraphRun, comment: string,
     const repository = await openProjectRepository(deps, run.task.projectId);
     await commentOnPullRequest(repository, run.state.pr_number, comment, stepId);
   } catch (error) {
-    console.warn(`Run ${run.id}: the QA report is not on the pull request.`, (error as Error).message);
+    console.warn(`Run ${run.id}: the QA report is not on the pull request.`, errorText(error));
   }
 }
 

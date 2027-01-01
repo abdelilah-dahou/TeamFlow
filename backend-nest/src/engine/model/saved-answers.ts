@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { errorText } from '../safety/log-error.js';
 import type { ModelPrompt } from './types.js';
 
 /** The file name of a saved answer, without .txt. Python made the existing files with this rule: never change it. */
@@ -25,6 +26,6 @@ export async function recordAnswer(folder: string, prompt: ModelPrompt, text: st
     await mkdir(folder, { recursive: true });
     await writeFile(join(folder, `${savedAnswerDigest(prompt)}.txt`), text, 'utf8');
   } catch (error) {
-    console.warn(`The model's answer could not be recorded: ${(error as Error).message}`);
+    console.warn(`The model's answer could not be recorded: ${errorText(error)}`);
   }
 }

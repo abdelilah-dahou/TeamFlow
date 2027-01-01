@@ -1,6 +1,6 @@
 import { inspect } from 'node:util';
 import { describeError } from '../model/errors.js';
-import { logError } from './log-error.js';
+import { errorText, logError } from './log-error.js';
 
 // Built from parts, so secret scanners do not flag this file.
 const PASSWORD = 'p@ss' + ' word/1';
@@ -52,6 +52,12 @@ describe('an unexpected error in the log', () => {
     const text = logged(error);
     expect(text).toContain('PrismaClientKnownRequestError: Unique constraint failed (P2002)');
     expect(text).not.toContain('odd-value');
+  });
+
+  it('gives one clean line for a log line of your own', () => {
+    const request = { headers: { authorization: 'token odd-value' } };
+    const error = Object.assign(new Error('refused odd-key'), { request });
+    expect(errorText(error, { GEMINI_API_KEY: 'odd-key' })).toBe('refused ***');
   });
 
   it('accepts anything that is thrown', () => {

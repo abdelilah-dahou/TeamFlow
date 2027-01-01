@@ -21,7 +21,8 @@ export function addressProblem(env: Env, name: 'DATABASE_URL' | 'DIRECT_URL'): s
 export async function withOwnerDatabase<T>(env: Env, work: (db: PrismaClient) => Promise<T>): Promise<T> {
   const problem = addressProblem(env, 'DIRECT_URL');
   if (problem) throw new SetupError(`${problem}.`);
-  const db = new PrismaClient({ adapter: new PrismaPg(databaseConfig({ ...env, DATABASE_URL: env.DIRECT_URL })) });
+  const adapter = new PrismaPg(databaseConfig({ ...env, DATABASE_URL: env.DIRECT_URL }));
+  const db = new PrismaClient({ adapter, errorFormat: 'minimal' });
   try {
     return await work(db);
   } finally {

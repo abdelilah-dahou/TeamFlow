@@ -1,6 +1,7 @@
 import { attachDatabasePool } from '@vercel/functions';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
+import { errorText } from '../engine/safety/log-error.js';
 import { PrismaClient } from '../generated/prisma/client.js';
 
 type Env = Record<string, string | undefined>;
@@ -46,16 +47,17 @@ function databasePool(): pg.Pool {
   if (!pool) {
     pool = new pg.Pool(databaseConfig());
     // Without a listener, a connection dropped while idle would end the process.
-    pool.on('error', (error) => console.warn('Idle database connection lost:', error.message));
+    pool.on('error', (error) => console.warn('Idle database connection lost:', errorText(error)));
     if (process.env.VERCEL) attachDatabasePool(pool);
   }
   return pool;
 }
 
-/** For PrismaService. Every client of the process shares one pool. */
-export function databaseAdapter(): PrismaPg {
-  return new PrismaPg(databasePool());
-}
+/**
+ * For PrismaService too. Every client of the process shares one pool. Errors say what was wrong
+ * without the data of the query: they reach logs and the record of a run.
+ */
+export const clientOptions = () => ({ adapter: new PrismaPg(databasePool()), errorFormat: 'minimal' as const });
 
 export async function closeDatabasePool(): Promise<void> {
   const closing = pool;
@@ -67,6 +69,6 @@ let client: PrismaClient | undefined;
 
 /** For code outside Nest's injection, such as workflow steps. Connects at first use. */
 export function databaseClient(): PrismaClient {
-  client ??= new PrismaClient({ adapter: databaseAdapter() });
+  client ??= new PrismaClient(clientOptions());
   return client;
 }

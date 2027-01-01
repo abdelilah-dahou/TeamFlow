@@ -6,6 +6,7 @@ import {
 import { HttpService } from '@nestjs/axios';
 import { createPublicKey, createVerify } from 'node:crypto';
 import type { JsonWebKey } from 'node:crypto';
+import { errorText } from '../engine/safety/log-error.js';
 import { ClerkDto } from './dto/clerk.dto.js';
 
 export interface ClerkClaims {
@@ -146,7 +147,7 @@ export class ClerkService {
       };
     } catch (error: any) {
       if (error instanceof UnauthorizedException) throw error;
-      this.logger.warn(`Unable to resolve Clerk profile: ${error.message}`);
+      this.logger.warn(`Unable to resolve Clerk profile: ${errorText(error)}`);
       throw new UnauthorizedException('Unable to resolve Clerk user');
     }
   }
@@ -183,7 +184,7 @@ export class ClerkService {
       this.jwksFetchedAt = now;
       return this.jwksCache;
     } catch (err: any) {
-      this.logger.warn(`Failed to fetch JWKS from Clerk (${jwksUrl}): ${err.message}`);
+      this.logger.warn(`Failed to fetch JWKS from Clerk (${jwksUrl}): ${errorText(err)}`);
       if (this.jwksCache.size > 0) {
         return this.jwksCache;
       }

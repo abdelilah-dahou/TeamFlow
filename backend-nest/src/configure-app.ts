@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'express';
+import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
 
 /** Signed by the sender over the exact bytes, so these two keep them in `req.rawBody`. */
 const SIGNED_ROUTES = /^\/api\/(billing\/webhook|deployments\/\d+\/provider_callback)\/?(\?|$)/;
@@ -40,6 +41,7 @@ export function configureApp(app: NestExpressApplication): NestExpressApplicatio
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
+  app.useGlobalFilters(new UnexpectedErrorFilter(app.getHttpAdapter()));
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
   );

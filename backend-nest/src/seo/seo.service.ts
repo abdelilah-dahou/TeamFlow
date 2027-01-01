@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
+import { errorText } from '../engine/safety/log-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateSeoAuditDto } from './dto/create-seo-audit.dto.js';
 import { CreateSeoTaskDto } from './dto/create-seo-task.dto.js';
@@ -176,7 +177,7 @@ export class SeoService {
       html = typeof response.data === 'string' ? response.data : '';
     } catch (err: any) {
       loadTimeMs = Math.max(1, Date.now() - startTime);
-      this.logger.warn(`Failed fetching target URL ${targetUrl}: ${err.message}`);
+      this.logger.warn(`Failed fetching target URL ${targetUrl}: ${errorText(err)}`);
       issues.push({
         severity: 'critical',
         category: 'performance',

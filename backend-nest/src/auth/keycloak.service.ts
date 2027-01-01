@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { createPublicKey, createVerify } from 'node:crypto';
+import { errorText } from '../engine/safety/log-error.js';
 
 export interface KeycloakClaims {
   sub: string;
@@ -83,7 +84,7 @@ export class KeycloakService {
       return token;
     } catch (err: any) {
       this.logger.warn(
-        `Keycloak code exchange failed: ${err.response?.data?.error_description || err.message}`,
+        `Keycloak code exchange failed: ${errorText(err.response?.data?.error_description || err)}`,
       );
       throw new UnauthorizedException(
         'Keycloak authorization-code exchange failed',
@@ -118,7 +119,7 @@ export class KeycloakService {
       this.jwksFetchedAt = now;
       return this.jwksCache;
     } catch (err: any) {
-      this.logger.error(`Failed to fetch JWKS from Keycloak: ${err.message}`);
+      this.logger.error(`Failed to fetch JWKS from Keycloak: ${errorText(err)}`);
       if (this.jwksCache.size > 0) {
         return this.jwksCache; // fallback to existing cache
       }

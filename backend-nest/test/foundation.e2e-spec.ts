@@ -59,6 +59,22 @@ describe('HTTP setup', () => {
     vi.unstubAllEnvs();
   });
 
+  it('logs an unexpected error as clean text only, and answers a plain 500', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const nest = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const config = { headers: { Authorization: 'Bearer odd-value' } };
+    prisma.task.findFirst.mockRejectedValueOnce(Object.assign(new Error('socket closed'), { config }));
+    const response = await request(app.getHttpServer())
+      .post('/api/agents/dispatch/7')
+      .auth(access, { type: 'bearer' })
+      .expect(500);
+    const logged = [...log.mock.calls.flat(), ...nest.mock.calls.map(([text]) => text)];
+    log.mockRestore();
+    nest.mockRestore();
+    expect(response.body).toEqual({ statusCode: 500, message: 'Internal server error' });
+    expect(logged).toEqual([expect.stringMatching(/^Unexpected error while answering a request\. Error: socket closed\n\s+at /)]);
+  });
+
   it('refuses a code agent in a project without a repository, before anything else', async () => {
     prisma.task.findFirst.mockResolvedValueOnce({ id: 7, project: { githubRepo: '' }, assignee: null } as any);
     const response = await request(app.getHttpServer())

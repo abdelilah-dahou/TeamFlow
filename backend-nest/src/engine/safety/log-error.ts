@@ -8,6 +8,14 @@ const FRAMES = 6;
 /** The message of a database error repeats the whole query, and its last line says what was wrong. */
 const reasonOf = (error: Error, text: string) => (error.name.startsWith('Prisma') ? text.trim().split('\n').at(-1)! : text);
 
+const clean = (text: string, env: Env) => removeSecrets(sanitizeSensitiveData(text, env));
+
+/** What an expected error says, on one line and without secrets, for a log line of your own. */
+export function errorText(error: unknown, env: Env = process.env): string {
+  const text = describeError(error, env);
+  return clean(error instanceof Error ? reasonOf(error, text) : text, env);
+}
+
 function describe(error: unknown, env: Env): string {
   const text = describeError(error, env);
   if (!(error instanceof Error)) return text;
@@ -23,5 +31,5 @@ function describe(error: unknown, env: Env): string {
  * itself can hold the whole request, with its token, or the data of a query.
  */
 export function logError(what: string, error: unknown, env: Env = process.env): void {
-  console.error(`${what} ${removeSecrets(sanitizeSensitiveData(describe(error, env), env))}`);
+  console.error(`${what} ${clean(describe(error, env), env)}`);
 }
