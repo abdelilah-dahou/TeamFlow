@@ -2,7 +2,7 @@ import { HttpException, Injectable } from '@nestjs/common';
 import type { SlackIntegration } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { checked, slackSettings } from './settings-input.js';
-import { sendSlackNotification } from './slack-notification.js';
+import { savedWebhook, sendSlackNotification } from './slack-notification.js';
 import { lock, unlock } from './stored-secret.js';
 
 /** The Slack channels a workspace gets its messages in. */
@@ -18,8 +18,8 @@ export class SlackService {
     const input = checked(slackSettings, body);
     // The webhook address is locked too: whoever has it can write in the channel.
     const secrets = {
-      webhookUrl: lock(input.webhook_url, process.env),
-      botToken: lock(input.bot_token, process.env),
+      webhookUrl: lock(input.webhook_url, process.env, { organizationId, field: 'webhook_url' }),
+      botToken: lock(input.bot_token, process.env, { organizationId, field: 'bot_token' }),
     };
     const { id } = await this.row(organizationId);
     const saved = await this.prisma.slackIntegration.update({
@@ -43,7 +43,7 @@ export class SlackService {
 
   async test(organizationId: number, user: { name?: string; email: string }) {
     const row = await this.row(organizationId);
-    if (!unlock(row.webhookUrl, process.env)) {
+    if (!savedWebhook(row, process.env)) {
       throw new HttpException({ detail: 'Please configure a valid Slack Webhook URL first.' }, 400);
     }
     const result = await sendSlackNotification({ db: this.prisma, fetch, env: process.env }, organizationId, {
@@ -73,8 +73,8 @@ export class SlackService {
     return {
       id: row.id,
       organization: row.organizationId,
-      webhook_configured: Boolean(unlock(row.webhookUrl, process.env)),
-      bot_token_configured: Boolean(unlock(row.botToken, process.env)),
+      webhook_configured: Boolean(savedWebhook(row, process.env)),
+      bot_token_configured: Boolean(unlock(row.botToken, process.env, { organizationId: row.organizationId, field: 'bot_token' })),
       default_channel: row.defaultChannel,
       devops_channel: row.devopsChannel,
       qa_channel: row.qaChannel,

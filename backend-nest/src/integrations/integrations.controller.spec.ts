@@ -230,6 +230,36 @@ describe('secrets', () => {
     },
   );
 
+  it.each([['github', 'github_token'], ['slack', 'bot_token'], ['slack', 'webhook_url']])(
+    'refuses for %s text that looks like a locked value: %s',
+    async (provider, field) => {
+      const { controller, db } = setup();
+      for (const value of ['enc:v1:a.b.c', ' enc:v1:', 'ENC:v2:x']) {
+        expect(await outcome(controller.connect(provider, { [field]: value }, lead))).toMatchObject({
+          status: 400, body: { [field]: [expect.any(String)] },
+        });
+      }
+      expect([...db.gitHubIntegration.rows, ...db.slackIntegration.rows]).toEqual([]);
+    },
+  );
+
+  it('are of use only in their own workspace and field', async () => {
+    const { controller, db } = setup();
+    const other = { ...lead, organizationId: 9 };
+    for (const user of [lead, other]) {
+      await controller.connect('github', { github_token: TOKEN }, user);
+      await controller.connect('slack', { webhook_url: HOOK, bot_token: BOT }, user);
+    }
+    const [[gitHub, otherGitHub], [slack, otherSlack]] = [db.gitHubIntegration.rows, db.slackIntegration.rows];
+    otherGitHub.githubToken = gitHub.githubToken;
+    otherSlack.webhookUrl = slack.webhookUrl;
+    slack.botToken = slack.webhookUrl;
+    expect(await controller.read('github', lead)).toMatchObject({ github_token_configured: true });
+    expect(await controller.read('github', other)).toMatchObject({ github_token_configured: false });
+    expect(await controller.read('slack', other)).toMatchObject({ webhook_configured: false, bot_token_configured: true });
+    expect(await controller.read('slack', lead)).toMatchObject({ webhook_configured: true, bot_token_configured: false });
+  });
+
   it('shows "not connected" after the key changed, so people can connect again', async () => {
     const { controller } = setup();
     await controller.connect('github', { github_token: TOKEN }, lead);

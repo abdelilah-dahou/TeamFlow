@@ -66,5 +66,9 @@
   "case": "secret-scan/sanitize_sensitive_data/bearer token", "path": "$.result", "step": "15",
   "new": "AUTHORIZATION: bearer ***TOKEN***",
   "reason": "Every login header is hidden in logs, not only the basic one."
+ },
+ {
+  "case": "encryption/encrypt_integration_secret/already encrypted", "path": "$.*", "step": "15",
+  "reason": "Text that looks like a stored value is refused instead of stored as it is. All other cases are compared without a place, so they still prove the cipher."
  }
 ]

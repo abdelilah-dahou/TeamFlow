@@ -22,6 +22,7 @@ export interface Repository {
 }
 
 interface SavedIntegration {
+  organizationId: number;
   isEnabled: boolean;
   githubToken: string;
   githubOrg: string;
@@ -32,7 +33,8 @@ const NOT_CONNECTED = 'GitHub is not connected. Connect GitHub in the integratio
 function savedToken(integration: SavedIntegration | null | undefined, deps: GitHubDeps): string {
   if (!integration?.isEnabled) return '';
   try {
-    return decryptIntegrationSecret(integration.githubToken, deps.env).trim();
+    const { githubToken, organizationId } = integration;
+    return decryptIntegrationSecret(githubToken, deps.env, { organizationId, field: 'github_token' }).trim();
   } catch {
     // Not the operator's token instead: the workspace chose its own account.
     throw new GitHubError('token_refused', 'The saved GitHub token can no longer be read. Connect GitHub again.');
