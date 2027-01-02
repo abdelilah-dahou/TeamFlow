@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { addDays, earlier, today } from "@/lib/calendar-days";
 import type { AgentCard as Agent } from "@/lib/contributions";
-import { Avatar, roleLabel } from "@/lib/ui";
+import { Avatar, roleLabel, StatusDot } from "@/lib/ui";
 import { ActivitySquare } from "./activity-square";
 import { contributions, KIND_KEYS, KINDS } from "./kinds";
 
@@ -11,8 +10,8 @@ const RECENT_DAYS = 84;
 export function AgentBadges({ agent }: { agent: Pick<Agent, "is_custom" | "is_active"> }) {
   return (
     <>
-      <Badge>{agent.is_custom ? "Custom" : "Built in"}</Badge>
-      {!agent.is_active && <Badge variant="outline">Turned off</Badge>}
+      <span className="text-caption text-ink-muted">{agent.is_custom ? "Custom" : "Built in"}</span>
+      {!agent.is_active && <StatusDot dot="bg-line-strong">Turned off</StatusDot>}
     </>
   );
 }
@@ -36,9 +35,9 @@ export function AgentCard({ agent, to }: { agent: Agent; to: string }) {
   return (
     <li className="relative flex flex-col gap-4 rounded-card border border-line bg-surface p-5 transition-colors hover:border-line-strong">
       <div className="flex items-start gap-3">
-        <Avatar name={agent.name} size={42} />
+        <Avatar name={agent.name} size={36} isAi />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold text-ink">
+          <h3 className="text-base font-bold">
             <Link
               href={`/agents/${encodeURIComponent(agent.agent_key)}`}
               className="rounded-card after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus"
@@ -47,7 +46,7 @@ export function AgentCard({ agent, to }: { agent: Agent; to: string }) {
             </Link>
           </h3>
           <p className="text-xs text-ink-muted">{(agent.is_custom && agent.title) || roleLabel(agent.role, true)}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <AgentBadges agent={agent} />
           </div>
         </div>

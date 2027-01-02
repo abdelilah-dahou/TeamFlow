@@ -23,7 +23,7 @@ export function InvitationLinkModal({ invited, onClose }: { invited: InvitedMemb
 
   return (
     <Modal isOpen onClose={onClose} title="Invitation link" description={`For ${invited.email}`} maxWidth="md">
-      <div className="space-y-4 text-xs leading-relaxed text-ink-muted">
+      <div className="space-y-4 text-sm text-ink-muted">
         <p>
           <strong className="text-ink">Copy this link now and send it yourself.</strong> TeamFlow sends no email, and the link
           is not shown again.
@@ -37,12 +37,12 @@ export function InvitationLinkModal({ invited, onClose }: { invited: InvitedMemb
             className={`${fieldClasses} font-mono`}
           />
           <Button onClick={copy}>
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            <Copy className="h-4 w-4" aria-hidden="true" />
             <span>Copy</span>
           </Button>
         </div>
         <p>
-          It works once, for this address only, until {new Date(invited.invitation_expires_at).toLocaleDateString()}.{" "}
+          It works once, for this address only, until {new Date(invited.invitation_expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.{" "}
           {passwords
             ? "Somebody who already has an account signs in and accepts the invitation there."
             : "They sign up or sign in with Clerk, with this address, and then accept the invitation in TeamFlow."}{" "}

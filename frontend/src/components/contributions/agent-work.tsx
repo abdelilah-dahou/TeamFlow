@@ -1,6 +1,6 @@
-import { CalendarCheck, CalendarDays, Flame, Trophy, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StatCard } from "@/components/ui/stat-card";
+import { StatCard, StatRow } from "@/components/ui/stat-card";
 import { longDate } from "@/lib/calendar-days";
 import type { AgentContributions, useAgentContributions } from "@/lib/contributions";
 import { ContributionCalendar } from "./contribution-calendar";
@@ -13,17 +13,16 @@ const dayCount = (count: number) => (count === 1 ? "day" : "days");
 function Figures({ summary }: Pick<AgentContributions, "summary">) {
   const { total, active_days, longest_streak, current_streak } = summary;
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <StatCard label="Contributions" value={total} icon={CalendarDays} />
-      <StatCard label="Days with work" value={active_days} subtitle={dayCount(active_days)} icon={CalendarCheck} />
-      <StatCard label="Longest streak" value={longest_streak} subtitle={`${dayCount(longest_streak)} in a row`} icon={Trophy} />
+    <StatRow>
+      <StatCard label="Contributions" value={total} />
+      <StatCard label="Days with work" value={active_days} subtitle={dayCount(active_days)} />
+      <StatCard label="Longest streak" value={longest_streak} subtitle={`${dayCount(longest_streak)} in a row`} />
       <StatCard
         label="Current streak"
         value={current_streak ?? "–"}
         subtitle={current_streak === null ? "This period is over" : `${dayCount(current_streak)} in a row`}
-        icon={Flame}
       />
-    </div>
+    </StatRow>
   );
 }
 
@@ -57,14 +56,12 @@ export function AgentWork({ query, filtered, onClear, date, onDate }: AgentWorkP
       />
       <section aria-labelledby="work-heading" aria-busy={query.isPlaceholderData} className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="work-heading" className="text-lg font-bold text-ink">
+          <h2 id="work-heading" className="text-lg font-bold">
             Finished work
           </h2>
           {date && (
             <Button variant="secondary" size="sm" onClick={() => onDate(null)}>
               Showing {longDate(date)}
-              <span aria-hidden="true">·</span>
-              Clear
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           )}

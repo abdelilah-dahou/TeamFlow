@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Bot } from "lucide-react";
+import { Bot, ChevronLeft } from "lucide-react";
 import { AgentHeader } from "@/components/contributions/agent-header";
 import { AgentWork } from "@/components/contributions/agent-work";
 import { ContributionFilters } from "@/components/contributions/contribution-filters";
 import { ContributionsLoading, ContributionsUnavailable } from "@/components/contributions/notices";
-import { QueueNotice } from "@/components/queues/queue-notice";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ApiError } from "@/lib/api";
 import { NO_FILTERS, useAgentContributions, type ContributionFilters as Filters } from "@/lib/contributions";
 
@@ -25,16 +25,16 @@ export default function AgentPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="space-y-6">
       <Link
         href="/agents"
-        className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        className="-ml-1 mb-1 inline-flex items-center gap-1 rounded-sm py-1 pr-1 text-xs font-medium text-ink-muted hover:text-ink pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         All AI agents
       </Link>
       {query.error instanceof ApiError && query.error.status === 404 && !filters.project ? (
-        <QueueNotice alert icon={Bot} title="There is no such agent" text="This workspace has no AI agent with this address." />
+        <EmptyState alert icon={Bot} title="There is no such agent" text="This workspace has no AI agent with this address." />
       ) : (
         <>
           {first && <AgentHeader agent={first.agent} />}

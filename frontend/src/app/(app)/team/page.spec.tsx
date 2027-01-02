@@ -59,13 +59,18 @@ function manageButtons(markup: string) {
   return text(markup).split(" ").filter((word) => word === "Manage").length;
 }
 
-const CARD = "flex flex-col justify-between rounded-card";
-
+/** The row of one person or agent, as text. */
 function cardFor(markup: string, name: string) {
   const start = markup.indexOf(`>${name}<`);
   expect(start).toBeGreaterThan(-1);
-  const next = markup.indexOf(CARD, start);
-  return text(markup.slice(start, next === -1 ? undefined : next));
+  return text(markup.slice(start, markup.indexOf("</li>", start)));
+}
+
+/** The list under one heading, as text. */
+function listOf(markup: string, id: "people" | "agents") {
+  const start = markup.indexOf(`id="${id}-heading"`);
+  expect(start).toBeGreaterThan(-1);
+  return text(markup.slice(start, markup.indexOf("</section>", start)));
 }
 
 describe("Team page", () => {
@@ -76,15 +81,21 @@ describe("Team page", () => {
   it("tells people and AI agents apart by the agent flag", () => {
     state.user = owner;
     const markup = renderToStaticMarkup(createElement(TeamPage));
-    const page = text(markup);
+    const people = listOf(markup, "people");
+    const agents = listOf(markup, "agents");
 
-    expect(page).toContain("4 people · 1 AI agent");
-    expect(cardFor(markup, "Ben Builder")).toContain("Human");
+    expect(people).toMatch(/People 4\b/);
+    expect(agents).toMatch(/AI agents 1\b/);
+    for (const name of ["Ada Owner", "Ari Admin", "Ben Builder", "cleo@acme.test"]) {
+      expect(people).toContain(name);
+      expect(agents).not.toContain(name);
+    }
+    expect(people).not.toContain("Athena");
     expect(cardFor(markup, "Ben Builder")).toContain("Member");
     expect(cardFor(markup, "Ben Builder")).not.toContain("AI");
     expect(cardFor(markup, "Ari Admin")).toContain("Admin");
-    expect(cardFor(markup, "Ada Owner")).toContain("Human · CEO");
-    expect(cardFor(markup, "Athena")).toContain("AI agent");
+    expect(cardFor(markup, "Ada Owner")).toContain("CEO");
+    expect(agents).toContain("Athena");
     expect(cardFor(markup, "Athena")).toContain("AI product manager");
     expect(cardFor(markup, "cleo@acme.test")).toContain("Invitation pending");
   });

@@ -84,7 +84,7 @@ export function ContributionCalendar({ label, from, to, days, selected = null, o
   };
 
   return (
-    <section aria-label={label} className="space-y-3 rounded-card border border-line bg-surface p-4 sm:p-5">
+    <section aria-label={label} className="space-y-3 rounded-card border border-line bg-surface p-4 sm:p-6">
       <div ref={scroller} className="relative overflow-x-auto pb-2">
         <div
           role="grid"
