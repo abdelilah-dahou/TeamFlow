@@ -3,121 +3,51 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/lib/hooks";
-import { Sun, Moon, Laptop } from "lucide-react";
-import { toast } from "sonner";
+import { Laptop, Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 
 interface ThemeToggleProps {
-  showLabel?: boolean;
   className?: string;
   variant?: "icon" | "segmented";
 }
 
-export function ThemeToggle({ showLabel = false, className = "", variant = "icon" }: ThemeToggleProps) {
-  const { theme, setTheme, resolvedTheme } = useTheme();
+const THEMES = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "As device", icon: Laptop },
+] as const;
+
+/** Changes between light and dark. The whole screen changes at once, so no message has to say it. */
+export function ThemeToggle({ className, variant = "icon" }: ThemeToggleProps) {
+  const { theme = "system", setTheme, resolvedTheme } = useTheme();
   const mounted = useMounted();
 
-  if (!mounted) {
+  if (variant === "segmented") {
     return (
-      <div
-        className={`h-9 w-9 rounded-control border border-line bg-surface-raised animate-pulse ${className}`}
-        aria-hidden="true"
+      <Segmented
+        label="Theme"
+        options={THEMES}
+        value={(mounted ? theme : "system") as (typeof THEMES)[number]["value"]}
+        onChange={setTheme}
+        className={className}
       />
     );
   }
 
-  const isDark = resolvedTheme === "dark";
-
-  const handleToggle = () => {
-    const nextTheme = isDark ? "light" : "dark";
-    setTheme(nextTheme);
-    toast.success(nextTheme === "light" ? "Mode clair activé" : "Mode sombre activé", {
-      description: nextTheme === "light" ? "Palette claire Carmin" : "Palette sombre Carmin",
-      duration: 2000,
-    });
-  };
-
-  if (variant === "segmented") {
-    return (
-      <div
-        role="radiogroup"
-        aria-label="Sélection du thème d'affichage"
-        className={`inline-flex items-center gap-1 p-1 rounded-control border border-line bg-surface-sunken ${className}`}
-      >
-        <button
-          type="button"
-          role="radio"
-          aria-checked={theme === "light"}
-          onClick={() => {
-            setTheme("light");
-            toast.success("Mode clair activé");
-          }}
-          className={`flex items-center gap-1.5 px-2 py-1.5 rounded-control text-xs font-bold transition-all cursor-pointer ${
-            theme === "light"
-              ? "bg-surface-overlay text-ink border border-line-strong"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          <Sun className="h-3.5 w-3.5" />
-          <span>Clair</span>
-        </button>
-
-        <button
-          type="button"
-          role="radio"
-          aria-checked={theme === "dark"}
-          onClick={() => {
-            setTheme("dark");
-            toast.success("Mode sombre activé");
-          }}
-          className={`flex items-center gap-1.5 px-2 py-1.5 rounded-control text-xs font-bold transition-all cursor-pointer ${
-            theme === "dark"
-              ? "bg-surface-overlay text-ink border border-line-strong"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          <Moon className="h-3.5 w-3.5" />
-          <span>Sombre</span>
-        </button>
-
-        <button
-          type="button"
-          role="radio"
-          aria-checked={theme === "system"}
-          onClick={() => {
-            setTheme("system");
-            toast.success("Thème système synchronisé");
-          }}
-          className={`flex items-center gap-1.5 px-2 py-1.5 rounded-control text-xs font-bold transition-all cursor-pointer ${
-            theme === "system"
-              ? "bg-surface-overlay text-ink border border-line-strong"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          <Laptop className="h-3.5 w-3.5" />
-          <span>Système</span>
-        </button>
-      </div>
-    );
-  }
-
+  const isDark = !mounted || resolvedTheme === "dark";
+  const Icon = isDark ? Sun : Moon;
+  const text = isDark ? "Use the light theme" : "Use the dark theme";
   return (
     <button
       type="button"
-      onClick={handleToggle}
-      aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
-      title={isDark ? "Mode clair" : "Mode sombre"}
-      className={`relative inline-flex items-center justify-center h-9 w-9 rounded-control border border-line bg-surface text-ink hover:text-ink hover:border-line-strong hover:bg-surface transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${className}`}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label={text}
+      title={text}
+      className={buttonVariants({ variant: "ghost", size: "icon", className: cn("text-ink-muted hover:text-ink", className) })}
     >
-      {isDark ? (
-        <Sun className="h-4 w-4 transition-transform duration-200 hover:rotate-45" />
-      ) : (
-        <Moon className="h-4 w-4 transition-transform duration-200 hover:-rotate-12" />
-      )}
-      {showLabel && (
-        <span className="ml-2 text-xs font-bold">
-          {isDark ? "Mode clair" : "Mode sombre"}
-        </span>
-      )}
+      {mounted && <Icon className="h-4 w-4" aria-hidden="true" />}
     </button>
   );
 }
