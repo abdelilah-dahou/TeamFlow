@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
-import { Modal, Button, Badge } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Field, textareaClasses } from "@/components/ui/input";
+import { Modal, ModalActions } from "@/components/ui/modal";
+import { Select } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Sparkles } from "lucide-react";
+import { Play } from "lucide-react";
 import { useProjects, useTasks } from "@/lib/queries";
 import { executeSwarmChain, apiErrorDetail, getAgentTraces } from "@/lib/api";
 import { useAgentStream } from "@/lib/useAgentStream";
@@ -11,8 +14,7 @@ import { AiAccessNotice } from "./AiAccessNotice";
 import { RepositoryNotice } from "./RepositoryNotice";
 import { AgentReasoningTerminal } from "./generative/AgentReasoningTerminal";
 import type { AgentExecutionTrace, Project, Task } from "@/lib/types";
-import { fieldClasses } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { valueLabel } from "@/lib/utils";
 
 export interface SwarmRunnerModalProps {
   isOpen: boolean;
@@ -26,25 +28,39 @@ function lacksRepository(projects?: Project[], task?: Task): boolean {
 }
 
 function TicketOptions({ tickets }: { tickets: Task[] }) {
-  if (tickets.length === 0) return <option disabled value="none">No open tickets found.</option>;
+  if (tickets.length === 0) return <option disabled value="none">There are no open tickets</option>;
   return tickets.map((t) => (
     <option key={t.id} value={t.id}>
-      #{t.id} — {t.title} — {t.project_name || t.project || "Unknown project"}
+      {t.title} ({t.project_name || `project ${t.project}`})
     </option>
   ));
 }
 
-function SwarmTrace({ trace }: { trace: AgentExecutionTrace }) {
+type Result = AgentExecutionTrace | { error: string };
+
+function SwarmResult({ result }: { result: Result }) {
+  if ("error" in result) {
+    return (
+      <p role="alert" className="rounded-control border border-red-line bg-red-soft p-3 text-sm text-red-text">
+        {result.error}
+      </p>
+    );
+  }
+  const facts = [
+    ["State", valueLabel(result.status)],
+    ["Took", `${result.duration_seconds} s`],
+    ["Tokens", result.tokens_used],
+    ["Cost", `$${result.cost_usd}`],
+  ];
   return (
-    <div className="rounded-control border border-line bg-bg p-4 space-y-2 text-xs">
-      <div className="font-bold text-ink">Execution trace</div>
-      <div className="grid grid-cols-2 gap-2 text-ink-muted">
-        <div>Status: <span className="font-medium text-ink">{trace.status}</span></div>
-        <div>Tokens used: <span className="font-medium text-ink">{trace.tokens_used}</span></div>
-        <div>Duration: <span className="font-medium text-ink">{trace.duration_seconds}s</span></div>
-        <div>Cost: <span className="font-medium text-ink">${trace.cost_usd}</span></div>
-      </div>
-    </div>
+    <dl aria-label="This run" className="grid grid-cols-2 gap-3 rounded-control border border-line bg-surface-sunken p-4 text-sm sm:grid-cols-4">
+      {facts.map(([name, value]) => (
+        <div key={name}>
+          <dt className="text-xs text-ink-muted">{name}</dt>
+          <dd className="font-semibold tabular-nums text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -59,7 +75,7 @@ export function SwarmRunnerModal({
   /** The run that was started here and is still at work. */
   const [watching, setWatching] = useState<{ taskId: number; traceId: number } | null>(null);
   const isRunning = isStarting || watching !== null;
-  const [resultTrace, setResultTrace] = useState<AgentExecutionTrace | { error: string } | null>(null);
+  const [resultTrace, setResultTrace] = useState<Result | null>(null);
 
   const { data: tasks } = useTasks();
   const { data: projects } = useProjects();
@@ -100,7 +116,7 @@ export function SwarmRunnerModal({
 
   const runSwarm = async () => {
     if (!selectedTaskId) {
-      toast.error("Please select a ticket.");
+      toast.error("Choose a ticket first");
       return;
     }
 
@@ -112,10 +128,10 @@ export function SwarmRunnerModal({
       const res = await executeSwarmChain(Number(selectedTaskId), instruction);
       setResultTrace(res.trace);
       setWatching({ taskId: Number(selectedTaskId), traceId: res.trace.id });
-      toast.success(res.message || "Agent swarm completed");
+      toast.success(res.message || "The agents have started");
       if (onSwarmCompleted) onSwarmCompleted(Number(selectedTaskId));
     } catch (err) {
-      const msg = apiErrorDetail(err, "The agent swarm could not start");
+      const msg = apiErrorDetail(err, "The agents could not start");
       toast.error(msg);
       setResultTrace({ error: msg });
     } finally {
@@ -127,96 +143,59 @@ export function SwarmRunnerModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Run the agent swarm"
-      description="Pick a ticket and let the agent team work on it. Progress below comes from the live event stream."
+      title="Run the agents on a ticket"
+      description="They work on it one after another. What they do appears here while you watch, and stays in the ticket."
       maxWidth="3xl"
     >
-      <div className="space-y-6">
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold text-ink" htmlFor="swarm-ticket">
-            Ticket
-          </label>
-          <select
-            id="swarm-ticket"
+      <div className="space-y-4">
+        <Field label="Ticket" required>
+          <Select
             value={selectedTaskId}
             onChange={(e) => setSelectedTaskId(e.target.value ? Number(e.target.value) : "")}
             disabled={isRunning}
-            className={fieldClasses}
           >
-            <option value="">Select a ticket...</option>
+            <option value="">Choose a ticket</option>
             <TicketOptions tickets={availableTasks} />
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold text-ink" htmlFor="swarm-instruction">
-            Instruction (Optional)
-          </label>
-          <div className="flex gap-2 items-start">
-            <textarea
-              id="swarm-instruction"
-              value={instruction}
-              onChange={(e) => setInstruction(e.target.value)}
-              disabled={isRunning}
-              placeholder="Any specific instructions for the agent swarm..."
-              rows={2}
-              className={cn(fieldClasses, "h-auto py-2 flex-1 resize-none")}
-            />
-            <Button
-              variant="default"
-              size="md"
-              onClick={runSwarm}
-              isLoading={isRunning}
-              disabled={isRunning || !selectedTaskId || needsRepository}
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isRunning ? "Running…" : "Run swarm"}</span>
-            </Button>
-          </div>
-        </div>
+          </Select>
+        </Field>
+        <Field label="What should they pay attention to?" hint="Not needed. The ticket itself is always read.">
+          <textarea
+            value={instruction}
+            onChange={(e) => setInstruction(e.target.value)}
+            disabled={isRunning}
+            rows={2}
+            className={textareaClasses}
+          />
+        </Field>
 
         <AiAccessNotice />
-
         {needsRepository && (
           <RepositoryNotice>
             This ticket&apos;s project has no GitHub repository, so agents cannot write code for it.
           </RepositoryNotice>
         )}
-
-        {resultTrace && "error" in resultTrace && (
-          <div className="p-3 text-xs text-red-text bg-red-soft border border-red-line rounded-control">
-            {resultTrace.error}
-          </div>
-        )}
-
         {(events.length > 0 || isRunning) && (
-          <div className="mt-4">
-            <AgentReasoningTerminal
-              events={events}
-              isStreaming={isStreaming}
-              activeTokens={activeTokens}
-              activeAgent={activeAgent}
-              activeTool={activeTool}
-              title="Live agent activity"
-              showIfEmpty={true}
-            />
-          </div>
+          <AgentReasoningTerminal
+            events={events}
+            isStreaming={isStreaming}
+            activeTokens={activeTokens}
+            activeAgent={activeAgent}
+            activeTool={activeTool}
+            title="What the agents do now"
+            showIfEmpty={true}
+          />
         )}
-
-        {resultTrace && !("error" in resultTrace) && <SwarmTrace trace={resultTrace} />}
-
-        <div className="flex items-center justify-between pt-2 border-t border-line">
-          <div className="flex items-center gap-2">
-            <Badge variant="default">Vercel Workflow</Badge>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" onClick={handleClose} disabled={isStarting}>
-              Close
-            </Button>
-          </div>
-        </div>
+        {resultTrace && <SwarmResult result={resultTrace} />}
       </div>
+      <ModalActions>
+        <Button variant="ghost" onClick={handleClose} disabled={isStarting}>
+          Close
+        </Button>
+        <Button onClick={runSwarm} isLoading={isRunning} disabled={isRunning || !selectedTaskId || needsRepository}>
+          {!isRunning && <Play className="h-4 w-4" aria-hidden="true" />}
+          <span>{isRunning ? "Running…" : "Run swarm"}</span>
+        </Button>
+      </ModalActions>
     </Modal>
   );
 }

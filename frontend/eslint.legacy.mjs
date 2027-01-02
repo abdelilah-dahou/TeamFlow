@@ -7,10 +7,7 @@
 
 /** Paths are relative to this package; glob characters in them are escaped below. */
 const files = [
-  "src/app/(app)/billing/page.tsx",
   "src/app/(app)/projects/[id]/page.tsx",
-  "src/app/(app)/settings/page.tsx",
-  "src/app/page.tsx",
   "src/lib/api.ts",
   "src/lib/queries.ts",
   "src/lib/types.ts",

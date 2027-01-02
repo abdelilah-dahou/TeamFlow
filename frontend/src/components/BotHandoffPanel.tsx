@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Modal } from "@/components/ui/modal";
+import { Modal, ModalActions } from "@/components/ui/modal";
 import { apiErrorDetail, apiFetch } from "@/lib/api";
 
 interface BotHandoff {
@@ -88,8 +88,8 @@ export function BotHandoffPanel({
   const active = handoff !== null && ACTIVE.includes(handoff.status);
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink">
-      <div className="min-w-0" aria-live="polite">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm text-ink">
+      <div className="min-w-0 flex-1 basis-56" aria-live="polite">
         {handoff ? (
           <p>
             <span className="font-bold">{handoff.agent_name}</span> {STATUS_TEXT[handoff.status]} {handoff.error}
@@ -113,7 +113,7 @@ export function BotHandoffPanel({
             })
           }
         >
-          <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          <Send className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
           <span>{handoff ? "Send again" : "Send to the bot"}</span>
         </Button>
       )}
@@ -125,12 +125,12 @@ export function BotHandoffPanel({
           title={`Send this ticket to ${agentName}?`}
           maxWidth="md"
         >
-          <div className="space-y-4 text-xs leading-relaxed">
+          <div className="space-y-4 text-sm">
             <p>
               The bot{confirmed.bot ? ` (${confirmed.bot})` : ""} gets the exact title and description shown below.
               Comments stay in TeamFlow. Its answer comes back as a comment for you to review.
             </p>
-            <div className="rounded-control border border-line bg-bg p-3 space-y-1.5">
+            <div className="rounded-control border border-line bg-surface-sunken p-3 space-y-1">
               <p className="font-bold text-ink break-words">{confirmed.title}</p>
               <p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-ink-muted">
                 {confirmed.description || "No description."}
@@ -141,14 +141,15 @@ export function BotHandoffPanel({
               settings, but nothing enforces that. Read the ticket first, and make sure it holds no passwords or
               keys.
             </p>
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setConfirmed(null)}>Cancel</Button>
-              <Button disabled={send.isPending} onClick={() => send.mutate(confirmed.contentHash)}>
-                {send.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                <span>Send to the bot</span>
-              </Button>
-            </div>
           </div>
+          <ModalActions>
+            <Button variant="ghost" onClick={() => setConfirmed(null)}>
+              Cancel
+            </Button>
+            <Button isLoading={send.isPending} onClick={() => send.mutate(confirmed.contentHash)}>
+              <span>Send to the bot</span>
+            </Button>
+          </ModalActions>
         </Modal>
       )}
     </div>
