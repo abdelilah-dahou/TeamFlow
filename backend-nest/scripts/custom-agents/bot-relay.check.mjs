@@ -294,6 +294,12 @@ describe('the relay', () => {
     assert.match(handoff.error, /Is it running\?/);
   });
 
+  it('does not leave a ticket waiting for ever once it is switched off', async () => {
+    await sent();
+    await age(61 * MINUTE);
+    await withSettings({ BOT_RELAY_WORKSPACE_ID: '0' }, async () => assert.equal((await shown()).handoff.status, 'failed'));
+  });
+
   it('holds a ticket back when its sender or the bot may no longer', async () => {
     const admin = await shop.join('admin', 'admin');
     const seat = { userId_organizationId: { userId: admin.id, organizationId: shop.org.id } };

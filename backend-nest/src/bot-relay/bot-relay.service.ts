@@ -29,7 +29,8 @@ export class BotRelayService {
   async show(taskId: number, user: WorkspaceUser) {
     const { title, description, assignee, organizationId } = await this.visibleTicket(taskId, user);
     const enabled = organizationId !== null && relayWorkspace(process.env) === organizationId;
-    if (enabled) await dropStale(this.deps(), organizationId);
+    // Also while the relay is off: a ticket that still waits then would seem to wait for ever.
+    if (organizationId !== null) await dropStale(this.deps(), organizationId);
     const bot = assignee?.customAgent ? botOf(assignee.agentKey) : null;
     const maySend = enabled && isManager(user);
     const handoff = await this.prisma.botHandoff.findFirst({
