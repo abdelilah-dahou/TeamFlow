@@ -7,6 +7,7 @@ const signedIn = {
   leaving: false,
   teamflowLoading: false,
   hasTeamflowUser: false,
+  otherPerson: false,
   failedHere: false,
 };
 
@@ -27,6 +28,14 @@ describe("what happens with a Clerk session", () => {
     }
     expect(clerkStep({ ...signedIn, leaving: true, failedHere: true })).toBe("nothing");
     expect(clerkStep({ ...signedIn, leaving: true, clerkSignedIn: false })).toBe("nothing");
+  });
+
+  it("replaces the TeamFlow session of somebody else", () => {
+    const other = { ...signedIn, hasTeamflowUser: true, otherPerson: true };
+    expect(clerkStep(other)).toBe("exchange");
+    expect(clerkStep({ ...other, leaving: true })).toBe("sign-out");
+    expect(clerkStep({ ...other, clerkSignedIn: false })).toBe("nothing");
+    expect(clerkStep({ ...other, failedHere: true })).toBe("nothing");
   });
 
   it("does not try again and again on the same page after a failure", () => {

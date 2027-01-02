@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useAuth as useClerkAuth, useClerk } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ApiError, apiErrorDetail, loginWithClerkSession } from "@/lib/api";
+import { ApiError, apiErrorDetail, clearTokens, clerkPersonOfSession, loginWithClerkSession, logoutSession } from "@/lib/api";
 import { useAuth as useTeamflowAuth } from "@/lib/auth";
 import { clerkStep, leadsIn } from "@/lib/clerk-step";
 import { forgetInvitation } from "@/lib/registration";
@@ -43,12 +43,14 @@ function onLeavingChanged(changed: () => void) {
 const isRefusal = (err: unknown) => err instanceof ApiError && (err.status === 401 || err.status === 403);
 
 function ClerkAuthSyncBridge({ children }: { children: React.ReactNode }) {
-  const { isLoaded, isSignedIn, getToken, sessionId } = useClerkAuth();
+  const { isLoaded, isSignedIn, getToken, sessionId, userId } = useClerkAuth();
   const { signOut } = useClerk();
   const { user, refreshUser, loading } = useTeamflowAuth();
   const router = useRouter();
   const pathname = usePathname();
   const leaving = useSyncExternalStore(onLeavingChanged, isLeaving, () => false);
+  const personOfSession = useSyncExternalStore(onLeavingChanged, clerkPersonOfSession, () => null);
+  const otherPerson = Boolean(userId && personOfSession && personOfSession !== userId);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [failedAt, setFailedAt] = useState("");
@@ -59,6 +61,7 @@ function ClerkAuthSyncBridge({ children }: { children: React.ReactNode }) {
     leaving,
     teamflowLoading: loading,
     hasTeamflowUser: Boolean(user),
+    otherPerson,
     failedHere: failedAt === `${sessionId} ${pathname}`,
   });
 
@@ -74,20 +77,27 @@ function ClerkAuthSyncBridge({ children }: { children: React.ReactNode }) {
 
   const exchange = useCallback(async () => {
     try {
+      if (otherPerson) {
+        await logoutSession();
+        clearTokens();
+      }
       // The server verifies this signed token; profile fields are never sent.
       const token = await getToken();
-      if (!token) throw new Error("Clerk gave no session token");
-      await loginWithClerkSession({ token });
-      if (!(await refreshUser())) throw new Error("The new session could not be read");
+      if (!token || !userId) throw new Error("Clerk gave no session token");
+      await loginWithClerkSession({ token, person: userId });
+      if (!otherPerson && !(await refreshUser())) throw new Error("The new session could not be read");
       forgetInvitation();
+      // A new page, so that nothing of the person before stays on the screen or in memory.
+      if (otherPerson) return window.location.replace("/dashboard");
       toast.success("Signed in");
       if (leadsIn(window.location.pathname)) router.replace("/dashboard");
     } catch (err) {
+      if (otherPerson) await refreshUser();
       toast.error(apiErrorDetail(err, "Signing in did not work. Reload the page to try again."), { id: "clerk-sign-in", duration: 12_000 });
       if (isRefusal(err)) setLeaving(true);
       else setFailedAt(`${sessionId} ${window.location.pathname}`);
     }
-  }, [getToken, refreshUser, router, sessionId]);
+  }, [getToken, otherPerson, refreshUser, router, sessionId, userId]);
 
   const leave = useCallback(async () => {
     try {

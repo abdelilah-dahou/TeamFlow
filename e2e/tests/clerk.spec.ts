@@ -40,6 +40,18 @@ async function signOut(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Sign out of workspace' }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/login/);
 }
+/** As the page itself asks, with the session it has. */
+const askAs = (page: Page, path: string, body?: object) =>
+  page.evaluate(async ([to, data]) => {
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('teamflow_access')}` };
+    return (await fetch(to, { method: data ? 'POST' : 'GET', headers, body: data })).json();
+  }, [path, body && JSON.stringify(body)] as [string, string | undefined]);
+const whoAmI = async (page: Page) => (await askAs(page, '/api/auth/me')).email;
+const makeProject = (page: Page, name: string) => askAs(page, '/api/projects', { name, description: 'Invented' });
+async function openProjects(page: Page): Promise<void> {
+  await page.getByLabel('Primary navigation').getByRole('link', { name: 'Projects' }).click();
+  await expect(page.getByRole('heading', { name: 'Projects portfolio' })).toBeVisible();
+}
 async function visitor(browser: Browser): Promise<Page> {
   const byte = () => Math.floor(Math.random() * 254) + 1;
   const page = await (await browser.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': `198.19.${byte()}.${byte()}` } })).newPage();
@@ -144,5 +156,63 @@ test.describe('Clerk is the only way to sign in', () => {
       await expect(card).not.toContainText('Invitation pending', { timeout: 2_000 });
     }).toPass();
     await invited.context().close();
+  });
+
+  test('the next person in the same tab sees nothing of the one before', async ({ page, browser }) => {
+    await signUp(page, newEmail('first'));
+    await dashboard(page);
+    await makeProject(page, 'Secret of the first');
+    await page.reload();
+    await openProjects(page);
+    await expect(page.getByText('Secret of the first')).toBeVisible();
+    await signOut(page);
+
+    // Without loading a page anew, so what the tab remembers is still there.
+    await page.getByRole('link', { name: 'Continue with Clerk' }).click();
+    const second = newEmail('second');
+    const elsewhere = await visitor(browser);
+    await signUp(elsewhere, second);
+    await dashboard(elsewhere);
+    await fillClerk(page, second);
+    await dashboard(page);
+    await openProjects(page);
+    await expect(page.getByText('Secret of the first')).toHaveCount(0);
+    expect(await whoAmI(page)).toBe(second);
+    await elsewhere.context().close();
+  });
+
+  test('when somebody else signs in to Clerk, TeamFlow does not go on as the person before', async ({ page, browser }) => {
+    await signUp(page, newEmail('first'));
+    await dashboard(page);
+    const before = await page.evaluate(() => localStorage.getItem('teamflow_access'));
+
+    const second = newEmail('second');
+    const elsewhere = await visitor(browser);
+    await signUp(elsewhere, second);
+    await dashboard(elsewhere);
+    const person = await elsewhere.evaluate(() => localStorage.getItem('stand-in-clerk'));
+    await elsewhere.context().close();
+
+    await page.evaluate((value) => localStorage.setItem('stand-in-clerk', value!), person);
+    await page.goto('/projects');
+    await dashboard(page);
+    expect(await whoAmI(page)).toBe(second);
+    const old = await page.request.get('/api/auth/me', { headers: { Authorization: `Bearer ${before}` } });
+    expect(old.status()).toBe(401);
+  });
+
+  test('a first sign-in that arrives several times at once makes one account', async ({ request }) => {
+    const ask = async (path: string, data: object) => (await request.post(clerk + path, { data: JSON.stringify(data) })).json();
+    const { id } = await ask('/sign-up', { email: newEmail('race') });
+    const { token } = await ask('/token', { id });
+    const answers = await Promise.all(Array.from({ length: 6 }, () => request.post('/api/auth/clerk', { data: { token } })));
+    expect(answers.map((answer) => answer.status())).toEqual(Array(6).fill(200));
+    const people = await Promise.all(answers.map(async (answer) => {
+      const { access } = await answer.json();
+      const me = await (await request.get('/api/auth/me', { headers: { Authorization: `Bearer ${access}` } })).json();
+      return `${me.id} in ${me.organization}`;
+    }));
+    expect(new Set(people).size).toBe(1);
+    expect(people[0]).toMatch(/^\d+ in \d+$/);
   });
 });

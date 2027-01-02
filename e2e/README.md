@@ -40,6 +40,8 @@ These are the paths that must never break. A change that breaks one is a release
 | 25 | Somebody TeamFlow refuses reads why, and can choose another Clerk account | `clerk.spec.ts` | with the stand-in for Clerk |
 | 26 | An invitation link leads to Clerk with the address, and the person accepts in TeamFlow | `clerk.spec.ts` | with the stand-in for Clerk |
 | 27 | A TeamFlow session that ended is renewed from the Clerk session | `clerk.spec.ts` | with the stand-in for Clerk |
+| 28 | The next person in the same tab sees nothing of the one before, and somebody else signing in to Clerk ends the TeamFlow session of the person before | `clerk.spec.ts` | with the stand-in for Clerk |
+| 29 | A first sign-in that arrives several times at once makes one account | `clerk.spec.ts` | with the stand-in for Clerk |
 
 Not covered yet:
 - **The real Clerk.** Its forms, the code it sends by e-mail, Google, GitHub and Apple, and its own sessions need the real service.

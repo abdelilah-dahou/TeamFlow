@@ -8,6 +8,8 @@ interface Situation {
   leaving: boolean;
   teamflowLoading: boolean;
   hasTeamflowUser: boolean;
+  /** The TeamFlow session belongs to somebody else than who is signed in to Clerk now. */
+  otherPerson: boolean;
   /** The last try failed on this very page. Opening another one tries again. */
   failedHere: boolean;
 }
@@ -18,7 +20,7 @@ export function clerkStep(now: Situation): ClerkStep {
   if (!now.clerkSignedIn) return "nothing";
   if (now.leaving) return now.failedHere ? "nothing" : "sign-out";
   if (now.teamflowLoading) return "wait";
-  return now.hasTeamflowUser || now.failedHere ? "nothing" : "exchange";
+  return (now.hasTeamflowUser && !now.otherPerson) || now.failedHere ? "nothing" : "exchange";
 }
 
 /** Pages that only lead into TeamFlow: whoever is signed in goes on to the dashboard. */
