@@ -14,13 +14,13 @@ const refusal = (detail: string) => new BadRequestException({ detail });
 
 /**
  * Queues one ticket for the relay. The caller has checked who is asking; `confirmedHash` is the
- * fingerprint of the text that person read.
+ * fingerprint of the text that person read, and `confirmedBot` the bot they saw, which the web app always sends.
  */
 export async function sendToBot(
   deps: EngineDeps,
-  request: { taskId: number; organizationId: number; agent: TicketAgent; senderId: number; confirmedHash: string },
+  request: { taskId: number; organizationId: number; agent: TicketAgent; senderId: number; confirmedHash: string; confirmedBot?: unknown },
 ): Promise<void> {
-  const { taskId, organizationId, agent, senderId, confirmedHash } = request;
+  const { taskId, organizationId, agent, senderId, confirmedHash, confirmedBot = null } = request;
   if (relayWorkspace(deps.env) !== organizationId) {
     throw new HttpException({ detail: 'Sending tickets to bots is not set up.' }, 503);
   }
@@ -35,7 +35,11 @@ export async function sendToBot(
   await inTransaction(deps, async (tx) => {
     // Locked, so the text that is checked is the text that is sent.
     await tx.db.$queryRaw`SELECT id FROM tasks_task WHERE id = ${taskId} FOR UPDATE`;
-    const { title, description } = await tx.db.task.findUniqueOrThrow({ where: { id: taskId } });
+    const { title, description, assigneeId } = await tx.db.task.findUniqueOrThrow({ where: { id: taskId } });
+    // Every member of the project can assign it to another bot, and the bots may do different things on that computer.
+    if (assigneeId !== agent.userId || (confirmedBot !== null && confirmedBot !== bot)) {
+      throw new ConflictException({ detail: 'The ticket was assigned to somebody else after you opened it. Look at it again before sending.' });
+    }
     if (!sameText(ticketContentHash(title, description), confirmedHash)) {
       throw new ConflictException({ detail: 'The ticket changed after you opened it. Read it again before sending.' });
     }

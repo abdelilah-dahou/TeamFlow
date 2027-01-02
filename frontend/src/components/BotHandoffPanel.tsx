@@ -26,6 +26,7 @@ interface BotHandoff {
   } | null;
 }
 
+/** What the person saw in the dialog. The API refuses to send when the text or the bot is another one by then. */
 interface ConfirmedSnapshot {
   contentHash: string;
   title: string;
@@ -82,8 +83,8 @@ export function BotHandoffPanel({
   });
 
   const send = useMutation({
-    mutationFn: (contentHash: string) =>
-      apiFetch<BotHandoff>(path, { method: "POST", body: { content_hash: contentHash } }),
+    mutationFn: ({ contentHash, bot }: ConfirmedSnapshot) =>
+      apiFetch<BotHandoff>(path, { method: "POST", body: { content_hash: contentHash, bot } }),
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKey, updated);
       toast.success(`The ticket is on its way to ${agentName}`);
@@ -121,7 +122,7 @@ export function BotHandoffPanel({
           snapshot={confirmed}
           isSending={send.isPending}
           onClose={() => setConfirmed(null)}
-          onSend={() => send.mutate(confirmed.contentHash)}
+          onSend={() => send.mutate(confirmed)}
         />
       )}
     </section>

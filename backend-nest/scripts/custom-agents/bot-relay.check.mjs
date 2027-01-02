@@ -170,6 +170,15 @@ describe('sending a ticket to its bot', () => {
     assert.equal((await handoffs())[0].description, edited);
   });
 
+  it('goes only to the bot the person confirmed', async () => {
+    const { content_hash, bot } = await shown();
+    const asta = await shop.agent('Asta');
+    await db.task.update({ where: { id: ticket.id }, data: { assigneeId: asta.userId } });
+    await refused(409, 'assigned to somebody else', ticket, { content_hash, bot });
+    assert.equal((await send(ticket, { content_hash, bot: (await shown()).bot })).status, 201);
+    assert.equal((await handoffs())[0].bot, 'asta');
+  });
+
   it("refuses TeamFlow's own secrets, also when hidden characters split a key", async () => {
     // Invented words that look like nothing special: only the names of the settings give them away.
     const invented = (word) => `quiet-${word}-harbour`;

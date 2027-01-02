@@ -2,11 +2,20 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ data: undefined as object | undefined, user: null as object | null }));
+const state = vi.hoisted(() => ({
+  data: undefined as object | undefined,
+  user: null as object | null,
+  send: undefined as ((confirmed: object) => unknown) | undefined,
+}));
+const apiFetch = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api", async (original) => ({ ...(await original<object>()), apiFetch }));
 vi.mock("@tanstack/react-query", () => ({
   keepPreviousData: undefined,
   useQueryClient: () => ({}),
-  useMutation: () => ({ isPending: false, mutate: vi.fn() }),
+  useMutation: ({ mutationFn }: { mutationFn: typeof state.send }) => {
+    state.send = mutationFn;
+    return { isPending: false, mutate: vi.fn() };
+  },
   useQuery: () => ({ data: state.data, isPlaceholderData: false }),
 }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ user: state.user }) }));
@@ -24,7 +33,7 @@ const switchedOff = () => vi.stubEnv("NEXT_PUBLIC_AGENT_RUNS_ENABLED", "false");
 
 const answer = {
   can_send: false,
-  bot: null,
+  bot: null as string | null,
   bots: [] as object[],
   content_hash: "hash",
   ticket: { title: "A ticket", description: "" },
@@ -56,6 +65,12 @@ describe("the bots on a ticket", () => {
     const working = panel({ can_send: true, bots: [ASTA], handoff: { agent_name: "Asta", status: "waiting", error: "" } });
     expect(working).toContain("Its answer will appear in the comments");
     expect(working).not.toMatch(/Send|Assign to/);
+  });
+
+  it("sends the text and the bot that were on the screen", () => {
+    panel({ can_send: true, bot: "asta" });
+    state.send!({ contentHash: "hash", title: "A ticket", description: "", bot: "asta" });
+    expect(apiFetch).toHaveBeenCalledWith("/agents/bots/1/", { method: "POST", body: { content_hash: "hash", bot: "asta" } });
   });
 
   it("lets another bot take a ticket after one has answered", () => {

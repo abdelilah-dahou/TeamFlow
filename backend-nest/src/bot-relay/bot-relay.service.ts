@@ -69,7 +69,7 @@ export class BotRelayService {
       throw new BadRequestException({ content_hash: ['Confirm the ticket text before sending it to a bot.'] });
     }
     await sendToBot(this.deps(), {
-      taskId, organizationId: ticket.organizationId, agent, senderId: user.id, confirmedHash,
+      taskId, organizationId: ticket.organizationId, agent, senderId: user.id, confirmedHash, confirmedBot: body?.bot,
     });
     return this.show(taskId, user);
   }
