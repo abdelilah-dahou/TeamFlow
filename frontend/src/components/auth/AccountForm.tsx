@@ -1,20 +1,20 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ApiError, isTooMany, register, waitingTime } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { SignUp } from "@/lib/registration";
-import { buttonVariants } from "@/components/ui/button";
-import { fieldClasses } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/input";
 
 function problemText(err: unknown): string {
   if (isTooMany(err)) return `Too many sign-in attempts. Try again ${waitingTime(err.retryAfter)}.`;
-  if (!(err instanceof ApiError)) return "Network error — please verify server status.";
+  if (!(err instanceof ApiError)) return "TeamFlow did not answer. Check your connection and try again.";
   const data = err.data as Record<string, unknown> | null;
   const detail = data && (data.detail || Object.values(data).flat().join(" "));
-  return String(detail || "Invalid credentials. Please try again.");
+  return String(detail || "The email or the password is not right. Try again.");
 }
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -22,15 +22,11 @@ interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onText: (text: string) => void;
 }
 
-function Field({ label, onText, ...input }: FieldProps) {
-  const id = useId();
+function TextField({ label, onText, ...input }: FieldProps) {
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-ink">
-        {label}
-      </label>
-      <input id={id} required onChange={(e) => onText(e.target.value)} className={fieldClasses} {...input} />
-    </div>
+    <Field label={label}>
+      <Input required onChange={(e) => onText(e.target.value)} {...input} />
+    </Field>
   );
 }
 
@@ -68,31 +64,39 @@ export function AccountForm({ mode, signUp }: { mode: "login" | "register"; sign
 
   const action = mode === "login" ? "Sign in to workspace" : "Create account";
   return (
-    <form onSubmit={onSubmit} className="space-y-3.5">
+    <form onSubmit={onSubmit} className="space-y-4">
       {mode === "register" && (
-        <Field label="Full name" type="text" value={name} onText={setName} placeholder="Alex Morgan" />
+        <TextField label="Full name" type="text" autoComplete="name" value={name} onText={setName} placeholder="Alex Morgan" />
       )}
       {mode === "register" && !invited && (
-        <Field
+        <TextField
           label="Company / organization"
           type="text"
+          autoComplete="organization"
           value={organizationName}
           onText={setOrganizationName}
           placeholder="Acme Corp"
         />
       )}
-      <Field
+      <TextField
         label="Email"
         type="email"
+        autoComplete="email"
         value={email}
         onText={setEmail}
         placeholder="name@company.example"
         readOnly={Boolean(invited)}
       />
-      <Field label="Password" type="password" value={password} onText={setPassword} placeholder="••••••••" />
-      <button type="submit" disabled={submitting} className={buttonVariants({ className: "w-full" })}>
-        {submitting ? "Processing..." : action}
-      </button>
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete={mode === "login" ? "current-password" : "new-password"}
+        value={password}
+        onText={setPassword}
+      />
+      <Button type="submit" isLoading={submitting} className="w-full">
+        {submitting ? "One moment…" : action}
+      </Button>
     </form>
   );
 }

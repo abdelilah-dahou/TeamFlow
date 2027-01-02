@@ -4,12 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { usePasswordSignIn, useSignUp, type SignUp } from "@/lib/registration";
-import { Sparkles } from "lucide-react";
 import { AccountForm } from "@/components/auth/AccountForm";
+import { AuthFrame, AuthHeading } from "@/components/auth/AuthFrame";
 import { ClerkEntry, NoWayIn } from "@/components/auth/ClerkEntry";
 import { LinkProblem, SignUpClosed } from "@/components/auth/SignUpNotice";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { Wordmark } from "@/components/Wordmark";
 
 const HAS_CLERK = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -72,79 +70,24 @@ export default function LoginPage() {
   }, [user, loading, router]);
 
   return (
-    <div className="min-h-screen w-full lg:grid lg:grid-cols-2 bg-bg text-ink transition-colors">
-      {/* Left hero pane */}
-      <div className="relative hidden h-full flex-col justify-between bg-surface-raised p-10 lg:flex border-r border-line transition-colors">
-        {/* Brand Header */}
-        <div className="relative z-20 flex items-center gap-2.5 text-lg font-bold tracking-tight">
-          <Wordmark />
-        </div>
-
-        {/* Testimonial Quote */}
-        <div className="relative z-20 max-w-md space-y-4">
-          <div className="flex items-center gap-4 pt-4 text-xs text-ink-muted">
-            <div className="flex items-center gap-1.5">
-              <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
-              <span>All systems operational</span>
-            </div>
-            {HAS_CLERK && (
-              <>
-                <span>•</span>
-                <div className="flex items-center gap-1.5 text-ink-muted">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>Clerk authentication active</span>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Footer Meta */}
-        <div className="relative z-20 flex justify-between text-xs text-ink-muted font-mono">
-          <span>Enterprise virtual tech management</span>
-          <span>v2.0 standalone</span>
-        </div>
+    <AuthFrame>
+      <AuthHeading title={title} text={text} />
+      <div className="space-y-5">
+        <Entry mode={mode} signUp={signUp} passwords={passwords} />
       </div>
-
-      {/* Right form pane */}
-      <div className="relative flex min-h-screen flex-col items-center justify-center p-6 lg:p-12 bg-surface transition-colors">
-        <div className="absolute top-6 right-6 z-20">
-          <ThemeToggle />
-        </div>
-        <div className="w-full max-w-[360px] space-y-6">
-          {/* Header */}
-          <div className="flex flex-col space-y-1.5 text-center">
-            <div className="mb-2 lg:hidden">
-              <Wordmark />
-            </div>
-            <h1 className="text-2xl font-bold text-ink">
-              {title}
-            </h1>
-            <p className="text-xs text-ink-muted">
-              {text}
-            </p>
-          </div>
-
-          <Entry mode={mode} signUp={signUp} passwords={passwords} />
-
-          {/* Toggle Login / Register */}
-          <div className="text-center text-xs text-ink-muted">
-            {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
-            <button
-              type="button"
-              onClick={() => setMode(mode === "login" ? "register" : "login")}
-              className="font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink cursor-pointer"
-            >
-              {mode === "login" ? "Sign up" : "Sign in"}
-            </button>
-          </div>
-
-          {/* Terms Footer */}
-          <p className="px-4 text-center text-caption text-ink-muted leading-relaxed">
-            By clicking continue, you agree to our terms of service and privacy policy.
-          </p>
-        </div>
-      </div>
-    </div>
+      <p className="mt-6 text-sm text-ink-muted">
+        {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
+        <button
+          type="button"
+          onClick={() => setMode(mode === "login" ? "register" : "login")}
+          className="cursor-pointer rounded-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11 pointer-coarse:px-1"
+        >
+          {mode === "login" ? "Sign up" : "Sign in"}
+        </button>
+      </p>
+      <p className="mt-8 border-t border-line pt-4 text-caption text-ink-muted">
+        By clicking continue, you agree to our terms of service and privacy policy.
+      </p>
+    </AuthFrame>
   );
 }

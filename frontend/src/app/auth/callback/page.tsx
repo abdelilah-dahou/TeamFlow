@@ -6,8 +6,9 @@ import { apiFetch, setTokens } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { readSsoAnswer } from "@/lib/sso-callback";
 import type { User } from "@/lib/types";
-import { Wordmark } from "@/components/Wordmark";
-import { buttonVariants } from "@/components/ui/button";
+import { AuthFrame, AuthHeading } from "@/components/auth/AuthFrame";
+import { Waiting } from "@/components/shell/waiting";
+import { Button } from "@/components/ui/button";
 
 interface KeycloakAuthResponse {
   access: string;
@@ -16,7 +17,7 @@ interface KeycloakAuthResponse {
 }
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Failed to exchange Keycloak session.";
+  return error instanceof Error ? error.message : "Your sign-in could not be finished. Try again.";
 }
 
 export default function AuthCallbackPage() {
@@ -69,30 +70,17 @@ export default function AuthCallbackPage() {
     processAuth();
   }, [router, refreshUser]);
 
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-bg p-4 text-center">
-      <div className="w-full max-w-sm rounded-card bg-surface p-8 border border-line">
-        <div className="mb-5">
-          <Wordmark />
-        </div>
-        <h2 className="text-base font-bold text-ink">
-          {error ? "SSO authentication notice" : "Signing you in..."}
-        </h2>
-        <p className="mt-2 text-xs text-ink-muted leading-relaxed">
-          {error
-            ? error
-            : "Validating your identity and setting up your TeamFlow workspace session."}
-        </p>
+  if (!error) return <Waiting text="Signing you in…" />;
 
-        {error && (
-          <button
-            onClick={() => router.replace("/login")}
-            className={buttonVariants({ className: "mt-4" })}
-          >
-            Back to login
-          </button>
-        )}
-      </div>
-    </div>
+  return (
+    <AuthFrame>
+      <AuthHeading title="You are not signed in" text="The sign-in service sent you back, but the last step did not work." />
+      <p role="alert" className="rounded-control border border-red-line bg-red-soft p-3 text-sm text-red-text">
+        {error}
+      </p>
+      <Button className="mt-5 self-start" onClick={() => router.replace("/login")}>
+        Back to sign in
+      </Button>
+    </AuthFrame>
   );
 }

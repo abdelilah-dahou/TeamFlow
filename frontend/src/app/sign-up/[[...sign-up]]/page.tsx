@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 import { ClerkSignUp } from "./clerk-sign-up";
 
 export default function SignUpPage() {
@@ -9,8 +10,8 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg p-4 transition-colors">
+    <AuthFrame>
       <ClerkSignUp />
-    </div>
+    </AuthFrame>
   );
 }

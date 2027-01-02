@@ -1,5 +1,6 @@
 import { SignIn } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
+import { AuthFrame } from "@/components/auth/AuthFrame";
 
 export default function SignInPage() {
   const isClerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
@@ -9,17 +10,8 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg p-4 transition-colors">
-      <SignIn
-        fallbackRedirectUrl="/dashboard"
-        signUpUrl="/sign-up"
-        appearance={{
-          elements: {
-            rootBox: "mx-auto",
-            card: "bg-surface border border-line shadow-float text-ink",
-          },
-        }}
-      />
-    </div>
+    <AuthFrame>
+      <SignIn fallbackRedirectUrl="/dashboard" signUpUrl="/sign-up" />
+    </AuthFrame>
   );
 }

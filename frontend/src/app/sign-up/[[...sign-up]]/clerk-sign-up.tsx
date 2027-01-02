@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { SignUp } from "@clerk/nextjs";
+import { AuthHeading } from "@/components/auth/AuthFrame";
 import { SignUpClosed } from "@/components/auth/SignUpNotice";
+import { buttonVariants } from "@/components/ui/button";
 import { useSignUp } from "@/lib/registration";
 
 /** Clerk makes accounts of its own; the form shows only where TeamFlow would accept one. */
@@ -11,12 +13,13 @@ export function ClerkSignUp() {
   if (signUp.state === "loading") return null;
   if (signUp.state === "closed") {
     return (
-      <div className="w-full max-w-[360px] space-y-4">
+      <>
+        <AuthHeading title="Create an account" text="Accounts are made by invitation" />
         <SignUpClosed />
-        <Link href="/login" className="block text-center text-xs font-bold text-ink underline underline-offset-2">
+        <Link href="/login" className={buttonVariants({ variant: "secondary", className: "mt-5 self-start" })}>
           Sign in
         </Link>
-      </div>
+      </>
     );
   }
   return (
@@ -24,12 +27,6 @@ export function ClerkSignUp() {
       fallbackRedirectUrl="/dashboard"
       signInUrl="/sign-in"
       initialValues={signUp.state === "invited" ? { emailAddress: signUp.invitation.email } : undefined}
-      appearance={{
-        elements: {
-          rootBox: "mx-auto",
-          card: "bg-surface border border-line shadow-float text-ink",
-        },
-      }}
     />
   );
 }

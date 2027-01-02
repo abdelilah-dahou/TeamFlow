@@ -6,18 +6,19 @@ import { buttonVariants } from "@/components/ui/button";
 export function ClerkEntry({ mode, alone }: { mode: "login" | "register"; alone: boolean }) {
   const isNew = mode === "register";
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       <Link
         href={isNew ? "/sign-up" : "/sign-in"}
-        className={buttonVariants({ variant: alone ? "default" : "secondary", className: "w-full" })}
+        className={buttonVariants({ variant: alone ? "default" : "secondary", size: alone ? "lg" : "md", className: "w-full" })}
       >
         <ShieldCheck className={alone ? "h-4 w-4" : "h-4 w-4 text-ink-muted"} aria-hidden="true" />
         <span>{isNew ? "Sign up with Clerk" : "Continue with Clerk"}</span>
       </Link>
       {!alone && (
-        <div className="relative flex items-center justify-center">
-          <div className="w-full border-t border-line"></div>
-          <span className="bg-surface px-2 text-caption font-bold text-ink-muted">Or continue with email</span>
+        <div className="flex items-center gap-3 text-xs text-ink-muted">
+          <span className="h-px flex-1 bg-line" />
+          <span>Or continue with email</span>
+          <span className="h-px flex-1 bg-line" />
         </div>
       )}
     </div>
@@ -27,7 +28,7 @@ export function ClerkEntry({ mode, alone }: { mode: "login" | "register"; alone:
 /** Passwords are off, but this copy of the web app was built without Clerk. */
 export function NoWayIn() {
   return (
-    <p role="alert" className="rounded-control border border-red-line bg-red-soft p-3 text-xs leading-relaxed text-red-text">
+    <p role="alert" className="rounded-control border border-red-line bg-red-soft p-3 text-sm text-red-text">
       Signing in is not set up completely on this site. Ask the people who run it.
     </p>
   );
