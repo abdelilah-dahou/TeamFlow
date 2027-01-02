@@ -168,6 +168,10 @@ What is lost without the secret key, because the API then asks Clerk nothing:
 | The picture, and the user name when there is no full name | Taken from Clerk | Not taken; the first part of the address is the name |
 | `MCP_ENABLED=true` (off online) | Possible | Needs the secret key |
 
+Keep **Verify at sign-up** on in Clerk (**User & authentication > Email**; it is on by default). With the claims TeamFlow
+trusts it, and without it nobody has proved their address. Clerk's own test addresses (`name+clerk_test@...`) have a code
+that everybody knows, so TeamFlow refuses them.
+
 The same in both ways: TeamFlow asks Clerk only when somebody signs in. Blocking a person in Clerk does not end the TeamFlow
 session they have, and an address changed in Clerk later does not change the one in TeamFlow.
 
@@ -176,8 +180,17 @@ development key without `--private-try-out`, and for a production key on a `verc
 project must be made before the owner can add the secret key; then it stops after `projects`.
 
 Not checked before going online: whether the secret key belongs to the same application. If it does not, every sign-in
-ends with "Unable to resolve Clerk user". If it is not a secret key for development at all, the API does not start, and
-`api` stops; what was online stays online. Then the owner adds the right one and `api web outside` run again.
+ends with "Unable to resolve Clerk user". If it is not a secret key for development at all, the build of the API fails
+and `api` stops; what was online stays online. Then the owner adds the right one and `api web outside` run again.
+
+**When Clerk replaces the passwords of a site that is already online:**
+
+- Every session that began with a password ends as soon as the new API is online. Nobody can sign in until the web app
+  follows some minutes later. If the web app fails, run `web outside` again, or put the API back.
+- Before that, anybody could register any address. Whoever later proves such an address in Clerk gets that account, with the
+  workspace and the members it has. Look at `make-owner.mjs --list` first, and tell the owner about each account nobody knows.
+- Development and production keys of Clerk have different people. After a change to production keys every account that is
+  already linked is refused, so first decide how those accounts are linked again.
 
 `agents:import` and the `teamflow login` command sign in with a password, so they do not work against this site.
 
