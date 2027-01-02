@@ -32,8 +32,15 @@ describe('configuration check', () => {
     expect(signIn({ CLERK_SECRET_KEY: '', CLERK_KEY_ON_VERCEL: 'yes' })).toMatchObject({ status: 'OK', detail: expect.stringContaining('cannot be checked here') });
   });
 
+  it('accepts Clerk without its secret key when the session token carries the claims', () => {
+    expect(signIn({ CLERK_SECRET_KEY: '', CLERK_SESSION_CLAIMS: 'on' })).toMatchObject({ status: 'OK', detail: expect.stringContaining('shows only when somebody signs in') });
+    expect(signIn({ CLERK_SESSION_CLAIMS: 'on' })?.detail).toBe('no passwords; Clerk: on, Keycloak: off');
+  });
+
   it.each([
     ['CLERK_SECRET_KEY is not set', { CLERK_SECRET_KEY: '' }],
+    ['CLERK_SECRET_KEY is not set', { CLERK_SECRET_KEY: '', CLERK_SESSION_CLAIMS: 'off' }],
+    ['CLERK_SESSION_CLAIMS must be', { CLERK_SESSION_CLAIMS: 'nobody-should-see' }],
     ['CLERK_SECRET_KEY is not a Clerk secret key', { CLERK_SECRET_KEY: clerk.CLERK_PUBLISHABLE_KEY }],
     ['CLERK_PUBLISHABLE_KEY is not set', { CLERK_PUBLISHABLE_KEY: '', CLERK_KEY_ON_VERCEL: 'yes' }],
     ['CLERK_PUBLISHABLE_KEY is not a Clerk publishable key', { CLERK_PUBLISHABLE_KEY: 'pk_test_nobody-should-see' }],

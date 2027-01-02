@@ -281,20 +281,30 @@ export class ClerkService {
       return this.getUserProfile(claims.sub);
     }
 
+    return this.userFromClaims(claims);
+  }
+
+  /** Without the secret key: what Clerk signed into the session token. docs/GOING_ONLINE.md says how to add the claims. */
+  private userFromClaims(claims: ClerkClaims): ClerkVerifiedUser {
+    const missing = ['email', 'email_verified'].filter((name) => claims[name] === undefined);
+    if (missing.length) {
+      this.logger.error(`Clerk's session token lacks: ${missing.join(', ')}. Add the claims in Clerk, or set CLERK_SECRET_KEY.`);
+      throw new UnauthorizedException(
+        'Signing in with Clerk is not set up completely here. Whoever runs this TeamFlow must add the claims "email" and "email_verified" to the session token in Clerk.',
+      );
+    }
     if (claims.email_verified !== true) {
       throw new UnauthorizedException('Clerk session email is not verified');
     }
-    const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
-    if (!email) {
-      throw new UnauthorizedException(
-        'Clerk session token has no email claim; configure CLERK_SECRET_KEY',
-      );
+    const email = typeof claims.email === 'string' ? claims.email.trim().toLowerCase() : '';
+    if (!/^[^\s@{}]+@[^\s@{}]+$/.test(email)) {
+      throw new UnauthorizedException('This Clerk account has no primary email address');
     }
     return {
       clerk_id: claims.sub,
       email,
-      name: claims.name || email.split('@')[0],
-      avatar_url: claims.avatar_url,
+      name: (typeof claims.name === 'string' && claims.name.trim()) || email.split('@')[0],
+      avatar_url: typeof claims.avatar_url === 'string' ? claims.avatar_url : undefined,
     };
   }
 }

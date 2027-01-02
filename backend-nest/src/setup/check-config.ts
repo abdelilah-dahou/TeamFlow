@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs';
-import { addresses, clerkProblems } from '../auth/clerk-settings.js';
+import { addresses, clerkProblems, NO_SECRET_KEY, sessionClaimsAreOn } from '../auth/clerk-settings.js';
 import { aiIsForAll, passwordsAreOn, registrationIsOpen } from '../common/modes.js';
 import { hookWorkspace } from '../deployments/provider.js';
 import { configuredProviders } from '../engine/model/providers.js';
@@ -46,16 +46,25 @@ function clerkParties(env: Env): string[] {
   return isOnline(env) && !same ? ['CLERK_AUTHORIZED_PARTIES must be exactly the address of the web app'] : [];
 }
 
+const CLERK_KEYS = ['CLERK_SECRET_KEY', 'CLERK_PUBLISHABLE_KEY', 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', 'CLERK_KEY_ON_VERCEL'];
+
+/** What nobody can check here, however TeamFlow learns who signs in. */
+function clerkNote(env: Env, hidden: boolean): string {
+  if (hidden) return '. The secret key is on Vercel; its value cannot be checked here';
+  if (has(env, 'CLERK_SECRET_KEY') || !sessionClaimsAreOn(env)) return '';
+  return ". Without the secret key; whether Clerk's session token carries the claims shows only when somebody signs in";
+}
+
 /**
  * CLERK_KEY_ON_VERCEL: the command that goes online saw the secret key there, where nobody can read it.
  * Clerk and Keycloak may stay off while passwords are on, but not half on.
  */
 function signIn(env: Env): Finding {
   const passwords = passwordsAreOn(env);
-  const clerk = has(env, 'CLERK_SECRET_KEY') || has(env, 'CLERK_PUBLISHABLE_KEY') || has(env, 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY') || has(env, 'CLERK_KEY_ON_VERCEL');
+  const clerk = CLERK_KEYS.some((name) => has(env, name)) || sessionClaimsAreOn(env);
   const hidden = has(env, 'CLERK_KEY_ON_VERCEL') && !has(env, 'CLERK_SECRET_KEY');
   const problems = clerk || !passwords ? [...clerkProblems(env), ...clerkParties(env)] : [];
-  const open = problems.filter((problem) => !(hidden && problem === 'CLERK_SECRET_KEY is not set'));
+  const open = problems.filter((problem) => !(hidden && problem === NO_SECRET_KEY));
   if (!['', 'on', 'off'].includes(env.PASSWORD_SIGN_IN?.trim().toLowerCase() ?? '')) open.push('PASSWORD_SIGN_IN must be "on" or "off"');
   const services = [
     { label: 'Keycloak', set: has(env, 'KEYCLOAK_CLIENT_ID'), other: has(env, 'KEYCLOAK_URL') || has(env, 'KEYCLOAK_ISSUER_URL'), needs: 'KEYCLOAK_CLIENT_ID and KEYCLOAK_URL' },
@@ -63,7 +72,7 @@ function signIn(env: Env): Finding {
   const half = services.filter(({ set, other }) => set !== other);
   const states = [{ label: 'Clerk', set: clerk }, ...services].map(({ label, set }) => `${label}: ${set ? 'on' : 'off'}`).join(', ');
   open.push(...half.map(({ label, needs }) => `${label} is half set: it needs ${needs}, or neither`));
-  return finding('Sign-in', open, `${passwords ? 'e-mail and password' : 'no passwords'}; ${states}${hidden ? '. The secret key is on Vercel; its value cannot be checked here' : ''}`);
+  return finding('Sign-in', open, `${passwords ? 'e-mail and password' : 'no passwords'}; ${states}${clerkNote(env, hidden)}`);
 }
 
 /** MODEL_KEY_ON_VERCEL: the command that goes online saw a key there, where nobody can read it. */

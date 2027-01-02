@@ -59,11 +59,11 @@ const goForReal = (parts = []) => start('go-online.mjs', ['--yes-go-online', ...
 /** A program of the repository that notes which settings it got, and repeats its secrets on purpose. */
 const pretend = (name) => `
   import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-  const { DATABASE_URL = '', DIRECT_URL = '', VERCEL = '', STRIPE_SECRET_KEY = '', VERCEL_TOKEN = '', MODEL_KEY_ON_VERCEL = '', CLERK_KEY_ON_VERCEL = '', PASSWORD_SIGN_IN = '', CLERK_PUBLISHABLE_KEY = '', CLERK_SECRET_KEY = '' } = process.env;
+  const { DATABASE_URL = '', DIRECT_URL = '', VERCEL = '', STRIPE_SECRET_KEY = '', VERCEL_TOKEN = '', MODEL_KEY_ON_VERCEL = '', CLERK_KEY_ON_VERCEL = '', PASSWORD_SIGN_IN = '', CLERK_PUBLISHABLE_KEY = '', CLERK_SECRET_KEY = '', CLERK_SESSION_CLAIMS = '' } = process.env;
   const name = ${JSON.stringify(name)} + (process.argv[2] && !process.argv[2].startsWith('--') ? '-' + process.argv[2] : '');
   const log = ${JSON.stringify(join(box, 'programs.json'))};
   const before = existsSync(log) ? JSON.parse(readFileSync(log, 'utf8')) : [];
-  writeFileSync(log, JSON.stringify([...before, { name, args: process.argv.slice(3), MODEL_KEY_ON_VERCEL, CLERK_KEY_ON_VERCEL, PASSWORD_SIGN_IN, CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, has: { DATABASE_URL: !!DATABASE_URL, DIRECT_URL: !!DIRECT_URL, VERCEL, STRIPE_SECRET_KEY, VERCEL_TOKEN } }]));
+  writeFileSync(log, JSON.stringify([...before, { name, args: process.argv.slice(3), MODEL_KEY_ON_VERCEL, CLERK_KEY_ON_VERCEL, PASSWORD_SIGN_IN, CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, CLERK_SESSION_CLAIMS, has: { DATABASE_URL: !!DATABASE_URL, DIRECT_URL: !!DIRECT_URL, VERCEL, STRIPE_SECRET_KEY, VERCEL_TOKEN } }]));
   console.log(name + ' says ' + DATABASE_URL + ' ' + DIRECT_URL + ' ' + process.env.JWT_SECRET);
   console.error(${JSON.stringify(OWNER_PASSWORD)});
   process.exit(JSON.parse(readFileSync(${JSON.stringify(plantFile)}, 'utf8')).fails === name ? 1 : 0);`;
@@ -237,6 +237,8 @@ const PLANTED = [
   { title: 'the secret key of Clerk in the place of the public one', part: 'owner', plant: () => saveClerk(CLERK_SECRET), says: /clerk\.env holds a secret key.*only on Vercel/ },
   { title: 'the secret key of Clerk beside the public one', part: 'owner', plant: () => saveClerk(CLERK_KEY, `CLERK_SECRET_KEY=${CLERK_SECRET}\n`), says: /clerk\.env holds a secret key/ },
   { title: 'no secret key of Clerk on Vercel', part: 'settings', plant: () => plantInVercel({ noClerkKey: true }), says: /secret key of Clerk is missing on Vercel.*CLERK_SECRET_KEY.*https:\/\/vercel\.com\/asta-builds-projects\/teamflow-api\/settings/ },
+  { title: 'no secret key of Clerk, and the claims switched off', part: 'settings', plant: () => (saveClerk(CLERK_KEY, 'CLERK_SESSION_CLAIMS=off\n'), plantInVercel({ noClerkKey: true })), says: /secret key of Clerk is missing on Vercel.*CLERK_SESSION_CLAIMS=on/ },
+  { title: 'a mistyped word about the claims', part: 'owner', plant: () => saveClerk(CLERK_KEY, 'CLERK_SESSION_CLAIMS=yes\n'), says: /CLERK_SESSION_CLAIMS in clerk\.env must be "on" or "off"/ },
   { title: 'another Vercel team', part: 'projects', plant: () => plantInVercel({ otherTeam: true }), says: /not signed in to the Vercel team asta-builds-projects/ },
   { title: 'a stranger\'s project with our name', part: 'projects', plant: () => write(stateFile, JSON.stringify({ calls: [], projects: [{ id: 'prj_9', name: 'teamflow', accountId: 'team_invented', createdAt: Date.now(), envs: [], domains: [] }] })), says: /already has a project teamflow that this command did not make/, projects: 1 },
   { title: 'Vercel makes no project', part: 'projects', plant: () => plantInVercel({ refuse: '/v11/projects' }), says: /Vercel refused/, projects: 0 },
@@ -408,6 +410,7 @@ test('a key changed on Vercel wins over the one of this computer, and is never r
 test('Clerk: both projects get the public key, and the secret one on Vercel is only looked for', async () => {
   const { code, output } = await go();
   assert.equal(code, 0, output);
+  assert.equal(settings('api.env').CLERK_SESSION_CLAIMS, 'off');
   const visible = (index) => Object.fromEntries(state().projects[index].envs.map(({ key, value }) => [key, value]));
   const api = visible(0);
   assert.deepEqual([api.PASSWORD_SIGN_IN, api.CLERK_PUBLISHABLE_KEY, api.CLERK_AUTHORIZED_PARTIES], ['off', CLERK_KEY, 'https://teamflow-invented.vercel.app']);
@@ -440,6 +443,31 @@ test('Clerk: both projects get the public key, and the secret one on Vercel is o
     assert.doesNotMatch(stopped.output, /: passed/);
     assert.ok(state().calls.every(({ method }) => method === 'GET'));
   }
+});
+
+test('Clerk: works without the secret key when clerk.env says that the session token carries the claims', async () => {
+  plantInVercel({ noClerkKey: true });
+  saveClerk(CLERK_KEY, 'CLERK_SESSION_CLAIMS=on\n');
+  const plan = await start('go-online.mjs', ['--plan', '--private-try-out']);
+  assert.match(plan.output, /setting CLERK_SESSION_CLAIMS: not secret/);
+  assert.match(plan.output, /check {2}The claims email, email_verified and name.*no secret key is needed/);
+  assert.doesNotMatch(plan.output, /TO DO {2}The secret key of Clerk/);
+  const { code, output } = await go();
+  assert.equal(code, 0, output);
+  assert.match(output, /CLERK_SECRET_KEY: not needed, CLERK_SESSION_CLAIMS=on/);
+  const api = state().projects[0].envs;
+  assert.equal(api.find(({ key }) => key === 'CLERK_SESSION_CLAIMS').value, 'on');
+  assert.ok(!api.some(({ key }) => key === 'CLERK_SECRET_KEY'));
+  const check = programs().find(({ name }) => name === 'setup-check-config');
+  assert.deepEqual([check.CLERK_KEY_ON_VERCEL, check.CLERK_SESSION_CLAIMS], ['', 'on']);
+
+  // Taken back without adding the key: everything stops, and nothing changes online.
+  saveClerk(CLERK_KEY);
+  write(stateFile, JSON.stringify({ ...state(), calls: [] }));
+  const stopped = await go();
+  assert.equal(stopped.code, 1);
+  assert.match(stopped.output, /secret key of Clerk is missing on Vercel/);
+  assert.ok(state().calls.every(({ method }) => method === 'GET'));
 });
 
 test('Clerk: no secret key in the web project, and nothing that lets others say who signed in', async () => {

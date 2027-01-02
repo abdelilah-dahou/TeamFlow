@@ -108,7 +108,7 @@ test.describe('Clerk is the only way to sign in', () => {
 
   test('somebody TeamFlow refuses reads why, and can choose another account', async ({ page }) => {
     await signUp(page, newEmail('blocked'));
-    await expect(page.getByText('This Clerk account is blocked')).toBeVisible();
+    await expect(page.getByText(/This Clerk account is blocked|Clerk session email is not verified/)).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
     await expect.poll(() => page.evaluate(() => localStorage.getItem('stand-in-clerk'))).toBeNull();
     await signUp(page, newEmail());

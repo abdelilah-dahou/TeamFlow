@@ -94,7 +94,8 @@ Nothing leaves your computer. It needs Docker and the ports 18400 and 18401, and
 `node e2e/with-stand-ins.mjs --clerk` does the same with `PASSWORD_SIGN_IN=off` and a stand-in for Clerk
 (`stand-in-clerk.mjs`): invented keys and people, and a small script in the place of Clerk's. The browser still sees
 Clerk's address, so the content rules are checked too, and the API checks the tokens as it checks real ones. It builds
-the web app with an invented key, so a later run without `--clerk` must build again.
+the web app with an invented key, so a later run without `--clerk` must build again. `--clerk-claims` runs the same
+journeys without Clerk's secret key: the session token says who signs in (`CLERK_SESSION_CLAIMS=on`).
 
 Every test creates its own throwaway account (`e2e-<id>@example.test`) with a random password, so
 the suite can run against any non-production database without cleanup. Never run it against

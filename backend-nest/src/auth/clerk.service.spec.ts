@@ -215,16 +215,26 @@ describe('ClerkService', () => {
       ).rejects.toThrow('not verified');
     });
 
-    it.each([false, undefined, 'true'])('takes an email from the token only when it says verified: %s', async (email_verified) => {
+    it.each([false, null, 'true', 1, '{{user.email_verified}}'])('takes an email from the token only when it says verified: %s', async (email_verified) => {
       await expect(
         service.verifyClerkSession({ token: sign(header, claims({ email_verified })) }),
       ).rejects.toThrow('not verified');
     });
 
-    it('requires an email claim when no secret key is configured', async () => {
-      await expect(
-        service.verifyClerkSession({ token: sign(header, claims({ email: undefined })) }),
-      ).rejects.toThrow('no email claim');
+    it.each(['email', 'email_verified'])('says what to set when the token lacks the claim %s, and nothing about this server', async (name) => {
+      const refused = service.verifyClerkSession({ token: sign(header, claims({ [name]: undefined })) });
+      await expect(refused).rejects.toThrow('must add the claims "email" and "email_verified" to the session token in Clerk');
+      await expect(refused).rejects.not.toThrow(/CLERK_|secret|example\.test|user_2clerk/);
+    });
+
+    it.each([null, '', 42, 'null', '{{user.primary_email_address}}', 'a b@example.test'])('refuses a claim that is no address: %s', async (email) => {
+      await expect(service.verifyClerkSession({ token: sign(header, claims({ email })) })).rejects.toThrow('no primary email address');
+    });
+
+    it('uses the first part of the address when Clerk knows no name, and never asks its API', async () => {
+      const user = await service.verifyClerkSession({ token: sign(header, claims({ email: 'Nora@example.test', name: null })) });
+      expect(user).toMatchObject({ email: 'nora@example.test', name: 'nora', avatar_url: undefined });
+      expect(httpServiceMock.axiosRef.get.mock.calls.map(([url]: [string]) => url)).toEqual([`${ISSUER}/.well-known/jwks.json`]);
     });
   });
 });

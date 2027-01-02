@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { findClerkSecret, lookForClerkSecret, publicClerkKey, requireClerkSecret } from './clerk.mjs';
+import { claimsInToken, findClerkSecret, lookForClerkSecret, publicClerkKey, requireClerkSecret } from './clerk.mjs';
 import { buildSettings, exists, LIMITS, publishableKey, readMade, readSettings, requireInputs, requireRightDatabase, saveMade, Stop } from './files.mjs';
 import { findKey, lookForKey, noteSentKey, tellAboutKey } from './key.mjs';
 import { CHECKS, runCheck } from './outside.mjs';
@@ -64,7 +64,8 @@ async function owner({ tryOut, keyLater }) {
   publicClerkKey({ tryOut });
   console.log('  Publishable key of Clerk: here');
   const secret = await lookForClerkSecret();
-  if (secret) requireClerkSecret(secret);
+  const claims = claimsInToken();
+  if (secret || claims) requireClerkSecret(secret ?? {}, claims);
   else console.log('  Secret key of Clerk: the owner adds it on Vercel after the part "projects" has made its place');
   console.log(`  Gemini key: ${here ? 'here' : 'not on this computer. Agents need it on Vercel, added there by the owner'}`);
 }
@@ -124,10 +125,11 @@ async function settings({ agentsChanged, keyLater, tryOut }) {
     throw new Stop('Somebody switched the agents off on Vercel. Say what you want first: agents-on or agents-off.');
   }
   const clerkKey = publicClerkKey({ tryOut });
-  requireClerkSecret(await findClerkSecret(team, found.api));
+  const clerkClaims = claimsInToken();
+  requireClerkSecret(await findClerkSecret(team, found.api), clerkClaims);
   const key = await findKey(team, found.api);
   if (!key.send) requireInputs({ withoutKey: keyLater || key.onVercel });
-  buildSettings(made, { sendKey: key.send, clerkKey });
+  buildSettings(made, { sendKey: key.send, clerkKey, clerkClaims });
   for (const part of ['api', 'web']) {
     requireRightDatabase(readSettings(`${part}.env`));
     for (const { key, type } of await sendSettings(team, found[part], part, readSettings(`${part}.env`))) {

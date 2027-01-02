@@ -2,6 +2,7 @@
 //   node e2e/with-stand-ins.mjs [arguments of "playwright test"]
 //   node e2e/with-stand-ins.mjs --clerk      only the journeys where Clerk is the only way to sign in,
 //                                            with a stand-in for Clerk on this computer
+//   node e2e/with-stand-ins.mjs --clerk-claims   the same without Clerk's secret key
 // It needs Docker, and builds the API and the web app first; E2E_SKIP_BUILD=1 uses the builds from before.
 import { spawn } from 'node:child_process';
 import { cpSync } from 'node:fs';
@@ -71,8 +72,8 @@ export async function withTeamFlow(work, clerk) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const withClerk = process.argv[2] === '--clerk';
-  const clerk = withClerk ? await startStandInClerk(WEB) : undefined;
+  const withClerk = ['--clerk', '--clerk-claims'].includes(process.argv[2]);
+  const clerk = withClerk ? await startStandInClerk(WEB, { claims: process.argv[2] === '--clerk-claims' }) : undefined;
   const chosen = withClerk ? ['clerk', ...process.argv.slice(3)] : process.argv.slice(2);
   process.exitCode = await withTeamFlow(({ web, repository }) => new Promise((done) => {
     const cwd = join(ROOT, 'e2e');

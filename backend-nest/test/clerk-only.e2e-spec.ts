@@ -183,6 +183,53 @@ describe('Clerk is the only way to sign in', () => {
     }
   });
 
+  describe('without the secret key, with claims in the session token', () => {
+    let before: NestExpressApplication;
+    const claims = (email: string, more: object = {}) => ({ email, email_verified: true, name: 'Nora Invented', ...more });
+    beforeAll(async () => {
+      before = app;
+      vi.stubEnv('CLERK_SECRET_KEY', '');
+      vi.stubEnv('CLERK_SESSION_CLAIMS', 'on');
+      app = await build();
+      await app.init();
+    });
+    afterAll(async () => {
+      await app.close();
+      app = before;
+      vi.stubEnv('CLERK_SECRET_KEY', clerk.settings.CLERK_SECRET_KEY);
+      vi.stubEnv('CLERK_SESSION_CLAIMS', '');
+    });
+    const enterWith = (id: string, given: object) => post('/auth/clerk', { token: clerk.token(id, given) });
+
+    it('makes one account at the first sign-in, and finds it again when the address changed in Clerk', async () => {
+      const first = await enterWith('user_claims', claims('Claims@example.test')).expect(200);
+      expect(first.body.user).toMatchObject({ email: 'claims@example.test', name: 'Nora Invented', role: 'ceo' });
+      const again = await enterWith('user_claims', claims('other@example.test')).expect(200);
+      expect(again.body.user).toMatchObject({ id: first.body.user.id, email: 'claims@example.test' });
+    });
+
+    it.each([
+      ['no claims', {}, 'must add the claims'],
+      ['an address that is not verified', claims('claims-late@example.test', { email_verified: false }), 'not verified'],
+      ['"true" as a word', claims('claims-late@example.test', { email_verified: 'true' }), 'not verified'],
+      ['no address', claims('', { email: null }), 'no primary email address'],
+      ['a disabled account', claims('closed@example.test'), 'disabled'],
+      ['the seat of an AI agent', claims('seat@example.test'), 'AI agent'],
+      ['an address kept for AI agents', claims(AGENT_ADDRESS), 'AI agent'],
+      ['another web app', claims('claims-late@example.test', { azp: 'https://stranger.test' }), 'another origin'],
+    ])('refuses %s', async (_what, given, says) => {
+      const people = structuredClone(rows('user'));
+      const { body } = await enterWith('user_claims_refused', given).expect(401);
+      expect(body.message).toContain(says);
+      expect(rows('user')).toEqual(people);
+    });
+
+    it('takes claims only from Clerk', async () => {
+      await post('/auth/clerk', { token: clerk.token('user_claims', claims('owner@example.test'), 'strangers') }).expect(401);
+      await post('/auth/clerk', { email: 'owner@example.test', email_verified: true, clerk_id: 'user_claims' }).expect((answer) => expect([400, 401]).toContain(answer.status));
+    });
+  });
+
   it.each(['CLERK_SECRET_KEY', 'CLERK_PUBLISHABLE_KEY'])('does not start without %s, because nobody could sign in', async (name) => {
     const value = process.env[name];
     vi.stubEnv(name, '');

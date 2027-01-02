@@ -74,18 +74,21 @@ function inBrowser(host) {
   window.__internal_ClerkUICtor = class {};
 }
 
-export async function startStandInClerk(webAddress) {
+/** `claims`: without the secret key. The session token says the address, as set under "Customize session token" in Clerk. */
+export async function startStandInClerk(webAddress, { claims = false } = {}) {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const people = new Map();
   const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const claimsOf = ({ email, banned }) => ({ email, email_verified: !banned, name: 'Nora Invented' });
   const token = (sub) => {
     const now = Math.floor(Date.now() / 1000);
-    const text = `${part({ alg: 'RS256', typ: 'JWT', kid: 'stand-in' })}.${part({ iss: address, sub, azp: webAddress, iat: now, nbf: now - 10, exp: now + 60 })}`;
+    const text = `${part({ alg: 'RS256', typ: 'JWT', kid: 'stand-in' })}.${part({ iss: address, sub, azp: webAddress, iat: now, nbf: now - 10, exp: now + 60, ...(claims && claimsOf(people.get(sub))) })}`;
     return `${text}.${createSign('sha256').update(text).sign(privateKey).toString('base64url')}`;
   };
   const known = (person) => (person ? { id: person.id, email: person.email, session: `sess_${randomUUID()}` } : {});
   const byEmail = (email) => [...people.values()].find((person) => person.email === email.toLowerCase());
-  /** What the script in the page asks. "blocked" in an address: Clerk blocked that person. */
+  /** What the script in the page asks. "blocked" in an address: Clerk blocked that person; in claims,
+   *  which cannot say that, the address is not verified. */
   const fromPage = {
     '/sign-up': ({ email }) => {
       const person = byEmail(email) ?? { id: `user_${randomUUID()}`, email: email.toLowerCase(), banned: email.includes('blocked') };
@@ -118,7 +121,7 @@ export async function startStandInClerk(webAddress) {
     address,
     web: { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: PUBLISHABLE_KEY },
     api: {
-      PASSWORD_SIGN_IN: 'off', CLERK_SECRET_KEY: SECRET_KEY, CLERK_PUBLISHABLE_KEY: PUBLISHABLE_KEY, CLERK_AUTHORIZED_PARTIES: webAddress,
+      PASSWORD_SIGN_IN: 'off', ...(claims ? { CLERK_SECRET_KEY: '', CLERK_SESSION_CLAIMS: 'on' } : { CLERK_SECRET_KEY: SECRET_KEY }), CLERK_PUBLISHABLE_KEY: PUBLISHABLE_KEY, CLERK_AUTHORIZED_PARTIES: webAddress,
       CLERK_ISSUER: address, CLERK_API_URL: `${address}/v1`,
     },
     stop: () => server.close(),

@@ -23,15 +23,29 @@ export const addresses = (list: string | undefined) =>
 export const clerkAuthorizedParties = (env: Env) =>
   addresses(env.CLERK_AUTHORIZED_PARTIES || env.FRONTEND_URL || env.CORS_ALLOWED_ORIGINS);
 
+const claimsSetting = (env: Env) => env.CLERK_SESSION_CLAIMS?.trim().toLowerCase() || 'off';
+
+/** "on": Clerk's session token itself says the e-mail address and whether it is verified, so no secret key is needed. */
+export const sessionClaimsAreOn = (env: Env) => claimsSetting(env) === 'on';
+
+/** TeamFlow learns who signs in from Clerk's API, with the secret key, or from claims in the session token. */
+function secretKeyProblems(env: Env): string[] {
+  const secret = env.CLERK_SECRET_KEY?.trim() ?? '';
+  if (!['on', 'off'].includes(claimsSetting(env))) return ['CLERK_SESSION_CLAIMS must be "on" or "off"'];
+  if (!secret) return sessionClaimsAreOn(env) ? [] : [NO_SECRET_KEY];
+  return /^sk_(test|live)_\S+$/.test(secret) ? [] : ['CLERK_SECRET_KEY is not a Clerk secret key'];
+}
+
+export const NO_SECRET_KEY = 'CLERK_SECRET_KEY is not set, and CLERK_SESSION_CLAIMS is not "on"';
+
 /** What is missing before people can sign in with Clerk. Names of settings, never their values. */
 export function clerkProblems(env: Env): string[] {
   const secret = env.CLERK_SECRET_KEY?.trim() ?? '';
   const publishable = clerkPublishableKey(env);
   const kindOf = (key: string) => /^[ps]k_(test|live)_/.exec(key)?.[1];
-  const problems = [];
-  if (!/^sk_(test|live)_\S+$/.test(secret)) problems.push(`CLERK_SECRET_KEY is ${secret ? 'not a Clerk secret key' : 'not set'}`);
+  const problems = secretKeyProblems(env);
   if (!issuerFromPublishableKey(publishable)) problems.push(`CLERK_PUBLISHABLE_KEY is ${publishable ? 'not a Clerk publishable key' : 'not set'}`);
-  if (!problems.length && kindOf(secret) !== kindOf(publishable)) problems.push('one Clerk key is for development, the other for production');
+  if (secret && !problems.length && kindOf(secret) !== kindOf(publishable)) problems.push('one Clerk key is for development, the other for production');
   if (!clerkAuthorizedParties(env).length) problems.push('CLERK_AUTHORIZED_PARTIES is not set to the address of the web app');
   return problems;
 }

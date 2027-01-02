@@ -28,7 +28,24 @@ window with a right click, and press Enter. **Nothing appears while you paste. T
 
 **You should see:** `Saved. You can close this window and tell us it is done.`
 
-### 3. Give Clerk's secret key to Vercel, and say yes
+### 3. Let TeamFlow know who signs in, and say yes
+
+Choose **one** of two ways. The first needs no secret key.
+
+**Without a secret key:**
+
+1. Open [the Sessions page of Clerk](https://dashboard.clerk.com/~/sessions), for your application. Under **Customize session token**, put this in
+   the **Claims** editor and click **Save**:
+
+   ```json
+   {"email": "{{user.primary_email_address}}", "email_verified": "{{user.email_verified}}", "name": "{{user.full_name}}"}
+   ```
+
+2. Tell us it is saved. We cannot see it from here.
+
+**You should see:** the same text still there after you reload the page.
+
+**Or with the secret key**, which tells TeamFlow also when you blocked somebody:
 
 1. At [dashboard.clerk.com](https://dashboard.clerk.com), open your application, then **Configure > API keys**. Copy the **secret key** (it starts with `sk_test_`).
 2. Open [this form at Vercel](https://vercel.com/asta-builds-projects/teamflow-api/settings/environment-variables?create=1&key=CLERK_SECRET_KEY&envs=production&type=secret). `CLERK_SECRET_KEY`,
@@ -131,14 +148,30 @@ outside still stops everything.
 ### Clerk
 
 Clerk is the only way to sign in: `PASSWORD_SIGN_IN=off` makes the API refuse every password way in, and it does not start
-unless Clerk is set completely. Two keys, both from one Clerk application:
+unless Clerk is set completely. It needs the publishable key, and then the secret key or the claims, all from one Clerk application:
 
 - **Publishable key** (`pk_...`): public, it stands in every page. Put it in `clerk.env` in `.teamflow-online` as
   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`. The command sends it to both projects and reads Clerk's address from it.
 - **Secret key** (`sk_...`): only the owner adds it, on Vercel, to `teamflow-api`. The command looks whether it is there for
   Production, and never reads, sends or changes it. The web app needs none, so there it must not be.
+- **Or the claims**, without a secret key: the owner adds them in Clerk (step 3), and then we add the line
+  `CLERK_SESSION_CLAIMS=on` to `clerk.env`. Nobody can see from here whether they are there. Without them a sign-in
+  ends with a message that names them. When the secret key is on Vercel too, the API uses the key.
 
-The command stops before it changes anything online when one is missing or is no Clerk key, when `clerk.env` holds a secret key, for a
+What is lost without the secret key, because the API then asks Clerk nothing:
+
+| | With the secret key | With the claims |
+|---|---|---|
+| Somebody blocked or deleted in Clerk | Refused at the next sign-in, at once | Clerk ends their sessions and gives no new token. One they have still works for up to two minutes |
+| An address that changed just before the first sign-in | The new one counts at once | The token can be a minute old |
+| "Verified" | Is asked for the main address itself | Clerk says only that the person has **a** verified address. Its API makes only a verified address the main one, so never make or import users in Clerk with an unverified one |
+| The picture, and the user name when there is no full name | Taken from Clerk | Not taken; the first part of the address is the name |
+| `MCP_ENABLED=true` (off online) | Possible | Needs the secret key |
+
+The same in both ways: TeamFlow asks Clerk only when somebody signs in. Blocking a person in Clerk does not end the TeamFlow
+session they have, and an address changed in Clerk later does not change the one in TeamFlow.
+
+The command stops before it changes anything online when there is no publishable key, or neither the secret key nor the claims, when `clerk.env` holds a secret key, for a
 development key without `--private-try-out`, and for a production key on a `vercel.app` address. Only on the very first run the API
 project must be made before the owner can add the secret key; then it stops after `projects`.
 
@@ -216,7 +249,8 @@ with this computer. The owner does that, not an agent.
 | `PASSWORD_SIGN_IN` | No | API | `off`, decided by the owner: only Clerk |
 | `CLERK_PUBLISHABLE_KEY` | No | API | From `clerk.env` |
 | `CLERK_AUTHORIZED_PARTIES` | No | API | Exactly the address of the web app: tokens made for another site do not count |
-| `CLERK_SECRET_KEY` | Yes | API | **Only the owner adds it, on Vercel.** The command looks whether it is there |
+| `CLERK_SESSION_CLAIMS` | No | API | From `clerk.env`, `off` unless it says `on`: the session token says who signs in |
+| `CLERK_SECRET_KEY` | Yes | API | **Only the owner adds it, on Vercel.** The command looks whether it is there. Not needed with `CLERK_SESSION_CLAIMS=on` |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | No | Web | From `clerk.env` |
 | `INTERNAL_API_URL` | No | Web | The address of the API |
 | `NEXT_PUBLIC_API_URL` | No | Web | Always `/api` |

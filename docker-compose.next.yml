@@ -74,7 +74,7 @@ services:
       AGENT_MAX_RUNS_PER_DAY: ${AGENT_MAX_RUNS_PER_DAY:-50}
       REGISTRATION_MODE: ${REGISTRATION_MODE:-}
       AI_ACCESS_MODE: ${AI_ACCESS_MODE:-}
-      # "off": only Clerk. Needs the two Clerk keys below.
+      # "off": only Clerk. Needs the Clerk settings below: the publishable key, and the secret one or the claims.
       PASSWORD_SIGN_IN: ${PASSWORD_SIGN_IN:-}
       # Locks the GitHub and Slack tokens people save. With another key they must connect again.
       INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:?Run node scripts/next-env.mjs}
@@ -94,6 +94,7 @@ services:
       STRIPE_PRICE_GROWTH: ${STRIPE_PRICE_GROWTH:-}
       STRIPE_PRICE_ENTERPRISE: ${STRIPE_PRICE_ENTERPRISE:-}
       CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLERK_SESSION_CLAIMS: ${CLERK_SESSION_CLAIMS:-}
       CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
     ports:
       - "127.0.0.1:${NEXT_API_PORT:-8101}:8001"

@@ -1,12 +1,15 @@
 // Clerk's two keys. The publishable one is public: clerk.env on this computer holds it, and both projects get
 // it. The secret one is typed on vercel.com by the owner, for the API only. Only its name, place and kind are
 // looked at, never its value, and it is never sent or changed from here.
+// It can also work without the secret key: when Clerk's session token carries the e-mail address and whether it
+// is verified. Nobody can see that from here, so clerk.env has to say it: CLERK_SESSION_CLAIMS=on.
 import { exists, readMade, readSettings, Stop } from './files.mjs';
 import { findProject, storedForProduction, teamId } from './vercel.mjs';
 import { TARGET } from './target.mjs';
 
 const PUBLIC = 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY';
 const SECRET = 'CLERK_SECRET_KEY';
+export const CLAIMS = 'CLERK_SESSION_CLAIMS';
 
 /** The address of the Clerk application, which its publishable key holds: "pk_test_" + base64 of "host$". */
 export function clerkHost(key) {
@@ -36,7 +39,14 @@ export function publicClerkKey({ tryOut }) {
   return key;
 }
 
-export const secretMissing = () => `The secret key of Clerk is missing on Vercel, so nobody could sign in. The owner adds ${SECRET} (it starts with sk_) there, for Production, as a Secret: https://vercel.com/${TARGET.team}/${TARGET.projects.api.name}/settings/environment-variables?create=1&key=${SECRET}&envs=production&type=secret`;
+/** Whether clerk.env says that the session token carries the claims. */
+export function claimsInToken() {
+  const said = (exists('clerk.env') && readSettings('clerk.env')[CLAIMS]?.trim().toLowerCase()) || 'off';
+  if (!['on', 'off'].includes(said)) throw new Stop(`${CLAIMS} in clerk.env must be "on" or "off".`);
+  return said === 'on';
+}
+
+export const secretMissing = () => `The secret key of Clerk is missing on Vercel, so nobody could sign in. Either the owner adds the claims email, email_verified and name to the session token in Clerk, and clerk.env gets ${CLAIMS}=on (docs/GOING_ONLINE.md, step 3); or the owner adds ${SECRET} (it starts with sk_) there, for Production, as a Secret: https://vercel.com/${TARGET.team}/${TARGET.projects.api.name}/settings/environment-variables?create=1&key=${SECRET}&envs=production&type=secret`;
 
 /** Whether Vercel has the secret key for Production. Stops when other places can use it too. */
 export async function findClerkSecret(team, project) {
@@ -54,8 +64,10 @@ export async function lookForClerkSecret() {
   return project?.id === id ? findClerkSecret(team, project) : undefined;
 }
 
-export function requireClerkSecret({ onVercel, readable }) {
-  if (!onVercel) throw new Stop(secretMissing());
+/** TeamFlow learns who signs in with the secret key, or else from the claims. Without either it stops. */
+export function requireClerkSecret({ onVercel, readable }, claims) {
+  if (!onVercel && !claims) throw new Stop(secretMissing());
+  if (!onVercel) return console.log(`  ${SECRET}: not needed, ${CLAIMS}=on. Whether the session token carries the claims shows only when somebody signs in`);
   console.log(`  ${SECRET}: on Vercel already, stays as it is`);
   if (readable) console.log(`  WARNING, ${SECRET}: it can be read on Vercel. The owner adds it again as a Secret.`);
 }
@@ -70,8 +82,15 @@ export async function clerkState(options) {
       throw error;
     }
   };
+  let claimsUsed = false;
   return {
     key: await words(() => publicClerkKey(options) && null),
-    secret: await words(async () => ((await lookForClerkSecret())?.onVercel ? null : secretMissing())),
+    secret: await words(async () => {
+      const claims = claimsInToken();
+      const onVercel = (await lookForClerkSecret())?.onVercel;
+      claimsUsed = claims && !onVercel;
+      return claims || onVercel ? null : secretMissing();
+    }),
+    claimsUsed,
   };
 }

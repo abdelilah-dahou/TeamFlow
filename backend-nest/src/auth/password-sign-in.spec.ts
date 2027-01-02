@@ -22,6 +22,16 @@ describe('the setting that switches passwords off', () => {
     expect(() => requireWayToSignIn({ PASSWORD_SIGN_IN: 'no', ...clerk })).toThrow('must be "on" or "off"');
   });
 
+  it('needs no secret key when the session token carries the claims, and only a clear "on" says so', () => {
+    const env = { PASSWORD_SIGN_IN: 'off', ...clerk, CLERK_SECRET_KEY: '' };
+    for (const on of ['on', ' ON ']) expect(() => requireWayToSignIn({ ...env, CLERK_SESSION_CLAIMS: on })).not.toThrow();
+    for (const off of ['', 'off']) expect(() => requireWayToSignIn({ ...env, CLERK_SESSION_CLAIMS: off })).toThrow('CLERK_SECRET_KEY is not set, and CLERK_SESSION_CLAIMS is not "on"');
+    for (const wrong of ['yes', 'true']) expect(() => requireWayToSignIn({ ...env, CLERK_SESSION_CLAIMS: wrong })).toThrow('CLERK_SESSION_CLAIMS must be "on" or "off"');
+    for (const name of ['CLERK_PUBLISHABLE_KEY', 'CLERK_AUTHORIZED_PARTIES']) expect(() => requireWayToSignIn({ ...env, CLERK_SESSION_CLAIMS: 'on', [name]: '' })).toThrow(name);
+    // A secret key that is there is used, so it must be a right one.
+    expect(() => requireWayToSignIn({ ...env, CLERK_SESSION_CLAIMS: 'on', CLERK_SECRET_KEY: 'typed-wrong' })).toThrow('not a Clerk secret key');
+  });
+
   it('makes no first owner with a password nobody could use', () => {
     expect(() => refuseWithoutPasswords({})).not.toThrow();
     expect(() => refuseWithoutPasswords({ PASSWORD_SIGN_IN: 'off' })).toThrow('make-owner');

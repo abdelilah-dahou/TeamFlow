@@ -1,7 +1,7 @@
 // What going online would make or change, and where. Only reads, and shows no secret.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { clerkState } from './clerk.mjs';
+import { CLAIMS, clerkState } from './clerk.mjs';
 import { exists, readMade, SETTINGS } from './files.mjs';
 import { lookForKey } from './key.mjs';
 import { commit, existingProjects, missingLimits, PARTS, readSwitches } from './parts.mjs';
@@ -56,7 +56,8 @@ async function planOwner(tryOut, keyState, clerk) {
   if (tryOut) say('  "later" means: no condition for a private try-out, but it must be done before real users come.');
   say(`  ${keyState}  The Gemini key: owner-gemini-key.cmd here, or GEMINI_API_KEY on vercel.com, for Production`);
   say(`  ${clerk.key ? 'TO DO' : 'done '}  The publishable key of Clerk, in clerk.env${clerk.key ? `\n           now: ${clerk.key}` : ''}`);
-  say(`  ${clerk.secret ? 'TO DO' : 'done '}  The secret key of Clerk, on Vercel${clerk.secret ? `\n           now: ${clerk.secret}` : ''}`);
+  if (clerk.claimsUsed) say(`  check  The claims email, email_verified and name in Clerk's session token: ${CLAIMS}=on, so no secret key is needed.\n           Nobody can see from here whether they are there; the first sign-in shows it`);
+  else say(`  ${clerk.secret ? 'TO DO' : 'done '}  The secret key of Clerk, on Vercel${clerk.secret ? `\n           now: ${clerk.secret}` : ''}`);
   say('  after  The owner account: they sign up on the site with Clerk, and we run make-owner.mjs');
 }
 

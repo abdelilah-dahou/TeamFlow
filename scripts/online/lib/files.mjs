@@ -2,7 +2,8 @@
 //   random.env   secrets made here, once
 //   gemini.env   the key the owner typed here; missing when they add it on vercel.com
 //   public.env   Supabase's publishable key: no secret, but secret scanners take it for one
-//   clerk.env    Clerk's publishable key: no secret either. The secret one is only on Vercel
+//   clerk.env    Clerk's publishable key: no secret either. The secret one is only on Vercel, or not needed when
+//                CLERK_SESSION_CLAIMS=on says that Clerk's session token carries the claims
 //   made.json    what was made on Vercel, and which parts passed; no secrets
 //   api.env, web.env   sent to Vercel     owner.env   stays on this computer
 import { randomBytes } from 'node:crypto';
@@ -106,6 +107,8 @@ export const SETTINGS = {
     CLERK_PUBLISHABLE_KEY: { value: ({ clerkKey }) => clerkKey },
     // Only tokens that Clerk made for exactly this web address count.
     CLERK_AUTHORIZED_PARTIES: { value: ({ made }) => made.projects.web.address },
+    // "on": the session token says who signs in. The API uses the secret key instead when it is there.
+    CLERK_SESSION_CLAIMS: { value: ({ clerkClaims }) => (clerkClaims ? 'on' : 'off') },
     CLERK_SECRET_KEY: { secret: true, byOwner: true },
   },
   web: {
@@ -125,12 +128,13 @@ const databaseAddress = (role, secret, port, options = '') => {
 };
 
 /** Writes api.env, web.env and owner.env from what this computer has. Without `sendKey` the model key is left out. */
-export function buildSettings(made, { sendKey, clerkKey }) {
+export function buildSettings(made, { sendKey, clerkKey, clerkClaims }) {
   if (!made.projects.api?.address || !made.projects.web?.address) throw new Stop('The two Vercel projects are not made yet. Run the part "projects" first.');
   requireInputs({ withoutKey: !sendKey });
   const known = {
     made,
     clerkKey,
+    clerkClaims,
     random: randomSecrets(),
     certificate: certificate(),
     gemini: sendKey && readSettings('gemini.env').GEMINI_API_KEY,
@@ -179,7 +183,7 @@ export function secretValues() {
   add('teamflow-db.env', TARGET.secretsFolder, () => true);
   add('random.env', TARGET.folder, () => true);
   add('gemini.env', TARGET.folder, () => true);
-  add('clerk.env', TARGET.folder, (key) => !key.endsWith('PUBLISHABLE_KEY'));
+  add('clerk.env', TARGET.folder, (key) => !key.endsWith('PUBLISHABLE_KEY') && key !== 'CLERK_SESSION_CLAIMS');
   add('api.env', TARGET.folder, (key) => !(key in SETTINGS.api) || Boolean(SETTINGS.api[key].secret));
   add('owner.env', TARGET.folder, (key) => key === 'DIRECT_URL');
   return [...new Set(values)].sort((a, b) => b.length - a.length);
