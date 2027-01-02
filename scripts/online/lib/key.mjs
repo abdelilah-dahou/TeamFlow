@@ -27,9 +27,9 @@ export async function lookForKey() {
 }
 
 /** Agents without a key only fail, so they stay off until there is one. */
-export async function requireKeyForAgents() {
+export async function requireKeyForAgents(so = ', and the agents are on. Without a key they only fail; agents-off switches them off') {
   if (exists('gemini.env') || (await lookForKey()).onVercel) return;
-  throw new Stop(keyMissing(', so the agents stay off and nothing was changed'));
+  throw new Stop(keyMissing(so));
 }
 
 /** Notes which key is ours, to see later whether the owner changed it. */
@@ -38,9 +38,9 @@ export async function noteSentKey(team, project) {
   saveMade({ ...readMade(), keySentAt: updatedAt });
 }
 
-/** What the settings part says about a key it does not send. */
+/** What the settings part says about a key it does not send. Without agents nobody misses one. */
 export function tellAboutKey({ typedThere, readable }) {
-  if (!typedThere) return console.log(`  ${KEY}: not sent. ${keyMissing()}`);
+  if (!typedThere) return;
   console.log(`  ${KEY}: on Vercel already, stays as it is${exists('gemini.env') ? '. The one of this computer is not used; to use it, the owner removes the other one first' : ''}`);
   if (readable) console.log(`  WARNING, ${KEY}: it can be read on Vercel. The owner adds it again as a Secret.`);
 }

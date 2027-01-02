@@ -96,8 +96,14 @@ describe('configuration check', () => {
 
   it('accepts a missing model key only while the agents are off, or when it is on Vercel', () => {
     const find = (env: object) => checkSettings({ ...ready, GEMINI_API_KEY: '', ...env }).find(({ name }) => name === 'Model provider');
-    expect(find({ AGENT_RUNS_ENABLED: 'false' })).toMatchObject({ status: 'WARN', detail: expect.stringContaining('no key yet') });
+    expect(find({ AGENT_RUNS_ENABLED: 'false' })).toMatchObject({ status: 'OK', detail: expect.stringContaining('none is needed') });
     expect(find({ AGENT_RUNS_ENABLED: 'true', MODEL_KEY_ON_VERCEL: 'yes' })).toMatchObject({ status: 'OK', detail: expect.stringContaining('on Vercel') });
+  });
+
+  it('knows a relay that is switched off but keeps its secret', () => {
+    const find = (id: string) => checkSettings({ ...ready, BOT_RELAY_SECRET: 'x'.repeat(40), BOT_RELAY_WORKSPACE_ID: id }).find(({ name }) => name === 'Bot relay');
+    expect(find('0')).toMatchObject({ status: 'OK', detail: 'off' });
+    expect(find('12')).toMatchObject({ status: 'OK', detail: 'on' });
   });
 
   it('warns that a release without a person is no longer possible', () => {

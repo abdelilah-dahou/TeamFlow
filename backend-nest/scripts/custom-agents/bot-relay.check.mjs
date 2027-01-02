@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, beforeEach, describe, it } from 'node:test';
+import { BOTS } from '../../dist/bot-relay/bots.js';
 import { ticketContentHash } from '../../dist/engine/crypto/signatures.js';
+import { findBotWorkspace, makeBots } from '../../dist/setup/make-bots.js';
 import { call, commentsOf, db, stop, ticketStatus, withSettings, workspace } from './kit.mjs';
 
 const SECRET = `relay-test-value-${'x'.repeat(32)}`;
@@ -88,6 +90,31 @@ describe('sending a ticket to its bot', () => {
     assert.equal((await send(ticket, undefined, await shop.join('admin', 'admin'))).status, 201);
   });
 
+  it('names the bots a ticket could go to, only to who may send and only while the relay is on', async () => {
+    const mine = await shop.ticket(shop.member.id);
+    const bots = async (who = owner()) => (await call('get', `bots/${mine.id}`, who)).body.bots;
+    await shop.agent('Someone Else');
+    const asta = await shop.agent('Asta');
+    assert.deepEqual(await bots(), [{ id: asta.userId, name: 'Asta' }, { id: agent.userId, name: 'Audit' }]);
+    await db.user.update({ where: { id: asta.userId }, data: { isActive: false } });
+    assert.deepEqual(await bots(), [{ id: agent.userId, name: 'Audit' }]);
+    await db.projectMember.create({ data: { projectId: shop.project.id, userId: shop.member.id } });
+    assert.deepEqual(await bots(shop.member), []);
+    await withSettings({ BOT_RELAY_WORKSPACE_ID: '0' }, async () => assert.deepEqual(await bots(), []));
+  });
+
+  it('works without agent runs, without an AI key and in a workspace that may not use AI', async () => {
+    await withSettings({ AGENT_RUNS_ENABLED: 'false', AI_ACCESS_MODE: 'approved' }, async () => {
+      assert.equal((await call('post', `dispatch/${ticket.id}`, owner())).status, 503);
+      assert.equal((await shown()).can_send, true);
+      await sent();
+      const { key } = await claim();
+      assert.equal(await reported(key, 'sent'), 200);
+      assert.equal(await reported(key, 'answered', { message_id: 'm1', body: 'Done.' }), 200);
+      assert.equal(await ticketStatus(ticket), 'in_review');
+    });
+  });
+
   it('works only for the listed bots', async () => {
     const other = await shop.ticket((await shop.agent('Someone Else')).userId);
     await refused(400, "not one of the relay's bots", other);
@@ -162,6 +189,41 @@ describe('sending a ticket to its bot', () => {
       await describeTicket('This is a short note.');
       await sent();
     });
+  });
+});
+
+describe('the seats for the bots', () => {
+  const say = () => {
+    const lines = [];
+    return { lines, say: (text) => lines.push(text) };
+  };
+  const make = (terminal, ...args) => makeBots(db, terminal, args, process.env);
+  const seats = () => db.user.findMany({ where: { organizationId: shop.org.id, agentKey: { startsWith: 'custom-' } }, orderBy: { agentKey: 'asc' } });
+
+  it('are made once, in the own workspace of the owner, and the relay finds that workspace', async () => {
+    const id = String(shop.owner.id);
+    await assert.rejects(make(say(), '--account', id), /not the owner/);
+    await db.user.updateMany({ where: { isStaff: true }, data: { isStaff: false } });
+    await db.user.update({ where: { id: shop.owner.id }, data: { isStaff: true } });
+    await assert.rejects(make(say(), '--account', id), /0 workspaces/);
+    await assert.rejects(findBotWorkspace(db, say()), /Use make-owner, then make-bots/);
+    await db.organization.update({ where: { id: shop.org.id }, data: { founderId: shop.owner.id } });
+
+    await make(say(), '--plan', '--account', id);
+    assert.equal((await seats()).length, 1);
+    await Promise.all([make(say(), '--account', id), make(say(), '--account', id)]);
+    assert.deepEqual((await seats()).map(({ agentKey }) => agentKey), BOTS.map(({ slug }) => `custom-${slug}`));
+    const again = say();
+    await make(again, '--account', id);
+    assert.match(again.lines.at(-1), /Nothing was changed/);
+
+    const found = say();
+    await findBotWorkspace(db, found);
+    assert.deepEqual(found.lines, [`bot workspace: ${shop.org.id}`]);
+    const asta = (await seats()).find(({ agentKey }) => agentKey === 'custom-asta');
+    const forAsta = await shop.ticket(asta.id);
+    assert.equal((await sent(forAsta)).bot, 'asta');
+    await db.user.update({ where: { id: shop.owner.id }, data: { isStaff: false } });
   });
 });
 

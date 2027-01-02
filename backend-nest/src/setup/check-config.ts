@@ -83,7 +83,7 @@ function modelProvider(env: Env): Finding {
   const names = configuredProviders({ env, fetch, now: () => new Date() }).map(({ label }) => label);
   if (!names.length && has(env, 'MODEL_KEY_ON_VERCEL')) return finding('Model provider', [], 'the key is on Vercel already; its value cannot be checked here');
   if (!names.length && env.AGENT_RUNS_ENABLED === 'false') {
-    return { name: 'Model provider', status: 'WARN', detail: 'no key yet, and the agents are off. Add GEMINI_API_KEY before they are switched on' };
+    return finding('Model provider', [], 'none, and none is needed: the built-in agents are off');
   }
   return finding('Model provider', names.length ? [] : ['GEMINI_API_KEY, OPENAI_API_KEY and OLLAMA_BASE_URL are all unset; agents cannot work'], `set: ${names.join(', ')}`);
 }
@@ -105,7 +105,8 @@ function payments(env: Env): Finding {
 function botRelay(env: Env): Finding {
   const secret = env.BOT_RELAY_SECRET?.trim() ?? '';
   const workspace = has(env, 'BOT_RELAY_WORKSPACE_ID');
-  if (!secret && !workspace) return finding('Bot relay', [], 'off');
+  // "0" is how the command that goes online switches it off; the secret may stay.
+  if (env.BOT_RELAY_WORKSPACE_ID?.trim() === '0' || (!secret && !workspace)) return finding('Bot relay', [], 'off');
   const problems = [];
   if (secret.length < MIN_SECRET) problems.push(`BOT_RELAY_SECRET needs at least ${MIN_SECRET} characters`);
   if (!(Number(env.BOT_RELAY_WORKSPACE_ID) > 0)) problems.push('BOT_RELAY_WORKSPACE_ID needs the number of the workspace');

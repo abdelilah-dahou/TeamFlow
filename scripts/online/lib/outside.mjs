@@ -105,6 +105,12 @@ const cleanUp = ({ web, api }) => each([web, api], (base) => each([{}, { authori
   return REFUSED.includes(status) ? null : `${base} answered ${status} ${headers.authorization ? 'to a wrong' : 'without a'} secret`;
 }));
 
+/** Open or closed, the way to the bots takes no wrong secret, and the web app does not pass it on. */
+const botRelay = ({ web, api }) => each([web, api], (base) => each([{}, { authorization: WRONG_SECRET }], async (headers) => {
+  const { status } = await request(`${base}/api/agents/bot-relay/claim`, { method: 'POST', body: '{"relay_id":"outside-check"}', headers: { ...headers, 'content-type': 'application/json' } });
+  return REFUSED.includes(status) ? null : `${base} answered ${status} ${headers.authorization ? 'to a wrong' : 'without a'} secret`;
+}));
+
 async function versions({ web, api, version }) {
   const [page, direct, forwarded] = await Promise.all([request(web), request(`${api}/api/health`), request(`${web}/api/health`)]);
   const webVersion = page.headers.get('x-web-version');
@@ -233,6 +239,7 @@ export const CHECKS = [
   { name: 'Background work closed', run: backgroundWork },
   { name: 'Unsigned calls refused', run: unsignedCalls },
   { name: 'Clean-up needs its secret', run: cleanUp },
+  { name: 'Bot relay needs its secret', run: botRelay },
   { name: 'Web and API are the same version', run: versions },
   { name: 'Passwords refused', run: passwordsRefused, needs: withoutClerk },
   { name: 'Login page carries Clerk', run: clerkOnLogin, needs: withoutClerk },

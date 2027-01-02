@@ -4,6 +4,7 @@ import { closeDatabasePool, databaseClient } from '../prisma/database.js';
 import { checkDatabase, checkMigrations, checkSettings } from './check-config.js';
 import { checkModel } from './check-model.js';
 import { createFirstAdmin, refusePasswordOutsideKeyboard, refuseWithoutPasswords } from './first-admin.js';
+import { findBotWorkspace, makeBots } from './make-bots.js';
 import { makeOwner } from './make-owner.js';
 import { exportAgents, importAgents } from './move-agents.js';
 import { withOwnerDatabase } from './owner-database.js';
@@ -44,6 +45,8 @@ const COMMANDS: Record<string, (args: string[]) => unknown> = {
     return withOwnerDatabase(env, (db) => createFirstAdmin(db, terminal));
   },
   'make-owner': (args) => withOwnerDatabase(env, (db) => makeOwner(db, terminal, args, env)),
+  'make-bots': (args) => withOwnerDatabase(env, (db) => makeBots(db, terminal, args, env)),
+  'bot-workspace': () => withOwnerDatabase(env, (db) => findBotWorkspace(db, terminal)),
   'check-config': checkConfig,
   'check-sign-in': checkSignIn,
   'check-model': () => checkModel({ env, fetch, now: () => new Date() }, terminal),

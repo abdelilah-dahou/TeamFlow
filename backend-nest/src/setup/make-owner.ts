@@ -15,9 +15,9 @@ const USE = 'Use --list, or --account <id>, with --second-owner behind it when t
 const LISTED = 50;
 
 /** Anybody can register, so a name can hold quotes, line breaks or colour codes that would fake a part of this list. */
-const shown = (text: string) => `"${text.replace(/["\p{C}\p{Zl}\p{Zp}]/gu, '?').slice(0, 80)}"`;
+export const shown = (text: string) => `"${text.replace(/["\p{C}\p{Zl}\p{Zp}]/gu, '?').slice(0, 80)}"`;
 
-const isAgent = ({ agentKey, email }: { agentKey: string; email: string }) => agentKey !== '' || isReservedAgentEmail(email);
+export const isAgent = ({ agentKey, email }: { agentKey: string; email: string }) => agentKey !== '' || isReservedAgentEmail(email);
 
 async function list(db: PrismaClient, terminal: Terminal): Promise<void> {
   const people = await db.user.findMany({
@@ -34,10 +34,10 @@ async function list(db: PrismaClient, terminal: Terminal): Promise<void> {
   }
 }
 
-type Env = Record<string, string | undefined>;
+export type Env = Record<string, string | undefined>;
 
 /** A linked Clerk account, or a password where passwords count. */
-const canSignIn = (person: { clerkId: string | null; password: string }, env: Env) =>
+export const canSignIn = (person: { clerkId: string | null; password: string }, env: Env) =>
   Boolean(person.clerkId) || (passwordsAreOn(env) && hasUsablePassword(person.password));
 
 async function promote(tx: Prisma.TransactionClient, id: number, second: boolean, env: Env): Promise<string> {

@@ -3,19 +3,12 @@ import type { TicketAgent } from '../custom-agents/ticket-agent.js';
 import { sameText, ticketContentHash } from '../engine/crypto/signatures.js';
 import { inTransaction, type EngineDeps } from '../engine/deps.js';
 import { recordAgentEvent } from '../engine/events/agent-events.js';
-import { CUSTOM_AGENT_PREFIX } from '../engine/registry/registry.js';
 import { containsSecret } from '../engine/safety/secret-scan.js';
+import { botOf } from './bots.js';
 import { dropStale, HOUR_MS, inWorkspace } from './handoffs.js';
 import { knownSecrets, relayWorkspace } from './relay-settings.js';
 
-/** Agents that may be sent tickets, by the name they were created with. The relay has its own list too. */
-const BOTS = ['abdelilah', 'asta', 'audit', 'identity-hub', 'selfclick', 'software-factory'];
 const MAX_SENDS_PER_HOUR = 10;
-
-export function botOf(agentKey: string | undefined): string | null {
-  const slug = agentKey?.startsWith(CUSTOM_AGENT_PREFIX) ? agentKey.slice(CUSTOM_AGENT_PREFIX.length) : '';
-  return BOTS.includes(slug) ? slug : null;
-}
 
 const refusal = (detail: string) => new BadRequestException({ detail });
 

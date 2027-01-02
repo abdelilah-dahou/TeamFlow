@@ -29,6 +29,7 @@ function healthy({ method, url }) {
   if (path === '/api/auth/registration') return [200, '{"registration":"open","password_sign_in":false}'];
   if (method === 'POST' && /^\/api\/auth\/(login|register|change-password|keycloak)$/.test(path)) return [403, ''];
   if (path === '/api/health') return [200, '{"status":"ok","database":"connected"}', { 'x-api-version': 'abc123' }];
+  if (path === '/api/agents/bot-relay/claim') return [403, '{"detail":"The bot relay is not open to you."}'];
   if (path === '/api/docs') return [404, ''];
   if (path === '/graphql/v1') return [200, '{"errors":[{"message":"pg_graphql extension is not enabled."}]}'];
   if (method === 'POST') return [400, ''];
@@ -94,6 +95,8 @@ const PLANTS = {
   'projects are open': ['/api/projects', ok, /^API closed without a sign-in: .*\/api\/projects answered 200/],
   'the event stream is open': ['/api/agents/events/stream', ok, /^API closed .*events\/stream answered 200/],
   'an invented session is accepted': ['/api/auth/me', ({ headers }) => [headers.authorization ? 200 : 401, '{}'], /^API closed .*invented session got 200/],
+  'the way to the bots needs no secret': ['/api/agents/bot-relay/claim', ok, /^Bot relay needs its secret: .*without a secret/],
+  'the way to the bots takes any secret': ['/api/agents/bot-relay/claim', ({ headers }) => [headers.authorization ? 200 : 403, '{}'], /^Bot relay needs its secret: .*to a wrong secret/],
   'the API description is public': ['/api/docs', ok, /^API description closed/],
   'anyone can start background work': ['/__workflow_nest_flow', ok, /^Background work closed: \/__workflow_nest_flow/],
   'an unsigned payment event is accepted': ['/api/billing/webhook', ok, /^Unsigned calls refused/],

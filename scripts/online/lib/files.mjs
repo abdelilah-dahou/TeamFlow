@@ -1,6 +1,7 @@
 // The settings files outside the repository. None of their values is ever shown.
 //   random.env   secrets made here, once
 //   gemini.env   the key the owner typed here; missing when they add it on vercel.com
+//   relay.env    the settings of the bot relay on this computer, with its secret; made by relay-on
 //   public.env   Supabase's publishable key: no secret, but secret scanners take it for one
 //   clerk.env    Clerk's publishable key: no secret either. The secret one is only on Vercel, or not needed when
 //                CLERK_SESSION_CLAIMS=on says that Clerk's session token carries the claims
@@ -64,8 +65,7 @@ export function publishableKey() {
 export const keyMissing = (so = '') => `The Gemini key is missing${so}. The owner types it once here with owner-gemini-key.cmd, or adds it on Vercel: https://vercel.com/${TARGET.team}/${TARGET.projects.api.name}/settings/environment-variables?create=1&key=GEMINI_API_KEY&envs=production&type=secret`;
 
 /** What others put on this computer before we start. */
-export function requireInputs({ withoutKey = false } = {}) {
-  if (!withoutKey && !exists('gemini.env')) throw new Stop(keyMissing(', and --key-later was not given'));
+export function requireInputs() {
   for (const name of ['TEAMFLOW_APP_PASSWORD', 'TEAMFLOW_OWNER_PASSWORD']) password(name);
   certificate();
 }
@@ -80,6 +80,31 @@ function randomSecrets() {
   if (missing.length) throw new Stop(`random.env is damaged: ${missing.join(', ')} missing. Do not make a new one; ask for help.`);
   return values;
 }
+
+/** Long enough for the API and the relay, which both refuse a shorter one. */
+const MIN_RELAY_SECRET = 32;
+
+/**
+ * The settings of the relay on this computer, in the file the relay itself reads. The secret is made once;
+ * without the file the next relay-on makes a new one. `enabled: false` also keeps the relay from starting.
+ */
+export function saveRelaySettings(made, { enabled }) {
+  const kept = exists('relay.env') ? readSettings('relay.env').BOT_RELAY_SECRET ?? '' : '';
+  const secret = kept.length >= MIN_RELAY_SECRET ? kept : randomBytes(32).toString('hex');
+  saveSettings('relay.env', { BOT_RELAY_ENABLED: enabled, TEAMFLOW_URL: made.projects.api.address, BOT_RELAY_SECRET: secret });
+}
+
+/** What the API gets to know of the relay, or nothing while it was never switched on. "0" is off. */
+function relayOf(made) {
+  if (made.relayWorkspace === undefined) return undefined;
+  const off = made.relayWorkspace === 0;
+  if (off && !exists('relay.env')) return undefined; // Vercel keeps the "0" it has.
+  if (!exists('relay.env')) throw new Stop('relay.env is missing, so the secret of the bot relay is lost. Run relay-on, which makes a new one, or relay-off.');
+  return { secret: readSettings('relay.env').BOT_RELAY_SECRET, workspace: String(made.relayWorkspace) };
+}
+
+/** The settings of the relay, as the API gets them. */
+export const RELAY_SETTINGS = ['BOT_RELAY_SECRET', 'BOT_RELAY_WORKSPACE_ID'];
 
 /**
  * Every setting of the two Vercel projects. Secrets are stored as "sensitive": Vercel never shows them
@@ -110,12 +135,17 @@ export const SETTINGS = {
     // "on": the session token says who signs in. The API uses the secret key instead when it is there.
     CLERK_SESSION_CLAIMS: { value: ({ clerkClaims }) => (clerkClaims ? 'on' : 'off') },
     CLERK_SECRET_KEY: { secret: true, byOwner: true },
+    // Not sent before the first relay-on.
+    BOT_RELAY_SECRET: { secret: true, value: ({ relay }) => relay.secret },
+    BOT_RELAY_WORKSPACE_ID: { value: ({ relay }) => relay.workspace },
   },
   web: {
     INTERNAL_API_URL: { value: ({ made }) => made.projects.api.address },
     NEXT_PUBLIC_API_URL: { value: () => '/api' },
     NEXT_PUBLIC_APP_URL: { value: ({ made }) => made.projects.web.address },
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: { value: ({ clerkKey }) => clerkKey },
+    // Read when the web app is built: with "false" no page offers the built-in agents.
+    NEXT_PUBLIC_AGENT_RUNS_ENABLED: { value: ({ made }) => String(made.agentRuns) },
   },
 };
 
@@ -130,9 +160,10 @@ const databaseAddress = (role, secret, port, options = '') => {
 /** Writes api.env, web.env and owner.env from what this computer has. Without `sendKey` the model key is left out. */
 export function buildSettings(made, { sendKey, clerkKey, clerkClaims }) {
   if (!made.projects.api?.address || !made.projects.web?.address) throw new Stop('The two Vercel projects are not made yet. Run the part "projects" first.');
-  requireInputs({ withoutKey: !sendKey });
+  requireInputs();
   const known = {
     made,
+    relay: relayOf(made),
     clerkKey,
     clerkClaims,
     random: randomSecrets(),
@@ -141,7 +172,8 @@ export function buildSettings(made, { sendKey, clerkKey, clerkClaims }) {
     appAddress: databaseAddress('teamflow_app', password('TEAMFLOW_APP_PASSWORD'), TARGET.database.appPort, '?pgbouncer=true'),
   };
   for (const part of ['api', 'web']) {
-    const sent = Object.entries(SETTINGS[part]).filter(([name, { byOwner }]) => !byOwner && (sendKey || name !== 'GEMINI_API_KEY'));
+    const left = [...(sendKey ? [] : ['GEMINI_API_KEY']), ...(known.relay ? [] : RELAY_SETTINGS)];
+    const sent = Object.entries(SETTINGS[part]).filter(([name, { byOwner }]) => !byOwner && !left.includes(name));
     const values = sent.map(([name, { value }]) => [name, value(known)]);
     const empty = values.filter(([, value]) => !value).map(([name]) => name);
     if (empty.length) throw new Stop(`No value for ${empty.join(', ')}.`);
@@ -184,6 +216,7 @@ export function secretValues() {
   add('random.env', TARGET.folder, () => true);
   add('gemini.env', TARGET.folder, () => true);
   add('clerk.env', TARGET.folder, (key) => !key.endsWith('PUBLISHABLE_KEY') && key !== 'CLERK_SESSION_CLAIMS');
+  add('relay.env', TARGET.folder, (key) => key === 'BOT_RELAY_SECRET');
   add('api.env', TARGET.folder, (key) => !(key in SETTINGS.api) || Boolean(SETTINGS.api[key].secret));
   add('owner.env', TARGET.folder, (key) => key === 'DIRECT_URL');
   return [...new Set(values)].sort((a, b) => b.length - a.length);

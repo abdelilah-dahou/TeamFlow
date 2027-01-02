@@ -5,10 +5,11 @@ import { TICKET_AGENT, ticketAgent } from '../custom-agents/ticket-agent.js';
 import { ticketContentHash } from '../engine/crypto/signatures.js';
 import type { EngineDeps } from '../engine/deps.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { botOf, botSeats } from './bots.js';
 import { claimHandoff, dropStale, reportHandoff } from './handoffs.js';
 import { readRelayId, readReport } from './relay-body.js';
 import { relayWorkspace } from './relay-settings.js';
-import { botOf, sendToBot } from './send-to-bot.js';
+import { sendToBot } from './send-to-bot.js';
 
 @Injectable()
 export class BotRelayService {
@@ -30,12 +31,17 @@ export class BotRelayService {
     const enabled = organizationId !== null && relayWorkspace(process.env) === organizationId;
     if (enabled) await dropStale(this.deps(), organizationId);
     const bot = assignee?.customAgent ? botOf(assignee.agentKey) : null;
+    const maySend = enabled && isManager(user);
     const handoff = await this.prisma.botHandoff.findFirst({
       where: { taskId }, orderBy: { id: 'desc' }, include: { agent: { include: { user: true } } },
     });
     return {
-      can_send: enabled && bot !== null && isManager(user),
+      can_send: maySend && bot !== null,
       bot,
+      // Whom the ticket could be assigned to, to send it then. Empty where the relay is off.
+      bots: maySend
+        ? await this.prisma.user.findMany({ where: botSeats(organizationId), select: { id: true, name: true }, orderBy: { name: 'asc' } })
+        : [],
       content_hash: ticketContentHash(title, description),
       ticket: { title, description },
       handoff: handoff && {

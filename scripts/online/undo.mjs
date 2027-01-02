@@ -14,7 +14,7 @@ import { TARGET } from './lib/target.mjs';
 import { removeProject, teamId } from './lib/vercel.mjs';
 
 /** Made by these commands, in this folder. Any other file there is left alone. */
-const FILES = ['api.env', 'web.env', 'owner.env', 'random.env', 'gemini.env'];
+const FILES = ['api.env', 'web.env', 'owner.env', 'random.env', 'gemini.env', 'relay.env', 'relay.state.json', 'relay.practice.json', 'relay.lock'];
 
 async function removeProjects({ terminal, confirmed }, team, projects) {
   if (!projects.length) return;
@@ -25,7 +25,7 @@ async function removeProjects({ terminal, confirmed }, team, projects) {
     await removeProject(team, project);
     const made = readMade();
     made.projects = Object.fromEntries(Object.entries(made.projects).filter(([, { id }]) => id !== project.id));
-    saveMade({ ...made, passed: {}, agentRuns: false });
+    saveMade({ ...made, passed: {}, agentRuns: false, relayWorkspace: undefined });
     console.log(`${project.name}: removed`);
   }
 }

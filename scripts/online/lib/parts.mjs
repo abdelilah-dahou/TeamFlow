@@ -3,9 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { claimsInToken, findClerkSecret, lookForClerkSecret, publicClerkKey, requireClerkSecret } from './clerk.mjs';
-import { buildSettings, exists, LIMITS, publishableKey, readMade, readSettings, requireInputs, requireRightDatabase, saveMade, Stop } from './files.mjs';
-import { findKey, lookForKey, noteSentKey, tellAboutKey } from './key.mjs';
+import { buildSettings, LIMITS, publishableKey, readMade, readSettings, requireInputs, requireRightDatabase, saveMade, Stop } from './files.mjs';
+import { findKey, lookForKey, noteSentKey, requireKeyForAgents, tellAboutKey } from './key.mjs';
 import { CHECKS, runCheck } from './outside.mjs';
+import { requireSameRelay } from './relay-state.mjs';
 import { plainEnvironment, ROOT, run, vercelEnvironment } from './run.mjs';
 import { TARGET } from './target.mjs';
 import { adjustProject, createProject, findProject, projectAddress, sendSettings, teamId, visibleValue } from './vercel.mjs';
@@ -51,7 +52,7 @@ export function readSwitches(tryOut) {
 }
 
 /** Before anything is made: the owner's own steps are done, and this computer has what it needs. */
-async function owner({ tryOut, keyLater }) {
+async function owner({ tryOut }) {
   for (const { title, link, status, detail } of await readSwitches(tryOut)) {
     if (/^(could not be checked|nothing is proven)/.test(detail)) {
       throw new Stop(`Supabase did not answer as expected (${detail}). If the project is paused, the owner clicks "Resume project" at ${TARGET.supabase.dashboard}`);
@@ -59,8 +60,7 @@ async function owner({ tryOut, keyLater }) {
     if (status === 'FAIL') throw new Stop(`The Supabase switch "${title}" is not right yet: ${detail}. The owner changes it at ${link}`);
     console.log(status === 'OK' ? `  ${title}: right${detail && `; ${detail}`}` : `  WARNING, ${title}: ${detail}. Before real users come: ${link}`);
   }
-  const here = exists('gemini.env');
-  requireInputs({ withoutKey: here || keyLater || (await lookForKey()).onVercel });
+  requireInputs();
   console.log('  Database passwords and certificate: here');
   publicClerkKey({ tryOut });
   console.log('  Publishable key of Clerk: here');
@@ -68,7 +68,7 @@ async function owner({ tryOut, keyLater }) {
   const claims = claimsInToken();
   if (secret || claims) requireClerkSecret(secret ?? {}, claims);
   else console.log('  Secret key of Clerk: the owner adds it on Vercel after the part "projects" has made its place');
-  console.log(`  Gemini key: ${here ? 'here' : 'not on this computer. Agents need it on Vercel, added there by the owner'}`);
+  if (readMade().agentRuns) await requireKeyForAgents();
 }
 
 /** True for the project this command made, also when it stopped just after asking Vercel for it. */
@@ -111,7 +111,7 @@ async function projects() {
 }
 
 /** The team and both projects as they are now, which must still be the ones this command made. */
-async function ourProjects(made) {
+export async function ourProjects(made) {
   const team = await teamId();
   const found = await existingProjects(team, made);
   const missing = Object.keys(found).filter((part) => !found[part]);
@@ -119,17 +119,18 @@ async function ourProjects(made) {
   return { team, found };
 }
 
-async function settings({ agentsChanged, keyLater, tryOut }) {
+async function settings({ agentsChanged, tryOut }) {
   const made = readMade();
   const { team, found } = await ourProjects(made);
   if (made.agentRuns && !agentsChanged && (await visibleValue(team, found.api, 'AGENT_RUNS_ENABLED')) === 'false') {
     throw new Stop('Somebody switched the agents off on Vercel. Say what you want first: agents-on or agents-off.');
   }
+  await requireSameRelay(team, found.api, made);
   const clerkKey = publicClerkKey({ tryOut });
   const clerkClaims = claimsInToken();
   requireClerkSecret(await findClerkSecret(team, found.api), clerkClaims);
   const key = await findKey(team, found.api);
-  if (!key.send) requireInputs({ withoutKey: keyLater || key.onVercel });
+  if (made.agentRuns) await requireKeyForAgents();
   buildSettings(made, { sendKey: key.send, clerkKey, clerkClaims });
   for (const part of ['api', 'web']) {
     requireRightDatabase(readSettings(`${part}.env`));
@@ -166,7 +167,7 @@ const withOwner = () => ({ cwd: API, env: { ...plainEnvironment(), ...requireRig
 const migrate = () => program(process.execPath, ['scripts/db/migrate.mjs'], withOwner(), 'The tables could not be made. What was online stays as it was.');
 const access = () => program(process.execPath, ['scripts/db/check-access.mjs'], withOwner(), 'The access rules of the database are not right, so nothing goes online.');
 
-async function deploy(part) {
+export async function deploy(part) {
   const made = readMade();
   await ourProjects(made);
   const { WEB_URL, API_URL } = readSettings('owner.env');

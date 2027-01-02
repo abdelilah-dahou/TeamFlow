@@ -14,7 +14,18 @@ from unittest import mock
 import httpx
 from typer.testing import CliRunner
 
-from teamflow_cli.bot_relay import MAX_PER_HOUR, Relay, RelayApi, RelaySettings, State, build_message, read_settings
+from teamflow_cli.bot_relay import (
+    IDLE_POLL_SECONDS,
+    MAX_PER_HOUR,
+    POLL_SECONDS,
+    Refused,
+    Relay,
+    RelayApi,
+    RelaySettings,
+    State,
+    build_message,
+    read_settings,
+)
 from teamflow_cli.errors import CliError
 from teamflow_cli.main import app
 from teamflow_cli.orca import INBOX_LIMIT, NotDelivered, Orca, PracticeBot, Reply, find_orca, require_own_terminal
@@ -203,19 +214,65 @@ class RelayTests(unittest.TestCase):
             relay.tick()
         self.assertEqual(len(self.bots.asked), MAX_PER_HOUR + 1)
 
-    def test_it_keeps_running_through_an_outage_and_stops_when_turned_off(self):
-        answers = [httpx.ConnectError("down"), httpx.ConnectError("down"), httpx.Response(302), httpx.Response(403, json={"detail": "Turned off."})]
+    def _run_through(self, *answers, seconds=0):
+        """Runs the relay against these answers. The last one has to end it. Returns how long it waited each time."""
+        left, waits, now = list(answers), [], [0.0]
 
-        def handle(request):
-            answer = answers.pop(0)
+        def handle(_request):
+            answer = left.pop(0)
             if isinstance(answer, Exception):
                 raise answer
             return answer
 
-        server = mock.Mock(transport=httpx.MockTransport(handle))
-        with self.assertRaisesRegex(CliError, "Turned off"):
-            self._relay(server).run(sleep=lambda seconds: None)
-        self.assertEqual(sum("tried again" in line for line in self.log), 2)
+        def sleep(pause):
+            waits.append(pause)
+            now[0] += seconds
+
+        with self.assertRaises(Refused) as stopped:
+            self._relay(mock.Mock(transport=httpx.MockTransport(handle))).run(sleep=sleep, clock=lambda: now[0])
+        self.assertEqual(left, [])
+        return waits, stopped.exception.message
+
+    NOTHING = {"json": {"handoff": None}}
+    OFF = {"json": {"detail": "The relay is turned off."}}
+
+    def test_it_keeps_running_through_an_outage_and_stops_when_turned_off(self):
+        down = httpx.ConnectError("down")
+        waits, reason = self._run_through(
+            httpx.Response(200, **self.NOTHING), down, down, httpx.Response(503), httpx.Response(200, **self.NOTHING),
+            httpx.Response(403, **self.OFF),
+        )
+        self.assertEqual(len(waits), 5)
+        self.assertRegex(reason, "refused this relay: The relay is turned off.*The relay stops")
+        said = [line for line in self.log if "cannot be reached" in line or "answered 503" in line or "works again" in line]
+        self.assertEqual(len(said), 3)
+        self.assertIn("Is this computer online?", said[0])
+
+    def test_only_teamflow_itself_can_end_it(self):
+        """A hosting service in front of TeamFlow also answers 403, for a while."""
+        for body in ({"text": "<html>checking your browser</html>"}, {"json": {"error": {"message": "denied"}}}):
+            with self.subTest(body):
+                waits, _ = self._run_through(httpx.Response(403, **body), httpx.Response(403, **self.OFF))
+                self.assertEqual(len(waits), 1)
+        # The address of the web app instead of the API: trying again would never help.
+        _, reason = self._run_through(httpx.Response(403, json={"message": "Use the address of the API."}))
+        self.assertIn("Use the address of the API", reason)
+
+    def test_it_shows_now_and_then_that_it_is_alive(self):
+        self._run_through(*(httpx.Response(200, **self.NOTHING) for _ in range(7)), httpx.Response(403, **self.OFF), seconds=300)
+        alive = [line for line in self.log if line.startswith("Running. TeamFlow answers.")]
+        self.assertEqual(len(alive), 3)
+
+    def test_it_asks_often_with_work_and_seldom_without(self):
+        waits, _ = self._run_through(httpx.Response(200, **self.NOTHING), httpx.Response(403, **self.OFF))
+        self.assertEqual(waits, [IDLE_POLL_SECONDS])
+        self._relay(FakeTeamFlow(ticket())).tick()
+        waits, _ = self._run_through(httpx.Response(200, **self.NOTHING), httpx.Response(403, **self.OFF))
+        self.assertEqual(waits, [POLL_SECONDS])
+        self.assertIn("Tickets waiting for a bot: 1.", self.log[-1])
+        with mock.patch("teamflow_cli.bot_relay.time.time", return_value=time.time() + 700):
+            waits, _ = self._run_through(httpx.Response(200, **self.NOTHING), httpx.Response(403, **self.OFF))
+        self.assertEqual(waits, [IDLE_POLL_SECONDS])
 
     def test_neither_the_log_nor_the_state_holds_the_secret_or_the_ticket(self):
         server = FakeTeamFlow(ticket(title="Private title", description="Private words"))

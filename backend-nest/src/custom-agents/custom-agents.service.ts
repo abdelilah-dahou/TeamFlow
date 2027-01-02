@@ -1,11 +1,9 @@
-import { randomBytes } from 'node:crypto';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { requireOrganization, type WorkspaceUser } from '../common/access.js';
 import { isManager } from '../common/workspace.js';
-import { agentEmail } from '../engine/registry/agent-users.js';
-import { CUSTOM_AGENT_PREFIX } from '../engine/registry/registry.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { bioOf, newAgent } from './agent-seat.js';
 import type { CreateCustomAgentDto, UpdateCustomAgentDto } from './dto/custom-agent.dto.js';
 
 const MAX_SLUG = 40;
@@ -39,8 +37,6 @@ function assertPlainName(name: string) {
   if (/[\p{Cc}<>]/u.test(name)) throw nameProblem('Use a plain one-line name.');
 }
 
-const bioOf = (title: string) => `Custom AI agent: ${title}`;
-
 /** The AI agents a workspace defines itself. Each has a seat in the team, so tickets can go to it. */
 @Injectable()
 export class CustomAgentsService {
@@ -66,27 +62,12 @@ export class CustomAgentsService {
     assertPlainName(name);
     const slug = slugOf(name);
     if (!slug) throw nameProblem('Use at least one letter or number.');
-    const agentKey = `${CUSTOM_AGENT_PREFIX}${slug}`;
     try {
       const agent = await this.prisma.customAgent.create({
-        data: {
-          title,
-          instructions,
-          canWriteCode: can_write_code ?? false,
-          createdBy: { connect: { id: creator.id } },
-          user: {
-            create: {
-              agentKey,
-              name,
-              email: agentEmail(agentKey, organizationId, process.env.AGENT_EMAIL_DOMAIN),
-              organization: { connect: { id: organizationId } },
-              role: 'member',
-              bio: bioOf(title),
-              // Starts with "!", so no password can match it.
-              password: `!${randomBytes(20).toString('hex')}`,
-            },
-          },
-        },
+        data: newAgent(
+          { slug, name, title, instructions, canWriteCode: can_write_code },
+          { organizationId, creatorId: creator.id, emailDomain: process.env.AGENT_EMAIL_DOMAIN },
+        ),
         include: WITH_USER,
       });
       return toAgent(agent);
