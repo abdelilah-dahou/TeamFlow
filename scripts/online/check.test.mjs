@@ -27,7 +27,7 @@ function healthy({ method, url }) {
   if (path === '/login') return [200, `<title>TeamFlow</title><script data-clerk-publishable-key="${CLERK_KEY}"></script>`, GOOD_HEADERS];
   if (PAGES.includes(path)) return [200, '<title>TeamFlow</title>', GOOD_HEADERS];
   if (path === '/api/auth/registration') return [200, '{"registration":"open","password_sign_in":false}'];
-  if (method === 'POST' && /^\/api\/auth\/(login|register|change-password)$/.test(path)) return [403, ''];
+  if (method === 'POST' && /^\/api\/auth\/(login|register|change-password|keycloak)$/.test(path)) return [403, ''];
   if (path === '/api/health') return [200, '{"status":"ok","database":"connected"}', { 'x-api-version': 'abc123' }];
   if (path === '/api/docs') return [404, ''];
   if (path === '/graphql/v1') return [200, '{"errors":[{"message":"pg_graphql extension is not enabled."}]}'];
@@ -105,6 +105,7 @@ const PLANTS = {
   'somebody can sign in with a password': ['/api/auth/login', () => [400, ''], /^Passwords refused: .*\/api\/auth\/login answered 400, not 403/],
   'somebody can register with a password': ['/api/auth/register', () => [400, ''], /^Passwords refused: .*register answered 400/],
   'a password can be changed': ['/api/auth/change-password', () => [401, ''], /^Passwords refused: .*change-password answered 401/],
+  'Keycloak is another way in': ['/api/auth/keycloak', () => [400, ''], /^Passwords refused: .*keycloak answered 400/],
   'the API still offers passwords': ['/api/auth/registration', () => [200, '{"registration":"open","password_sign_in":true}'], /^Passwords refused: .*does not say that passwords are off/],
   'the login page has no Clerk': ['/login', () => [200, 'TeamFlow', GOOD_HEADERS], /^Login page carries Clerk: .*does not carry/],
   'the content rules stop Clerk': ['/login', () => [200, `TeamFlow ${CLERK_KEY}`, { ...GOOD_HEADERS, 'content-security-policy': GOOD_HEADERS['content-security-policy'].replace('https://clerk.example.com ', '') }], /^Login page carries Clerk: the content rules/],

@@ -58,6 +58,7 @@ export class AuthController {
 
   @Public()
   @LimitSignIn()
+  @NeedsPasswords()
   @Post('keycloak')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'SSO login and token exchange via Keycloak' })

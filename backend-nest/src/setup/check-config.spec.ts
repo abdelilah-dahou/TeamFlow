@@ -47,6 +47,7 @@ describe('configuration check', () => {
     ['the other for production', { CLERK_SECRET_KEY: 'sk_live_nobody-should-see' }],
     ['exactly the address of the web app', { CLERK_AUTHORIZED_PARTIES: '' }],
     ['exactly the address of the web app', { CLERK_AUTHORIZED_PARTIES: 'https://web.example.test,https://nobody-should-see' }],
+    ['remove the KEYCLOAK settings', { KEYCLOAK_CLIENT_ID: 'nobody-should-see', KEYCLOAK_URL: 'https://nobody-should-see' }],
     ['PASSWORD_SIGN_IN must be', { PASSWORD_SIGN_IN: 'nobody-should-see' }],
   ])('fails when %s', (reason, change) => {
     const finding = signIn(change);

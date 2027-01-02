@@ -85,11 +85,11 @@ describe('Clerk is the only way to sign in', () => {
     return post('/auth/clerk', { token: clerk.token(id) });
   };
 
-  it('refuses every way in with a password, whatever is sent, and counts or changes nothing', async () => {
+  it('refuses every way in with a password or Keycloak, whatever is sent, and counts or changes nothing', async () => {
     const before = structuredClone([rows('user'), rows('membership')]);
     const account = { email: 'new@example.test', password: 'invented-password-1' };
     const change = { old_password: 'a', new_password: 'invented-password-2' };
-    for (const [path, body] of [['/auth/register', account], ['/auth/login', account], ['/auth/change-password', change]] as const) {
+    for (const [path, body] of [['/auth/register', account], ['/auth/login', account], ['/auth/change-password', change], ['/auth/keycloak', { token: 'a.b.c' }]] as const) {
       for (const sent of [body, {}]) {
         const { status, text } = await post(path, sent);
         expect([path, status]).toEqual([path, 403]);
@@ -123,6 +123,21 @@ describe('Clerk is the only way to sign in', () => {
     await post('/users', person, body.access).expect(403);
     await post('/auth/change-password', { old_password: 'a', new_password: 'invented-password-4' }, body.access).expect(403);
     expect(rows('user').some(({ email }) => email === person.email)).toBe(false);
+  });
+
+  it('ends a session that began with a password before the switch, until the person comes in with Clerk', async () => {
+    const account = { email: 'before@example.test', password: 'invented-password-5', name: 'Before' };
+    vi.stubEnv('PASSWORD_SIGN_IN', 'on');
+    const { body: old } = await post('/auth/register', account).expect(201);
+    await me(old.access).expect(200);
+    vi.stubEnv('PASSWORD_SIGN_IN', 'off');
+    await me(old.access).expect(401);
+    await post('/auth/refresh', { refresh: old.refresh }).expect(401);
+
+    const { body: now } = await enter('user_before', account.email).expect(200);
+    expect(now.user.id).toBe(old.user.id);
+    await me(now.access).expect(200);
+    await me(old.access).expect(401);
   });
 
   it.each([

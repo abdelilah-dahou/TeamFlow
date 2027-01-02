@@ -48,6 +48,8 @@ function clerkParties(env: Env): string[] {
 
 const CLERK_KEYS = ['CLERK_SECRET_KEY', 'CLERK_PUBLISHABLE_KEY', 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', 'CLERK_KEY_ON_VERCEL'];
 
+const KEYCLOAK = ['KEYCLOAK_CLIENT_ID', 'KEYCLOAK_URL', 'KEYCLOAK_ISSUER_URL'];
+
 /** What nobody can check here, however TeamFlow learns who signs in. */
 function clerkNote(env: Env, hidden: boolean): string {
   if (hidden) return '. The secret key is on Vercel; its value cannot be checked here';
@@ -66,6 +68,7 @@ function signIn(env: Env): Finding {
   const problems = clerk || !passwords ? [...clerkProblems(env), ...clerkParties(env)] : [];
   const open = problems.filter((problem) => !(hidden && problem === NO_SECRET_KEY));
   if (!['', 'on', 'off'].includes(env.PASSWORD_SIGN_IN?.trim().toLowerCase() ?? '')) open.push('PASSWORD_SIGN_IN must be "on" or "off"');
+  if (!passwords && KEYCLOAK.some((name) => has(env, name))) open.push('PASSWORD_SIGN_IN is off, so only Clerk counts: remove the KEYCLOAK settings');
   const services = [
     { label: 'Keycloak', set: has(env, 'KEYCLOAK_CLIENT_ID'), other: has(env, 'KEYCLOAK_URL') || has(env, 'KEYCLOAK_ISSUER_URL'), needs: 'KEYCLOAK_CLIENT_ID and KEYCLOAK_URL' },
   ];

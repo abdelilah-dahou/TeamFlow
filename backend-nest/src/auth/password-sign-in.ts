@@ -8,12 +8,15 @@ type Env = Record<string, string | undefined>;
 class PasswordSignInGuard implements CanActivate {
   canActivate(): boolean {
     if (passwordsAreOn(process.env)) return true;
-    throw new ForbiddenException('Passwords are switched off on this TeamFlow. Use Clerk to make an account and to sign in.');
+    throw new ForbiddenException('Only Clerk is accepted on this TeamFlow. Use Clerk to make an account and to sign in.');
   }
 }
 
-/** For every route that takes or sets a password. Put it lowest, so that it answers before anything is read or counted. */
+/** For every route that takes or sets a password, and for every other way in beside Clerk. Put it lowest, so that it answers before anything is read or counted. */
 export const NeedsPasswords = () => UseGuards(PasswordSignInGuard);
+
+/** Whether a session of this person counts. With passwords off, one that began without Clerk ends at once. */
+export const mayHoldSession = (user: { clerkId?: string | null }) => passwordsAreOn(process.env) || Boolean(user.clerkId);
 
 /** Stops the start when nobody could sign in, or when the setting is mistyped. */
 export function requireWayToSignIn(env: Env): void {

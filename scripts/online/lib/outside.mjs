@@ -120,7 +120,7 @@ class OpenSwitch {
 
 /** Empty requests, so that even a broken version makes no account. */
 const passwordsRefused = ({ web, api }) => each([web, api], async (base) => {
-  const open = await each(['login', 'register', 'change-password'], async (path) => {
+  const open = await each(['login', 'register', 'change-password', 'keycloak'], async (path) => {
     const { status } = await request(`${base}/api/auth/${path}`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
     return status === 403 ? null : `/api/auth/${path} answered ${status}, not 403`;
   });

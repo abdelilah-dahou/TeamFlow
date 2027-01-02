@@ -17,6 +17,7 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { KeycloakDto } from './dto/keycloak.dto.js';
 import { KeycloakService } from './keycloak.service.js';
 import { ClerkDto } from './dto/clerk.dto.js';
+import { mayHoldSession } from './password-sign-in.js';
 import { ClerkService } from './clerk.service.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
 import { LogoutDto } from './dto/logout.dto.js';
@@ -144,7 +145,7 @@ export class AuthService {
     }
 
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user || !user.isActive || user.agentKey) {
+    if (!user || !user.isActive || user.agentKey || !mayHoldSession(user)) {
       throw new UnauthorizedException('Invalid refresh token');
     }
     return this.generateTokens(user.id, user.email, user.role);
