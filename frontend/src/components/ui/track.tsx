@@ -86,3 +86,20 @@ export function ProgressTrack({ value, label, className }: { value: number; labe
     </div>
   );
 }
+
+/** A measured part of a whole, such as a score or used seats. It is no step on a way, so it has no square. */
+export function Meter({ value, label, className }: { value: number; label: string; className?: string }) {
+  const part = Math.min(100, Math.max(0, value));
+  return (
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuenow={part}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className={cn("mt-1.5 h-1 overflow-hidden rounded-full bg-line", className)}
+    >
+      <span className="block h-full rounded-full bg-ink" style={{ width: `${part}%` }} />
+    </div>
+  );
+}

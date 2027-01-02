@@ -1,6 +1,6 @@
 import { Check, ExternalLink, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ProgressTrack } from "@/components/ui/track";
+import { Meter } from "@/components/ui/track";
 import { safeExternalHref } from "@/lib/safe-url";
 import type { SEOAudit, SEOIssue } from "@/lib/types";
 import { dayAndTime, StatusDot } from "@/lib/ui";
@@ -58,7 +58,7 @@ export function AuditCard({ audit, onTicket }: AuditCardProps) {
                 <dt className="text-ink-muted">{name}</dt>
                 <dd className="font-semibold tabular-nums text-ink">{score ?? "Not checked"}</dd>
               </div>
-              {score !== undefined && score !== null && <ProgressTrack value={score} label={name} />}
+              {score !== undefined && score !== null && <Meter value={score} label={name} />}
             </div>
           ))}
         </dl>

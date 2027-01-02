@@ -21,8 +21,8 @@ export function Panel({ title, description, aside, className, children, ...props
   const id = React.useId();
   return (
     <section aria-labelledby={id} className={cn("rounded-card border border-line bg-surface p-4 text-ink sm:p-6", className)} {...props}>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
+      <div className={cn("flex flex-wrap items-start justify-between gap-x-4 gap-y-2", children && "mb-4")}>
+        <div className="min-w-0 flex-1 basis-56">
           <h2 id={id} className="text-lg font-bold text-ink">
             {title}
           </h2>

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Modal } from "@/components/ui/modal";
+import { Modal, ModalActions } from "@/components/ui/modal";
 import { countOf } from "@/lib/queues";
 
 interface PurgeDialogProps {
@@ -12,18 +12,18 @@ interface PurgeDialogProps {
 export function PurgeDialog({ pending, purging, onClose, onConfirm }: PurgeDialogProps) {
   return (
     <Modal isOpen onClose={onClose} title={`Purge ${countOf(pending)}?`} maxWidth="md">
-      <p className="text-sm text-ink-muted">
+      <p className="text-sm text-ink">
         Every pending failed task, in all workspaces, is marked as purged and can no longer be replayed. This cannot be
         undone.
       </p>
-      <div className="mt-6 flex justify-end gap-2">
-        <Button variant="secondary" size="sm" onClick={onClose}>
+      <ModalActions>
+        <Button variant="ghost" onClick={onClose}>
           Keep them
         </Button>
-        <Button variant="danger" size="sm" isLoading={purging} onClick={onConfirm}>
+        <Button variant="danger" isLoading={purging} onClick={onConfirm}>
           Purge
         </Button>
-      </div>
+      </ModalActions>
     </Modal>
   );
 }
