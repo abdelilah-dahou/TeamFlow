@@ -7,6 +7,7 @@ import { after, beforeEach, describe, it } from 'node:test';
 import { BOTS } from '../../dist/bot-relay/bots.js';
 import { ticketContentHash } from '../../dist/engine/crypto/signatures.js';
 import { findBotWorkspace, makeBots } from '../../dist/setup/make-bots.js';
+import { withOwnerDatabase } from '../../dist/setup/owner-database.js';
 import { call, commentsOf, db, stop, ticketStatus, withSettings, workspace } from './kit.mjs';
 
 const SECRET = `relay-test-value-${'x'.repeat(32)}`;
@@ -237,6 +238,24 @@ describe('the seats for the bots', () => {
     const forAsta = await shop.ticket(asta.id);
     assert.equal((await sent(forAsta)).bot, 'asta');
     await db.user.update({ where: { id: shop.owner.id }, data: { isStaff: false } });
+  });
+});
+
+describe('a setup command far from the database', () => {
+  const far = (work) => withOwnerDatabase({ DIRECT_URL: process.env.DATABASE_URL }, work);
+
+  it('has more time than the usual five seconds', async () => {
+    await far((slow) => slow.$transaction((tx) => tx.$executeRaw`SELECT pg_sleep(6)`.then(() => tx.organization.count())));
+  });
+
+  it('keeps nothing when it is too slow after all, and says so in plain words', async () => {
+    const name = `Halfway ${randomUUID()}`;
+    await assert.rejects(far((slow) => slow.$transaction(async (tx) => {
+      await tx.organization.create({ data: { name } });
+      await tx.$executeRaw`SELECT pg_sleep(1)`;
+      await tx.organization.count();
+    }, { timeout: 500 })), /too slowly.*Nothing was changed/);
+    assert.equal(await db.organization.count({ where: { name } }), 0);
   });
 });
 
