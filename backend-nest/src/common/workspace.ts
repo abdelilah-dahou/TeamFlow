@@ -4,8 +4,9 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../generated/prisma/client.js';
 import { isPrivileged, requireOrganization, type WorkspaceUser } from './access.js';
+import { foundWorkspace, whyNoWorkspace } from './found-workspace.js';
 
 /**
  * Roles a person can hold in a workspace. Specialist roles (pm, tech_lead,
@@ -22,12 +23,6 @@ export function isHumanRole(role: unknown): role is HumanRole {
   return typeof role === 'string' && (HUMAN_ROLES as readonly string[]).includes(role);
 }
 
-/** Map a stored or identity-provider role onto a role a person can hold. */
-export function humanRoleFor(role: string | null | undefined): HumanRole {
-  if (isHumanRole(role)) return role;
-  return role === 'tech_lead' ? 'admin' : 'member';
-}
-
 export function unsupportedRole(role: string): BadRequestException {
   return new BadRequestException(
     `Unsupported role: ${role}. People can be ceo, admin or member; specialist roles belong to AI agents`,
@@ -38,6 +33,11 @@ export function isPlatformStaff(
   user: { isStaff?: boolean; isSuperuser?: boolean } | null | undefined,
 ): boolean {
   return Boolean(user?.isStaff || user?.isSuperuser);
+}
+
+/** People who own or administer the workspace. The tech lead role is an AI seat, so it is not among them. */
+export function isManager(user: WorkspaceUser): boolean {
+  return isPlatformStaff(user) || MANAGER_ROLES.includes(user.role);
 }
 
 /** Workspace owners (CEOs) and platform staff manage owner and admin seats. */
@@ -110,7 +110,8 @@ interface SignInUser {
 /**
  * Settle a person's active workspace at sign-in: keep the current one while they
  * hold a seat there, otherwise move to their oldest seat, and found a personal
- * workspace when they have none.
+ * workspace when they have none. Without a workspace they can still sign in, to
+ * accept an invitation, when they may not found one.
  */
 export async function ensureActiveWorkspace<T extends SignInUser>(db: Db, user: T): Promise<T> {
   const seats = await db.membership.findMany({
@@ -125,14 +126,12 @@ export async function ensureActiveWorkspace<T extends SignInUser>(db: Db, user: 
     if (seat.organizationId !== user.organizationId) data.organizationId = seat.organizationId;
     if (seat.role !== user.role) data.role = seat.role;
   } else if (!(isPlatformStaff(user) && user.organizationId)) {
-    const org = await db.organization.create({
-      data: { name: personalWorkspaceName(user.name, user.email) },
-    });
-    Object.assign(data, {
-      organizationId: org.id,
-      role: 'ceo',
-      memberships: { create: { organizationId: org.id, role: 'ceo' } },
-    });
+    if (await whyNoWorkspace(db, user)) {
+      if (user.organizationId) Object.assign(data, { organizationId: null, role: 'member' });
+    } else {
+      const { id } = await foundWorkspace(db, user.id, { name: personalWorkspaceName(user.name, user.email) });
+      Object.assign(data, { organizationId: id, role: 'ceo' });
+    }
   }
   if (!Object.keys(data).length) return user;
   return (await db.user.update({ where: { id: user.id }, data })) as unknown as T;
@@ -165,11 +164,21 @@ export async function assertCanLeave(
   }
 }
 
+/**
+ * The number an invitation has in lists of people. Below zero, so it is never the number of an
+ * account: until the person accepts, the workspace learns nothing but the address it typed.
+ */
+export const invitationNumber = (seat: { id: number }) => -seat.id;
+
 async function requireSeat(db: Db, organizationId: number, userId: number) {
+  if (userId < 0) {
+    const invitation = await db.membership.findFirst({ where: { id: -userId, organizationId, status: 'invited' } });
+    if (invitation) return invitation;
+  }
   const seat = await db.membership.findUnique({
     where: { userId_organizationId: { userId, organizationId } },
   });
-  if (seat) return seat;
+  if (seat && seat.status !== 'invited') return seat;
   const agent = await db.user.findFirst({
     where: { id: userId, organizationId, agentKey: { not: '' } },
     select: { id: true },
@@ -178,7 +187,7 @@ async function requireSeat(db: Db, organizationId: number, userId: number) {
   throw new NotFoundException('This person is not a member of your workspace');
 }
 
-/** Change a person's role in the actor's workspace. */
+/** Change the role of a person, or of an invitation, in the actor's workspace. */
 export async function changeMemberRole(db: Db, actor: WorkspaceUser, targetId: number, role: string) {
   const organizationId = requireOrganization(actor);
   if (!isPrivileged(actor)) {
@@ -193,7 +202,9 @@ export async function changeMemberRole(db: Db, actor: WorkspaceUser, targetId: n
     await assertAnotherOwner(db, organizationId, targetId);
   }
   const updated = await db.membership.update({ where: { id: seat.id }, data: { role } });
-  await db.user.updateMany({ where: { id: targetId, organizationId }, data: { role } });
+  if (seat.status !== 'invited') {
+    await db.user.updateMany({ where: { id: targetId, organizationId }, data: { role } });
+  }
   return updated;
 }
 

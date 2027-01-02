@@ -1,12 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth as useClerkAuth, useClerk } from "@clerk/nextjs";
-import { apiErrorDetail } from "@/lib/api";
-import { useAuth as useTeamflowAuth } from "@/lib/auth";
-import { loginWithClerkSession, getToken } from "@/lib/api";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useRouter, usePathname } from "next/navigation";
+import { ApiError, apiErrorDetail, clearTokens, clerkPersonOfSession, loginWithClerkSession, logoutSession } from "@/lib/api";
+import { useAuth as useTeamflowAuth } from "@/lib/auth";
+import { clerkStep, leadsIn } from "@/lib/clerk-step";
+import { forgetInvitation } from "@/lib/registration";
 
 interface ClerkSyncState {
   isSyncing: boolean;
@@ -20,98 +21,107 @@ export function useClerkSync() {
 
 const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
+/** Kept in the browser, so a reload or another tab between the two sign-outs does not sign the person in again. */
+const LEAVING = "teamflow_clerk_leaving";
+const LEAVING_CHANGED = "teamflow:clerk-leaving";
+
+const isLeaving = () => localStorage.getItem(LEAVING) !== null;
+
+function setLeaving(leaving: boolean) {
+  if (leaving) localStorage.setItem(LEAVING, "1");
+  else localStorage.removeItem(LEAVING);
+  window.dispatchEvent(new Event(LEAVING_CHANGED));
+}
+
+function onLeavingChanged(changed: () => void) {
+  const events = [LEAVING_CHANGED, "storage"];
+  events.forEach((name) => window.addEventListener(name, changed));
+  return () => events.forEach((name) => window.removeEventListener(name, changed));
+}
+
+/** TeamFlow knows this person and says no; another try with the same Clerk account would not help. */
+const isRefusal = (err: unknown) => err instanceof ApiError && (err.status === 401 || err.status === 403);
+
 function ClerkAuthSyncBridge({ children }: { children: React.ReactNode }) {
-  const { isLoaded: isClerkLoaded, isSignedIn, getToken: getClerkToken, userId } = useClerkAuth();
+  const { isLoaded, isSignedIn, getToken, sessionId, userId } = useClerkAuth();
   const { signOut } = useClerk();
-  const { user: tfUser, refreshUser, loading: tfLoading } = useTeamflowAuth();
-  const [isSyncing, setIsSyncing] = useState(false);
-  const syncingRef = useRef(false);
-  const hasSyncedRef = useRef(false);
+  const { user, refreshUser, loading } = useTeamflowAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const leaving = useSyncExternalStore(onLeavingChanged, isLeaving, () => false);
+  const personOfSession = useSyncExternalStore(onLeavingChanged, clerkPersonOfSession, () => null);
+  const otherPerson = Boolean(userId && personOfSession && personOfSession !== userId);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [failedAt, setFailedAt] = useState("");
 
-  // Listen for TeamFlow logout events to also sign out of Clerk
+  const step = clerkStep({
+    clerkLoaded: isLoaded,
+    clerkSignedIn: Boolean(isSignedIn),
+    leaving,
+    teamflowLoading: loading,
+    hasTeamflowUser: Boolean(user),
+    otherPerson,
+    failedHere: failedAt === `${sessionId} ${pathname}`,
+  });
+
   useEffect(() => {
-    function handleLogout() {
-      hasSyncedRef.current = false;
-      if (isSignedIn) {
-        void signOut();
-      }
-    }
-    window.addEventListener("teamflow:logout", handleLogout);
-    return () => window.removeEventListener("teamflow:logout", handleLogout);
-  }, [isSignedIn, signOut]);
+    const leave = () => setLeaving(true);
+    window.addEventListener("teamflow:logout", leave);
+    return () => window.removeEventListener("teamflow:logout", leave);
+  }, []);
 
   useEffect(() => {
-    if (!isClerkLoaded) return;
+    if (isLoaded && !isSignedIn && leaving) setLeaving(false);
+  }, [isLoaded, isSignedIn, leaving]);
 
-    if (isSignedIn && userId && !syncingRef.current) {
-      const currentToken = getToken();
-
-      // Check if we already have an active TeamFlow session for this identity
-      if (!currentToken || (!tfUser && !tfLoading && !hasSyncedRef.current)) {
-        syncingRef.current = true;
-        setIsSyncing(true);
-
-        (async () => {
-          try {
-            // The backend verifies this signed session token; profile fields are never sent.
-            const token = await getClerkToken();
-
-            if (token) {
-              await loginWithClerkSession({ token });
-              hasSyncedRef.current = true;
-              await refreshUser();
-              toast.success("Successfully authenticated with Clerk SSO");
-
-              if (
-                pathname === "/login" ||
-                pathname === "/sign-in" ||
-                pathname.startsWith("/sign-in/") ||
-                pathname === "/sign-up" ||
-                pathname.startsWith("/sign-up/") ||
-                pathname === "/"
-              ) {
-                router.replace("/dashboard");
-              }
-            }
-          } catch (err: unknown) {
-            console.error("Clerk session exchange failed:", err);
-            toast.error(apiErrorDetail(err, "Failed to synchronize Clerk session with workspace."));
-          } finally {
-            syncingRef.current = false;
-            setIsSyncing(false);
-          }
-        })();
+  const exchange = useCallback(async () => {
+    try {
+      if (otherPerson) {
+        await logoutSession();
+        clearTokens();
       }
+      // The server verifies this signed token; profile fields are never sent.
+      const token = await getToken();
+      if (!token || !userId) throw new Error("Clerk gave no session token");
+      await loginWithClerkSession({ token, person: userId });
+      if (!otherPerson && !(await refreshUser())) throw new Error("The new session could not be read");
+      forgetInvitation();
+      // A new page, so that nothing of the person before stays on the screen or in memory.
+      if (otherPerson) return window.location.replace("/dashboard");
+      toast.success("Signed in");
+      if (leadsIn(window.location.pathname)) router.replace("/dashboard");
+    } catch (err) {
+      if (otherPerson) await refreshUser();
+      toast.error(apiErrorDetail(err, "Signing in did not work. Reload the page to try again."), { id: "clerk-sign-in", duration: 12_000 });
+      if (isRefusal(err)) setLeaving(true);
+      else setFailedAt(`${sessionId} ${window.location.pathname}`);
     }
-  }, [
-    isClerkLoaded,
-    isSignedIn,
-    userId,
-    tfUser,
-    tfLoading,
-    getClerkToken,
-    refreshUser,
-    router,
-    pathname,
-  ]);
+  }, [getToken, otherPerson, refreshUser, router, sessionId, userId]);
 
-  return (
-    <ClerkSyncContext.Provider value={{ isSyncing }}>
-      {children}
-    </ClerkSyncContext.Provider>
-  );
+  const leave = useCallback(async () => {
+    try {
+      await signOut({ redirectUrl: "/login" });
+    } catch {
+      toast.error("You are signed out of TeamFlow, but not yet of Clerk. Reload the page to try again.", { id: "clerk-sign-out" });
+      setFailedAt(`${sessionId} ${window.location.pathname}`);
+    }
+  }, [signOut, sessionId]);
+
+  useEffect(() => {
+    if (busyRef.current || (step !== "exchange" && step !== "sign-out")) return;
+    busyRef.current = true;
+    void (async () => {
+      setBusy(true);
+      await (step === "exchange" ? exchange() : leave());
+      busyRef.current = false;
+      setBusy(false);
+    })();
+  }, [step, busy, pathname, exchange, leave]);
+
+  return <ClerkSyncContext.Provider value={{ isSyncing: step === "exchange" }}>{children}</ClerkSyncContext.Provider>;
 }
 
 export function ClerkSyncProvider({ children }: { children: React.ReactNode }) {
-  if (!CLERK_PUBLISHABLE_KEY) {
-    return (
-      <ClerkSyncContext.Provider value={{ isSyncing: false }}>
-        {children}
-      </ClerkSyncContext.Provider>
-    );
-  }
-
-  return <ClerkAuthSyncBridge>{children}</ClerkAuthSyncBridge>;
+  return CLERK_PUBLISHABLE_KEY ? <ClerkAuthSyncBridge>{children}</ClerkAuthSyncBridge> : <>{children}</>;
 }

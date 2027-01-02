@@ -1,5 +1,6 @@
 import {
   Injectable,
+  ForbiddenException,
   Optional,
   UnauthorizedException,
   ConflictException,
@@ -16,16 +17,22 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { KeycloakDto } from './dto/keycloak.dto.js';
 import { KeycloakService } from './keycloak.service.js';
 import { ClerkDto } from './dto/clerk.dto.js';
+import { mayHoldSession } from './password-sign-in.js';
 import { ClerkService } from './clerk.service.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
 import { LogoutDto } from './dto/logout.dto.js';
+import { foundAccount } from '../common/found-workspace.js';
+import { aiIsForAll, registrationIsOpen } from '../common/modes.js';
+import { joinByLink } from './invitation-link.js';
 import {
   ensureActiveWorkspace,
-  humanRoleFor,
   isReservedAgentEmail,
   hasUsablePassword,
   personalWorkspaceName,
 } from '../common/workspace.js';
+
+const BY_INVITATION =
+  'New accounts need an invitation link. Ask the owner or an admin of a workspace to invite you; they copy the link on their team page.';
 
 export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
 export const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -54,32 +61,14 @@ export class AuthService {
     if (isReservedAgentEmail(email)) {
       throw new BadRequestException('This email address is reserved for AI agent seats');
     }
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      throw new ConflictException('User with this email already exists');
-    }
+    const { invitation } = dto;
+    if (!invitation) await this.assertMayRegister(email);
 
-    const hashedPassword = await hashPassword(dto.password);
-    // Organization and account creation must succeed together. Public signups
-    // never join an existing tenant or choose their own role: every new person
-    // founds their own workspace as its CEO.
-    const user = await this.prisma.$transaction(async (tx) => {
-      const org = await tx.organization.create({
-        data: {
-          name: dto.organization_name?.trim() || personalWorkspaceName(dto.name, email),
-        },
-      });
-      return tx.user.create({
-        data: {
-          email,
-          password: hashedPassword,
-          name: dto.name || email.split('@')[0],
-          role: 'ceo',
-          userStatus: 'active',
-          organizationId: org.id,
-          memberships: { create: { organizationId: org.id, role: 'ceo' } },
-        },
-      });
+    const password = await hashPassword(dto.password);
+    const user = await this.prisma.$transaction((tx) => {
+      if (invitation) return joinByLink(tx, { code: invitation, email, password, name: dto.name }, new Date());
+      const workspace = dto.organization_name?.trim() || personalWorkspaceName(dto.name, email);
+      return foundAccount(tx, { email, password, name: dto.name || email.split('@')[0] }, workspace);
     });
 
     const tokens = await this.generateTokens(user.id, user.email, user.role);
@@ -89,6 +78,14 @@ export class AuthService {
       ...tokens,
       user: serializedUser,
     };
+  }
+
+  /** Without an invitation link. By invitation only, the answer is the same for every address. */
+  private async assertMayRegister(email: string) {
+    if (!registrationIsOpen(process.env)) throw new ForbiddenException(BY_INVITATION);
+    if (await this.prisma.user.findUnique({ where: { email } })) {
+      throw new ConflictException('User with this email already exists');
+    }
   }
 
   async login(dto: LoginDto) {
@@ -148,10 +145,16 @@ export class AuthService {
     }
 
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user || !user.isActive || user.agentKey) {
+    if (!user || !user.isActive || user.agentKey || !mayHoldSession(user)) {
       throw new UnauthorizedException('Invalid refresh token');
     }
-    return this.generateTokens(user.id, user.email, user.role);
+    const tokens = await this.generateTokens(user.id, user.email, user.role);
+    // The old row stays when a token is used. If it is gone, every session was ended at this very moment, so this one ends too.
+    if ((await this.tokenStore.status(payload.jti)) === 'unknown') {
+      await this.tokenStore.endSession(this.jwtService.decode<{ jti: string }>(tokens.refresh).jti);
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+    return tokens;
   }
 
   /** Revoke the caller's current session and, when supplied, the given refresh token. */
@@ -233,11 +236,13 @@ export class AuthService {
       avatar_url: user.avatarUrl,
       bio: user.bio,
       is_active: user.isActive,
+      is_staff: user.isStaff,
       date_joined: user.dateJoined.toISOString(),
       organization: user.organizationId,
       organization_name: user.organization?.name,
       organization_tier: user.organization?.subscriptionTier ?? 'starter',
       organization_status: user.organization?.subscriptionStatus ?? 'active',
+      organization_ai_allowed: aiIsForAll(process.env) || Boolean(user.organization?.aiAllowed),
       open_tasks_count: openCount,
       closed_tasks_count: closedCount,
     };
@@ -300,16 +305,8 @@ export class AuthService {
     }
 
     const claims = await this.keycloakService.verifyKeycloakToken(token);
-    const email = (claims.email || claims.preferred_username!).toLowerCase();
+    const email = claims.email!.toLowerCase();
     const name = claims.name || claims.given_name || email.split('@')[0];
-    // Identity-provider roles are mapped onto the roles a person can hold.
-    const idpRole = this.keycloakService.extractRole(claims);
-
-    const orgNameClaim =
-      claims.organization || claims.org || claims.tenant || claims.workspace;
-    // Only an explicit organization claim from the trusted identity provider selects a
-    // shared tenant. Without one, a new account gets its own workspace.
-    const orgName = typeof orgNameClaim === 'string' ? orgNameClaim.trim() : '';
 
     const user = await this.prisma.$transaction(async (tx) => {
       const existingUser = await tx.user.findUnique({ where: { email } });
@@ -320,46 +317,19 @@ export class AuthService {
         throw new UnauthorizedException('This email address is reserved for AI agent seats');
       }
 
-      let org = orgName
-        ? await tx.organization.findFirst({ where: { name: orgName }, orderBy: { id: 'asc' } })
-        : null;
-      const createOrg = !org && Boolean(orgName || !existingUser);
-      if (createOrg) {
-        org = await tx.organization.create({
-          data: { name: orgName || personalWorkspaceName(name, email) },
-        });
-      }
-      const role = createOrg ? 'ceo' : humanRoleFor(idpRole);
-
       if (!existingUser) {
-        return tx.user.create({
-          data: {
-            email,
-            password: `!sso_keycloak_${randomUUID()}`,
-            name,
-            role,
-            organizationId: org!.id,
-            memberships: { create: { organizationId: org!.id, role } },
-          },
-        });
+        if (!registrationIsOpen(process.env)) throw new ForbiddenException(BY_INVITATION);
+        const password = `!sso_keycloak_${randomUUID()}`;
+        return foundAccount(tx, { email, password, name }, personalWorkspaceName(name, email));
       }
 
-      if (org) {
-        const setRole = createOrg || idpRole !== null;
-        const seat = await tx.membership.upsert({
-          where: { userId_organizationId: { userId: existingUser.id, organizationId: org.id } },
-          create: { userId: existingUser.id, organizationId: org.id, role },
-          update: { status: 'active', ...(setRole && { role }) },
-        });
-        if (existingUser.organizationId === null) {
-          await tx.user.update({
-            where: { id: existingUser.id },
-            data: { organizationId: org.id, role: seat.role },
-          });
-          existingUser.organizationId = org.id;
-          existingUser.role = seat.role;
-        }
+      // As for Clerk: whoever set the old password may not be the person the address belongs to.
+      if (!existingUser.password.startsWith('!sso_')) {
+        const password = `!sso_keycloak_${randomUUID()}`;
+        await tx.user.update({ where: { id: existingUser.id }, data: { password } });
+        await this.tokenStore.endAllSessions(existingUser.id, tx);
       }
+      // Roles belong to a workspace and change on its members page; the token's roles say nothing about them.
       return ensureActiveWorkspace(tx, existingUser);
     });
 
@@ -383,9 +353,7 @@ export class AuthService {
     const name = verified.name || email.split('@')[0];
     const avatarUrl = verified.avatar_url || '';
 
-    let revokedUserId: number | undefined;
-
-    const user = await this.prisma.$transaction(async (tx) => {
+    const settle = () => this.prisma.$transaction(async (tx) => {
       const refuse = (account: { isActive: boolean; agentKey: string }) => {
         if (account.agentKey) {
           throw new UnauthorizedException('AI agent seats cannot sign in');
@@ -411,10 +379,6 @@ export class AuthService {
           );
         }
         const revokePassword = !existing.clerkId && hasUsablePassword(existing.password);
-        if (revokePassword) {
-          revokedUserId = existing.id;
-        }
-
         const linkedUser = await tx.user.update({
           where: { id: existing.id },
           data: {
@@ -425,34 +389,23 @@ export class AuthService {
             ...(revokePassword ? { password: `!sso_clerk_${randomUUID()}` } : {}),
           },
         });
+        // After the change above, which makes a session that is being renewed right now wait.
+        if (revokePassword) await this.tokenStore.endAllSessions(existing.id, tx);
         return ensureActiveWorkspace(tx, linkedUser);
       }
 
       if (isReservedAgentEmail(email)) {
         throw new UnauthorizedException('This email address is reserved for AI agent seats');
       }
-      // New sign-ups always get their own workspace, exactly like /auth/register.
-      // Accounts never join an existing tenant based on email domain or name.
-      const org = await tx.organization.create({
-        data: { name: personalWorkspaceName(name, email) },
-      });
-      return tx.user.create({
-        data: {
-          email,
-          clerkId,
-          password: `!sso_clerk_${randomUUID()}`,
-          name,
-          role: 'ceo',
-          organizationId: org.id,
-          avatarUrl,
-          memberships: { create: { organizationId: org.id, role: 'ceo' } },
-        },
-      });
+      if (!registrationIsOpen(process.env)) throw new ForbiddenException(BY_INVITATION);
+      const password = `!sso_clerk_${randomUUID()}`;
+      return foundAccount(tx, { email, clerkId, password, name, avatarUrl }, personalWorkspaceName(name, email));
     });
-
-    if (revokedUserId) {
-      await this.tokenStore.endAllSessions(revokedUserId);
-    }
+    // Clerk signs a person in on all their tabs at once. The tab that came second finds the account the first one made.
+    const user = await settle().catch((error) => {
+      if (error?.code !== 'P2002') throw error;
+      return settle();
+    });
 
     const tokens = await this.generateTokens(user.id, user.email, user.role);
     const serializedUser = await this.serializeUser(user.id);

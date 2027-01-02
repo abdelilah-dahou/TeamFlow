@@ -1,12 +1,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
+import { safeExternalHref } from "@/lib/safe-url";
 import { createCheckoutSession, createPortalSession, mockConfirmSubscription } from "@/lib/api";
 import { useBillingPlans } from "@/lib/queries";
 import { toast } from "sonner";
 import { CreditCard, CheckCircle2, XCircle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+
+/** Payment pages are always on another site; anything but a web address is refused. */
+function openPayment(url: string) {
+  const address = safeExternalHref(url);
+  if (!address) throw new Error("The payment page has no valid address.");
+  window.location.assign(address);
+}
+
+const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export default function BillingPage() {
   const { user, refreshUser } = useAuth();
@@ -42,7 +53,7 @@ export default function BillingPage() {
         await refreshUser();
         toast.success(`Successfully upgraded to ${tier.toUpperCase()} plan (Developer mock mode).`);
       } else {
-        window.location.assign(session.url);
+        openPayment(session.url);
       }
     } catch (err: unknown) {
       toast.error((err as Error).message || "Failed to initiate subscription.");
@@ -58,7 +69,7 @@ export default function BillingPage() {
       if (session.mock) {
         toast.info("Redirecting to customer portal (Stripe test mode).");
       } else {
-        window.location.assign(session.url);
+        openPayment(session.url);
       }
     } catch (err: unknown) {
       toast.error((err as Error).message || "Failed to load customer portal.");
@@ -74,7 +85,7 @@ export default function BillingPage() {
           Billing & subscription plans
         </h1>
         <p className="text-xs text-ink-muted mt-1">
-          Manage workspace quotas, autonomous agent seats, and Stripe billing information.
+          Manage workspace quotas{agentRunsAreOn() && ", autonomous agent seats,"} and Stripe billing information.
         </p>
       </div>
 
@@ -92,7 +103,7 @@ export default function BillingPage() {
             <p className="text-ink-muted text-xs mt-2 max-w-xl leading-relaxed">
               {currentTier === "starter" && "Your workspace is on the starter tier with basic quotas. Upgrade to unlock more features."}
               {currentTier === "growth" && "Your workspace has unlocked advanced capabilities."}
-              {currentTier === "enterprise" && "Your workspace has dedicated Clerk SSO, unlimited traces, and SLA support."}
+              {currentTier === "enterprise" && `Your workspace has ${CLERK_CONFIGURED ? "dedicated Clerk SSO, " : ""}unlimited traces${CLERK_CONFIGURED ? "," : ""} and SLA support.`}
             </p>
           </div>
           {currentTier !== "starter" && (
@@ -140,14 +151,16 @@ export default function BillingPage() {
                   <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   <span>{plan.limits.max_seats === -1 ? "Unlimited" : plan.limits.max_seats} seats</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.ai_agent_swarm ? "" : "text-ink-muted"}`}>
-                  {plan.limits.ai_agent_swarm ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  ) : (
-                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                  )}
-                  <span>AI agent swarm</span>
-                </li>
+                {agentRunsAreOn() && (
+                  <li className={`flex items-center gap-2 ${plan.limits.ai_agent_swarm ? "" : "text-ink-muted"}`}>
+                    {plan.limits.ai_agent_swarm ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                    )}
+                    <span>AI agent swarm</span>
+                  </li>
+                )}
                 <li className={`flex items-center gap-2 ${plan.limits.unlimited_traces ? "" : "text-ink-muted"}`}>
                   {plan.limits.unlimited_traces ? (
                     <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
@@ -156,14 +169,16 @@ export default function BillingPage() {
                   )}
                   <span>Unlimited traces</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.dedicated_clerk_sso ? "" : "text-ink-muted"}`}>
-                  {plan.limits.dedicated_clerk_sso ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  ) : (
-                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                  )}
-                  <span>Dedicated Clerk SSO</span>
-                </li>
+                {CLERK_CONFIGURED && (
+                  <li className={`flex items-center gap-2 ${plan.limits.dedicated_clerk_sso ? "" : "text-ink-muted"}`}>
+                    {plan.limits.dedicated_clerk_sso ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                    )}
+                    <span>Dedicated Clerk SSO</span>
+                  </li>
+                )}
                 <li className={`flex items-center gap-2 ${plan.limits.sla_support ? "" : "text-ink-muted"}`}>
                   {plan.limits.sla_support ? (
                     <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />

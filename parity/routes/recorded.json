@@ -1,0 +1,5528 @@
+{
+ "health": {
+  "body": {
+   "database": "connected",
+   "framework": "NestJS 12",
+   "service": "teamflow-api-nest",
+   "status": "ok",
+   "timestamp": "<date>"
+  },
+  "status": 200
+ },
+ "root": {
+  "body": {
+   "docs": "/api/docs",
+   "health": "/api/health",
+   "name": "TeamFlow NestJS Core API",
+   "version": "1.0.0"
+  },
+  "status": 200
+ },
+ "unknown address": {
+  "body": {
+   "error": "Not Found",
+   "message": "Cannot GET /api/nothing-here",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "not signed in": {
+  "body": {
+   "message": "Unauthorized",
+   "statusCode": 401
+  },
+  "status": 401
+ },
+ "broken token": {
+  "body": {
+   "message": "Unauthorized",
+   "statusCode": 401
+  },
+  "status": 401
+ },
+ "register: owner": {
+  "body": {
+   "access": "<token>",
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Olivia Owner",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Olivia Owner Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  },
+  "status": 201
+ },
+ "register: member": {
+  "body": {
+   "access": "<token>",
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Mehdi Member",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Mehdi Member Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  },
+  "status": 201
+ },
+ "register: outsider": {
+  "body": {
+   "access": "<token>",
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "outsider@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Émile 部署",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Émile 部署 Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  },
+  "status": 201
+ },
+ "register: address already used": {
+  "body": {
+   "error": "Conflict",
+   "message": "User with this email already exists",
+   "statusCode": 409
+  },
+  "status": 409
+ },
+ "register: address already used, in capitals": {
+  "body": {
+   "error": "Conflict",
+   "message": "User with this email already exists",
+   "statusCode": 409
+  },
+  "status": 409
+ },
+ "register: weak password": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "password must be longer than or equal to 8 characters"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "register: nothing sent": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "email must be shorter than or equal to 254 characters",
+    "email must be an email",
+    "password must be shorter than or equal to 128 characters",
+    "password must be longer than or equal to 8 characters",
+    "password must be a string"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "register: unknown field": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "property role should not exist"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "register: body is not JSON": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Unexpected end of JSON input",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "sign in": {
+  "body": {
+   "access": "<token>",
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Olivia Owner",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Olivia Owner Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  },
+  "status": 200
+ },
+ "sign in: wrong password": {
+  "body": {
+   "error": "Unauthorized",
+   "message": "Invalid email or password",
+   "statusCode": 401
+  },
+  "status": 401
+ },
+ "sign in: unknown person": {
+  "body": {
+   "error": "Unauthorized",
+   "message": "Invalid email or password",
+   "statusCode": 401
+  },
+  "status": 401
+ },
+ "sign in with Clerk: not configured": {
+  "body": {
+   "error": "Unauthorized",
+   "message": "Invalid JWT structure: token must contain header, payload, and signature",
+   "statusCode": 401
+  },
+  "status": 401
+ },
+ "sign in with Keycloak: not configured": {
+  "body": {
+   "error": "Unauthorized",
+   "message": "Keycloak is not configured",
+   "statusCode": 401
+  },
+  "status": 401
+ },
+ "renew the session": {
+  "body": {
+   "access": "<token>",
+   "refresh": "<token>"
+  },
+  "status": 200
+ },
+ "renew the session: nonsense": {
+  "body": {
+   "error": "Unauthorized",
+   "message": "Invalid or expired refresh token",
+   "statusCode": 401
+  },
+  "status": 401
+ },
+ "who am I": {
+  "body": {
+   "agent_key": "",
+   "avatar_url": "",
+   "bio": "",
+   "closed_tasks_count": 0,
+   "date_joined": "<date>",
+   "email": "owner@example.test",
+   "id": "<id>",
+   "is_active": true,
+   "is_ai_agent": false,
+   "is_staff": false,
+   "name": "Olivia Owner",
+   "open_tasks_count": 0,
+   "organization": "<id>",
+   "organization_name": "Olivia Owner Works",
+   "organization_status": "active",
+   "organization_tier": "starter",
+   "role": "ceo",
+   "user_status": "active"
+  },
+  "status": 200
+ },
+ "change password: old one is wrong": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Incorrect old password",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "change password: new one is weak": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "new_password must be longer than or equal to 8 characters"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "change password": {
+  "body": {
+   "access": "<token>",
+   "message": "Password updated successfully",
+   "refresh": "<token>"
+  },
+  "status": 200
+ },
+ "sign in with the new password": {
+  "body": {
+   "access": "<token>",
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "outsider@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Émile 部署",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Émile 部署 Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  },
+  "status": 200
+ },
+ "workspace: current": {
+  "body": {
+   "created_at": "<date>",
+   "id": "<id>",
+   "limits": {
+    "ai_agent_swarm": false,
+    "dedicated_clerk_sso": false,
+    "max_projects": 3,
+    "max_seats": 3,
+    "sla_support": false,
+    "unlimited_traces": false
+   },
+   "metrics": {
+    "deployments_count": 0,
+    "members_count": 1,
+    "open_tasks_count": 0,
+    "projects_count": 0,
+    "seo_audits_count": 0,
+    "tasks_count": 0
+   },
+   "name": "Olivia Owner Works",
+   "role": "ceo",
+   "subscription_status": "active",
+   "subscription_tier": "starter"
+  },
+  "status": 200
+ },
+ "workspace: me": {
+  "body": {
+   "created_at": "<date>",
+   "id": "<id>",
+   "limits": {
+    "ai_agent_swarm": false,
+    "dedicated_clerk_sso": false,
+    "max_projects": 3,
+    "max_seats": 3,
+    "sla_support": false,
+    "unlimited_traces": false
+   },
+   "metrics": {
+    "deployments_count": 0,
+    "members_count": 1,
+    "open_tasks_count": 0,
+    "projects_count": 0,
+    "seo_audits_count": 0,
+    "tasks_count": 0
+   },
+   "name": "Olivia Owner Works",
+   "role": "ceo",
+   "subscription_status": "active",
+   "subscription_tier": "starter"
+  },
+  "status": 200
+ },
+ "workspace: rename": {
+  "body": {
+   "created_at": "<date>",
+   "id": "<id>",
+   "name": "Parity Works",
+   "subscription_status": "active",
+   "subscription_tier": "starter"
+  },
+  "status": 200
+ },
+ "workspace: name too long": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "name must be shorter than or equal to 255 characters"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "workspace: invite": {
+  "body": {
+   "email": "member@example.test",
+   "id": "<id>",
+   "is_ai_agent": false,
+   "membership_status": "invited",
+   "message": "Invitation sent; it appears in their workspace list until they accept it",
+   "name": "Mehdi Member",
+   "organization_id": "<id>",
+   "role": "member",
+   "user_status": "active"
+  },
+  "status": 201
+ },
+ "workspace: invite again": {
+  "body": {
+   "error": "Conflict",
+   "message": "This person already has a pending invitation",
+   "statusCode": 409
+  },
+  "status": 409
+ },
+ "workspace: invite someone new": {
+  "body": {
+   "email": "later@example.test",
+   "id": "<id>",
+   "is_ai_agent": false,
+   "membership_status": "invited",
+   "message": "Invitation created; they can accept it after signing up with this email",
+   "name": "Lina Later",
+   "organization_id": "<id>",
+   "role": "admin",
+   "user_status": "pending"
+  },
+  "status": 201
+ },
+ "workspace: invite with a role for agents": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Unsupported role: backend. People can be ceo, admin or member; specialist roles belong to AI agents",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "workspace: my workspaces, with the invitation": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "id": "<id>",
+    "invited_by": null,
+    "is_current": true,
+    "membership_status": "active",
+    "name": "Mehdi Member Works",
+    "role": "ceo",
+    "subscription_status": "active",
+    "subscription_tier": "starter"
+   },
+   {
+    "created_at": "<date>",
+    "id": "<id>",
+    "invited_by": "Olivia Owner",
+    "is_current": false,
+    "membership_status": "invited",
+    "name": "Parity Works",
+    "role": "member",
+    "subscription_status": "active",
+    "subscription_tier": "starter"
+   }
+  ],
+  "status": 200
+ },
+ "workspace: a stranger cannot switch to it": {
+  "body": {
+   "error": "Forbidden",
+   "message": "You do not have access to this workspace",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "workspace: accept by switching": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Sign in with Clerk using this email address to accept the invitation",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "workspace: accept the invitation (needs Clerk, so by SQL)": {
+  "sql": "done"
+ },
+ "workspace: switch to it": {
+  "body": {
+   "access": "<token>",
+   "message": "Switched active workspace to Parity Works",
+   "organization": {
+    "created_at": "<date>",
+    "id": "<id>",
+    "name": "Parity Works",
+    "subscription_status": "active",
+    "subscription_tier": "starter"
+   },
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Mehdi Member",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Parity Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "member",
+    "user_status": "active"
+   }
+  },
+  "status": 200
+ },
+ "workspace: a member cannot rename it": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only workspace administrators can modify organization settings",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "workspace: a member cannot invite": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only workspace administrators can invite team members",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "workspace: change a role": {
+  "body": {
+   "organization_id": "<id>",
+   "role": "admin",
+   "user_id": "<id>"
+  },
+  "status": 200
+ },
+ "workspace: change it back": {
+  "body": {
+   "organization_id": "<id>",
+   "role": "member",
+   "user_id": "<id>"
+  },
+  "status": 200
+ },
+ "workspace: unknown role": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "role must be one of the following values: ceo, admin, member"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "workspace: role of a stranger": {
+  "body": {
+   "error": "Not Found",
+   "message": "This person is not a member of your workspace",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "workspace: the last owner cannot step down": {
+  "body": {
+   "error": "Forbidden",
+   "message": "You cannot change your own role",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "workspace: the last owner cannot leave": {
+  "body": {
+   "error": "Conflict",
+   "message": "A workspace needs at least one owner; make someone else CEO first",
+   "statusCode": 409
+  },
+  "status": 409
+ },
+ "workspace: create a second one": {
+  "body": {
+   "access": "<token>",
+   "organization": {
+    "created_at": "<date>",
+    "id": "<id>",
+    "name": "Second Works",
+    "subscription_status": "active",
+    "subscription_tier": "starter"
+   },
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "outsider@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Émile 部署",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Second Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  },
+  "status": 201
+ },
+ "workspace: list of two": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "id": "<id>",
+    "invited_by": null,
+    "is_current": false,
+    "membership_status": "active",
+    "name": "Émile 部署 Works",
+    "role": "ceo",
+    "subscription_status": "active",
+    "subscription_tier": "starter"
+   },
+   {
+    "created_at": "<date>",
+    "id": "<id>",
+    "invited_by": null,
+    "is_current": true,
+    "membership_status": "active",
+    "name": "Second Works",
+    "role": "ceo",
+    "subscription_status": "active",
+    "subscription_tier": "starter"
+   }
+  ],
+  "status": 200
+ },
+ "people: list": {
+  "body": [
+   {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "later@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "membership_status": "invited",
+    "name": "Lina Later",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Parity Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "admin",
+    "user_status": "pending"
+   },
+   {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "membership_status": "active",
+    "name": "Mehdi Member",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Parity Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "member",
+    "user_status": "active"
+   },
+   {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "membership_status": "active",
+    "name": "Olivia Owner",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Parity Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  ],
+  "status": 200
+ },
+ "people: search": {
+  "body": [
+   {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "membership_status": "active",
+    "name": "Mehdi Member",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Parity Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "member",
+    "user_status": "active"
+   }
+  ],
+  "status": 200
+ },
+ "people: by role": {
+  "body": [
+   {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "",
+    "closed_tasks_count": 0,
+    "date_joined": "<date>",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "membership_status": "active",
+    "name": "Mehdi Member",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Parity Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "member",
+    "user_status": "active"
+   }
+  ],
+  "status": 200
+ },
+ "people: one": {
+  "body": {
+   "agent_key": "",
+   "avatar_url": "",
+   "bio": "",
+   "closed_tasks_count": 0,
+   "date_joined": "<date>",
+   "email": "member@example.test",
+   "id": "<id>",
+   "is_active": true,
+   "is_ai_agent": false,
+   "membership_status": "active",
+   "name": "Mehdi Member",
+   "open_tasks_count": 0,
+   "organization": "<id>",
+   "organization_name": "Parity Works",
+   "organization_status": "active",
+   "organization_tier": "starter",
+   "role": "member",
+   "user_status": "active"
+  },
+  "status": 200
+ },
+ "people: a stranger": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Access denied across tenants",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "people: nobody": {
+  "body": {
+   "error": "Not Found",
+   "message": "User with ID 999999 not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "people: not a number": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Validation failed (numeric string is expected)",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "people: change my own profile": {
+  "body": {
+   "agent_key": "",
+   "avatar_url": "",
+   "bio": "Déjà vu 🚀",
+   "closed_tasks_count": 0,
+   "date_joined": "<date>",
+   "email": "member@example.test",
+   "id": "<id>",
+   "is_active": true,
+   "is_ai_agent": false,
+   "membership_status": "active",
+   "name": "Mehdi M.",
+   "open_tasks_count": 0,
+   "organization": "<id>",
+   "organization_name": "Parity Works",
+   "organization_status": "active",
+   "organization_tier": "starter",
+   "role": "member",
+   "user_status": "active"
+  },
+  "status": 200
+ },
+ "people: cannot make myself owner": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only workspace admins can change member roles, status or other profiles",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "people: cannot change someone else": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only workspace admins can change member roles, status or other profiles",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "people: unknown status": {
+  "body": {
+   "error": "Forbidden",
+   "message": "This person also belongs to other workspaces; only their role here can change",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "people: add": {
+  "body": {
+   "agent_key": "",
+   "avatar_url": "",
+   "bio": "",
+   "closed_tasks_count": 0,
+   "date_joined": "<date>",
+   "email": "added@example.test",
+   "id": "<id>",
+   "is_active": true,
+   "is_ai_agent": false,
+   "membership_status": "active",
+   "name": "Ada Added",
+   "open_tasks_count": 0,
+   "organization": "<id>",
+   "organization_name": "Parity Works",
+   "organization_status": "active",
+   "organization_tier": "starter",
+   "role": "member",
+   "user_status": "active"
+  },
+  "status": 201
+ },
+ "people: a member cannot add": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only workspace admins can add members",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "workspace: remove a person": {
+  "body": {
+   "detail": "Member removed from the workspace"
+  },
+  "status": 200
+ },
+ "projects: none yet": {
+  "body": [],
+  "status": 200
+ },
+ "projects: create": {
+  "body": {
+   "created_at": "<date>",
+   "description": "Une boutique 部署",
+   "done_task_count": 0,
+   "github_repo": "parity-owner/shop",
+   "id": "<id>",
+   "members": [
+    "<id>"
+   ],
+   "members_detail": [
+    {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    }
+   ],
+   "name": "Shop",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "active",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "projects: create another": {
+  "body": {
+   "created_at": "<date>",
+   "description": "",
+   "done_task_count": 0,
+   "github_repo": "",
+   "id": "<id>",
+   "members": [],
+   "members_detail": [],
+   "name": "Private",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "on_hold",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "projects: a stranger creates one": {
+  "body": {
+   "created_at": "<date>",
+   "description": "",
+   "done_task_count": 0,
+   "github_repo": "",
+   "id": "<id>",
+   "members": [],
+   "members_detail": [],
+   "name": "Elsewhere",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "outsider@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Émile 部署",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "active",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "projects: no name": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "name must be a string",
+    "name should not be empty"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "projects: unknown status": {
+  "body": {
+   "created_at": "<date>",
+   "description": "",
+   "done_task_count": 0,
+   "github_repo": "",
+   "id": "<id>",
+   "members": [],
+   "members_detail": [],
+   "name": "x",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "gone",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "projects: remove the one with an unknown status": {
+  "sql": "done"
+ },
+ "projects: member from another workspace": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Users must belong to your organization",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "projects: list": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "description": "",
+    "done_task_count": 0,
+    "github_repo": "",
+    "id": "<id>",
+    "members": [],
+    "members_detail": [],
+    "name": "Private",
+    "owner": "<id>",
+    "owner_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "progress_percentage": 0,
+    "status": "on_hold",
+    "task_count": 0,
+    "updated_at": "<date>"
+   },
+   {
+    "created_at": "<date>",
+    "description": "Une boutique 部署",
+    "done_task_count": 0,
+    "github_repo": "parity-owner/shop",
+    "id": "<id>",
+    "members": [
+     "<id>"
+    ],
+    "members_detail": [
+     {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     }
+    ],
+    "name": "Shop",
+    "owner": "<id>",
+    "owner_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "progress_percentage": 0,
+    "status": "active",
+    "task_count": 0,
+    "updated_at": "<date>"
+   }
+  ],
+  "status": 200
+ },
+ "projects: list of a member": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "description": "Une boutique 部署",
+    "done_task_count": 0,
+    "github_repo": "parity-owner/shop",
+    "id": "<id>",
+    "members": [
+     "<id>"
+    ],
+    "members_detail": [
+     {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     }
+    ],
+    "name": "Shop",
+    "owner": "<id>",
+    "owner_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "progress_percentage": 0,
+    "status": "active",
+    "task_count": 0,
+    "updated_at": "<date>"
+   }
+  ],
+  "status": 200
+ },
+ "projects: search": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "description": "Une boutique 部署",
+    "done_task_count": 0,
+    "github_repo": "parity-owner/shop",
+    "id": "<id>",
+    "members": [
+     "<id>"
+    ],
+    "members_detail": [
+     {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     }
+    ],
+    "name": "Shop",
+    "owner": "<id>",
+    "owner_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "progress_percentage": 0,
+    "status": "active",
+    "task_count": 0,
+    "updated_at": "<date>"
+   }
+  ],
+  "status": 200
+ },
+ "projects: by status": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "description": "",
+    "done_task_count": 0,
+    "github_repo": "",
+    "id": "<id>",
+    "members": [],
+    "members_detail": [],
+    "name": "Private",
+    "owner": "<id>",
+    "owner_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "progress_percentage": 0,
+    "status": "on_hold",
+    "task_count": 0,
+    "updated_at": "<date>"
+   }
+  ],
+  "status": 200
+ },
+ "projects: one": {
+  "body": {
+   "created_at": "<date>",
+   "description": "Une boutique 部署",
+   "done_task_count": 0,
+   "github_repo": "parity-owner/shop",
+   "id": "<id>",
+   "members": [
+    "<id>"
+   ],
+   "members_detail": [
+    {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    }
+   ],
+   "name": "Shop",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "active",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "projects: one, closing slash": {
+  "body": {
+   "created_at": "<date>",
+   "description": "Une boutique 部署",
+   "done_task_count": 0,
+   "github_repo": "parity-owner/shop",
+   "id": "<id>",
+   "members": [
+    "<id>"
+   ],
+   "members_detail": [
+    {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    }
+   ],
+   "name": "Shop",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "active",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "projects: hidden from a member": {
+  "body": {
+   "error": "Forbidden",
+   "message": "You are not a member of this project",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "projects: of another workspace": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Access denied across tenants",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "projects: unknown": {
+  "body": {
+   "error": "Not Found",
+   "message": "Project with ID 999999 not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "projects: change": {
+  "body": {
+   "created_at": "<date>",
+   "description": "changed",
+   "done_task_count": 0,
+   "github_repo": "",
+   "id": "<id>",
+   "members": [],
+   "members_detail": [],
+   "name": "Private",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "on_hold",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "projects: change all": {
+  "body": {
+   "created_at": "<date>",
+   "description": "changed",
+   "done_task_count": 0,
+   "github_repo": "",
+   "id": "<id>",
+   "members": [],
+   "members_detail": [],
+   "name": "Private 2",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "active",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "projects: a member cannot change it": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only owner or privileged users can edit this project",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "projects: a member cannot delete it": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only Tech Lead, CEO or Admin can delete projects",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "projects: a protected repository": {
+  "body": {
+   "created_at": "<date>",
+   "description": "changed",
+   "done_task_count": 0,
+   "github_repo": "parity-owner/protected",
+   "id": "<id>",
+   "members": [],
+   "members_detail": [],
+   "name": "Private 2",
+   "owner": "<id>",
+   "owner_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "progress_percentage": 0,
+   "status": "active",
+   "task_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "tickets: create": {
+  "body": {
+   "activities": [],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "low",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "todo",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 201
+ },
+ "tickets: create with little": {
+  "body": {
+   "activities": [],
+   "assignee": null,
+   "assignee_detail": null,
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "description": "",
+   "due_date": null,
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "medium",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "todo",
+   "task_type": "task",
+   "title": "Second",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 201
+ },
+ "tickets: create for later": {
+  "body": {
+   "activities": [],
+   "assignee": null,
+   "assignee_detail": null,
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "",
+   "due_date": null,
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "medium",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "qa",
+   "task_type": "task",
+   "title": "To delete",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 201
+ },
+ "tickets: no title": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "title must be a string",
+    "title should not be empty"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "tickets: in a project of another workspace": {
+  "body": {
+   "error": "Not Found",
+   "message": "Project not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "tickets: given to a stranger": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Users must belong to your organization",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "tickets: unknown priority": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "priority must be one of the following values: low, medium, high, urgent"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "tickets: list": {
+  "body": [
+   {
+    "activities": [
+     {
+      "action": "created",
+      "actor": "<id>",
+      "actor_detail": {
+       "agent_key": "",
+       "avatar_url": "",
+       "email": "owner@example.test",
+       "id": "<id>",
+       "is_ai_agent": false,
+       "name": "Olivia Owner",
+       "role": "ceo"
+      },
+      "created_at": "<date>",
+      "details": {
+       "status": "qa",
+       "title": "To delete"
+      },
+      "id": "<id>",
+      "task": "<id>"
+     }
+    ],
+    "assignee": null,
+    "assignee_detail": null,
+    "comments": [],
+    "contract_compliance_score": 0,
+    "created_at": "<date>",
+    "created_by": "<id>",
+    "created_by_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "description": "",
+    "due_date": null,
+    "id": "<id>",
+    "order": 0,
+    "pr_url": "",
+    "priority": "medium",
+    "project": "<id>",
+    "project_name": "Shop",
+    "qa_rejected": false,
+    "qa_rejection_reason": "",
+    "status": "qa",
+    "task_type": "task",
+    "title": "To delete",
+    "updated_at": "<date>",
+    "validation_contract": []
+   },
+   {
+    "activities": [
+     {
+      "action": "created",
+      "actor": "<id>",
+      "actor_detail": {
+       "agent_key": "",
+       "avatar_url": "",
+       "email": "member@example.test",
+       "id": "<id>",
+       "is_ai_agent": false,
+       "name": "Mehdi M.",
+       "role": "member"
+      },
+      "created_at": "<date>",
+      "details": {
+       "status": "todo",
+       "title": "Second"
+      },
+      "id": "<id>",
+      "task": "<id>"
+     }
+    ],
+    "assignee": null,
+    "assignee_detail": null,
+    "comments": [],
+    "contract_compliance_score": 0,
+    "created_at": "<date>",
+    "created_by": "<id>",
+    "created_by_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "description": "",
+    "due_date": null,
+    "id": "<id>",
+    "order": 0,
+    "pr_url": "",
+    "priority": "medium",
+    "project": "<id>",
+    "project_name": "Shop",
+    "qa_rejected": false,
+    "qa_rejection_reason": "",
+    "status": "todo",
+    "task_type": "task",
+    "title": "Second",
+    "updated_at": "<date>",
+    "validation_contract": []
+   },
+   {
+    "activities": [
+     {
+      "action": "created",
+      "actor": "<id>",
+      "actor_detail": {
+       "agent_key": "",
+       "avatar_url": "",
+       "email": "owner@example.test",
+       "id": "<id>",
+       "is_ai_agent": false,
+       "name": "Olivia Owner",
+       "role": "ceo"
+      },
+      "created_at": "<date>",
+      "details": {
+       "status": "todo",
+       "title": "Add a login page"
+      },
+      "id": "<id>",
+      "task": "<id>"
+     }
+    ],
+    "assignee": "<id>",
+    "assignee_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "comments": [],
+    "contract_compliance_score": 0,
+    "created_at": "<date>",
+    "created_by": "<id>",
+    "created_by_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "description": "Avec “guillemets” 🚀",
+    "due_date": "2026-03-31",
+    "id": "<id>",
+    "order": 0,
+    "pr_url": "",
+    "priority": "low",
+    "project": "<id>",
+    "project_name": "Shop",
+    "qa_rejected": false,
+    "qa_rejection_reason": "",
+    "status": "todo",
+    "task_type": "feature",
+    "title": "Add a login page",
+    "updated_at": "<date>",
+    "validation_contract": []
+   }
+  ],
+  "status": 200
+ },
+ "tickets: of a project and status": {
+  "body": [
+   {
+    "activities": [
+     {
+      "action": "created",
+      "actor": "<id>",
+      "actor_detail": {
+       "agent_key": "",
+       "avatar_url": "",
+       "email": "member@example.test",
+       "id": "<id>",
+       "is_ai_agent": false,
+       "name": "Mehdi M.",
+       "role": "member"
+      },
+      "created_at": "<date>",
+      "details": {
+       "status": "todo",
+       "title": "Second"
+      },
+      "id": "<id>",
+      "task": "<id>"
+     }
+    ],
+    "assignee": null,
+    "assignee_detail": null,
+    "comments": [],
+    "contract_compliance_score": 0,
+    "created_at": "<date>",
+    "created_by": "<id>",
+    "created_by_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "description": "",
+    "due_date": null,
+    "id": "<id>",
+    "order": 0,
+    "pr_url": "",
+    "priority": "medium",
+    "project": "<id>",
+    "project_name": "Shop",
+    "qa_rejected": false,
+    "qa_rejection_reason": "",
+    "status": "todo",
+    "task_type": "task",
+    "title": "Second",
+    "updated_at": "<date>",
+    "validation_contract": []
+   },
+   {
+    "activities": [
+     {
+      "action": "created",
+      "actor": "<id>",
+      "actor_detail": {
+       "agent_key": "",
+       "avatar_url": "",
+       "email": "owner@example.test",
+       "id": "<id>",
+       "is_ai_agent": false,
+       "name": "Olivia Owner",
+       "role": "ceo"
+      },
+      "created_at": "<date>",
+      "details": {
+       "status": "todo",
+       "title": "Add a login page"
+      },
+      "id": "<id>",
+      "task": "<id>"
+     }
+    ],
+    "assignee": "<id>",
+    "assignee_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "comments": [],
+    "contract_compliance_score": 0,
+    "created_at": "<date>",
+    "created_by": "<id>",
+    "created_by_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "description": "Avec “guillemets” 🚀",
+    "due_date": "2026-03-31",
+    "id": "<id>",
+    "order": 0,
+    "pr_url": "",
+    "priority": "low",
+    "project": "<id>",
+    "project_name": "Shop",
+    "qa_rejected": false,
+    "qa_rejection_reason": "",
+    "status": "todo",
+    "task_type": "feature",
+    "title": "Add a login page",
+    "updated_at": "<date>",
+    "validation_contract": []
+   }
+  ],
+  "status": 200
+ },
+ "tickets: search": {
+  "body": [
+   {
+    "activities": [
+     {
+      "action": "created",
+      "actor": "<id>",
+      "actor_detail": {
+       "agent_key": "",
+       "avatar_url": "",
+       "email": "owner@example.test",
+       "id": "<id>",
+       "is_ai_agent": false,
+       "name": "Olivia Owner",
+       "role": "ceo"
+      },
+      "created_at": "<date>",
+      "details": {
+       "status": "todo",
+       "title": "Add a login page"
+      },
+      "id": "<id>",
+      "task": "<id>"
+     }
+    ],
+    "assignee": "<id>",
+    "assignee_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "comments": [],
+    "contract_compliance_score": 0,
+    "created_at": "<date>",
+    "created_by": "<id>",
+    "created_by_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "description": "Avec “guillemets” 🚀",
+    "due_date": "2026-03-31",
+    "id": "<id>",
+    "order": 0,
+    "pr_url": "",
+    "priority": "low",
+    "project": "<id>",
+    "project_name": "Shop",
+    "qa_rejected": false,
+    "qa_rejection_reason": "",
+    "status": "todo",
+    "task_type": "feature",
+    "title": "Add a login page",
+    "updated_at": "<date>",
+    "validation_contract": []
+   }
+  ],
+  "status": 200
+ },
+ "tickets: mine": {
+  "body": [
+   {
+    "activities": [],
+    "assignee": "<id>",
+    "assignee_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "comments": [],
+    "contract_compliance_score": 0,
+    "created_at": "<date>",
+    "created_by": "<id>",
+    "created_by_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "description": "Avec “guillemets” 🚀",
+    "due_date": "2026-03-31",
+    "id": "<id>",
+    "order": 0,
+    "pr_url": "",
+    "priority": "low",
+    "project": "<id>",
+    "project_name": "Shop",
+    "qa_rejected": false,
+    "qa_rejection_reason": "",
+    "status": "todo",
+    "task_type": "feature",
+    "title": "Add a login page",
+    "updated_at": "<date>",
+    "validation_contract": []
+   }
+  ],
+  "status": 200
+ },
+ "tickets: one": {
+  "body": {
+   "activities": [
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Add a login page"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "low",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "todo",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "tickets: of another workspace": {
+  "body": {
+   "error": "Not Found",
+   "message": "Task with ID 1 not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "tickets: start": {
+  "body": {
+   "activities": [
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Add a login page"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "low",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "in_progress",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "tickets: change all": {
+  "body": {
+   "activities": [
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Add a login page"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "todo",
+      "to": "in_progress"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "urgent",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "in_progress",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "tickets: straight to done": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only QA or privileged users can change QA results",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "tickets: approve before the check": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Only tickets in QA can be reviewed",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "tickets: hand in": {
+  "body": {
+   "activities": [
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Add a login page"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "todo",
+      "to": "in_progress"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "https://github.com/parity-owner/shop/pull/1",
+   "priority": "urgent",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "qa",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "tickets: a member cannot approve": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only QA Engineer, Tech Lead or CEO can validate QA",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "tickets: send back without a reason": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "reason must be a string",
+    "reason should not be empty"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "tickets: send back": {
+  "body": {
+   "activities": [],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "https://github.com/parity-owner/shop/pull/1",
+   "priority": "urgent",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": true,
+   "qa_rejection_reason": "The button is missing",
+   "status": "in_progress",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 201
+ },
+ "tickets: hand in again": {
+  "body": {
+   "activities": [
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Add a login page"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "todo",
+      "to": "in_progress"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "in_progress",
+      "to": "qa"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "qa_rejected",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "reason": "The button is missing"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [
+    {
+     "author": "<id>",
+     "author_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "body": "[QA Rejected] The button is missing",
+     "created_at": "<date>",
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "https://github.com/parity-owner/shop/pull/1",
+   "priority": "urgent",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": true,
+   "qa_rejection_reason": "The button is missing",
+   "status": "qa",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "tickets: approve": {
+  "body": {
+   "activities": [],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "https://github.com/parity-owner/shop/pull/1",
+   "priority": "urgent",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "done",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 201
+ },
+ "tickets: history": {
+  "body": {
+   "activities": [
+    {
+     "action": "qa_validated",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "note": "QA passed and ticket closed"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "in_progress",
+      "to": "qa"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "qa_rejected",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "reason": "The button is missing"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "in_progress",
+      "to": "qa"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "todo",
+      "to": "in_progress"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Add a login page"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "comments": [
+    {
+     "author": "<id>",
+     "author_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "body": "[QA Rejected] The button is missing",
+     "created_at": "<date>",
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "description": "Avec “guillemets” 🚀",
+   "due_date": "2026-03-31",
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "https://github.com/parity-owner/shop/pull/1",
+   "priority": "urgent",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "done",
+   "task_type": "feature",
+   "title": "Add a login page",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "comments: add to a ticket": {
+  "body": {
+   "author": "<id>",
+   "author_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "body": "Fait 👍\n```js\nx\n```",
+   "created_at": "<date>",
+   "id": "<id>",
+   "task": "<id>"
+  },
+  "status": 201
+ },
+ "comments: add": {
+  "body": {
+   "author": "<id>",
+   "author_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Olivia Owner",
+    "role": "ceo"
+   },
+   "body": "Thanks",
+   "created_at": "<date>",
+   "id": "<id>",
+   "task": "<id>"
+  },
+  "status": 201
+ },
+ "comments: without a ticket": {
+  "body": {
+   "error": "Bad Request",
+   "message": "The task field is required",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "comments: empty": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "body should not be empty"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "comments: on a ticket of another workspace": {
+  "body": {
+   "error": "Not Found",
+   "message": "Task with ID 1 not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "comments: list": {
+  "body": [
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "body": "[QA Rejected] The button is missing",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "body": "Fait 👍\n```js\nx\n```",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   },
+   {
+    "author": "<id>",
+    "author_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "body": "Thanks",
+    "created_at": "<date>",
+    "id": "<id>",
+    "task": "<id>"
+   }
+  ],
+  "status": 200
+ },
+ "tickets: feed": {
+  "body": [
+   {
+    "action": "commented",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "comment_preview": "Thanks"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   },
+   {
+    "action": "commented",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "created_at": "<date>",
+    "details": {
+     "comment_preview": "Fait 👍\n```js\nx\n```"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   },
+   {
+    "action": "qa_validated",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "note": "QA passed and ticket closed"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   },
+   {
+    "action": "qa_rejected",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "reason": "The button is missing"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "in_progress",
+     "to": "qa"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   },
+   {
+    "action": "status_changed",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "created_at": "<date>",
+    "details": {
+     "from": "todo",
+     "to": "in_progress"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "qa",
+     "title": "To delete"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "To delete"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Mehdi M.",
+     "role": "member"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "Second"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Second"
+   },
+   {
+    "action": "created",
+    "actor": "<id>",
+    "actor_detail": {
+     "agent_key": "",
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "is_ai_agent": false,
+     "name": "Olivia Owner",
+     "role": "ceo"
+    },
+    "created_at": "<date>",
+    "details": {
+     "status": "todo",
+     "title": "Add a login page"
+    },
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Add a login page"
+   }
+  ],
+  "status": 200
+ },
+ "tickets: delete": {
+  "body": {
+   "message": "Internal server error",
+   "statusCode": 500
+  },
+  "status": 500
+ },
+ "tickets: make sure it is deleted": {
+  "sql": "done"
+ },
+ "tickets: deleted is gone": {
+  "body": {
+   "error": "Not Found",
+   "message": "Task with ID 3 not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "projects: delete": {
+  "body": {
+   "message": "Project #<id> deleted",
+   "success": true
+  },
+  "status": 200
+ },
+ "notifications: of a member": {
+  "body": [
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": false,
+    "link": "/projects/<id>",
+    "message": "Olivia Owner commented: Thanks",
+    "title": "New comment on: Add a login page"
+   },
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": false,
+    "link": "/projects/<id>",
+    "message": "QA verified ticket 'Add a login page'. Ticket is now Done.",
+    "title": "QA Approved: Add a login page"
+   },
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": false,
+    "link": "/projects/<id>",
+    "message": "Ticket 'Add a login page' failed QA review: The button is missing",
+    "title": "QA Rejected: Add a login page"
+   },
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": false,
+    "link": "/projects/<id>",
+    "message": "Olivia Owner assigned you to ticket 'Add a login page' in Shop.",
+    "title": "Ticket assigned: Add a login page"
+   }
+  ],
+  "status": 200
+ },
+ "notifications: read one": {
+  "body": {
+   "actor": "<id>",
+   "actor_detail": {
+    "avatar_url": "",
+    "email": "owner@example.test",
+    "id": "<id>",
+    "name": "Olivia Owner"
+   },
+   "created_at": "<date>",
+   "id": "<id>",
+   "is_read": true,
+   "link": "/projects/<id>",
+   "message": "Olivia Owner commented: Thanks",
+   "title": "New comment on: Add a login page"
+  },
+  "status": 200
+ },
+ "notifications: read one of someone else": {
+  "body": {
+   "error": "Not Found",
+   "message": "Notification #<id> not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "notifications: read all": {
+  "body": {
+   "message": "All notifications marked as read",
+   "success": true
+  },
+  "status": 200
+ },
+ "notifications: all read": {
+  "body": [
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": true,
+    "link": "/projects/<id>",
+    "message": "Olivia Owner commented: Thanks",
+    "title": "New comment on: Add a login page"
+   },
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": true,
+    "link": "/projects/<id>",
+    "message": "QA verified ticket 'Add a login page'. Ticket is now Done.",
+    "title": "QA Approved: Add a login page"
+   },
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": true,
+    "link": "/projects/<id>",
+    "message": "Ticket 'Add a login page' failed QA review: The button is missing",
+    "title": "QA Rejected: Add a login page"
+   },
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "owner@example.test",
+     "id": "<id>",
+     "name": "Olivia Owner"
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": true,
+    "link": "/projects/<id>",
+    "message": "Olivia Owner assigned you to ticket 'Add a login page' in Shop.",
+    "title": "Ticket assigned: Add a login page"
+   }
+  ],
+  "status": 200
+ },
+ "pulse: empty day": {
+  "body": {
+   "active_session": null,
+   "candidate_tasks": [
+    {
+     "due_date": null,
+     "id": "<id>",
+     "priority": "medium",
+     "project_id": "<id>",
+     "project_name": "Shop",
+     "status": "todo",
+     "title": "Second"
+    }
+   ],
+   "current_session": null,
+   "date": "2026-03-02",
+   "note": {
+    "body": "",
+    "date": "2026-03-02"
+   },
+   "plan_items": [],
+   "selected_date": "2026-03-02",
+   "stats": {
+    "completed_plan_items": 0,
+    "focus_minutes_today": 0,
+    "total_sessions_today": 0
+   },
+   "summary": {
+    "completed": 0,
+    "completion_percentage": 0,
+    "focused_seconds": "<duration>",
+    "planned": 0
+   },
+   "weekly_progress": [
+    {
+     "completed": 0,
+     "date": "2026-02-24",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-25",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-26",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-27",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-28",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-03-01",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-03-02",
+     "total": 0
+    }
+   ]
+  },
+  "status": 200
+ },
+ "pulse: write a note": {
+  "body": {
+   "body": "Ne pas oublier 🚀",
+   "created_at": "<date>",
+   "date": "2026-03-02",
+   "id": "<id>",
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "pulse: read the note": {
+  "body": {
+   "body": "Ne pas oublier 🚀",
+   "created_at": "<date>",
+   "date": "2026-03-02",
+   "id": "<id>",
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "pulse: the note is private": {
+  "body": {
+   "body": "",
+   "date": "2026-03-02"
+  },
+  "status": 200
+ },
+ "pulse: plan a ticket": {
+  "body": {
+   "can_complete_task": true,
+   "created_at": "<date>",
+   "date": "2026-03-02",
+   "due_date": null,
+   "id": "<id>",
+   "position": 0,
+   "project_id": "<id>",
+   "project_name": "Shop",
+   "task": "<id>",
+   "task_detail": {
+    "id": "<id>",
+    "priority": "medium",
+    "project_name": "Shop",
+    "status": "todo",
+    "title": "Second"
+   },
+   "task_priority": "medium",
+   "task_status": "todo",
+   "task_title": "Second",
+   "task_type": "task",
+   "time_block": "morning",
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "pulse: plan it twice": {
+  "body": {
+   "error": "Conflict",
+   "message": "This task is already in your plan for that day.",
+   "statusCode": 409
+  },
+  "status": 409
+ },
+ "pulse: planned": {
+  "body": [
+   {
+    "can_complete_task": true,
+    "created_at": "<date>",
+    "date": "2026-03-02",
+    "due_date": null,
+    "id": "<id>",
+    "position": 0,
+    "project_id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_detail": {
+     "id": "<id>",
+     "priority": "medium",
+     "project_name": "Shop",
+     "status": "todo",
+     "title": "Second"
+    },
+    "task_priority": "medium",
+    "task_status": "todo",
+    "task_title": "Second",
+    "task_type": "task",
+    "time_block": "morning",
+    "updated_at": "<date>"
+   }
+  ],
+  "status": 200
+ },
+ "pulse: start the timer": {
+  "body": {
+   "created_at": "<date>",
+   "elapsed_seconds": "<duration>",
+   "ended_at": null,
+   "id": "<id>",
+   "last_resumed_at": "<date>",
+   "plan_item": "<id>",
+   "plan_item_detail": {
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Second"
+   },
+   "project_name": "Shop",
+   "running_since": "<date>",
+   "started_at": "<date>",
+   "status": "active",
+   "task_title": "Second",
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "pulse: pause": {
+  "body": {
+   "created_at": "<date>",
+   "elapsed_seconds": "<duration>",
+   "ended_at": null,
+   "id": "<id>",
+   "last_resumed_at": null,
+   "plan_item": "<id>",
+   "plan_item_detail": {
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Second"
+   },
+   "project_name": "Shop",
+   "running_since": null,
+   "started_at": "<date>",
+   "status": "paused",
+   "task_title": "Second",
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "pulse: go on": {
+  "body": {
+   "created_at": "<date>",
+   "elapsed_seconds": "<duration>",
+   "ended_at": null,
+   "id": "<id>",
+   "last_resumed_at": "<date>",
+   "plan_item": "<id>",
+   "plan_item_detail": {
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Second"
+   },
+   "project_name": "Shop",
+   "running_since": "<date>",
+   "started_at": "<date>",
+   "status": "active",
+   "task_title": "Second",
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "pulse: someone else cannot stop it": {
+  "body": {
+   "error": "Not Found",
+   "message": "Session #<id> not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "pulse: finish": {
+  "body": {
+   "created_at": "<date>",
+   "elapsed_seconds": "<duration>",
+   "ended_at": "<date>",
+   "id": "<id>",
+   "last_resumed_at": null,
+   "plan_item": "<id>",
+   "plan_item_detail": {
+    "id": "<id>",
+    "project_name": "Shop",
+    "task": "<id>",
+    "task_title": "Second"
+   },
+   "project_name": "Shop",
+   "running_since": null,
+   "started_at": "<date>",
+   "status": "completed",
+   "task_title": "Second",
+   "updated_at": "<date>"
+  },
+  "status": 201
+ },
+ "pulse: full day": {
+  "body": {
+   "active_session": null,
+   "candidate_tasks": [],
+   "current_session": null,
+   "date": "2026-03-02",
+   "note": {
+    "body": "Ne pas oublier 🚀",
+    "created_at": "<date>",
+    "date": "2026-03-02",
+    "id": "<id>",
+    "updated_at": "<date>"
+   },
+   "plan_items": [
+    {
+     "can_complete_task": true,
+     "created_at": "<date>",
+     "date": "2026-03-02",
+     "due_date": null,
+     "id": "<id>",
+     "position": 0,
+     "project_id": "<id>",
+     "project_name": "Shop",
+     "task": "<id>",
+     "task_detail": {
+      "id": "<id>",
+      "priority": "medium",
+      "project_name": "Shop",
+      "status": "todo",
+      "title": "Second"
+     },
+     "task_priority": "medium",
+     "task_status": "todo",
+     "task_title": "Second",
+     "task_type": "task",
+     "time_block": "morning",
+     "updated_at": "<date>"
+    }
+   ],
+   "selected_date": "2026-03-02",
+   "stats": {
+    "completed_plan_items": 0,
+    "focus_minutes_today": 0,
+    "total_sessions_today": 0
+   },
+   "summary": {
+    "completed": 0,
+    "completion_percentage": 0,
+    "focused_seconds": "<duration>",
+    "planned": 1
+   },
+   "weekly_progress": [
+    {
+     "completed": 0,
+     "date": "2026-02-24",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-25",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-26",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-27",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-02-28",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-03-01",
+     "total": 0
+    },
+    {
+     "completed": 0,
+     "date": "2026-03-02",
+     "total": 1
+    }
+   ]
+  },
+  "status": 200
+ },
+ "pulse: take it off the plan": {
+  "body": {
+   "message": "Internal server error",
+   "statusCode": 500
+  },
+  "status": 500
+ },
+ "custom agents: none yet": {
+  "body": [],
+  "status": 200
+ },
+ "custom agents: create": {
+  "body": {
+   "agent_key": "custom-nora",
+   "can_write_code": false,
+   "created_at": "<date>",
+   "id": "<id>",
+   "instructions": "Écris des notes.",
+   "is_active": true,
+   "name": "Nora",
+   "title": "Writer",
+   "updated_at": "<date>",
+   "user": "<id>"
+  },
+  "status": 201
+ },
+ "custom agents: create a bot": {
+  "body": {
+   "agent_key": "custom-asta",
+   "can_write_code": true,
+   "created_at": "<date>",
+   "id": "<id>",
+   "instructions": "Help.",
+   "is_active": true,
+   "name": "Asta",
+   "title": "Bot",
+   "updated_at": "<date>",
+   "user": "<id>"
+  },
+  "status": 201
+ },
+ "custom agents: name already used": {
+  "body": {
+   "name": [
+    "An AI agent with this name already exists."
+   ]
+  },
+  "status": 400
+ },
+ "custom agents: name of a built-in agent": {
+  "body": {
+   "agent_key": "custom-athena-ai",
+   "can_write_code": false,
+   "created_at": "<date>",
+   "id": "<id>",
+   "instructions": "x",
+   "is_active": true,
+   "name": "Athena (AI)",
+   "title": "x",
+   "updated_at": "<date>",
+   "user": "<id>"
+  },
+  "status": 201
+ },
+ "custom agents: name without letters": {
+  "body": {
+   "name": [
+    "Use at least one letter or number."
+   ]
+  },
+  "status": 400
+ },
+ "custom agents: nothing sent": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "name must be shorter than or equal to 100 characters",
+    "name should not be empty",
+    "name must be a string",
+    "title must be shorter than or equal to 120 characters",
+    "title should not be empty",
+    "title must be a string",
+    "instructions must be shorter than or equal to 8000 characters",
+    "instructions should not be empty",
+    "instructions must be a string"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "custom agents: a member cannot create": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only a workspace owner or admin can manage AI agents",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "custom agents: change": {
+  "body": {
+   "agent_key": "custom-nora",
+   "can_write_code": false,
+   "created_at": "<date>",
+   "id": "<id>",
+   "instructions": "Écris des notes.",
+   "is_active": true,
+   "name": "Nora",
+   "title": "Editor",
+   "updated_at": "<date>",
+   "user": "<id>"
+  },
+  "status": 200
+ },
+ "custom agents: of another workspace": {
+  "body": {
+   "detail": "No CustomAgent matches the given query."
+  },
+  "status": 404
+ },
+ "custom agents: turn off": {
+  "body": {
+   "agent_key": "custom-nora",
+   "can_write_code": false,
+   "created_at": "<date>",
+   "id": "<id>",
+   "instructions": "Écris des notes.",
+   "is_active": false,
+   "name": "Nora",
+   "title": "Editor",
+   "updated_at": "<date>",
+   "user": "<id>"
+  },
+  "status": 200
+ },
+ "custom agents: list": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only a workspace owner or admin can manage AI agents",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "bots: ticket without a bot": {
+  "body": {
+   "bot": null,
+   "can_send": false,
+   "content_hash": "3b09a920c66e64da7b3132cb7c8f7207c2cec165a8d3eace6bacea66e0aeaca7",
+   "handoff": null,
+   "ticket": {
+    "description": "",
+    "title": "Second"
+   }
+  },
+  "status": 200
+ },
+ "bots: send without a bot": {
+  "body": {
+   "detail": "Assign the ticket to a custom AI agent first."
+  },
+  "status": 400
+ },
+ "bots: give the ticket to the bot": {
+  "body": {
+   "activities": [
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Second"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "custom-asta",
+    "avatar_url": "",
+    "email": "custom-asta+organization-<id>@agents.example.test",
+    "id": "<id>",
+    "is_ai_agent": true,
+    "name": "Asta",
+    "role": "member"
+   },
+   "comments": [],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "description": "Look at this 🚀",
+   "due_date": null,
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "medium",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "todo",
+   "task_type": "task",
+   "title": "Second",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "bots: read before sending": {
+  "body": {
+   "bot": "asta",
+   "can_send": true,
+   "content_hash": "1ccd9e2c4fbd8d52278d14d2b2d0cb543ac9d53e6134ad05f54e64170b5e1e05",
+   "handoff": null,
+   "ticket": {
+    "description": "Look at this 🚀",
+    "title": "Second"
+   }
+  },
+  "status": 200
+ },
+ "bots: a member cannot send": {
+  "body": {
+   "detail": "Only a workspace owner or admin can send tickets to bots."
+  },
+  "status": 403
+ },
+ "bots: send without the fingerprint": {
+  "body": {
+   "content_hash": [
+    "Confirm the ticket text before sending it to a bot."
+   ]
+  },
+  "status": 400
+ },
+ "bots: send with an old fingerprint": {
+  "body": {
+   "detail": "The ticket changed after you opened it. Read it again before sending."
+  },
+  "status": 409
+ },
+ "bot relay: nothing to do": {
+  "body": {
+   "handoff": null
+  },
+  "status": 200
+ },
+ "bot relay: no secret": {
+  "body": {
+   "detail": "The relay's secret was not accepted, or the relay is turned off in TeamFlow."
+  },
+  "status": 403
+ },
+ "bot relay: wrong secret": {
+  "body": {
+   "detail": "The relay's secret was not accepted, or the relay is turned off in TeamFlow."
+  },
+  "status": 403
+ },
+ "bot relay: no relay id": {
+  "body": {
+   "relay_id": [
+    "This field is required."
+   ]
+  },
+  "status": 400
+ },
+ "bots: send": {
+  "body": {
+   "bot": "asta",
+   "can_send": true,
+   "content_hash": "1ccd9e2c4fbd8d52278d14d2b2d0cb543ac9d53e6134ad05f54e64170b5e1e05",
+   "handoff": {
+    "agent_name": "Asta",
+    "created_at": "<date>",
+    "error": "",
+    "status": "queued"
+   },
+   "ticket": {
+    "description": "Look at this 🚀",
+    "title": "Second"
+   }
+  },
+  "status": 201
+ },
+ "bots: send twice": {
+  "body": {
+   "detail": "This ticket is already with a bot."
+  },
+  "status": 400
+ },
+ "bot relay: claim": {
+  "body": {
+   "handoff": {
+    "bot": "asta",
+    "description": "Look at this 🚀",
+    "key": "<uuid>",
+    "ticket": "<id>",
+    "title": "Second"
+   }
+  },
+  "status": 200
+ },
+ "bot relay: unknown result": {
+  "body": {
+   "result": [
+    "\"maybe\" is not a valid choice."
+   ]
+  },
+  "status": 400
+ },
+ "bot relay: answer before it was sent": {
+  "body": {
+   "ok": true
+  },
+  "status": 200
+ },
+ "bot relay: sent": {
+  "body": {
+   "ok": true
+  },
+  "status": 200
+ },
+ "bot relay: sent by another relay": {
+  "body": {
+   "detail": "This relay has no such ticket."
+  },
+  "status": 404
+ },
+ "bot relay: answer without a text": {
+  "body": {
+   "non_field_errors": [
+    "An answer needs a message_id and a body."
+   ]
+  },
+  "status": 400
+ },
+ "bot relay: answer": {
+  "body": {
+   "ok": true
+  },
+  "status": 200
+ },
+ "bot relay: the same answer again": {
+  "body": {
+   "ok": true
+  },
+  "status": 200
+ },
+ "bot relay: failed after an answer": {
+  "body": {
+   "detail": "This handoff can no longer be marked failed."
+  },
+  "status": 409
+ },
+ "bots: ticket after the answer": {
+  "body": {
+   "activities": [
+    {
+     "action": "status_changed",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "custom-asta",
+      "avatar_url": "",
+      "email": "custom-asta+organization-<id>@agents.example.test",
+      "id": "<id>",
+      "is_ai_agent": true,
+      "name": "Asta",
+      "role": "member"
+     },
+     "created_at": "<date>",
+     "details": {
+      "from": "todo",
+      "to": "in_review"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "sent_to_bot",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "bot": "asta"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "assigned",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "owner@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Olivia Owner",
+      "role": "ceo"
+     },
+     "created_at": "<date>",
+     "details": {
+      "assignee": "custom-asta+organization-<id>@agents.example.test"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "action": "created",
+     "actor": "<id>",
+     "actor_detail": {
+      "agent_key": "",
+      "avatar_url": "",
+      "email": "member@example.test",
+      "id": "<id>",
+      "is_ai_agent": false,
+      "name": "Mehdi M.",
+      "role": "member"
+     },
+     "created_at": "<date>",
+     "details": {
+      "status": "todo",
+      "title": "Second"
+     },
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "assignee": "<id>",
+   "assignee_detail": {
+    "agent_key": "custom-asta",
+    "avatar_url": "",
+    "email": "custom-asta+organization-<id>@agents.example.test",
+    "id": "<id>",
+    "is_ai_agent": true,
+    "name": "Asta",
+    "role": "member"
+   },
+   "comments": [
+    {
+     "author": "<id>",
+     "author_detail": {
+      "agent_key": "custom-asta",
+      "avatar_url": "",
+      "email": "custom-asta+organization-<id>@agents.example.test",
+      "id": "<id>",
+      "is_ai_agent": true,
+      "name": "Asta",
+      "role": "member"
+     },
+     "body": "too early",
+     "created_at": "<date>",
+     "id": "<id>",
+     "task": "<id>"
+    },
+    {
+     "author": "<id>",
+     "author_detail": {
+      "agent_key": "custom-asta",
+      "avatar_url": "",
+      "email": "custom-asta+organization-<id>@agents.example.test",
+      "id": "<id>",
+      "is_ai_agent": true,
+      "name": "Asta",
+      "role": "member"
+     },
+     "body": "Done.\n```approval\n{}\n```",
+     "created_at": "<date>",
+     "id": "<id>",
+     "task": "<id>"
+    }
+   ],
+   "contract_compliance_score": 0,
+   "created_at": "<date>",
+   "created_by": "<id>",
+   "created_by_detail": {
+    "agent_key": "",
+    "avatar_url": "",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_ai_agent": false,
+    "name": "Mehdi M.",
+    "role": "member"
+   },
+   "description": "Look at this 🚀",
+   "due_date": null,
+   "id": "<id>",
+   "order": 0,
+   "pr_url": "",
+   "priority": "medium",
+   "project": "<id>",
+   "project_name": "Shop",
+   "qa_rejected": false,
+   "qa_rejection_reason": "",
+   "status": "in_review",
+   "task_type": "task",
+   "title": "Second",
+   "updated_at": "<date>",
+   "validation_contract": []
+  },
+  "status": 200
+ },
+ "bots: state after the answer": {
+  "body": {
+   "bot": "asta",
+   "can_send": true,
+   "content_hash": "1ccd9e2c4fbd8d52278d14d2b2d0cb543ac9d53e6134ad05f54e64170b5e1e05",
+   "handoff": {
+    "agent_name": "Asta",
+    "created_at": "<date>",
+    "error": "",
+    "status": "answered"
+   },
+   "ticket": {
+    "description": "Look at this 🚀",
+    "title": "Second"
+   }
+  },
+  "status": 200
+ },
+ "agents: status": {
+  "body": {
+   "active_agents": [
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "pm",
+     "name": "Athena (AI)",
+     "role": "pm",
+     "status": "ready",
+     "title": "Project Manager & Delivery Architect"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "tech_lead",
+     "name": "Sarah Jenkins (AI)",
+     "role": "tech_lead",
+     "status": "ready",
+     "title": "Tech Lead & System Architect"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "backend_core",
+     "name": "Marcus Aurelius (AI)",
+     "role": "backend",
+     "status": "ready",
+     "title": "Senior Backend Engineer (Core Systems)"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "backend_integrations",
+     "name": "Julius Caesar (AI)",
+     "role": "backend",
+     "status": "ready",
+     "title": "Senior Backend Engineer (Integrations & Queues)"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "frontend_app",
+     "name": "Cleopatra (AI)",
+     "role": "frontend",
+     "status": "ready",
+     "title": "Senior Frontend Engineer (Next.js & App Surfaces)"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "frontend_design_system",
+     "name": "Alexander (AI)",
+     "role": "frontend",
+     "status": "ready",
+     "title": "UI Design System Engineer (Components & Tokens)"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "qa",
+     "name": "Alan Turing (AI)",
+     "role": "qa",
+     "status": "ready",
+     "title": "QA & Test Automation Specialist"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "devops",
+     "name": "Joan of Arc (AI)",
+     "role": "devops",
+     "status": "ready",
+     "title": "DevOps & Infrastructure Engineer"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "designer",
+     "name": "Leonardo Da Vinci (AI)",
+     "role": "designer",
+     "status": "ready",
+     "title": "UI/UX Designer & Accessibility Architect"
+    },
+    {
+     "engine": "Google Antigravity SDK",
+     "key": "seo",
+     "name": "Ada Lovelace (AI)",
+     "role": "seo",
+     "status": "ready",
+     "title": "Technical SEO Specialist & Performance Auditor"
+    }
+   ],
+   "event_bus_status": "ready",
+   "memory_queue": "Redis",
+   "model_engine_status": "ready",
+   "observability": "None",
+   "orchestration_framework": "Google Antigravity SDK compatibility layer & LangGraph",
+   "rag_embeddings_count": 0,
+   "successful_swarms": 0,
+   "total_agent_seats": 10,
+   "total_swarms_executed": 0,
+   "vector_store": "PostgreSQL + pgvector",
+   "worker_queue_status": "ready"
+  },
+  "status": 200
+ },
+ "agents: feed": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "current_work": "",
+    "event_type": "completed",
+    "id": "<id>",
+    "message": "Asta answered. The answer is in the ticket's comments.",
+    "metadata": {},
+    "project_name": "Shop",
+    "recipient_key": "",
+    "remaining_work": [],
+    "sender_key": "custom-asta",
+    "session_id": "bot-handoff-<id>",
+    "task_id": "<id>",
+    "task_title": "Second"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "",
+    "event_type": "completed",
+    "id": "<id>",
+    "message": "Asta answered. The answer is in the ticket's comments.",
+    "metadata": {},
+    "project_name": "Shop",
+    "recipient_key": "",
+    "remaining_work": [],
+    "sender_key": "custom-asta",
+    "session_id": "bot-handoff-<id>",
+    "task_id": "<id>",
+    "task_title": "Second"
+   },
+   {
+    "created_at": "<date>",
+    "current_work": "",
+    "event_type": "handoff",
+    "id": "<id>",
+    "message": "The ticket is queued for the bot Asta.",
+    "metadata": {},
+    "project_name": "Shop",
+    "recipient_key": "",
+    "remaining_work": [],
+    "sender_key": "",
+    "session_id": "bot-handoff-<id>",
+    "task_id": "<id>",
+    "task_title": "Second"
+   }
+  ],
+  "status": 200
+ },
+ "agents: traces": {
+  "body": [],
+  "status": 200
+ },
+ "agents: traces of a ticket": {
+  "body": [],
+  "status": 200
+ },
+ "agents: traces of another workspace": {
+  "body": {
+   "error": "Not Found",
+   "message": "Task #<id> not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "agents: events": {
+  "body": {
+   "events": [
+    {
+     "created_at": "<date>",
+     "current_work": "",
+     "event_type": "handoff",
+     "id": "<id>",
+     "message": "The ticket is queued for the bot Asta.",
+     "metadata": {},
+     "project": "<id>",
+     "project_name": "Shop",
+     "recipient_key": "",
+     "remaining_work": [],
+     "sender_key": "",
+     "sender_name": "",
+     "sender_role": "system",
+     "session_id": "bot-handoff-<id>",
+     "task": "<id>",
+     "task_title": "Second",
+     "trace": null
+    },
+    {
+     "created_at": "<date>",
+     "current_work": "",
+     "event_type": "completed",
+     "id": "<id>",
+     "message": "Asta answered. The answer is in the ticket's comments.",
+     "metadata": {},
+     "project": "<id>",
+     "project_name": "Shop",
+     "recipient_key": "",
+     "remaining_work": [],
+     "sender_key": "custom-asta",
+     "sender_name": "Asta",
+     "sender_role": "member",
+     "session_id": "bot-handoff-<id>",
+     "task": "<id>",
+     "task_title": "Second",
+     "trace": null
+    },
+    {
+     "created_at": "<date>",
+     "current_work": "",
+     "event_type": "completed",
+     "id": "<id>",
+     "message": "Asta answered. The answer is in the ticket's comments.",
+     "metadata": {},
+     "project": "<id>",
+     "project_name": "Shop",
+     "recipient_key": "",
+     "remaining_work": [],
+     "sender_key": "custom-asta",
+     "sender_name": "Asta",
+     "sender_role": "member",
+     "session_id": "bot-handoff-<id>",
+     "task": "<id>",
+     "task_title": "Second",
+     "trace": null
+    }
+   ],
+   "last_event_id": "<id>"
+  },
+  "status": 200
+ },
+ "agents: load the sample documents": {
+  "body": {
+   "chunks_ingested": 5,
+   "message": "Successfully ingested 5 scoped knowledge chunks."
+  },
+  "status": 202
+ },
+ "agents: a member cannot load them": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only Tech Lead, CEO or Admin can trigger RAG ingestion",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "approvals: none": {
+  "body": [],
+  "status": 200
+ },
+ "approvals: unknown": {
+  "body": {
+   "detail": "No ApprovalRequest matches the given query."
+  },
+  "status": 404
+ },
+ "approvals: approve an unknown one": {
+  "body": {
+   "detail": "No ApprovalRequest matches the given query."
+  },
+  "status": 404
+ },
+ "approvals: reject an unknown one": {
+  "body": {
+   "detail": "No ApprovalRequest matches the given query."
+  },
+  "status": 404
+ },
+ "runs: ticket of another workspace": {
+  "body": {
+   "error": "Not Found",
+   "message": "Task #<id> not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "runs: a member cannot start the chain": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only Tech Lead, CEO or Admin can run autonomous agents",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "runs: unknown ticket": {
+  "body": {
+   "error": "Not Found",
+   "message": "Task #<id> not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "plan: empty": {
+  "body": {
+   "error": "Bad Request",
+   "message": "A plan or feature prompt is required.",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "plan: the model gives no answer": {
+  "body": {
+   "error": "Service Unavailable",
+   "message": "No language model is configured. Set GEMINI_API_KEY, OPENAI_API_KEY or OLLAMA_BASE_URL.",
+   "statusCode": 503
+  },
+  "status": 503
+ },
+ "repository: of another workspace": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Access denied across tenants",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "GitHub: not connected": {
+  "body": {
+   "account_avatar_url": "",
+   "account_login": "",
+   "account_name": "",
+   "account_type": "User",
+   "auto_init": true,
+   "created_at": "<date>",
+   "default_visibility": "public",
+   "github_org": "",
+   "github_token_configured": false,
+   "github_token_preview": "",
+   "id": "<id>",
+   "include_ci_workflow": true,
+   "is_enabled": true,
+   "organization": "<id>",
+   "public_repos_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "GitHub: a member cannot look": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only Tech Lead, CEO or Admin can manage workspace integrations.",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "GitHub: test without a token": {
+  "body": {
+   "detail": "No GitHub Personal Access Token configured. Please provide a valid PAT.",
+   "ok": false
+  },
+  "status": 400
+ },
+ "GitHub: test a wrong token": {
+  "body": {
+   "error": "Service Unavailable",
+   "message": "The TeamFlow execution service rejected the service credentials",
+   "statusCode": 503
+  },
+  "status": 503
+ },
+ "GitHub: connect": {
+  "body": {
+   "account_avatar_url": "https://example.test/avatar.png",
+   "account_login": "parity-owner",
+   "account_name": "Parity Owner",
+   "account_type": "User",
+   "auto_init": true,
+   "created_at": "<date>",
+   "default_visibility": "private",
+   "github_org": "parity-owner",
+   "github_token_configured": true,
+   "github_token_preview": "pari...oken",
+   "id": "<id>",
+   "include_ci_workflow": true,
+   "is_enabled": true,
+   "organization": "<id>",
+   "public_repos_count": 3,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "GitHub: unknown visibility": {
+  "body": {
+   "default_visibility": [
+    "\"secret\" is not a valid choice."
+   ]
+  },
+  "status": 400
+ },
+ "GitHub: connected, the token is not shown": {
+  "body": {
+   "account_avatar_url": "https://example.test/avatar.png",
+   "account_login": "parity-owner",
+   "account_name": "Parity Owner",
+   "account_type": "User",
+   "auto_init": true,
+   "created_at": "<date>",
+   "default_visibility": "private",
+   "github_org": "parity-owner",
+   "github_token_configured": true,
+   "github_token_preview": "pari...oken",
+   "id": "<id>",
+   "include_ci_workflow": true,
+   "is_enabled": true,
+   "organization": "<id>",
+   "public_repos_count": 3,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "GitHub: test": {
+  "body": {
+   "account": {
+    "avatar_url": "https://example.test/avatar.png",
+    "html_url": "https://github.com/parity-owner",
+    "login": "parity-owner",
+    "name": "Parity Owner",
+    "public_repos": 3,
+    "type": "User"
+   },
+   "message": "Successfully connected to GitHub as @parity-owner (Parity Owner)!",
+   "ok": true
+  },
+  "status": 200
+ },
+ "GitHub: another workspace sees nothing": {
+  "body": {
+   "account_avatar_url": "",
+   "account_login": "",
+   "account_name": "",
+   "account_type": "User",
+   "auto_init": true,
+   "created_at": "<date>",
+   "default_visibility": "public",
+   "github_org": "",
+   "github_token_configured": false,
+   "github_token_preview": "",
+   "id": "<id>",
+   "include_ci_workflow": true,
+   "is_enabled": true,
+   "organization": "<id>",
+   "public_repos_count": 0,
+   "updated_at": "<date>"
+  },
+  "status": 200
+ },
+ "Slack: not connected": {
+  "body": {
+   "bot_token_configured": false,
+   "created_at": "<date>",
+   "default_channel": "#general",
+   "devops_channel": "#devops",
+   "id": "<id>",
+   "is_enabled": true,
+   "notify_on_agent_response": true,
+   "notify_on_deployment": true,
+   "notify_on_qa_rejection": true,
+   "notify_on_seo_drop": true,
+   "notify_on_ticket_assigned": true,
+   "organization": "<id>",
+   "qa_channel": "#qa",
+   "seo_channel": "#seo",
+   "updated_at": "<date>",
+   "webhook_configured": false
+  },
+  "status": 200
+ },
+ "Slack: test without an address": {
+  "body": {
+   "detail": "Please configure a valid Slack Webhook URL first."
+  },
+  "status": 400
+ },
+ "Slack: address of someone else": {
+  "body": {
+   "webhook_url": [
+    "Use a valid HTTPS Slack Incoming Webhook URL."
+   ]
+  },
+  "status": 400
+ },
+ "Slack: connect": {
+  "body": {
+   "bot_token_configured": true,
+   "created_at": "<date>",
+   "default_channel": "#parity",
+   "devops_channel": "#devops",
+   "id": "<id>",
+   "is_enabled": true,
+   "notify_on_agent_response": true,
+   "notify_on_deployment": true,
+   "notify_on_qa_rejection": true,
+   "notify_on_seo_drop": true,
+   "notify_on_ticket_assigned": true,
+   "organization": "<id>",
+   "qa_channel": "#qa",
+   "seo_channel": "#seo",
+   "updated_at": "<date>",
+   "webhook_configured": false
+  },
+  "status": 200
+ },
+ "Slack: point the webhook at the fake Slack": {
+  "sql": "done"
+ },
+ "Slack: test": {
+  "body": {
+   "message": "Test notification delivered to Slack!",
+   "ok": true
+  },
+  "received": [
+   {
+    "body": {
+     "attachments": [
+      {
+       "blocks": [
+        {
+         "text": {
+          "emoji": false,
+          "text": "TeamFlow Alert · TeamFlow Slack Integration Verified",
+          "type": "plain_text"
+         },
+         "type": "header"
+        },
+        {
+         "text": {
+          "text": "*TeamFlow Slack Integration Verified*\nTest notification triggered by Olivia Owner. Webhook and channel routing are active.",
+          "type": "mrkdwn"
+         },
+         "type": "section"
+        },
+        {
+         "fields": [
+          {
+           "text": "*Environment:*\n`Production/Staging`",
+           "type": "mrkdwn"
+          },
+          {
+           "text": "*Triggered By:*\n`owner@example.test`",
+           "type": "mrkdwn"
+          },
+          {
+           "text": "*Default Channel:*\n`#parity`",
+           "type": "mrkdwn"
+          },
+          {
+           "text": "*Devops Channel:*\n`#devops`",
+           "type": "mrkdwn"
+          },
+          {
+           "text": "*Qa Channel:*\n`#qa`",
+           "type": "mrkdwn"
+          },
+          {
+           "text": "*Seo Channel:*\n`#seo`",
+           "type": "mrkdwn"
+          }
+         ],
+         "type": "section"
+        },
+        {
+         "elements": [
+          {
+           "style": "primary",
+           "text": {
+            "emoji": false,
+            "text": "View in TeamFlow",
+            "type": "plain_text"
+           },
+           "type": "button",
+           "url": "/settings"
+          }
+         ],
+         "type": "actions"
+        }
+       ],
+       "color": "#52525b"
+      }
+     ],
+     "channel": "#parity",
+     "username": "TeamFlow Swarm Bot"
+    },
+    "to": "slack"
+   }
+  ],
+  "status": 200
+ },
+ "unknown service": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Unknown integration",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "Slack events: address check": {
+  "body": {
+   "challenge": "parity"
+  },
+  "status": 200
+ },
+ "Slack events: something happened": {
+  "body": {
+   "status": "received"
+  },
+  "status": 200
+ },
+ "Slack events: wrong signature": {
+  "body": {
+   "detail": "Invalid Slack request signature."
+  },
+  "status": 403
+ },
+ "Slack events: not signed": {
+  "body": {
+   "detail": "Invalid Slack request signature."
+  },
+  "status": 403
+ },
+ "Slack events: an hour old": {
+  "body": {
+   "detail": "Invalid Slack request signature."
+  },
+  "status": 403
+ },
+ "deployments: none": {
+  "body": [],
+  "status": 200
+ },
+ "deployments: a member cannot start one": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only DevOps Engineer, Tech Lead or CEO can trigger deployments.",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "deployments: environment without a provider": {
+  "body": {
+   "error": "Service Unavailable",
+   "message": "No deployment provider is configured for the 'production' environment.",
+   "statusCode": 503
+  },
+  "status": 503
+ },
+ "deployments: unknown environment": {
+  "body": {
+   "error": "Bad Request",
+   "message": [
+    "environment must be one of the following values: dev, staging, production"
+   ],
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "deployments: project of another workspace": {
+  "body": {
+   "error": "Not Found",
+   "message": "Project not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "deployments: start": {
+  "body": {
+   "branch": "main",
+   "commit_sha": "",
+   "duration_seconds": "<duration>",
+   "environment": "staging",
+   "finished_at": null,
+   "id": "<id>",
+   "logs": "[<date>] Deploy of main to staging requested by Olivia Owner.\n[<date>] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+   "project": "<id>",
+   "project_name": "Shop",
+   "started_at": "<date>",
+   "status": "in_progress",
+   "triggered_by": "<id>",
+   "triggered_by_name": "Olivia Owner"
+  },
+  "received": [
+   {
+    "body": {
+     "action": "deploy",
+     "branch": "main",
+     "callback_url": "http://api.test/api/deployments/<id>/provider_callback/",
+     "commit_sha": "",
+     "deployment_id": "<id>",
+     "environment": "staging",
+     "github_repo": "parity-owner/shop",
+     "project": "Shop",
+     "project_id": "<id>"
+    },
+    "signature": "right",
+    "to": "deployment provider"
+   }
+  ],
+  "status": 202
+ },
+ "deployments: one": {
+  "body": {
+   "branch": "main",
+   "commit_sha": "",
+   "duration_seconds": "<duration>",
+   "environment": "staging",
+   "finished_at": null,
+   "id": "<id>",
+   "logs": "[<date>] Deploy of main to staging requested by Olivia Owner.\n[<date>] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+   "project": "<id>",
+   "project_name": "Shop",
+   "started_at": "<date>",
+   "status": "in_progress",
+   "triggered_by": "<id>",
+   "triggered_by_name": "Olivia Owner"
+  },
+  "status": 200
+ },
+ "deployments: of another workspace": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Access denied across tenants",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "deployments: roll back one that is not finished": {
+  "body": {
+   "detail": "Only a successful deployment with a recorded commit can be restored."
+  },
+  "status": 400
+ },
+ "deployment report: wrong secret": {
+  "body": {
+   "detail": "Invalid signature."
+  },
+  "status": 401
+ },
+ "deployment report: signature of another text": {
+  "body": {
+   "detail": "Invalid signature."
+  },
+  "status": 401
+ },
+ "deployment report: not JSON": {
+  "body": {
+   "detail": "Invalid JSON body."
+  },
+  "status": 400
+ },
+ "deployment report: unknown status": {
+  "body": {
+   "detail": "Unsupported deployment status: 'exploded'"
+  },
+  "status": 409
+ },
+ "deployment report: in progress": {
+  "body": {
+   "id": "<id>",
+   "status": "in_progress"
+  },
+  "status": 200
+ },
+ "deployment report: success": {
+  "body": {
+   "id": "<id>",
+   "status": "success"
+  },
+  "status": 200
+ },
+ "deployment report: the same again": {
+  "body": {
+   "detail": "Deployment already reached a final status."
+  },
+  "status": 409
+ },
+ "deployments: finished": {
+  "body": {
+   "branch": "main",
+   "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "duration_seconds": "<duration>",
+   "environment": "staging",
+   "finished_at": "<date>",
+   "id": "<id>",
+   "logs": "[<date>] Deploy of main to staging requested by Olivia Owner.\n[<date>] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\nbuilding\n[<date>] Provider reported status 'in_progress'.\ndéployé 🚀\n[<date>] Provider reported status 'success'.\n",
+   "project": "<id>",
+   "project_name": "Shop",
+   "started_at": "<date>",
+   "status": "success",
+   "triggered_by": "<id>",
+   "triggered_by_name": "Olivia Owner"
+  },
+  "status": 200
+ },
+ "deployments: roll back": {
+  "body": {
+   "branch": "main",
+   "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "duration_seconds": "<duration>",
+   "environment": "staging",
+   "finished_at": null,
+   "id": "<id>",
+   "logs": "[<date>] Rollback of main @ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to staging requested by Olivia Owner.\n[<date>] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+   "project": "<id>",
+   "project_name": "Shop",
+   "started_at": "<date>",
+   "status": "in_progress",
+   "triggered_by": "<id>",
+   "triggered_by_name": "Olivia Owner"
+  },
+  "received": [
+   {
+    "body": {
+     "action": "rollback",
+     "branch": "main",
+     "callback_url": "http://api.test/api/deployments/<id>/provider_callback/",
+     "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "deployment_id": "<id>",
+     "environment": "staging",
+     "github_repo": "parity-owner/shop",
+     "project": "Shop",
+     "project_id": "<id>"
+    },
+    "signature": "right",
+    "to": "deployment provider"
+   }
+  ],
+  "status": 202
+ },
+ "deployment report: failure": {
+  "body": {
+   "id": "<id>",
+   "status": "failed"
+  },
+  "status": 200
+ },
+ "deployments: list": {
+  "body": [
+   {
+    "branch": "main",
+    "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "duration_seconds": "<duration>",
+    "environment": "staging",
+    "finished_at": "<date>",
+    "id": "<id>",
+    "logs": "[<date>] Rollback of main @ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to staging requested by Olivia Owner.\n[<date>] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n[<date>] Provider reported status 'failed'.\n",
+    "project": "<id>",
+    "project_name": "Shop",
+    "started_at": "<date>",
+    "status": "failed",
+    "triggered_by": "<id>",
+    "triggered_by_name": "Olivia Owner"
+   }
+  ],
+  "status": 200
+ },
+ "deployments: notifications": {
+  "body": [
+   {
+    "actor": "<id>",
+    "actor_detail": {
+     "avatar_url": "",
+     "email": "member@example.test",
+     "id": "<id>",
+     "name": "Mehdi M."
+    },
+    "created_at": "<date>",
+    "id": "<id>",
+    "is_read": false,
+    "link": "/projects/<id>",
+    "message": "Mehdi M. commented: Fait 👍\n```js\nx\n```",
+    "title": "New comment on: Add a login page"
+   }
+  ],
+  "status": 200
+ },
+ "billing: plans": {
+  "body": {
+   "plans": [
+    {
+     "checkout_available": false,
+     "limits": {
+      "ai_agent_swarm": false,
+      "dedicated_clerk_sso": false,
+      "max_projects": 3,
+      "max_seats": 3,
+      "sla_support": false,
+      "unlimited_traces": false
+     },
+     "name": "Starter",
+     "price_label": null,
+     "tier": "starter"
+    },
+    {
+     "checkout_available": true,
+     "limits": {
+      "ai_agent_swarm": true,
+      "dedicated_clerk_sso": true,
+      "max_projects": 20,
+      "max_seats": 10,
+      "sla_support": false,
+      "unlimited_traces": false
+     },
+     "name": "Growth",
+     "price_label": null,
+     "tier": "growth"
+    },
+    {
+     "checkout_available": true,
+     "limits": {
+      "ai_agent_swarm": true,
+      "dedicated_clerk_sso": true,
+      "max_projects": 100,
+      "max_seats": 50,
+      "sla_support": true,
+      "unlimited_traces": true
+     },
+     "name": "Enterprise",
+     "price_label": null,
+     "tier": "enterprise"
+    }
+   ]
+  },
+  "status": 200
+ },
+ "billing: buy": {
+  "body": {
+   "id": "cs_mock_<id>",
+   "mock": true,
+   "url": "http://web.test/settings?session_id=cs_mock_<id>&tier=growth"
+  },
+  "status": 201
+ },
+ "billing: buy an unknown plan": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Invalid subscription tier",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "billing: buy without addresses": {
+  "body": {
+   "error": "Bad Request",
+   "message": "success_url must be provided by the client",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "billing: buy and return elsewhere": {
+  "body": {
+   "error": "Bad Request",
+   "message": "success_url origin is not allowed",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "billing: a member cannot buy": {
+  "body": {
+   "error": "Forbidden",
+   "message": "A privileged workspace account is required",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "billing: portal": {
+  "body": {
+   "mock": true,
+   "url": "http://web.test/settings?portal_mock=true"
+  },
+  "status": 201
+ },
+ "billing: portal and return elsewhere": {
+  "body": {
+   "error": "Bad Request",
+   "message": "return_url origin is not allowed",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "billing: confirm in test mode": {
+  "body": {
+   "error": "Service Unavailable",
+   "message": "Billing provider is not configured; mock billing is disabled",
+   "statusCode": 503
+  },
+  "status": 503
+ },
+ "Stripe: paid": {
+  "body": {
+   "status": "success"
+  },
+  "status": 200
+ },
+ "Stripe: workspace after paying": {
+  "body": {
+   "created_at": "<date>",
+   "id": "<id>",
+   "limits": {
+    "ai_agent_swarm": true,
+    "dedicated_clerk_sso": true,
+    "max_projects": 100,
+    "max_seats": 50,
+    "sla_support": true,
+    "unlimited_traces": true
+   },
+   "metrics": {
+    "deployments_count": 2,
+    "members_count": 2,
+    "open_tasks_count": 1,
+    "projects_count": 1,
+    "seo_audits_count": 0,
+    "tasks_count": 2
+   },
+   "name": "Parity Works",
+   "role": "ceo",
+   "subscription_status": "active",
+   "subscription_tier": "enterprise"
+  },
+  "status": 200
+ },
+ "Stripe: paid, the same again": {
+  "body": {
+   "status": "success"
+  },
+  "status": 200
+ },
+ "Stripe: payment is late": {
+  "body": {
+   "status": "success"
+  },
+  "status": 200
+ },
+ "Stripe: wrong signature": {
+  "body": {
+   "detail": "Invalid signature"
+  },
+  "status": 400
+ },
+ "Stripe: workspace after a late payment": {
+  "body": {
+   "created_at": "<date>",
+   "id": "<id>",
+   "limits": {
+    "ai_agent_swarm": true,
+    "dedicated_clerk_sso": true,
+    "max_projects": 100,
+    "max_seats": 50,
+    "sla_support": true,
+    "unlimited_traces": true
+   },
+   "metrics": {
+    "deployments_count": 2,
+    "members_count": 2,
+    "open_tasks_count": 1,
+    "projects_count": 1,
+    "seo_audits_count": 0,
+    "tasks_count": 2
+   },
+   "name": "Parity Works",
+   "role": "ceo",
+   "subscription_status": "past_due",
+   "subscription_tier": "enterprise"
+  },
+  "status": 200
+ },
+ "Stripe: subscription ended": {
+  "body": {
+   "status": "success"
+  },
+  "status": 200
+ },
+ "Stripe: workspace after the end": {
+  "body": {
+   "created_at": "<date>",
+   "id": "<id>",
+   "limits": {
+    "ai_agent_swarm": false,
+    "dedicated_clerk_sso": false,
+    "max_projects": 3,
+    "max_seats": 3,
+    "sla_support": false,
+    "unlimited_traces": false
+   },
+   "metrics": {
+    "deployments_count": 2,
+    "members_count": 2,
+    "open_tasks_count": 1,
+    "projects_count": 1,
+    "seo_audits_count": 0,
+    "tasks_count": 2
+   },
+   "name": "Parity Works",
+   "role": "ceo",
+   "subscription_status": "canceled",
+   "subscription_tier": "starter"
+  },
+  "status": 200
+ },
+ "SEO: none": {
+  "body": [],
+  "status": 200
+ },
+ "SEO: check a page": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Only the default HTTP and HTTPS ports can be audited.",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "SEO: a finished check (only public addresses can be checked, so by SQL)": {
+  "sql": "done"
+ },
+ "SEO: list": {
+  "body": [
+   {
+    "created_at": "<date>",
+    "id": "<id>",
+    "issues": [
+     {
+      "message": "No meta description é",
+      "type": "warning"
+     },
+     {
+      "message": "No title",
+      "type": "error"
+     }
+    ],
+    "load_time_ms": "<duration>",
+    "metrics": {
+     "title": ""
+    },
+    "mobile_score": 70,
+    "performance_score": 80,
+    "score": 71,
+    "seo_score": 65,
+    "url": "https://shop.example.test/"
+   }
+  ],
+  "status": 200
+ },
+ "SEO: not an address": {
+  "body": {
+   "error": "Bad Request",
+   "message": "Invalid URL format: nonsense",
+   "statusCode": 400
+  },
+  "status": 400
+ },
+ "SEO: a member cannot check": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only SEO Specialist, Tech Lead or CEO can run audits",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "SEO: one": {
+  "body": {
+   "created_at": "<date>",
+   "id": "<id>",
+   "issues": [
+    {
+     "message": "No meta description é",
+     "type": "warning"
+    },
+    {
+     "message": "No title",
+     "type": "error"
+    }
+   ],
+   "load_time_ms": "<duration>",
+   "metrics": {
+    "title": ""
+   },
+   "mobile_score": 70,
+   "performance_score": 80,
+   "score": 71,
+   "seo_score": 65,
+   "url": "https://shop.example.test/"
+  },
+  "status": 200
+ },
+ "SEO: of another workspace": {
+  "body": {
+   "error": "Not Found",
+   "message": "SEO Audit #<id> not found",
+   "statusCode": 404
+  },
+  "status": 404
+ },
+ "SEO: make a ticket": {
+  "body": {
+   "status": "task created",
+   "task_id": "<id>"
+  },
+  "status": 201
+ },
+ "queues: not for a workspace owner": {
+  "body": {
+   "error": "Forbidden",
+   "message": "Only TeamFlow platform administrators can manage queues",
+   "statusCode": 403
+  },
+  "status": 403
+ },
+ "queues: make the outsider platform staff": {
+  "sql": "done"
+ },
+ "queues: a failed task": {
+  "sql": "done"
+ },
+ "queues: numbers": {
+  "body": {
+   "broker": {
+    "broker_type": "redis",
+    "connected": true,
+    "message": "Broker online and operational",
+    "transport": "redis"
+   },
+   "dlq_summary": {
+    "pending": 1,
+    "purged": 0,
+    "replayed": 0,
+    "total": 1
+   },
+   "outbox_summary": {
+    "failed": 0,
+    "pending": 0,
+    "published": 0,
+    "total": 0
+   },
+   "queues": [
+    {
+     "consumers": 1,
+     "messages": "N/A",
+     "messages_ready": "N/A",
+     "messages_unacknowledged": 0,
+     "name": "teamflow.tasks",
+     "state": "active"
+    },
+    {
+     "consumers": 0,
+     "messages": 1,
+     "messages_ready": 1,
+     "messages_unacknowledged": 0,
+     "name": "teamflow.dlq",
+     "state": "requires_attention"
+    }
+   ],
+   "timestamp": "<date>"
+  },
+  "status": 200
+ },
+ "queues: failed tasks": {
+  "body": {
+   "count": 1,
+   "results": [
+    {
+     "args": [],
+     "created_at": "<date>",
+     "exception_class": "ValueError",
+     "exception_message": "broken é",
+     "exchange": "teamflow",
+     "id": "<id>",
+     "kwargs": {},
+     "last_replayed_at": null,
+     "payload": {},
+     "queue_name": "agent-runs",
+     "retry_count": 3,
+     "routing_key": "tasks",
+     "status": "pending",
+     "task_id": "parity-1",
+     "task_name": "parity.nothing",
+     "traceback": ""
+    }
+   ]
+  },
+  "status": 200
+ },
+ "queues: one failed task": {
+  "body": {
+   "args": [],
+   "created_at": "<date>",
+   "exception_class": "ValueError",
+   "exception_message": "broken é",
+   "exchange": "teamflow",
+   "id": "<id>",
+   "kwargs": {},
+   "last_replayed_at": null,
+   "payload": {},
+   "queue_name": "agent-runs",
+   "retry_count": 3,
+   "routing_key": "tasks",
+   "status": "pending",
+   "task_id": "parity-1",
+   "task_name": "parity.nothing",
+   "traceback": ""
+  },
+  "status": 200
+ },
+ "queues: unknown failed task": {
+  "body": {
+   "detail": "Dead letter message not found."
+  },
+  "status": 404
+ },
+ "queues: discard all": {
+  "body": {
+   "amqp_messages_purged": 0,
+   "db_records_purged": 1
+  },
+  "status": 200
+ },
+ "queues: nothing to run again": {
+  "body": {
+   "errors": [],
+   "replayed_count": 0,
+   "total_pending": 0
+  },
+  "status": 200
+ },
+ "workspace: a member leaves": {
+  "body": {
+   "access": "<token>",
+   "message": "You left the workspace",
+   "refresh": "<token>",
+   "user": {
+    "agent_key": "",
+    "avatar_url": "",
+    "bio": "Déjà vu 🚀",
+    "closed_tasks_count": 1,
+    "date_joined": "<date>",
+    "email": "member@example.test",
+    "id": "<id>",
+    "is_active": true,
+    "is_ai_agent": false,
+    "is_staff": false,
+    "name": "Mehdi M.",
+    "open_tasks_count": 0,
+    "organization": "<id>",
+    "organization_name": "Mehdi Member Works",
+    "organization_status": "active",
+    "organization_tier": "starter",
+    "role": "ceo",
+    "user_status": "active"
+   }
+  },
+  "status": 200
+ },
+ "sign out": {
+  "body": {
+   "detail": "Successfully logged out."
+  },
+  "status": 200
+ },
+ "after signing out": {
+  "body": {
+   "error": "Unauthorized",
+   "message": "Session has ended",
+   "statusCode": 401
+  },
+  "status": 401
+ }
+}

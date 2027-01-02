@@ -1,0 +1,1061 @@
+{
+ "group": "model",
+ "step": 5,
+ "source": "backend/agents/llm.py, ollama_service.py",
+ "functions": {
+  "generate_text": {
+   "step": 5,
+   "about": "Argument: what each configured provider answers, in turn. A provider that is not named is not configured; ollama_up false means its server does not respond. waits are the seconds before each new try with the random part set to 0 (it adds up to 0.3). http_error is what a request answers when there is no text. The keys are gemini-key-for-parity and openai-key-for-parity, the models gemini-test, ollama-test and openai-test.",
+   "cases": [
+    {
+     "name": "nothing configured",
+     "args": [
+      {}
+     ],
+     "result": {
+      "text": null,
+      "provider": null,
+      "model": null,
+      "attempts": 0,
+      "error": "No model provider configured or available.",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [],
+      "waits": [],
+      "http_error": {
+       "status": 503,
+       "detail": "No language model is configured. Set GEMINI_API_KEY, OPENAI_API_KEY or OLLAMA_BASE_URL."
+      }
+     }
+    },
+    {
+     "name": "Gemini answers",
+     "args": [
+      {
+       "gemini": [
+        {
+         "text": "hello",
+         "usage": [
+          10,
+          5,
+          15
+         ]
+        }
+       ],
+       "ollama": [
+        {
+         "text": "hello"
+        }
+       ],
+       "openai": [
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": null,
+      "tokens": [
+       10,
+       5,
+       15
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Gemini without token counts",
+     "args": [
+      {
+       "gemini": [
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Gemini busy once",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "503 UNAVAILABLE: busy"
+        },
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 2,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "gemini"
+      ],
+      "waits": [
+       0.5
+      ],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Gemini busy twice",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "503 UNAVAILABLE: busy"
+        },
+        {
+         "error": "503 UNAVAILABLE: busy"
+        },
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 3,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "gemini",
+       "gemini"
+      ],
+      "waits": [
+       0.5,
+       1.0
+      ],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Gemini busy three times",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "503 UNAVAILABLE: busy"
+        },
+        {
+         "error": "503 UNAVAILABLE: busy"
+        },
+        {
+         "error": "503 UNAVAILABLE: busy"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 3,
+      "error": "Gemini (gemini-test) failed: 503 UNAVAILABLE: busy",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "gemini",
+       "gemini"
+      ],
+      "waits": [
+       0.5,
+       1.0
+      ],
+      "http_error": {
+       "status": 502,
+       "detail": "Gemini (gemini-test) failed: 503 UNAVAILABLE: busy"
+      }
+     }
+    },
+    {
+     "name": "Gemini refuses: no second try",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "400 bad request"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": "Gemini (gemini-test) failed: 400 bad request",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 502,
+       "detail": "Gemini (gemini-test) failed: 400 bad request"
+      }
+     }
+    },
+    {
+     "name": "Gemini refuses, Ollama answers",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "400 bad request"
+        }
+       ],
+       "ollama": [
+        {
+         "text": "hello"
+        }
+       ],
+       "openai": [
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "ollama",
+      "model": "ollama-test",
+      "attempts": 2,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "ollama"
+      ],
+      "waits": [],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Gemini and Ollama fail, OpenAI answers",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "400 bad request"
+        }
+       ],
+       "ollama": [
+        {
+         "status": 500
+        }
+       ],
+       "openai": [
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "openai",
+      "model": "openai-test",
+      "attempts": 3,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "ollama",
+       "openai"
+      ],
+      "waits": [],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Gemini times out",
+     "args": [
+      {
+       "gemini": [
+        {
+         "timeout": "slow"
+        },
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 2,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "gemini"
+      ],
+      "waits": [
+       0.5
+      ],
+      "http_error": null
+     }
+    },
+    {
+     "name": "no time left for a second try",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "503 UNAVAILABLE: busy"
+        }
+       ],
+       "timeout_s": 0.4
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": "Gemini (gemini-test) failed: 503 UNAVAILABLE: busy",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 502,
+       "detail": "Gemini (gemini-test) failed: 503 UNAVAILABLE: busy"
+      }
+     }
+    },
+    {
+     "name": "Gemini answers with nothing",
+     "args": [
+      {
+       "gemini": [
+        {
+         "text": ""
+        }
+       ],
+       "openai": [
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 502,
+       "detail": "The language model provider could not be reached."
+      }
+     }
+    },
+    {
+     "name": "Gemini answers with spaces",
+     "args": [
+      {
+       "gemini": [
+        {
+         "text": " \n "
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 502,
+       "detail": "The language model provider could not be reached."
+      }
+     }
+    },
+    {
+     "name": "Ollama trims its answer",
+     "args": [
+      {
+       "ollama": [
+        {
+         "text": "  hello \n"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "ollama",
+      "model": "ollama-test",
+      "attempts": 1,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "ollama"
+      ],
+      "waits": [],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Ollama off",
+     "args": [
+      {
+       "ollama": [],
+       "ollama_up": false
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": null,
+      "model": null,
+      "attempts": 0,
+      "error": "No model provider configured or available.",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [],
+      "waits": [],
+      "http_error": {
+       "status": 503,
+       "detail": "No language model is configured. Set GEMINI_API_KEY, OPENAI_API_KEY or OLLAMA_BASE_URL."
+      }
+     }
+    },
+    {
+     "name": "Ollama off, OpenAI answers",
+     "args": [
+      {
+       "ollama": [],
+       "ollama_up": false,
+       "openai": [
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "openai",
+      "model": "openai-test",
+      "attempts": 1,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "openai"
+      ],
+      "waits": [],
+      "http_error": null
+     }
+    },
+    {
+     "name": "Ollama answers with nothing",
+     "args": [
+      {
+       "ollama": [
+        {
+         "text": ""
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": null,
+      "model": null,
+      "attempts": 0,
+      "error": "No model provider configured or available.",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "ollama"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 503,
+       "detail": "No language model is configured. Set GEMINI_API_KEY, OPENAI_API_KEY or OLLAMA_BASE_URL."
+      }
+     }
+    },
+    {
+     "name": "Ollama breaks: no second try and no reason",
+     "args": [
+      {
+       "ollama": [
+        {
+         "error": "timeout"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": null,
+      "model": null,
+      "attempts": 0,
+      "error": "No model provider configured or available.",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "ollama"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 503,
+       "detail": "No language model is configured. Set GEMINI_API_KEY, OPENAI_API_KEY or OLLAMA_BASE_URL."
+      }
+     }
+    },
+    {
+     "name": "OpenAI busy once",
+     "args": [
+      {
+       "openai": [
+        {
+         "error": "429 rate limit"
+        },
+        {
+         "text": "hello"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": "hello",
+      "provider": "openai",
+      "model": "openai-test",
+      "attempts": 2,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "openai",
+       "openai"
+      ],
+      "waits": [
+       0.5
+      ],
+      "http_error": null
+     }
+    },
+    {
+     "name": "OpenAI refuses",
+     "args": [
+      {
+       "openai": [
+        {
+         "error": "400 bad request"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "openai",
+      "model": "openai-test",
+      "attempts": 1,
+      "error": "OpenAI (openai-test) failed: 400 bad request",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "openai"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 502,
+       "detail": "OpenAI (openai-test) failed: 400 bad request"
+      }
+     }
+    },
+    {
+     "name": "all three fail: the last reason counts",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "400 bad request"
+        }
+       ],
+       "ollama": [
+        {
+         "status": 500
+        }
+       ],
+       "openai": [
+        {
+         "error": "503 UNAVAILABLE: busy"
+        },
+        {
+         "error": "503 UNAVAILABLE: busy"
+        },
+        {
+         "error": "last"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "openai",
+      "model": "openai-test",
+      "attempts": 5,
+      "error": "OpenAI (openai-test) failed: last",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "ollama",
+       "openai",
+       "openai",
+       "openai"
+      ],
+      "waits": [
+       0.5,
+       1.0
+      ],
+      "http_error": {
+       "status": 502,
+       "detail": "OpenAI (openai-test) failed: last"
+      }
+     }
+    },
+    {
+     "name": "a key in the reason is hidden",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "bad key gemini-key-for-parity \u00e9"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": "Gemini (gemini-test) failed: bad key *** \u00e9",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 502,
+       "detail": "Gemini (gemini-test) failed: bad key *** \u00e9"
+      }
+     }
+    },
+    {
+     "name": "another provider's key too",
+     "args": [
+      {
+       "gemini": [
+        {
+         "error": "bad openai-key-for-parity"
+        }
+       ],
+       "openai": [
+        {
+         "error": "bad gemini-key-for-parity"
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": null,
+      "provider": "openai",
+      "model": "openai-test",
+      "attempts": 2,
+      "error": "OpenAI (openai-test) failed: bad ***",
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini",
+       "openai"
+      ],
+      "waits": [],
+      "http_error": {
+       "status": 502,
+       "detail": "OpenAI (openai-test) failed: bad ***"
+      }
+     }
+    },
+    {
+     "name": "very long answer",
+     "args": [
+      {
+       "gemini": [
+        {
+         "text": {
+          "$repeat": [
+           "r\u00e9ponse \ud83d\ude80 ",
+           5000
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "result": {
+      "text": {
+       "$sha256": "1b9c64945f970f6e38c5e978e00d1d9d07d48168c196f0b5849d041686d6b01e",
+       "length": 50000,
+       "start": "r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 ",
+       "end": "r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 r\u00e9ponse \ud83d\ude80 "
+      },
+      "provider": "gemini",
+      "model": "gemini-test",
+      "attempts": 1,
+      "error": null,
+      "tokens": [
+       null,
+       null,
+       null
+      ],
+      "calls": [
+       "gemini"
+      ],
+      "waits": [],
+      "http_error": null
+     }
+    }
+   ]
+  },
+  "is_transient_error": {
+   "step": 5,
+   "about": "Whether a second try makes sense.",
+   "cases": [
+    {
+     "name": "error: 503",
+     "args": [
+      "503",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: x5030x",
+     "args": [
+      "x5030x",
+      "error"
+     ],
+     "result": false
+    },
+    {
+     "name": "error: HTTP 429.",
+     "args": [
+      "HTTP 429.",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: error 500",
+     "args": [
+      "error 500",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: 501",
+     "args": [
+      "501",
+      "error"
+     ],
+     "result": false
+    },
+    {
+     "name": "error: RESOURCE_EXHAUSTED",
+     "args": [
+      "RESOURCE_EXHAUSTED",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: Internal thing",
+     "args": [
+      "Internal thing",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: aborted by user",
+     "args": [
+      "aborted by user",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: read timeout",
+     "args": [
+      "read timeout",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: deadline_exceeded",
+     "args": [
+      "deadline_exceeded",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: service unavailable",
+     "args": [
+      "service unavailable",
+      "error"
+     ],
+     "result": true
+    },
+    {
+     "name": "error: invalid key",
+     "args": [
+      "invalid key",
+      "error"
+     ],
+     "result": false
+    },
+    {
+     "name": "error: empty",
+     "args": [
+      "",
+      "error"
+     ],
+     "result": false
+    },
+    {
+     "name": "error: \u00e9503",
+     "args": [
+      "\u00e9503",
+      "error"
+     ],
+     "result": false
+    },
+    {
+     "name": "error: 404",
+     "args": [
+      "404",
+      "error"
+     ],
+     "result": false
+    },
+    {
+     "name": "timeout: empty",
+     "args": [
+      "",
+      "timeout"
+     ],
+     "result": true
+    },
+    {
+     "name": "timeout: x",
+     "args": [
+      "x",
+      "timeout"
+     ],
+     "result": true
+    },
+    {
+     "name": "async timeout: empty",
+     "args": [
+      "",
+      "async timeout"
+     ],
+     "result": true
+    },
+    {
+     "name": "async timeout: x",
+     "args": [
+      "x",
+      "async timeout"
+     ],
+     "result": true
+    }
+   ]
+  },
+  "saved_answer_digest": {
+   "step": 5,
+   "about": "File name of a saved answer in LLM_FIXTURE_DIR, without .txt.",
+   "cases": [
+    {
+     "name": "usual",
+     "args": [
+      "system",
+      "user"
+     ],
+     "result": "57ac3b5a8a18cbf2fbedd010ba15c811e82161d31a4a33dac20d665617e6f916"
+    },
+    {
+     "name": "empty",
+     "args": [
+      "",
+      ""
+     ],
+     "result": "316deeb28892b1cdebfe5c12c2cd620b5b8f29289c1ffe3d4f5fc1b2e6a4ea7d"
+    },
+    {
+     "name": "other languages",
+     "args": [
+      "\u00e9",
+      "\u90e8\u7f72 \ud83d\ude80"
+     ],
+     "result": "84fe1b1794dd39fef09fbe481e4aa6e0f62e298c2272e0a87f082a4455306803"
+    },
+    {
+     "name": "very long",
+     "args": [
+      "s",
+      {
+       "$repeat": [
+        "\u00e9\ud83d\ude80",
+        20000
+       ]
+      }
+     ],
+     "result": "094427a3fed9f0bfb62bd64758c61c1dd8f100ca80a822d4f8ce16c367015bcf"
+    }
+   ]
+  }
+ }
+}

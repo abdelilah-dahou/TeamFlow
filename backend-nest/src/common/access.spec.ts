@@ -4,6 +4,7 @@ import { PulseService } from '../pulse/pulse.service.js';
 import { DeploymentsService } from '../deployments/deployments.service.js';
 import { SeoService } from '../seo/seo.service.js';
 import { BillingService } from '../billing/billing.service.js';
+import { StripeConnection } from '../billing/stripe-connection.js';
 import { visibleTasks, visibleProjects } from './access.js';
 
 const member = { id: 1, organizationId: 10, role: 'member' };
@@ -293,7 +294,7 @@ describe('mock billing', () => {
       vi.stubEnv('ALLOW_MOCK_BILLING', 'true');
       const { prisma } = setup();
       await expect(
-        new BillingService(prisma as any).mockConfirm(admin),
+        new BillingService(prisma as any, new StripeConnection()).mockConfirm(admin),
       ).rejects.toThrow('mock billing is disabled');
       expect(prisma.organization.update).not.toHaveBeenCalled();
     },
@@ -302,7 +303,7 @@ describe('mock billing', () => {
     vi.stubEnv('NODE_ENV', 'development');
     vi.stubEnv('ALLOW_MOCK_BILLING', 'false');
     const { prisma } = setup();
-    const billing = new BillingService(prisma as any);
+    const billing = new BillingService(prisma as any, new StripeConnection());
     await expect(billing.mockConfirm(admin)).rejects.toThrow(
       'mock billing is disabled',
     );
@@ -313,28 +314,20 @@ describe('mock billing', () => {
       tier: 'growth',
     });
   });
-  it('sends real checkout to the Stripe integration outside development', async () => {
+  it('never sells to a member, and needs Stripe outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    vi.stubEnv('PYTHON_AI_JWT_SECRET', 'g'.repeat(48));
-    vi.stubEnv('PYTHON_AI_SERVICE_URL', 'https://exec.example');
+    vi.stubEnv('ALLOW_MOCK_BILLING', 'true');
+    vi.stubEnv('STRIPE_SECRET_KEY', '');
+    vi.stubEnv('CORS_ALLOWED_ORIGINS', 'https://app.example');
     const { prisma } = setup();
-    const http = {
-      axiosRef: {
-        post: vi.fn().mockResolvedValue({ status: 200, data: { id: 'cs_live', url: 'https://checkout.stripe.com/x', mock: false } }),
-      },
-    };
-    const billing = new BillingService(prisma as any, http as any);
+    const billing = new BillingService(prisma as any, new StripeConnection());
+    const page = 'https://app.example/billing';
+    await expect(billing.createCheckoutSession(admin, 'growth', page, page)).rejects.toThrow(
+      'Billing is not configured.',
+    );
+    await expect(billing.createPortalSession(admin, page)).rejects.toThrow('Billing is not configured.');
     await expect(
-      billing.createCheckoutSession(admin, 'growth', 'https://app.example/billing', 'https://app.example/billing'),
-    ).resolves.toMatchObject({ mock: false });
-    expect(http.axiosRef.post.mock.calls[0][0]).toBe('https://exec.example/api/billing/create-checkout-session/');
-
-    http.axiosRef.post.mockResolvedValue({ status: 503, data: { detail: 'Billing is not configured.' } });
-    await expect(
-      billing.createPortalSession(admin, 'https://app.example/billing'),
-    ).rejects.toThrow('Billing is not configured.');
-    await expect(
-      billing.createCheckoutSession({ ...admin, role: 'member' }, 'growth', 'https://a.example', 'https://a.example'),
+      billing.createCheckoutSession({ ...admin, role: 'member' }, 'growth', page, page),
     ).rejects.toThrow('privileged');
   });
 });

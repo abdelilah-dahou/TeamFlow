@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 
 export class UpdateUserDto {
   @ApiPropertyOptional({ example: 'Jane Doe' })
@@ -12,9 +12,9 @@ export class UpdateUserDto {
   @IsString()
   role?: string;
 
-  @ApiPropertyOptional({ example: 'active' })
+  @ApiPropertyOptional({ example: 'active', enum: ['active', 'offline', 'pending', 'disabled'] })
   @IsOptional()
-  @IsString()
+  @IsIn(['active', 'offline', 'pending', 'disabled'])
   user_status?: string;
 
   @ApiPropertyOptional({ example: 'https://example.com/avatar.png' })

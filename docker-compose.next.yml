@@ -1,0 +1,122 @@
+# The new TeamFlow on this computer, without Django: http://localhost:3200
+#
+#   node scripts/next-env.mjs                                             once: makes .env.next, or adds what is missing
+#   docker compose -f docker-compose.next.yml --env-file .env.next up -d --build   start or update
+#   docker compose -f docker-compose.next.yml --env-file .env.next stop            stop, keeping the data
+#
+# It has its own project name, volume and ports, so it runs next to the present version
+# (web 3100) and never touches its data. Everything listens on this computer only: the
+# local workflow routes accept any caller.
+name: teamflow-next
+
+x-database: &database
+  TEAMFLOW_OWNER_PASSWORD: ${TEAMFLOW_OWNER_PASSWORD:?Run node scripts/next-env.mjs}
+  TEAMFLOW_APP_PASSWORD: ${TEAMFLOW_APP_PASSWORD:?Run node scripts/next-env.mjs}
+  WORKFLOW_POSTGRES_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Run node scripts/next-env.mjs}@db:5432/teamflow_workflow
+
+services:
+  db:
+    # Same major version as the online database.
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teamflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node scripts/next-env.mjs}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${NEXT_DB_PORT:-5632}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d teamflow -h 127.0.0.1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Runs before the API at every start: roles, migrations, access check, workflow tables.
+  # Every part is safe to repeat.
+  setup:
+    build:
+      context: ./backend-nest
+      target: builder
+    environment:
+      <<: *database
+      ADMIN_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/teamflow
+      DIRECT_URL: postgresql://teamflow_owner:${TEAMFLOW_OWNER_PASSWORD}@db:5432/teamflow
+      WORKFLOW_DATABASE: teamflow_workflow
+    command:
+      - sh
+      - -c
+      - npm run -s db:setup && npm run -s db:migrate && npm run -s db:check-access && node node_modules/@workflow/world-postgres/bin/setup.js
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ./backend-nest
+    restart: unless-stopped
+    environment:
+      PORT: 8001
+      NODE_ENV: production
+      RELEASE_VERSION: ${RELEASE_VERSION:-local}
+      DATABASE_URL: postgresql://teamflow_app:${TEAMFLOW_APP_PASSWORD}@db:5432/teamflow
+      WORKFLOW_TARGET_WORLD: "@workflow/world-postgres"
+      WORKFLOW_POSTGRES_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/teamflow_workflow
+      WORKFLOW_POSTGRES_WORKER_CONCURRENCY: 5
+      JWT_SECRET: ${JWT_SECRET:?Run node scripts/next-env.mjs}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Run node scripts/next-env.mjs}
+      CORS_ALLOWED_ORIGINS: http://localhost:${NEXT_WEB_PORT:-3200}
+      AGENT_EMAIL_DOMAIN: ${AGENT_EMAIL_DOMAIN:-}
+      # "false" starts no new agent runs. The two numbers limit how many are at work at the same time.
+      AGENT_RUNS_ENABLED: ${AGENT_RUNS_ENABLED:-true}
+      AGENT_MAX_RUNS_PER_WORKSPACE: ${AGENT_MAX_RUNS_PER_WORKSPACE:-3}
+      AGENT_MAX_RUNS: ${AGENT_MAX_RUNS:-20}
+      AGENT_MAX_RUNS_PER_DAY: ${AGENT_MAX_RUNS_PER_DAY:-50}
+      REGISTRATION_MODE: ${REGISTRATION_MODE:-}
+      AI_ACCESS_MODE: ${AI_ACCESS_MODE:-}
+      # "off": only Clerk. Needs the Clerk settings below: the publishable key, and the secret one or the claims.
+      PASSWORD_SIGN_IN: ${PASSWORD_SIGN_IN:-}
+      # Locks the GitHub and Slack tokens people save. With another key they must connect again.
+      INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:?Run node scripts/next-env.mjs}
+      # Agents need one of the three; without any, a run answers 503 and records nothing.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      # Lets the relay on the bots' computer fetch tickets; off until both are set. See docs/BOT_RELAY.md.
+      BOT_RELAY_SECRET: ${BOT_RELAY_SECRET:-}
+      BOT_RELAY_WORKSPACE_ID: ${BOT_RELAY_WORKSPACE_ID:-}
+      # Empty: buying a plan answers 503.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_GROWTH: ${STRIPE_PRICE_GROWTH:-}
+      STRIPE_PRICE_ENTERPRISE: ${STRIPE_PRICE_ENTERPRISE:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLERK_SESSION_CLAIMS: ${CLERK_SESSION_CLAIMS:-}
+      CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+    ports:
+      - "127.0.0.1:${NEXT_API_PORT:-8101}:8001"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: /api
+        INTERNAL_API_URL: http://api:8001
+        RELEASE_VERSION: ${RELEASE_VERSION:-local}
+        NEXT_PUBLIC_AGENT_RUNS_ENABLED: ${AGENT_RUNS_ENABLED:-true}
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${NEXT_WEB_PORT:-3200}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres:

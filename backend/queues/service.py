@@ -133,8 +133,12 @@ class RabbitMQService:
             target_queue = dl_msg.queue_name or "teamflow.tasks"
             replayed_task_id = None
 
-            # 1. If it's a known Celery task, re-send using Celery current_app
+            # 1. If it's a known registered Celery task, re-send using Celery current_app
             if dl_msg.task_name:
+                # The web process loads task modules lazily, unlike a worker.
+                current_app.loader.import_default_modules()
+                if dl_msg.task_name.startswith("celery.") or dl_msg.task_name not in current_app.tasks:
+                    return {"success": False, "error": f"Unregistered or restricted Celery task: {dl_msg.task_name}"}
                 async_res = current_app.send_task(
                     dl_msg.task_name,
                     args=dl_msg.args or [],
@@ -233,11 +237,11 @@ class RabbitMQService:
         password = getattr(settings, "RABBITMQ_MANAGEMENT_PASS", "teamflow_password")
 
         api_endpoint = f"{mgmt_url}/api/queues"
-        req = urllib.request.Request(api_endpoint)
         auth_header = base64.b64encode(f"{user}:{password}".encode("utf-8")).decode("ascii")
-        req.add_header("Authorization", f"Basic {auth_header}")
 
         try:
+            # An empty address (no RabbitMQ) makes Request itself raise.
+            req = urllib.request.Request(api_endpoint, headers={"Authorization": f"Basic {auth_header}"})
             with urllib.request.urlopen(req, timeout=3.0) as resp:
                 if resp.status == 200:
                     data = json.loads(resp.read().decode("utf-8"))

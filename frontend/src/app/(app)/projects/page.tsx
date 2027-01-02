@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useProjects, useCreateProjectMutation } from "@/lib/queries";
 import { useDebounce } from "@/lib/hooks";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
+import { safeExternalHref } from "@/lib/safe-url";
 import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import ProjectsLoading from "./loading";
@@ -61,7 +63,7 @@ export default function ProjectsPage() {
     try {
       const created = await createMutation.mutateAsync({ name, description, status });
       const createdId = created?.id;
-      if (autoCreateGitHub && createdId) {
+      if (agentRunsAreOn() && autoCreateGitHub && createdId) {
         toast.info("DevOps agent is provisioning GitHub repository in the background...");
         apiFetch<{ ok: boolean; repo_name?: string; html_url?: string }>(
           `/projects/${createdId}/devops_create_repo/`,
@@ -73,7 +75,7 @@ export default function ProjectsPage() {
                 <div className="flex flex-col gap-1">
                   <span className="font-bold text-on-red">DevOps agent provisioned GitHub repo</span>
                   <a
-                    href={res.html_url}
+                    href={safeExternalHref(res.html_url) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-info-text hover:underline inline-flex items-center gap-1 font-mono"
@@ -240,23 +242,25 @@ export default function ProjectsPage() {
             </select>
           </div>
 
-          <div className="rounded-control border border-info-text/35 bg-info-soft p-3">
-            <label className="flex items-center gap-2 text-xs font-bold text-ink cursor-pointer">
-              <input
-                type="checkbox"
-                checked={autoCreateGitHub}
-                onChange={(e) => setAutoCreateGitHub(e.target.checked)}
-                className="h-4 w-4 shrink-0 cursor-pointer accent-red"
-              />
-              <span className="flex items-center gap-1.5">
-                <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" />
-                <span>DevOps agent: automatically provision & link GitHub repository</span>
-              </span>
-            </label>
-            <p className="text-caption text-ink-muted mt-1 ml-6">
-              DevOps will create a remote repository under the selected GitHub organization or user and link it to this project.
-            </p>
-          </div>
+          {agentRunsAreOn() && (
+            <div className="rounded-control border border-info-text/35 bg-info-soft p-3">
+              <label className="flex items-center gap-2 text-xs font-bold text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoCreateGitHub}
+                  onChange={(e) => setAutoCreateGitHub(e.target.checked)}
+                  className="h-4 w-4 shrink-0 cursor-pointer accent-red"
+                />
+                <span className="flex items-center gap-1.5">
+                  <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" />
+                  <span>DevOps agent: automatically provision & link GitHub repository</span>
+                </span>
+              </label>
+              <p className="text-caption text-ink-muted mt-1 ml-6">
+                DevOps will create a remote repository under the selected GitHub organization or user and link it to this project.
+              </p>
+            </div>
+          )}
 
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
             <button
@@ -404,7 +408,7 @@ export default function ProjectsPage() {
                       {p.github_repo && (
                         <div className="mt-0.5">
                           <a
-                            href={`https://github.com/${p.github_repo}`}
+                            href={safeExternalHref(`https://github.com/${p.github_repo}`) ?? undefined}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-caption text-info-text hover:underline font-mono"

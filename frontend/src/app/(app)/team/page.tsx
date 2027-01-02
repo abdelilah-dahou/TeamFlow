@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { agentRunsAreOn, peoplePage } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
 import {
   useInviteMemberMutation,
@@ -9,7 +11,7 @@ import {
   useUpdateMemberRoleMutation,
 } from "@/lib/queries";
 import TeamLoading from "./loading";
-import type { HumanRole, User } from "@/lib/types";
+import type { HumanRole, InvitedMember, User } from "@/lib/types";
 import {
   Avatar,
   ROLE_COLORS,
@@ -19,9 +21,11 @@ import {
   roleLabel,
 } from "@/lib/ui";
 import { isCustomAgent } from "@/lib/custom-agents";
+import { AiAccessNotice } from "@/components/AiAccessNotice";
 import { CustomAgentModal } from "@/components/CustomAgentModal";
+import { InvitationLinkModal } from "@/components/InvitationLinkModal";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Bot, UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
+import { Bot, CalendarDays, UserPlus, Target, Edit2, X, Loader2, MailPlus } from "lucide-react";
 import { fieldClasses } from "@/components/ui/input";
 
 export default function TeamPage() {
@@ -31,6 +35,7 @@ export default function TeamPage() {
   const updateRole = useUpdateMemberRoleMutation();
   const removeMember = useRemoveMemberMutation();
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [invited, setInvited] = useState<InvitedMember | null>(null);
   const [editingMember, setEditingMember] = useState<User | null>(null);
   const [editRole, setEditRole] = useState<HumanRole>("member");
   const [confirmRemoval, setConfirmRemoval] = useState(false);
@@ -58,11 +63,12 @@ export default function TeamPage() {
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await inviteMember.mutateAsync({
+      const answer = await inviteMember.mutateAsync({
         email: newEmail.trim(),
         name: newName.trim() || undefined,
         role: newRole,
       });
+      setInvited(answer);
       setShowInviteModal(false);
       setNewEmail("");
       setNewName("");
@@ -110,30 +116,45 @@ export default function TeamPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-2xl sm:text-3xl font-bold text-ink">
-              People & AI agents
+              {peoplePage()}
             </h1>
             <span className="text-xs font-bold text-ink-muted bg-surface-raised px-2.5 py-0.5 rounded-sm border border-line">
-              {peopleCount} {peopleCount === 1 ? "person" : "people"} · {aiAgentsCount} AI agent{aiAgentsCount !== 1 ? "s" : ""}
+              {peopleCount} {peopleCount === 1 ? "person" : "people"} · {aiAgentsCount} {agentRunsAreOn() ? "AI agent" : "bot"}{aiAgentsCount !== 1 ? "s" : ""}
             </span>
           </div>
           <p className="text-xs text-ink-muted">
-            People join this workspace by invitation. AI agents work on the tickets you assign and run.
+            People join this workspace by invitation.{" "}
+            {agentRunsAreOn()
+              ? "AI agents work on the tickets you assign and run."
+              : aiAgentsCount > 0 && "A bot works on a ticket after you assign it and send it from that ticket."}
           </p>
         </div>
 
-        {canManage && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" onClick={() => setAgentDialog("new")}>
-              <Bot className="h-4 w-4" aria-hidden="true" />
-              <span>Add an AI agent</span>
-            </Button>
-            <Button onClick={() => setShowInviteModal(true)}>
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
-              <span>Invite a person</span>
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {agentRunsAreOn() && (
+            <Link href="/agents" className={buttonVariants({ variant: "secondary" })}>
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              <span>AI contributions</span>
+            </Link>
+          )}
+          {canManage && (
+            <>
+              {agentRunsAreOn() && (
+                <Button variant="secondary" onClick={() => setAgentDialog("new")}>
+                  <Bot className="h-4 w-4" aria-hidden="true" />
+                  <span>Add an AI agent</span>
+                </Button>
+              )}
+              <Button onClick={() => setShowInviteModal(true)}>
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                <span>Invite a person</span>
+              </Button>
+            </>
+          )}
+        </div>
       </div>
+
+      <AiAccessNotice />
 
       {/* Team Cards Grid */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -201,6 +222,16 @@ export default function TeamPage() {
                     <Target className="h-3.5 w-3.5 text-ink-muted" />
                     <span><strong className="text-ink">{m.open_tasks_count ?? 0}</strong> open</span>
                   </span>
+                  {agentRunsAreOn() && isAi && m.agent_key && (
+                    <Link
+                      href={`/agents/${encodeURIComponent(m.agent_key)}`}
+                      aria-label={`Contributions of ${m.name}`}
+                      className="text-caption text-ink hover:underline font-bold ml-1 flex items-center gap-1"
+                    >
+                      <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Work</span>
+                    </Link>
+                  )}
                   {canManage && isCustomAgent(m) && (
                     <button
                       onClick={() => setAgentDialog(m.id)}
@@ -233,6 +264,8 @@ export default function TeamPage() {
           onClose={() => setAgentDialog(null)}
         />
       )}
+
+      {invited && <InvitationLinkModal invited={invited} onClose={() => setInvited(null)} />}
 
       {/* Invite Member Modal */}
       {showInviteModal && (
@@ -282,7 +315,7 @@ export default function TeamPage() {
                   ))}
                 </select>
                 <p className="mt-1 text-caption text-ink-muted">
-                  They see the invitation after signing in with this email, and join once they accept it.
+                  You get a link to copy and send them. They make their account with it, or sign in and accept.
                 </p>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
@@ -299,7 +332,7 @@ export default function TeamPage() {
                   className={buttonVariants()}
                 >
                   {inviteMember.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>Send invitation</span>
+                  <span>Create invitation</span>
                 </button>
               </div>
             </form>

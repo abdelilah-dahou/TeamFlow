@@ -19,6 +19,12 @@ export type HumanRole = "ceo" | "admin" | "member";
 /** A person's seat in a workspace: joined, or invited and not yet accepted. */
 export type MembershipStatus = "active" | "invited";
 
+/** The answer to an invitation: the only time its code is seen. */
+export interface InvitedMember extends User {
+  invitation_code: string;
+  invitation_expires_at: string;
+}
+
 export interface User {
   id: number;
   email: string;
@@ -31,12 +37,16 @@ export interface User {
   avatar_url: string;
   bio?: string;
   is_active: boolean;
+  /** Runs TeamFlow itself; not a workspace role. Only on your own profile. */
+  is_staff?: boolean;
   date_joined?: string;
   organization?: number;
   organization_id?: number;
   organization_name?: string;
   organization_tier?: string;
   organization_status?: string;
+  /** The operator lets this workspace use AI agents. */
+  organization_ai_allowed?: boolean;
   open_tasks_count?: number;
   closed_tasks_count?: number;
 }
@@ -172,7 +182,7 @@ export interface Deployment {
   logs?: string;
   duration_seconds?: number;
   triggered_by: number | null;
-  triggered_by_detail: User | null;
+  triggered_by_name?: string | null;
   started_at: string;
   finished_at: string | null;
 }
@@ -274,7 +284,6 @@ export interface AgentExecutionTrace {
   tokens_used: number;
   cost_usd: string | number;
   duration_seconds: number;
-  langfuse_url: string;
   created_at: string;
   finished_at?: string | null;
 }
@@ -316,7 +325,6 @@ export interface AgentClusterStatus {
   worker_queue_status?: "ready" | "offline";
   event_bus_status?: "ready" | "offline";
   vector_store: string;
-  observability: string;
   memory_queue: string;
   total_agent_seats: number;
   active_agents: Array<{
@@ -423,8 +431,6 @@ export interface DeadLetterMessage {
   task_id: string;
   task_name: string;
   queue_name: string;
-  routing_key: string;
-  exchange: string;
   payload: Record<string, unknown> | unknown[];
   args: unknown[];
   kwargs: Record<string, unknown>;
@@ -437,18 +443,13 @@ export interface DeadLetterMessage {
   last_replayed_at: string | null;
 }
 
-export interface BrokerStatus {
-  connected: boolean;
-  broker_type: string;
-  broker_url: string;
-  error?: string | null;
-}
-
-export interface QueueStat {
-  name: string;
-  messages: number;
-  consumers: number;
-  state: string;
+export interface RunStats {
+  /** Whether an agent could start now; the message says with what, or why not. */
+  available: boolean;
+  message: string;
+  running: number;
+  started_24h: number;
+  kinds: { kind: string; running: number }[];
 }
 
 export interface DLQSummary {
@@ -459,8 +460,7 @@ export interface DLQSummary {
 }
 
 export interface QueueMetrics {
-  broker: BrokerStatus;
-  queues: QueueStat[];
+  runs: RunStats;
   dlq_summary: DLQSummary;
   timestamp: string;
 }

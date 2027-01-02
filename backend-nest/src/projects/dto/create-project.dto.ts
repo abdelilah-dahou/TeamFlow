@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
+  IsIn,
   IsInt,
   Min,
   IsNotEmpty,
@@ -21,9 +22,9 @@ export class CreateProjectDto {
   @IsString()
   description?: string;
 
-  @ApiPropertyOptional({ example: 'active' })
+  @ApiPropertyOptional({ example: 'active', enum: ['active', 'on_hold', 'completed', 'archived'] })
   @IsOptional()
-  @IsString()
+  @IsIn(['active', 'on_hold', 'completed', 'archived'])
   status?: string;
 
   @ApiPropertyOptional({ example: 'owner/repository' })

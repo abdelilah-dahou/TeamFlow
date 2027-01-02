@@ -47,7 +47,7 @@ function person(id: number, name: string, role: User["role"], extra: Partial<Use
 const owner = person(1, "Ada Owner", "ceo");
 const admin = person(2, "Ari Admin", "admin");
 const member = person(3, "Ben Builder", "member");
-const invitee = person(4, "Cleo Designer", "member", { membership_status: "invited", user_status: "pending" });
+const invitee = person(-4, "", "member", { email: "cleo@acme.test", membership_status: "invited", user_status: "pending" });
 const athena = person(5, "Athena", "pm", { is_ai_agent: true, agent_key: "pm", membership_status: null });
 
 function text(markup: string) {
@@ -86,7 +86,7 @@ describe("Team page", () => {
     expect(cardFor(markup, "Ada Owner")).toContain("Human · CEO");
     expect(cardFor(markup, "Athena")).toContain("AI agent");
     expect(cardFor(markup, "Athena")).toContain("AI product manager");
-    expect(cardFor(markup, "Cleo Designer")).toContain("Invitation pending");
+    expect(cardFor(markup, "cleo@acme.test")).toContain("Invitation pending");
   });
 
   it("lets the CEO manage every other person but no AI agent", () => {

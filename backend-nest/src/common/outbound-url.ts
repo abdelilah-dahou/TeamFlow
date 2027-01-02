@@ -57,10 +57,18 @@ export function isPublicAddress(address: string): boolean {
   let candidate = address;
   let family = isIP(candidate);
   if (family === 6) {
-    const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(candidate);
-    if (mapped) {
-      candidate = mapped[1];
+    const dotted = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(candidate);
+    const hexPair = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(candidate);
+    if (dotted) {
+      candidate = dotted[1];
       family = 4;
+    } else if (hexPair) {
+      const hi = parseInt(hexPair[1], 16);
+      const lo = parseInt(hexPair[2], 16);
+      candidate = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+      family = 4;
+    } else if (/^::ffff:/i.test(candidate)) {
+      return false;
     }
   }
   if (family === 4) return !blocked.check(candidate, 'ipv4');

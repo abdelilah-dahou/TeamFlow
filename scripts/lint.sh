@@ -96,15 +96,15 @@ echo ">> [8/9] Checking Django migration drift..."
 run_python "$REPO_ROOT/backend/manage.py" makemigrations --check --dry-run
 echo "No unapplied model changes."
 
-# 9. Python lint (ruff) for backend/ and cli/
+# 9. Python lint (ruff) for backend/, cli/ and parity/
 echo ""
-echo ">> [9/9] Running ruff on backend/ and cli/..."
+echo ">> [9/9] Running ruff on backend/, cli/ and parity/..."
 if command -v ruff >/dev/null 2>&1; then
-    ruff check backend cli
+    ruff check backend cli parity
 elif command -v uvx >/dev/null 2>&1; then
-    uvx ruff@0.17.4 check backend cli
+    uvx ruff@0.17.4 check backend cli parity
 else
-    run_python -m ruff check backend cli
+    run_python -m ruff check backend cli parity
 fi
 echo "Ruff passed."
 

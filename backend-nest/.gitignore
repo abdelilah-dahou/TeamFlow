@@ -5,3 +5,9 @@ dist
 !.env.example
 *.tsbuildinfo
 /src/generated/prisma
+# Written by "npm run build" (workflow-nest init): it holds absolute paths.
+/.swcrc
+/.swc
+/.nestjs
+/.vercel
+/.well-known

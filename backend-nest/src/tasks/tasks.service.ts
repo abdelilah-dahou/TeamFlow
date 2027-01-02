@@ -2,6 +2,7 @@ import {
   visibleTasks,
   requireProject,
   requireTenantUsers,
+  workspaceUserWhere,
 } from '../common/access.js';
 import {
   Injectable,
@@ -9,13 +10,29 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
+import { recordTicketDone } from '../engine/contributions/record.js';
+import type { Prisma, Task } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 
+/** Everything `mapTask` shows. */
+export const TASK_DETAILS = {
+  project: true,
+  assignee: true,
+  createdBy: true,
+  comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
+  activities: { include: { actor: true }, orderBy: { createdAt: 'desc' } },
+} satisfies Prisma.TaskInclude;
+
 @Injectable()
 export class TasksService {
   constructor(private prisma: PrismaService) {}
+
+  /** Credits the agents that worked on a ticket a person has closed. */
+  private creditAgents(task: Task) {
+    return recordTicketDone({ db: this.prisma, env: process.env, now: () => new Date() }, task);
+  }
 
   private isPrivileged(user: any): boolean {
     return (
@@ -122,16 +139,7 @@ export class TasksService {
 
     const tasks = await this.prisma.task.findMany({
       where,
-      include: {
-        project: true,
-        assignee: true,
-        createdBy: true,
-        comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
-        activities: {
-          include: { actor: true },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      include: TASK_DETAILS,
       orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
     });
 
@@ -141,16 +149,7 @@ export class TasksService {
   async findOne(id: number, currentUser: any) {
     const task = await this.prisma.task.findFirst({
       where: { id, ...visibleTasks(currentUser) },
-      include: {
-        project: true,
-        assignee: true,
-        createdBy: true,
-        comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
-        activities: {
-          include: { actor: true },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      include: TASK_DETAILS,
     });
 
     if (!task) {
@@ -309,9 +308,9 @@ export class TasksService {
         },
       });
 
-      if (dto.status === 'qa') {
+      if (dto.status === 'qa' && updatedTask.organizationId) {
         const qaUsers = await this.prisma.user.findMany({
-          where: { organizationId: currentUser.organizationId, role: 'qa' },
+          where: { role: 'qa', ...workspaceUserWhere(updatedTask.organizationId) },
         });
         for (const q of qaUsers) {
           await this.prisma.notification.create({
@@ -326,6 +325,7 @@ export class TasksService {
           });
         }
       } else if (dto.status === 'done') {
+        await this.creditAgents(updatedTask);
         if (
           updatedTask.createdById &&
           updatedTask.createdById !== currentUser.id
@@ -425,6 +425,8 @@ export class TasksService {
       include: { project: true, assignee: true, createdBy: true },
     });
 
+    await this.creditAgents(task);
+
     await this.prisma.taskActivity.create({
       data: {
         taskId: id,
@@ -482,7 +484,7 @@ export class TasksService {
       data: {
         taskId: id,
         authorId: currentUser.id,
-        body: `❌ QA Rejected: ${reason.trim()}`,
+        body: `[QA Rejected] ${reason.trim()}`,
       },
     });
 

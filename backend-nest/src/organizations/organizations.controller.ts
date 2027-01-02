@@ -19,6 +19,8 @@ import { InviteMemberDto } from './dto/invite-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { LimitPerPerson } from '../rate-limit/limit-requests.js';
+import { NEW_PEOPLE, NEW_WORKSPACES } from '../rate-limit/rate-limits.js';
 
 @ApiTags('organizations')
 @Controller('organizations')
@@ -54,6 +56,7 @@ export class OrganizationsController {
     return this.organizationsService.updateCurrent(user, dto);
   }
 
+  @LimitPerPerson(NEW_WORKSPACES)
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Create a new tenant organization workspace' })
@@ -104,6 +107,7 @@ export class OrganizationsController {
     return this.organizationsService.removeMember(user, userId);
   }
 
+  @LimitPerPerson(NEW_PEOPLE)
   @Post('invite')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Invite a new team member to current workspace organization' })

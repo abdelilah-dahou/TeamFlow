@@ -5,12 +5,14 @@ import {
   ConflictException,
   BadRequestException,
 } from '@nestjs/common';
-import type { Organization } from '@prisma/client';
+import type { Organization } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from '../auth/auth.service.js';
 import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
 import { InviteMemberDto } from './dto/invite-member.dto.js';
+import { newInvitationLink, NO_LINK } from '../auth/invitation-link.js';
+import { foundWorkspace, MAX_FOUNDED_WORKSPACES, whyNoWorkspace } from '../common/found-workspace.js';
 import { limitsForTier } from '../billing/plans.js';
 import { randomUUID } from 'node:crypto';
 import {
@@ -27,6 +29,7 @@ import {
   removeMember,
   unsupportedRole,
   hasVerifiedEmail,
+  invitationNumber,
 } from '../common/workspace.js';
 
 function serializeOrganization(org: Organization) {
@@ -38,6 +41,30 @@ function serializeOrganization(org: Organization) {
     created_at: org.createdAt.toISOString(),
   };
 }
+
+/** The same for every address: whether it has an account already is not for the workspace to know. */
+const serializeInvitation = (
+  seat: { id: number },
+  { email, role, organizationId, link }: { email: string; role: string; organizationId: number; link: ReturnType<typeof newInvitationLink> },
+) => ({
+  id: invitationNumber(seat),
+  email,
+  name: '',
+  role,
+  is_ai_agent: false,
+  user_status: 'pending',
+  membership_status: 'invited',
+  organization_id: organizationId,
+  message: 'Invitation created; they can accept it after signing in with this email',
+  // Shown once: the database keeps only its hash.
+  invitation_code: link.code,
+  invitation_expires_at: link.expiresAt.toISOString(),
+});
+
+const NO_WORKSPACE = {
+  by_invitation: 'Only the operator of this TeamFlow can make new workspaces. Ask to be invited to one.',
+  too_many: `You can make at most ${MAX_FOUNDED_WORKSPACES} workspaces.`,
+};
 
 @Injectable()
 export class OrganizationsService {
@@ -172,22 +199,13 @@ export class OrganizationsService {
   async create(user: any, dto: CreateOrganizationDto) {
     // Paid tiers are granted only by the billing flow.
     const tier = isPlatformStaff(user) && dto.tier ? dto.tier : 'starter';
-    const org = await this.prisma.organization.create({
-      data: {
-        name: dto.name.trim(),
-        subscriptionTier: tier,
-        subscriptionStatus: 'active',
-        memberships: { create: { userId: user.id, role: 'ceo' } },
-      },
-    });
-
-    // Switch the creator to this new workspace as CEO
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        organizationId: org.id,
-        role: 'ceo',
-      },
+    const org = await this.prisma.$transaction(async (tx) => {
+      const refusal = await whyNoWorkspace(tx, user);
+      if (refusal) throw new ForbiddenException(NO_WORKSPACE[refusal]);
+      const created = await foundWorkspace(tx, user.id, { name: dto.name.trim(), subscriptionTier: tier });
+      // Switch the creator to this new workspace as CEO
+      await tx.user.update({ where: { id: user.id }, data: { organizationId: created.id, role: 'ceo' } });
+      return created;
     });
 
     return {
@@ -224,7 +242,7 @@ export class OrganizationsService {
     const role = seat?.role ?? user.role;
     const updatedUser = await this.prisma.$transaction(async (tx) => {
       if (seat && seat.status !== 'active') {
-        await tx.membership.update({ where: { id: seat.id }, data: { status: 'active' } });
+        await tx.membership.update({ where: { id: seat.id }, data: { status: 'active', ...NO_LINK } });
       }
       return tx.user.update({
         where: { id: user.id },
@@ -271,9 +289,9 @@ export class OrganizationsService {
   }
 
   /**
-   * Invite a person. A new email gets an account that joins when they first sign
-   * in; an existing account gets an invitation it must accept. Invitations never
-   * move anyone out of another workspace.
+   * Invite a person. The answer holds the code of a one-time link, which makes an
+   * account for a new email; an existing account signs in and accepts. Invitations
+   * never move anyone out of another workspace.
    */
   async inviteMember(user: any, dto: InviteMemberDto) {
     const organizationId = user.organizationId;
@@ -301,6 +319,7 @@ export class OrganizationsService {
       throw new BadRequestException('This email address is reserved for AI agent seats');
     }
 
+    const link = newInvitationLink(new Date());
     const existingUser = await this.prisma.user.findUnique({
       where: { email },
       include: { memberships: { where: { organizationId } } },
@@ -318,30 +337,20 @@ export class OrganizationsService {
             : 'User is already a member of this workspace organization',
         );
       }
-      await this.prisma.membership.create({
+      const invitation = await this.prisma.membership.create({
         data: {
           userId: existingUser.id,
           organizationId,
           role,
           status: 'invited',
           invitedById: user.id,
+          ...link.columns,
         },
       });
-      return {
-        id: existingUser.id,
-        email: existingUser.email,
-        name: existingUser.name,
-        role,
-        is_ai_agent: false,
-        user_status: existingUser.userStatus,
-        membership_status: 'invited',
-        organization_id: organizationId,
-        message: 'Invitation sent; it appears in their workspace list until they accept it',
-      };
+      return serializeInvitation(invitation, { email, role, organizationId, link });
     }
 
-    // A placeholder account holds the invitation until the person signs up with
-    // this email; they found their own workspace and accept from there.
+    // A placeholder account holds the invitation until the person signs up.
     const newUser = await this.prisma.user.create({
       data: {
         email,
@@ -350,21 +359,11 @@ export class OrganizationsService {
         role: 'member',
         userStatus: 'pending',
         memberships: {
-          create: { organizationId, role, status: 'invited', invitedById: user.id },
+          create: { organizationId, role, status: 'invited', invitedById: user.id, ...link.columns },
         },
       },
+      select: { memberships: { select: { id: true } } },
     });
-
-    return {
-      id: newUser.id,
-      email: newUser.email,
-      name: newUser.name,
-      role,
-      is_ai_agent: false,
-      user_status: newUser.userStatus,
-      membership_status: 'invited',
-      organization_id: organizationId,
-      message: 'Invitation created; they can accept it after signing up with this email',
-    };
+    return serializeInvitation(newUser.memberships[0], { email, role, organizationId, link });
   }
 }

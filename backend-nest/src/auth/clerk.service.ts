@@ -6,6 +6,9 @@ import {
 import { HttpService } from '@nestjs/axios';
 import { createPublicKey, createVerify } from 'node:crypto';
 import type { JsonWebKey } from 'node:crypto';
+import { errorText } from '../engine/safety/log-error.js';
+import { acceptedPerson } from './clerk-person.js';
+import { clerkAuthorizedParties, clerkPublishableKey, issuerFromPublishableKey } from './clerk-settings.js';
 import { ClerkDto } from './dto/clerk.dto.js';
 
 export interface ClerkClaims {
@@ -15,6 +18,8 @@ export interface ClerkClaims {
   nbf?: number;
   iat?: number;
   sid?: string;
+  /** "pending": signed up, but steps that the Clerk application asks for are still open. */
+  sts?: string;
   email?: string;
   name?: string;
   avatar_url?: string;
@@ -29,24 +34,9 @@ export interface ClerkVerifiedUser {
   role?: string;
 }
 
-function issuerFromPublishableKey(publishableKey: string): string {
-  if (!publishableKey) return '';
-  try {
-    const encoded = publishableKey.replace(/^pk_(test|live)_/, '');
-    const host = Buffer.from(encoded, 'base64')
-      .toString('utf-8')
-      .replace(/\$$/, '')
-      .trim();
-    return /^[a-z0-9.-]+$/i.test(host) ? `https://${host}` : '';
-  } catch {
-    return '';
-  }
-}
-
 @Injectable()
 export class ClerkService {
   private readonly logger = new Logger(ClerkService.name);
-  private readonly publishableKey: string;
   private readonly secretKey: string;
   private readonly apiUrl: string;
   private readonly issuer: string;
@@ -60,23 +50,14 @@ export class ClerkService {
   private readonly clockSkewSeconds = 60;
 
   constructor(private readonly httpService: HttpService) {
-    this.publishableKey =
-      process.env.CLERK_PUBLISHABLE_KEY ||
-      process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
-      '';
-    this.secretKey = process.env.CLERK_SECRET_KEY || '';
+    this.secretKey = process.env.CLERK_SECRET_KEY?.trim() || '';
     this.apiUrl = process.env.CLERK_API_URL || 'https://api.clerk.com/v1';
     // Only tokens from this issuer are accepted. The token's own `iss` claim is never
     // used to locate signing keys.
     this.issuer = (
-      process.env.CLERK_ISSUER || issuerFromPublishableKey(this.publishableKey)
+      process.env.CLERK_ISSUER || issuerFromPublishableKey(clerkPublishableKey(process.env))
     ).replace(/\/+$/, '');
-    this.authorizedParties = (
-      process.env.CLERK_AUTHORIZED_PARTIES || process.env.FRONTEND_URL || ''
-    )
-      .split(',')
-      .map((origin) => origin.trim().replace(/\/+$/, ''))
-      .filter(Boolean);
+    this.authorizedParties = clerkAuthorizedParties(process.env);
   }
 
   getDomain(): string {
@@ -113,6 +94,7 @@ export class ClerkService {
         },
       );
       const userData = response.data;
+      if (userData?.banned) throw new UnauthorizedException('This Clerk account is blocked');
       const primaryId = userData?.primary_email_address_id;
       const primaryEmail = Array.isArray(userData?.email_addresses)
         ? userData.email_addresses.find((entry: any) => entry.id === primaryId) ||
@@ -125,7 +107,7 @@ export class ClerkService {
         );
       }
       const verification = primaryEmail?.verification?.status;
-      if (verification && verification !== 'verified') {
+      if (verification !== 'verified') {
         throw new UnauthorizedException(
           'Clerk user primary email address is not verified',
         );
@@ -134,16 +116,10 @@ export class ClerkService {
         [userData.first_name, userData.last_name].filter(Boolean).join(' ') ||
         userData.username ||
         email.split('@')[0];
-      return {
-        clerk_id: clerkId,
-        email,
-        name,
-        avatar_url: userData.image_url,
-        role: 'member',
-      };
+      return acceptedPerson({ clerk_id: clerkId, email, name, avatar_url: userData.image_url ?? undefined, role: 'member' });
     } catch (error: any) {
       if (error instanceof UnauthorizedException) throw error;
-      this.logger.warn(`Unable to resolve Clerk profile: ${error.message}`);
+      this.logger.warn(`Unable to resolve Clerk profile: ${errorText(error)}`);
       throw new UnauthorizedException('Unable to resolve Clerk user');
     }
   }
@@ -180,7 +156,7 @@ export class ClerkService {
       this.jwksFetchedAt = now;
       return this.jwksCache;
     } catch (err: any) {
-      this.logger.warn(`Failed to fetch JWKS from Clerk (${jwksUrl}): ${err.message}`);
+      this.logger.warn(`Failed to fetch JWKS from Clerk (${jwksUrl}): ${errorText(err)}`);
       if (this.jwksCache.size > 0) {
         return this.jwksCache;
       }
@@ -211,6 +187,7 @@ export class ClerkService {
     } catch {
       throw new UnauthorizedException('Malformed Clerk token encoding');
     }
+    if (!header || !payload) throw new UnauthorizedException('Malformed Clerk token encoding');
 
     if (header.alg !== 'RS256') {
       throw new UnauthorizedException(
@@ -272,10 +249,13 @@ export class ClerkService {
     if (typeof payload.sub !== 'string' || !payload.sub) {
       throw new UnauthorizedException('Clerk token does not identify a user');
     }
+    if (payload.sts === 'pending') {
+      throw new UnauthorizedException('Finish signing up with Clerk first');
+    }
     if (
       this.authorizedParties.length > 0 &&
-      payload.azp &&
-      !this.authorizedParties.includes(String(payload.azp).replace(/\/+$/, ''))
+      (!payload.azp ||
+        !this.authorizedParties.includes(String(payload.azp).replace(/\/+$/, '')))
     ) {
       throw new UnauthorizedException('Clerk token was issued for another origin');
     }
@@ -297,17 +277,30 @@ export class ClerkService {
       return this.getUserProfile(claims.sub);
     }
 
-    const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
-    if (!email) {
+    return this.userFromClaims(claims);
+  }
+
+  /** Without the secret key: what Clerk signed into the session token. docs/GOING_ONLINE.md says how to add the claims. */
+  private userFromClaims(claims: ClerkClaims): ClerkVerifiedUser {
+    const missing = ['email', 'email_verified'].filter((name) => claims[name] === undefined);
+    if (missing.length) {
+      this.logger.error(`Clerk's session token lacks: ${missing.join(', ')}. Add the claims in Clerk, or set CLERK_SECRET_KEY.`);
       throw new UnauthorizedException(
-        'Clerk session token has no email claim; configure CLERK_SECRET_KEY',
+        'Signing in with Clerk is not set up completely here. Whoever runs this TeamFlow must add the claims "email" and "email_verified" to the session token in Clerk.',
       );
     }
-    return {
+    if (claims.email_verified !== true) {
+      throw new UnauthorizedException('Clerk session email is not verified');
+    }
+    const email = typeof claims.email === 'string' ? claims.email.trim().toLowerCase() : '';
+    if (!/^[^\s@{}]+@[^\s@{}]+$/.test(email)) {
+      throw new UnauthorizedException('This Clerk account has no primary email address');
+    }
+    return acceptedPerson({
       clerk_id: claims.sub,
       email,
-      name: claims.name || email.split('@')[0],
-      avatar_url: claims.avatar_url,
-    };
+      name: (typeof claims.name === 'string' && claims.name.trim()) || email.split('@')[0],
+      avatar_url: typeof claims.avatar_url === 'string' ? claims.avatar_url : undefined,
+    });
   }
 }

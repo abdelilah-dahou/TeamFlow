@@ -1,5 +1,5 @@
-# Python quality gate for backend/ and cli/ (factory Phase 1).
-# Run from the repo root: ruff check backend cli   (CI pins ruff 0.17.4)
+# Python quality gate for backend/, cli/ and parity/ (factory Phase 1).
+# Run from the repo root: ruff check backend cli parity   (CI pins ruff 0.17.4)
 
 target-version = "py310"
 extend-exclude = ["**/migrations/**", "**/.venv/**", "**/venv/**"]

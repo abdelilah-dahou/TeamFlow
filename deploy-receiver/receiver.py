@@ -29,6 +29,20 @@ logger = logging.getLogger(__name__)
 
 MAX_BODY_SIZE = 64 * 1024  # 64 KB
 MAX_LOG_CHARS = 15000
+MAX_CONCURRENT_JOBS = 16
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse HTTP 3xx redirects on signed webhook callbacks to prevent SSRF / signature forwarding."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        raise urllib.error.HTTPError(
+            req.full_url,
+            code,
+            "Redirects are not permitted for signed TeamFlow callbacks",
+            headers,
+            fp,
+        )
 
 
 class Config:
@@ -163,7 +177,8 @@ def send_callback(
                 res = transport(req)
                 status_code = getattr(res, "status", getattr(res, "status_code", 200))
             else:
-                with urllib.request.urlopen(req, timeout=15) as resp:
+                opener = urllib.request.build_opener(_NoRedirectHandler)
+                with opener.open(req, timeout=15) as resp:
                     status_code = resp.status
 
             if 200 <= status_code < 300:
@@ -341,9 +356,16 @@ class DeployReceiver:
             )
 
         with self.in_flight_lock:
+            self.active_threads = [t for t in self.active_threads if t.is_alive()]
             if deployment_id in self.in_flight_ids:
                 msg = f"Deployment {deployment_id} is already in flight."
                 return 409, {"Content-Type": "application/json"}, json.dumps({"detail": msg}).encode("utf-8")
+            if len(self.in_flight_ids) >= MAX_CONCURRENT_JOBS:
+                return (
+                    429,
+                    {"Content-Type": "application/json"},
+                    b'{"detail":"Too many concurrent deployments in flight"}',
+                )
             self.in_flight_ids.add(deployment_id)
 
         thread = threading.Thread(
@@ -352,7 +374,8 @@ class DeployReceiver:
             daemon=True,
             name=f"deploy-job-{deployment_id}",
         )
-        self.active_threads.append(thread)
+        with self.in_flight_lock:
+            self.active_threads.append(thread)
         thread.start()
 
         resp_body = json.dumps({"status": "accepted", "deployment_id": deployment_id}).encode("utf-8")
@@ -394,6 +417,7 @@ class DeployReceiver:
             sanitized_err = self._sanitize(str(exc))
             logger.error("Job error for deployment %s: %s", deployment_id, sanitized_err)
             self._send_callback(
+                deployment_id,
                 callback_url,
                 {
                     "status": "failed",
@@ -435,7 +459,7 @@ class DeployReceiver:
 
         if not railway_dep_id:
             logs = "Railway did not start a deployment within 120s."
-            self._send_callback(callback_url, {"status": "failed", "logs": logs})
+            self._send_callback(deployment_id, callback_url, {"status": "failed", "logs": logs})
             return
 
         self._track_and_report(
@@ -465,7 +489,7 @@ class DeployReceiver:
 
         if not target_dep_id:
             logs = "no earlier successful deployment to roll back to"
-            self._send_callback(callback_url, {"status": "failed", "logs": logs})
+            self._send_callback(deployment_id, callback_url, {"status": "failed", "logs": logs})
             return
 
         redeploy_res = self.railway_client.deployment_redeploy(target_dep_id)
@@ -535,6 +559,7 @@ class DeployReceiver:
                 commit_mismatch_log = (
                     f"Railway deployed commit {reported_sha}, which differs from requested commit {requested_sha}."
                 )
+                terminal_status = "failed"
 
         url = last_dep_data.get("url") or ""
         formatted_logs = self._format_logs(
@@ -554,7 +579,7 @@ class DeployReceiver:
         if reported_sha:
             payload["commit_sha"] = reported_sha
 
-        self._send_callback(callback_url, payload)
+        self._send_callback(deployment_id, callback_url, payload)
 
     def _format_logs(
         self,
@@ -601,10 +626,11 @@ class DeployReceiver:
 
         return self._sanitize(tail_text)
 
-    def _send_callback(self, callback_url: str, payload: dict) -> bool:
+    def _send_callback(self, deployment_id: int, callback_url: str, payload: dict) -> bool:
+        # The signature covers the body only, so the body says which deployment it is about.
         return send_callback(
             callback_url=callback_url,
-            payload=payload,
+            payload={"deployment_id": deployment_id, **payload},
             secret=self.config.deploy_hook_secret,
             transport=self.callback_transport,
         )

@@ -1,5 +1,7 @@
 # 🏛️ TeamFlow Architecture Design Document (ADD)
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](README.md).
+
 > **Document Version:** 2.0.0  
 > **Status:** Approved / Production-Ready  
 > **Target Audience:** System Architects, Core Engineers, AI Researchers, Security Auditors  
@@ -399,9 +401,9 @@ Real-time collaboration is achieved via high-speed asynchronous streaming:
 
 ### Hybrid Authentication Architecture
 TeamFlow supports enterprise SSO alongside self-contained local authentication:
-- **Standard Authentication (Default):** JWT tokens with bcrypt-hashed passwords managed within `accounts_user`.
-- **Clerk SSO (Optional):** When `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is present, Clerk authentication is enabled. If absent, the application **automatically redirects** users to standard [`/login`](file:///F:/TeamFlow/frontend/src/app/login/page.tsx) without blocking error screens.
-- **Keycloak SSO (Enterprise):** OpenID Connect (OIDC) realm support for enterprise federation.
+- **Email and password (default):** JWT tokens, with passwords hashed (PBKDF2) in `accounts_user`. `PASSWORD_SIGN_IN=off` switches this way in off; online it is off.
+- **Clerk:** Optional with passwords on, and the only way to sign in with passwords off, as online. When `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is present, Clerk authentication is enabled. If absent, the application **automatically redirects** users to standard [`/login`](file:///F:/TeamFlow/frontend/src/app/login/page.tsx) without blocking error screens.
+- **Keycloak SSO (optional):** OpenID Connect (OIDC), only where `KEYCLOAK_URL` and `KEYCLOAK_CLIENT_ID` are set, and never with `PASSWORD_SIGN_IN=off`. Online it is not used.
 
 ### Multi-Tenancy & Authorization
 - **Multi-Tenant Hierarchy:** `Organization` ➔ `Project` ➔ `Task` ➔ `Comment`.

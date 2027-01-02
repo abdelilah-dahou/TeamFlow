@@ -1,0 +1,227 @@
+[
+ {
+  "case": "people: unknown status", "path": "$", "step": "2",
+  "new": { "status": 400, "body": { "error": "Bad Request", "message": ["user_status must be one of the following values: active, offline, pending, disabled"], "statusCode": 400 } },
+  "reason": "The new database allows only the four known statuses, so the API refuses others with a clear 400 before anything else is checked."
+ },
+ {
+  "case": "projects: unknown status", "path": "$", "step": "2",
+  "new": { "status": 400, "body": { "error": "Bad Request", "message": ["status must be one of the following values: active, on_hold, completed, archived"], "statusCode": 400 } },
+  "reason": "The old API saved any text as a project status, and the board then could not show it. Now it is refused."
+ },
+ {
+  "case": "tickets: delete", "path": "$", "step": "2",
+  "new": { "status": 200, "body": { "message": "Task #<id> deleted", "success": true } },
+  "reason": "Old bug: a ticket with any history answered 500. The new schema deletes the history with it."
+ },
+ {
+  "case": "pulse: take it off the plan", "path": "$", "step": "2",
+  "new": { "status": 200, "body": { "success": true } },
+  "reason": "Old bug: a planned ticket with a timer answered 500. The new schema deletes the timer with it."
+ },
+ {
+  "case": "queues: not for a workspace owner", "path": "$.body.message", "step": "2",
+  "new": "Only TeamFlow platform administrators can do this",
+  "reason": "The same guard now protects more than the queues page, so its text no longer names queues."
+ },
+ {
+  "case": "billing: plans", "path": "$.body.plans[*].checkout_available", "step": "8",
+  "new": false,
+  "reason": "Same cause as \"billing: buy\": a plan that cannot be bought is no longer offered."
+ },
+ {
+  "case": "billing: buy", "path": "$", "step": "8",
+  "new": {"status": 503, "body": {"error": "Service Unavailable", "message": "Billing is not configured.", "statusCode": 503}},
+  "reason": "No Stripe key is set in this comparison. The old API then simulated the payment, because its Django half ran in debug mode. The new API runs as in production, where payments are never simulated. The simulated and the real answers are compared in the function data."
+ },
+ {
+  "case": "billing: portal", "path": "$", "step": "8",
+  "new": {"status": 503, "body": {"error": "Service Unavailable", "message": "Billing is not configured.", "statusCode": 503}},
+  "reason": "Same cause as \"billing: buy\"."
+ },
+ {
+  "case": "Slack events: *", "path": "$", "step": "7",
+  "new": {"status": 404, "body": {"error": "Not Found", "message": "Cannot POST /api/integrations/slack/events/", "statusCode": 404}},
+  "reason": "Dropped, as approved in section 1.9 of the plan: the route checked the signature and then did nothing with the message."
+ },
+ {
+  "case": "GitHub: test a wrong token", "path": "$", "step": "7",
+  "new": {"status": 400, "body": {"ok": false, "detail": "GitHub refused this token (401). Check that it is valid and has not expired."}},
+  "reason": "Old bug: a refusal by GitHub was reported as a fault of the server. It is a 400 and not a 401, because the web app takes a 401 as the end of the person's own session."
+ },
+ {
+  "case": "GitHub: connect*", "path": "$.body.github_token_preview", "step": "7",
+  "new": "****",
+  "reason": "The old preview showed 8 of the 12 characters of this token. Tokens shorter than 20 are now hidden completely; real GitHub tokens are 40 or longer and look as before."
+ },
+ {
+  "case": "Slack: test", "path": "$.received[0].body.attachments[0].blocks[3].elements[0].url", "step": "7",
+  "new": "http://web.test/settings",
+  "reason": "The old button led to \"/settings\" without a site, which cannot open from Slack."
+ },
+ {
+  "case": "agents: status", "path": "$.body.active_agents[*].engine", "step": "5",
+  "new": "Ollama (parity)",
+  "reason": "The Antigravity SDK is gone. The page now names the model that will really answer; here it is the fake Ollama."
+ },
+ {
+  "case": "agents: status", "path": "$.body.orchestration_framework", "step": "5",
+  "new": "Vercel Workflow",
+  "reason": "Runs no longer use Antigravity or LangGraph. The plan asks this page to report Workflow."
+ },
+ {
+  "case": "agents: status", "path": "$.body.memory_queue", "step": "5",
+  "new": "Vercel Workflow",
+  "reason": "There is no Redis in this version; Workflow keeps the queue."
+ },
+ {
+  "case": "deployment report: not JSON", "path": "$.body", "step": "13",
+  "new": { "error": "Bad Request", "message": "Unexpected token 'h', \"hello\" is not valid JSON", "statusCode": 400 },
+  "reason": "Still a 400 that changes nothing. The shared JSON reader of the API now refuses the body before the route sees it, so the text is the one of every other route."
+ },
+ {
+  "case": "approvals: *", "path": "$.body.detail", "step": "14",
+  "new": "Approval request not found.",
+  "reason": "Still a 404. The old text named a Python class, which says nothing to a person."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.broker",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.queues",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.outbox_summary",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: numbers",
+  "path": "$.body.runs",
+  "step": "15",
+  "new": {
+   "available": true,
+   "kinds": [],
+   "message": "Agents answer with Ollama (parity).",
+   "running": 0,
+   "started_24h": 0
+  },
+  "reason": "There is no message broker, no broker queue and no outbox any more. The page shows the agent runs instead: whether agents can work, how many run now by kind, and how many started in the last day."
+ },
+ {
+  "case": "queues: failed tasks",
+  "path": "$.body.results[0].exchange",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: failed tasks",
+  "path": "$.body.results[0].routing_key",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: one failed task",
+  "path": "$.body.exchange",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: one failed task",
+  "path": "$.body.routing_key",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "Exchanges and routing keys belong to RabbitMQ. Runs are started through Vercel Workflow, which has neither, and the new table has no such columns."
+ },
+ {
+  "case": "queues: discard all",
+  "path": "$.body.amqp_messages_purged",
+  "step": "15",
+  "new": "<missing>",
+  "reason": "There is no RabbitMQ queue to empty. The number of discarded failures stays."
+ },
+ {
+  "case": "workspace: invite", "path": "$.body.message", "step": "15",
+  "new": "Invitation created; they can accept it after signing in with this email",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite", "path": "$.body.name", "step": "15",
+  "new": "",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite", "path": "$.body.user_status", "step": "15",
+  "new": "pending",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite someone new", "path": "$.body.message", "step": "15",
+  "new": "Invitation created; they can accept it after signing in with this email",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "workspace: invite someone new", "path": "$.body.name", "step": "15",
+  "new": "",
+  "reason": "Every address gets the same answer: whether it has an account, and its name and status, are shown only after the person accepts."
+ },
+ {
+  "case": "people: list", "path": "$.body[*]", "step": "15",
+  "reason": "People who have not accepted yet come last, without the name and status of their account. The exact list is checked in src/users/users.service.spec.ts."
+ },
+ {
+  "case": "*", "path": "$.body.user.organization_ai_allowed", "step": "review-2",
+  "new": true,
+  "reason": "New: the web pages learn with the account whether the workspace may use AI agents (owner decision: only workspaces that platform staff switched on). Nothing else in the answer changed."
+ },
+ {
+  "case": "who am I", "path": "$.body.organization_ai_allowed", "step": "review-2",
+  "new": true,
+  "reason": "New: the web pages learn with the account whether the workspace may use AI agents (owner decision: only workspaces that platform staff switched on)."
+ },
+ {
+  "case": "workspace: invite*", "path": "$.body.invitation_code", "step": "review-2",
+  "reason": "Wanted: the inviting person gets a one-time code for the invitation link, the only time it is seen. It is random, so only the field is approved; registration.spec.ts checks the code."
+ },
+ {
+  "case": "workspace: invite*", "path": "$.body.invitation_expires_at", "step": "review-2",
+  "reason": "Wanted: says until when the invitation link works."
+ },
+ {
+  "case": "deployments: *", "path": "$.received[0].body.organization_id", "step": "review-2",
+  "reason": "Wanted: the one deployment hook of the platform belongs to one workspace, and the signed body names the workspace that asked, so the receiver can check it too."
+ },
+ {
+  "case": "bots: ticket without a bot", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "The ticket now says which bots it could be assigned to, so that the web app can offer them where the built-in agents are off. Only who may send sees them."
+ },
+ {
+  "case": "bots: read before sending", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "Same cause as \"bots: ticket without a bot\"."
+ },
+ {
+  "case": "bots: send", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "Same cause as \"bots: ticket without a bot\"."
+ },
+ {
+  "case": "bots: state after the answer", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "Same cause as \"bots: ticket without a bot\"."
+ }
+]

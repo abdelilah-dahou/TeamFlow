@@ -42,4 +42,35 @@ test.describe('Accounts', () => {
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/);
   });
+
+  test('too many sign-ins show how long to wait', async ({ page, request, account }) => {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      await request.post('/api/auth/login', { data: { email: account.email, password: `${account.password}-wrong` } });
+    }
+    await page.goto('/login');
+    await page.getByPlaceholder('name@company.example').fill(account.email);
+    await page.locator('input[type="password"]').fill(account.password);
+    const refused = page.waitForResponse((res) => res.url().includes('/auth/login'));
+    await page.getByRole('button', { name: 'Sign in to workspace' }).click();
+    expect((await refused).status()).toBe(429);
+    await expect(page.getByText(/^Too many sign-in attempts\. Try again in \d+ (seconds?|minutes?)\.$/)).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test('an expired session is renewed without signing in again @smoke', async ({ page, account }) => {
+    await signIn(page, account);
+    const before = await page.evaluate(() => {
+      localStorage.setItem('teamflow_access', 'expired');
+      return localStorage.getItem('teamflow_refresh');
+    });
+    await page.reload();
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('teamflow_access')?.split('.').length))
+      .toBe(3);
+    // Refresh tokens work once: a new one replaced it, and the old one is refused.
+    expect(await page.evaluate(() => localStorage.getItem('teamflow_refresh'))).not.toBe(before);
+    const reused = await page.request.post('/api/auth/refresh', { data: { refresh: before } });
+    expect(reused.status()).toBe(401);
+  });
 });

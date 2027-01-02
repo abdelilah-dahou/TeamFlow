@@ -122,7 +122,7 @@ describe('McpPrincipalService', () => {
         }),
       }),
     );
-    expect(store.endAllSessions).toHaveBeenCalledWith(activeUser.id);
+    expect(store.endAllSessions).toHaveBeenCalledWith(activeUser.id, tx);
   });
 
   it('refuses a workspace the account no longer has a seat in', async () => {

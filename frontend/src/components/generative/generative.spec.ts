@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { ValidationContractData } from "./ValidationContractCard";
 import type { PullRequestData } from "./PullRequestCard";
-import type { LangfuseSessionData } from "./LangfuseSessionCard";
 import type { DeploymentCardData } from "./DeploymentStatusCard";
 
 describe("Generative UI Components & Data Contracts", () => {
@@ -58,27 +57,6 @@ describe("Generative UI Components & Data Contracts", () => {
       expect(prData.target_branch).toBe("main");
       expect(prData.additions).toBeGreaterThan(prData.deletions!);
       expect(prData.status).toBe("open");
-    });
-  });
-
-  describe("LangfuseSessionCard Observability", () => {
-    it("constructs deep-link search URI when langfuse_url is absent", () => {
-      const sessionData: LangfuseSessionData = {
-        session_id: "ticket-101-9a8b7c",
-        total_tokens: 3420,
-        cost_usd: 0.0042,
-        duration_seconds: 2.15,
-      };
-
-      const hostUrl =
-        sessionData.langfuse_url ||
-        `http://localhost:3001/project/teamflow/traces?search=${encodeURIComponent(
-          sessionData.session_id
-        )}`;
-
-      expect(hostUrl).toContain("http://localhost:3001/project/teamflow/traces");
-      expect(hostUrl).toContain("ticket-101-9a8b7c");
-      expect(typeof sessionData.cost_usd).toBe("number");
     });
   });
 

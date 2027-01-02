@@ -50,7 +50,6 @@ export class McpPrincipalService {
     if (linkedUser) return this.requireActiveWorkspace(linkedUser);
 
     const clerkProfile = await this.clerkService.getUserProfile(clerkId);
-    let revokedUserId: number | undefined;
 
     const linkedByEmail = await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
@@ -68,11 +67,7 @@ export class McpPrincipalService {
       }
 
       const revokePassword = !user.clerkId && hasUsablePassword(user.password);
-      if (revokePassword) {
-        revokedUserId = user.id;
-      }
-
-      return tx.user.update({
+      const linked = await tx.user.update({
         where: { id: user.id },
         data: {
           clerkId,
@@ -80,11 +75,9 @@ export class McpPrincipalService {
         },
         include: { memberships: ACTIVE_SEATS },
       });
+      if (revokePassword) await this.tokenStore.endAllSessions(user.id, tx);
+      return linked;
     });
-
-    if (revokedUserId) {
-      await this.tokenStore.endAllSessions(revokedUserId);
-    }
 
     return this.requireActiveWorkspace(linkedByEmail);
   }

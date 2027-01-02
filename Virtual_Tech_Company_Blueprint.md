@@ -1,5 +1,7 @@
 # 🏢 Virtual Tech Company Blueprint
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](README.md).
+
 **CEO:** Abdelilah Dahou
 
 An AI-agent engineering team orchestrated with the Google Antigravity SDK. Every seat below (except the CEO) is filled by an autonomous agent with a scoped role, tools, and reporting line.

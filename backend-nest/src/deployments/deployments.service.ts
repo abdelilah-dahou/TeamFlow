@@ -1,72 +1,77 @@
-import { requireOrganization, requireProject } from '../common/access.js';
+import { requireOrganization, requireProject, visibleProjects } from '../common/access.js';
 import {
   BadGatewayException,
+  BadRequestException,
   Injectable,
   NotFoundException,
   ForbiddenException,
-  Optional,
+  ServiceUnavailableException,
 } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
+import type { EngineDeps } from '../engine/deps.js';
+import { logError } from '../engine/safety/log-error.js';
+import { cut } from '../engine/safety/text-safety.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateDeploymentDto } from './dto/create-deployment.dto.js';
-import { bridgePost } from '../common/python-bridge.js';
+import { DeploymentNotConfiguredError } from './provider.js';
+import { providerCallback } from './provider-callback.js';
+import { mayDeploy } from './rights.js';
+import { runDeployment, type DeploymentRequest } from './run-deployment.js';
 
 /**
- * Deployment history lives in the shared database. Deployments and rollbacks are
- * executed by the Django service, which hands them to the configured provider and
- * records only what the provider reports. Without a provider the API returns 503.
+ * Deployment history, and requests handed to the configured provider. Without a provider the
+ * API answers 503 and records nothing.
  */
 @Injectable()
 export class DeploymentsService {
-  constructor(
-    private prisma: PrismaService,
-    @Optional() private httpService?: HttpService,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
-  private http(): HttpService {
-    if (!this.httpService) {
-      throw new Error('HttpService is required for deployment execution');
+  private deps(): EngineDeps {
+    return { db: this.prisma, fetch, env: process.env, now: () => new Date() };
+  }
+
+  private async execute(request: DeploymentRequest, message: string) {
+    let outcome;
+    try {
+      outcome = await runDeployment(this.deps(), request);
+    } catch (error) {
+      if (error instanceof DeploymentNotConfiguredError) throw new ServiceUnavailableException(error.message);
+      throw error;
     }
-    return this.httpService;
-  }
-
-  private mapBridgeDeployment(d: any) {
-    return {
-      id: d.id,
-      project: d.project,
-      project_name: d.project_name,
-      environment: d.environment,
-      status: d.status,
-      commit_sha: d.commit_sha,
-      branch: d.branch,
-      logs: d.logs,
-      duration_seconds: d.duration_seconds,
-      triggered_by: d.triggered_by,
-      triggered_by_name:
-        d.triggered_by_detail?.name || d.triggered_by_detail?.email,
-      started_at: d.started_at,
-      finished_at: d.finished_at,
-    };
-  }
-
-  private async execute(path: string, body: unknown, user: any) {
-    const result = await bridgePost(this.http(), user, path, body);
-    const deployment = this.mapBridgeDeployment(result.data);
-    if (result.status === 502) {
-      throw new BadGatewayException({
-        detail: 'The deployment provider rejected the request.',
-        deployment,
-      });
+    const { project, actor, action } = request;
+    const row = outcome.deployment;
+    const what = action === 'rollback' ? 'Rollback' : 'Deployment';
+    await this.notifyTeam(request, `${what} ${row.status}: ${project.name} (${row.environment})`, message);
+    const deployment = this.mapDeployment({ ...row, project, triggeredBy: actor });
+    if (!outcome.accepted) {
+      throw new BadGatewayException({ detail: 'The deployment provider rejected the request.', deployment });
     }
     return deployment;
   }
 
-  private isPrivileged(user: any): boolean {
-    return (
-      user.isStaff ||
-      user.isSuperuser ||
-      ['ceo', 'tech_lead', 'admin', 'devops'].includes(user.role)
-    );
+  /** Workspace owners and admins, and its tech lead and DevOps agents, except who asked. */
+  private async notifyTeam({ actor, organizationId }: DeploymentRequest, title: string, message: string) {
+    if (!organizationId) return;
+    try {
+      const recipients = await this.prisma.user.findMany({
+        where: {
+          id: { not: actor.id },
+          OR: [
+            { agentKey: '', memberships: { some: { organizationId, status: 'active', role: { in: ['ceo', 'admin'] } } } },
+            { agentKey: { not: '' }, organizationId, role: { in: ['tech_lead', 'devops'] } },
+          ],
+        },
+        select: { id: true },
+      });
+      const shared = { actorId: actor.id, title: cut(title, 255), message, link: '/deployments', organizationId };
+      await this.prisma.notification.createMany({ data: recipients.map(({ id }) => ({ ...shared, recipientId: id })) });
+    } catch (error) {
+      // The provider is already at work: an error here would make people start it again.
+      logError('Deployment notifications could not be created:', error);
+    }
+  }
+
+  async providerCallback(id: number, body: Buffer, signature: string) {
+    return providerCallback(this.deps(), id, body, signature);
   }
 
   private mapDeployment(d: any) {
@@ -91,10 +96,10 @@ export class DeploymentsService {
     user: any,
     query?: { project?: number; environment?: string; status?: string },
   ) {
-    const where: any = { organizationId: requireOrganization(user) };
-    if (user.organizationId) {
-      where.organizationId = user.organizationId;
-    }
+    const where: any = {
+      organizationId: requireOrganization(user),
+      project: visibleProjects(user),
+    };
     if (query?.project) where.projectId = query.project;
     if (query?.environment) where.environment = query.environment;
     if (query?.status) where.status = query.status;
@@ -112,7 +117,7 @@ export class DeploymentsService {
   }
 
   async findOne(id: number, user: any) {
-    requireOrganization(user);
+    const organizationId = requireOrganization(user);
     const deployment = await this.prisma.deployment.findUnique({
       where: { id },
       include: {
@@ -125,37 +130,34 @@ export class DeploymentsService {
       throw new NotFoundException(`Deployment with ID ${id} not found`);
     }
 
-    if (deployment.organizationId !== user.organizationId) {
+    if (deployment.organizationId !== organizationId) {
       throw new ForbiddenException('Access denied across tenants');
     }
+
+    await requireProject(this.prisma, deployment.projectId, user);
 
     return this.mapDeployment(deployment);
   }
 
   async create(dto: CreateDeploymentDto, user: any) {
-    if (!this.isPrivileged(user)) {
+    if (!mayDeploy(user)) {
       throw new ForbiddenException(
         'Only DevOps Engineer, Tech Lead or CEO can trigger deployments.',
       );
     }
 
-    requireOrganization(user);
-    await requireProject(this.prisma, dto.project, user);
-
+    const organizationId = requireOrganization(user);
+    const project = await requireProject(this.prisma, dto.project, user);
+    const environment = dto.environment || 'staging';
+    const branch = dto.branch || 'main';
     return this.execute(
-      '/api/deployments/',
-      {
-        project: dto.project,
-        environment: dto.environment || 'staging',
-        branch: dto.branch || 'main',
-        commit_sha: dto.commit_sha?.trim() || '',
-      },
-      user,
+      { project, environment, branch, commitSha: dto.commit_sha?.trim() || '', actor: user, organizationId },
+      `${user.name || user.email} requested a deployment of ${branch} to ${environment}.`,
     );
   }
 
   async rollback(id: number, user: any) {
-    if (!this.isPrivileged(user)) {
+    if (!mayDeploy(user)) {
       throw new ForbiddenException(
         'Only DevOps Engineer, Tech Lead or CEO can trigger rollback.',
       );
@@ -164,7 +166,6 @@ export class DeploymentsService {
     const organizationId = requireOrganization(user);
     const targetDeployment = await this.prisma.deployment.findUnique({
       where: { id },
-      include: { project: true },
     });
 
     if (!targetDeployment) {
@@ -175,8 +176,16 @@ export class DeploymentsService {
       throw new NotFoundException('Deployment not found');
     }
 
-    await requireProject(this.prisma, targetDeployment.projectId, user);
-
-    return this.execute(`/api/deployments/${id}/rollback/`, {}, user);
+    const project = await requireProject(this.prisma, targetDeployment.projectId, user);
+    const { status, environment, branch, commitSha } = targetDeployment;
+    if (status !== 'success' || !commitSha) {
+      throw new BadRequestException({
+        detail: 'Only a successful deployment with a recorded commit can be restored.',
+      });
+    }
+    return this.execute(
+      { project, environment, branch, commitSha, actor: user, organizationId, action: 'rollback' },
+      `${user.name || user.email} requested a rollback to ${commitSha}.`,
+    );
   }
 }

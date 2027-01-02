@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, setTokens } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { readSsoAnswer } from "@/lib/sso-callback";
 import type { User } from "@/lib/types";
 import { Wordmark } from "@/components/Wordmark";
 import { buttonVariants } from "@/components/ui/button";
@@ -25,28 +26,19 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     async function processAuth() {
-      // 1. Check for error parameters in query string
-      const searchParams = new URLSearchParams(window.location.search);
-      const urlError = searchParams.get("error_description") || searchParams.get("error");
-      if (urlError) {
-        setError(`Keycloak error: ${urlError}`);
+      const expectedState = window.sessionStorage.getItem("keycloak_oauth_state");
+      window.sessionStorage.removeItem("keycloak_oauth_state");
+      const answer = readSsoAnswer(window.location.search, window.location.hash, expectedState);
+      if (window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      if (!answer) {
+        // Nobody was sent here by a sign-in service.
+        router.replace("/login");
         return;
       }
-
-      // 2. Extract code from query params OR token from hash/query
-      const code = searchParams.get("code");
-      const hash = window.location.hash.substring(1);
-      const hashParams = new URLSearchParams(hash);
-      const token =
-        hashParams.get("access_token") ||
-        hashParams.get("id_token") ||
-        searchParams.get("token") ||
-        searchParams.get("access_token");
-
-      if (!code && !token) {
-        setError(
-          "No authorization code or authentication token found in callback response. Please try signing in again."
-        );
+      if ("problem" in answer) {
+        setError(answer.problem);
         return;
       }
 
@@ -57,9 +49,9 @@ export default function AuthCallbackPage() {
           {
             method: "POST",
             body: {
-              code: code || undefined,
+              code: answer.code,
               redirect_uri: redirectUri,
-              token: token || undefined,
+              token: answer.token,
             },
             auth: false,
           }
@@ -84,7 +76,7 @@ export default function AuthCallbackPage() {
           <Wordmark />
         </div>
         <h2 className="text-base font-bold text-ink">
-          {error ? "SSO authentication notice" : "Authenticating with Keycloak..."}
+          {error ? "SSO authentication notice" : "Signing you in..."}
         </h2>
         <p className="mt-2 text-xs text-ink-muted leading-relaxed">
           {error

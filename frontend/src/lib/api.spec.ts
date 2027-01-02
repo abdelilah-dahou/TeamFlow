@@ -21,11 +21,13 @@ Object.defineProperty(global, "localStorage", {
 });
 
 Object.defineProperty(global, "window", {
-  value: { localStorage: mockLocalStorage },
+  value: Object.assign(new EventTarget(), { localStorage: mockLocalStorage }),
   writable: true,
 });
 
-import { normalizeList, ApiError, getToken, setTokens, clearTokens, apiFetch, loginWithClerkSession } from "./api";
+import { QueryClient } from "@tanstack/react-query";
+import { forgetOnSessionEnd } from "./providers/query-provider";
+import { clerkPersonOfSession, normalizeList, ApiError, getToken, setTokens, clearTokens, apiErrorDetail, apiFetch, isTooMany, loginWithClerkSession, waitingTime } from "./api";
 
 describe("Frontend API Client & Utilities", () => {
   beforeEach(() => {
@@ -86,6 +88,23 @@ describe("Frontend API Client & Utilities", () => {
       clearTokens();
       expect(getToken()).toBeNull();
       expect(mockLocalStorage.getItem("teamflow_refresh")).toBeNull();
+    });
+
+    it("forgets with the session whose it was and everything loaded for them", () => {
+      const loaded = new QueryClient();
+      const stop = forgetOnSessionEnd(loaded);
+      setTokens("mock_access_token", "mock_refresh_token");
+      mockLocalStorage.setItem("teamflow_clerk_person", "user_1");
+      loaded.setQueryData(["projects"], ["Secret"]);
+
+      clearTokens();
+      expect(clerkPersonOfSession()).toBeNull();
+      expect(loaded.getQueryData(["projects"])).toBeUndefined();
+
+      stop();
+      loaded.setQueryData(["projects"], ["Mine"]);
+      clearTokens();
+      expect(loaded.getQueryData(["projects"])).toEqual(["Mine"]);
     });
 
     it("updates only access token if refresh token is omitted", () => {
@@ -161,7 +180,7 @@ describe("Frontend API Client & Utilities", () => {
       });
       global.fetch = fetchMock;
 
-      const payload = { token: "clerk_test_jwt" };
+      const payload = { token: "clerk_test_jwt", person: "user_42" };
 
       const result = await loginWithClerkSession(payload);
 
@@ -170,9 +189,50 @@ describe("Frontend API Client & Utilities", () => {
       expect(calledUrl).toContain("/auth/clerk/");
       expect(calledOptions.method).toBe("POST");
       expect(calledOptions.headers.Authorization).toBeUndefined();
-      expect(JSON.parse(calledOptions.body)).toEqual(payload);
       expect(result).toEqual(mockAuthResponse);
+      expect(JSON.parse(calledOptions.body)).toEqual({ token: "clerk_test_jwt" });
+      expect(clerkPersonOfSession()).toBe("user_42");
       expect(getToken()).toBe("teamflow_jwt_access_clerk");
+    });
+  });
+
+  describe("too many requests", () => {
+    const refusal = (body: object, headers = {}) =>
+      new Response(JSON.stringify(body), { status: 429, headers });
+
+    it("keeps how long to wait, and says it when the server gives no text", async () => {
+      vi.stubGlobal("fetch", vi.fn(async () => refusal({}, { "Retry-After": "90" })));
+      const err = await apiFetch("/x/").catch((e: unknown) => e);
+      expect(isTooMany(err)).toBe(true);
+      expect(apiErrorDetail(err, "Failed")).toBe("Too many requests. Try again in 2 minutes.");
+    });
+
+    it("shows the server's own reason when there is one", async () => {
+      vi.stubGlobal("fetch", vi.fn(async () => refusal({ detail: "This workspace already has 2 agent runs at work." })));
+      const err = await apiFetch("/x/").catch((e: unknown) => e);
+      expect(apiErrorDetail(err, "Failed")).toBe("This workspace already has 2 agent runs at work.");
+    });
+
+    it.each([
+      [undefined, "in a moment"],
+      [1, "in 1 second"],
+      [45, "in 45 seconds"],
+      [60, "in 1 minute"],
+      [299, "in 5 minutes"],
+    ])("words %s seconds as %s", (seconds, text) => {
+      expect(waitingTime(seconds)).toBe(text);
+    });
+
+    it("does not sign out when only the refresh was refused", async () => {
+      setTokens("old-access", "old-refresh");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          url.includes("/auth/refresh/") ? refusal({}) : new Response("{}", { status: 401 })
+        )
+      );
+      expect(isTooMany(await apiFetch("/x/").catch((e: unknown) => e))).toBe(true);
+      expect(getToken()).toBe("old-access");
     });
   });
 });

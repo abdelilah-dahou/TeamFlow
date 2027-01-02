@@ -16,6 +16,8 @@ x-django-env: &django-env
   DEBUG: "False"
   SEED_DEMO_DATA: "false"
   SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env.production}
+  # Django verifies the tokens NestJS signs with this same value.
+  PYTHON_AI_JWT_SECRET: ${PYTHON_AI_JWT_SECRET:?Set dedicated PYTHON_AI_JWT_SECRET in .env.production}
   ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS in .env.production}
   CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS in .env.production}
   CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:?Set CSRF_TRUSTED_ORIGINS in .env.production}
@@ -111,12 +113,9 @@ services:
     restart: always
     logging: *default-logging
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-teamflow}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-replace-with-a-strong-password}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in .env.production}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in .env.production}
       RABBITMQ_DEFAULT_VHOST: /
-    ports:
-      - "${RABBITMQ_PORT:-5672}:5672"
-      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
     volumes:
       - rabbitmq_prod_data:/var/lib/rabbitmq
     healthcheck:
@@ -185,7 +184,7 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL in .env.production}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS in .env.production}
       PYTHON_AI_SERVICE_URL: ${PYTHON_AI_SERVICE_URL:?Set PYTHON_AI_SERVICE_URL (http://backend:8000) in .env.production}
-      PYTHON_AI_JWT_SECRET: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env.production}
+      PYTHON_AI_JWT_SECRET: ${PYTHON_AI_JWT_SECRET:?Set dedicated PYTHON_AI_JWT_SECRET in .env.production}
       AGENT_EMAIL_DOMAIN: ${AGENT_EMAIL_DOMAIN:?Set AGENT_EMAIL_DOMAIN in .env.production}
       CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
       CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}

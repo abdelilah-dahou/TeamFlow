@@ -1,5 +1,7 @@
 # TeamFlow hosting and deployment
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 **Updated:** 2026-09-16
 
 The supported way to run TeamFlow outside a developer machine is

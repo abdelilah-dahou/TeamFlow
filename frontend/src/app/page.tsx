@@ -35,6 +35,9 @@ import {
   Eye,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { PlainLanding } from "@/components/landing/PlainLanding";
+import { agentRunsAreOn } from "@/lib/agent-runs";
+import { usePasswordSignIn } from "@/lib/registration";
 
 const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 const API_DOCS_URL = process.env.NEXT_PUBLIC_API_DOCS_URL || "/api/docs/";
@@ -113,7 +116,7 @@ const ROLE_PREVIEWS = {
       "Modular components powered by Tailwind CSS v4 and CVA primitives",
       "Interactive feedback powered by Sonner non-blocking toasts",
       "Zero layout shifts with skeleton loaders and optimistic state updates",
-      "Automated TypeScript typing generated directly from Django REST models",
+      "One typed API from the database to the browser",
     ],
     icon: Layers,
   },
@@ -122,7 +125,7 @@ const ROLE_PREVIEWS = {
     badge: "Swarm governance & RAG",
     subtitle: "Autonomous task decomposition, codebase architecture RAG, and automated pull request review queue.",
     points: [
-      "LangGraph StateGraph orchestration distributing subtasks to specialists",
+      "Durable workflow orchestration distributing subtasks to specialists",
       "PostgreSQL + pgvector semantic search across architecture ADRs & code",
       "Automated code review and GitHub branch management",
       "Least-privilege governance: only tech lead can merge to main",
@@ -167,9 +170,11 @@ const ROLE_PREVIEWS = {
   },
 };
 
-export default function LandingPage() {
+function AgentsLanding() {
   const { user } = useAuth();
   const router = useRouter();
+  // Where Clerk is the only way in, "Sign in" leads to it; a second button would be the same.
+  const showClerkButton = usePasswordSignIn() && Boolean(CLERK_PUBLISHABLE_KEY);
   const [activeRole, setActiveRole] = useState<keyof typeof ROLE_PREVIEWS>("designer");
   const [activeDevice, setActiveDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [canvasTheme, setCanvasTheme] = useState<"dark" | "light">("dark");
@@ -227,7 +232,7 @@ export default function LandingPage() {
               </Link>
             ) : (
               <>
-                {Boolean(CLERK_PUBLISHABLE_KEY) && (
+                {showClerkButton && (
                   <button
                     onClick={loginWithClerk}
                     className={buttonVariants({ variant: "secondary", size: "sm", className: "hidden sm:inline-flex" })}
@@ -268,7 +273,7 @@ export default function LandingPage() {
               </span>
             </h1>
             <p className="text-base sm:text-lg text-ink-muted max-w-2xl mx-auto font-normal leading-relaxed">
-              Design, scaffold, review, and ship production-ready SaaS interfaces at 10x speed with collaborative AI agent specialists powered by LangGraph and pgvector RAG.
+              Design, scaffold, review, and ship production-ready SaaS interfaces at 10x speed with collaborative AI agent specialists powered by durable workflows and pgvector RAG.
             </p>
           </div>
 
@@ -359,7 +364,7 @@ export default function LandingPage() {
                   <div className="flex items-center justify-between pb-1">
                     <span className="type-overline text-ink-muted">Autonomous swarm</span>
                     <span className="text-caption font-mono text-ink-muted bg-surface-raised px-2 py-0.5 rounded-sm border border-line">
-                      LangGraph live
+                      Workflow live
                     </span>
                   </div>
 
@@ -542,7 +547,7 @@ export default function LandingPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5 bg-bg text-xs text-ink-muted">
                     <div className="flex items-center gap-2 font-mono text-caption">
                       <span className="shrink-0 h-2 w-2 rounded-full bg-success-text"></span>
-                      <span>Langfuse session: ticket-65-canvas-trace</span>
+                      <span>Run: ticket-65-canvas-trace</span>
                     </div>
                     <div className="flex items-center gap-4 text-caption">
                       <span>Style: <strong className="text-ink">Carmin</strong></span>
@@ -685,9 +690,9 @@ export default function LandingPage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-control bg-surface-raised text-ink-muted border border-line">
               <Bot className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-ink">LangGraph multi-agent swarm</h4>
+            <h4 className="text-base font-bold text-ink">Multi-agent swarm</h4>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Stateful graph architecture coordinating tech lead, backend, frontend, QA, DevOps, and SEO agents with automatic loop controls.
+              Durable workflows coordinating tech lead, backend, frontend, QA, DevOps, and SEO agents with automatic loop controls.
             </p>
           </div>
 
@@ -718,9 +723,9 @@ export default function LandingPage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-control bg-warning-soft text-warning-text border border-warning-text/35">
               <Activity className="h-5 w-5" />
             </div>
-            <h4 className="text-base font-bold text-ink">Langfuse observability</h4>
+            <h4 className="text-base font-bold text-ink">Run history</h4>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Every LLM invocation, prompt revision, tool execution, token cost in USD, and latency traced with session_id = ticket_id.
+              Every agent run keeps its steps, messages, tokens, cost in USD and duration on the ticket it belongs to.
             </p>
           </div>
 
@@ -891,7 +896,7 @@ export default function LandingPage() {
             <div className="space-y-4">
               <div>
                 <h4 className="text-base font-bold text-ink">Enterprise</h4>
-                <p className="text-xs text-ink-muted mt-1">Dedicated security, Clerk SSO, and custom agent roles.</p>
+                <p className="text-xs text-ink-muted mt-1">{CLERK_PUBLISHABLE_KEY ? "Dedicated security, Clerk SSO, and custom agent roles." : "Dedicated security and custom agent roles."}</p>
               </div>
               <div className="flex items-baseline gap-1">
                 <span className="type-numeric text-ink">$199</span>
@@ -899,8 +904,8 @@ export default function LandingPage() {
               </div>
               <ul className="space-y-2.5 text-xs text-ink pt-2">
                 <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Everything in Growth</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Clerk SSO & multi-tenant IAM</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Dedicated Langfuse trace retention</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> {CLERK_PUBLISHABLE_KEY ? "Clerk SSO & multi-tenant IAM" : "Multi-tenant IAM"}</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> Unlimited run history</li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> 99.99% SLA & priority concierge</li>
               </ul>
             </div>
@@ -928,7 +933,9 @@ export default function LandingPage() {
               <span>All systems operational</span>
             </div>
             <Link href="/login" className="hover:text-ink transition">Sign in</Link>
-            <button onClick={loginWithClerk} className="hover:text-ink transition cursor-pointer">Clerk auth</button>
+            {showClerkButton && (
+              <button onClick={loginWithClerk} className="hover:text-ink transition cursor-pointer">Clerk auth</button>
+            )}
             <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition">Swagger API</a>
             {SOURCE_REPOSITORY_URL ? <a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition">Source</a> : null}
           </div>
@@ -936,4 +943,8 @@ export default function LandingPage() {
       </footer>
     </div>
   );
+}
+
+export default function LandingPage() {
+  return agentRunsAreOn() ? <AgentsLanding /> : <PlainLanding />;
 }

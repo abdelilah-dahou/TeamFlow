@@ -3,27 +3,14 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
-  BadRequestException,
-  Optional,
-  ServiceUnavailableException,
-  BadGatewayException,
 } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { bridgePost } from '../common/python-bridge.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
 
 @Injectable()
 export class ProjectsService {
-  private readonly pythonAiUrl = (
-    process.env.PYTHON_AI_SERVICE_URL || ''
-  ).replace(/\/+$/, '');
-
-  constructor(
-    private prisma: PrismaService,
-    @Optional() private httpService?: HttpService,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
   private isPrivileged(user: any): boolean {
     return (
@@ -259,106 +246,4 @@ export class ProjectsService {
     await this.prisma.project.delete({ where: { id } });
     return { success: true, message: `Project #${id} deleted` };
   }
-
-  async pmGenerateTasks(projectId: number, planText: string, currentUser: any) {
-    const cleanPlan = planText.trim();
-    if (!cleanPlan) {
-      throw new BadRequestException('A plan or feature prompt is required.');
-    }
-
-    const project = await this.prisma.project.findUnique({
-      where: { id: projectId },
-      include: { members: true },
-    });
-
-    if (!project) {
-      throw new NotFoundException(`Project with ID ${projectId} not found`);
-    }
-
-    const orgId = project.organizationId;
-    if (
-      !orgId ||
-      !currentUser.organizationId ||
-      orgId !== currentUser.organizationId
-    ) {
-      throw new ForbiddenException('Access denied across tenants');
-    }
-
-    if (
-      !this.isPrivileged(currentUser) &&
-      project.ownerId !== currentUser.id &&
-      !project.members.some((m) => m.userId === currentUser.id)
-    ) {
-      throw new ForbiddenException('You are not a member of this project');
-    }
-
-    if (!this.httpService) {
-      throw new ServiceUnavailableException('The PM agent could not decompose the plan (no HTTP service).');
-    }
-
-    try {
-      const result = await bridgePost(
-        this.httpService,
-        currentUser,
-        `/api/projects/${projectId}/pm_generate_tasks/`,
-        { plan: cleanPlan },
-        90000,
-      );
-      if (result.data?.ok === true) {
-        return result.data;
-      }
-      throw new BadGatewayException('The PM agent could not decompose the plan');
-    } catch (err: any) {
-      if (err.status === 503) throw err;
-      if (err.status >= 400 && err.status < 500) throw err;
-      throw new BadGatewayException(
-        err.response?.data?.detail ||
-          err.response?.data?.error ||
-          err.message ||
-          'The PM agent could not decompose the plan',
-      );
-    }
-  }
-
-  async devopsCreateRepo(
-    projectId: number,
-    dto: { repo_name?: string; private?: boolean; org?: string; description?: string },
-    currentUser: any,
-  ) {
-    const project = await this.prisma.project.findUnique({
-      where: { id: projectId },
-    });
-
-    if (!project) {
-      throw new NotFoundException(`Project #${projectId} not found`);
-    }
-    if (
-      !currentUser.organizationId ||
-      project.organizationId !== currentUser.organizationId
-    ) {
-      throw new ForbiddenException('Access denied across tenants');
-    }
-    if (!this.isPrivileged(currentUser) && project.ownerId !== currentUser.id) {
-      throw new ForbiddenException(
-        'Only the project owner or a privileged user can provision repositories',
-      );
-    }
-    if (!this.httpService) {
-      throw new ServiceUnavailableException(
-        'The TeamFlow execution service is not configured',
-      );
-    }
-
-    // Django creates the GitHub repository, pushes the scaffold, and links
-    // project.github_repo in the shared database. Nothing is simulated here.
-    const result = await bridgePost(
-      this.httpService,
-      currentUser,
-      `/api/projects/${projectId}/devops_create_repo/`,
-      dto,
-      30000,
-    );
-    return result.data;
-  }
 }
-

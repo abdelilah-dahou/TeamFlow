@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/main.ts", "scripts/**/*.mjs"],
+  "entry": ["src/main.ts", "src/setup/main.ts", "scripts/**/*.mjs"],
   "project": ["src/**/*.ts"],
   "ignoreExportsUsedInFile": true,
-  "ignoreBinaries": ["knip"]
+  "ignoreBinaries": ["knip"],
+  "ignoreDependencies": ["@prisma/client", "@workflow/world-postgres", "@workflow/swc-plugin"]
 }

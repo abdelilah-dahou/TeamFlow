@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, fieldClasses } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { cn } from "@/lib/utils";
 import {
   useCustomAgents,
@@ -84,22 +85,29 @@ export function CustomAgentForm({ agent, onClose }: { agent?: CustomAgent; onClo
           placeholder="What the agent should do with a ticket, and how its answer should look"
           className={cn(fieldClasses, "h-auto py-2")}
         />
-        <p className={HINT}>Sent to the language model on every run. Don&apos;t put passwords or keys here.</p>
+        <p className={HINT}>
+          {agentRunsAreOn()
+            ? "Sent to the language model on every run."
+            : "Only for the built-in agents, which are switched off here. A bot follows the instructions it has in Orca."}{" "}
+          Don&apos;t put passwords or keys here.
+        </p>
       </div>
-      <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
-        <input
-          type="checkbox"
-          checked={form.can_write_code}
-          onChange={(e) => change({ can_write_code: e.target.checked })}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-red"
-        />
-        <span>
-          <span className="font-bold">Can write code</span>
-          <span className="block text-caption text-ink-muted">
-            Commits files to a branch of the project&apos;s repository. People still review and merge.
+      {agentRunsAreOn() && (
+        <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.can_write_code}
+            onChange={(e) => change({ can_write_code: e.target.checked })}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-red"
+          />
+          <span>
+            <span className="font-bold">Can write code</span>
+            <span className="block text-caption text-ink-muted">
+              Commits files to a branch of the project&apos;s repository. People still review and merge.
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      )}
       {agent && (
         <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
           <input
@@ -144,8 +152,8 @@ export function CustomAgentModal({ userId, onClose }: { userId?: number; onClose
     <Modal
       isOpen
       onClose={onClose}
-      title={userId === undefined ? "Add an AI agent" : "Edit AI agent"}
-      description="Assign it a ticket, then run it from that ticket. It replies there and hands the work to a person for review."
+      title={userId === undefined ? "Add an AI agent" : agentRunsAreOn() ? "Edit AI agent" : "Edit bot"}
+      description={`Assign it a ticket, then ${agentRunsAreOn() ? "run it" : "send the ticket"} from that ticket. It replies there and hands the work to a person for review.`}
     >
       {userId === undefined ? (
         <CustomAgentForm onClose={onClose} />

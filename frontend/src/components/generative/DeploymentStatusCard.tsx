@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { apiErrorDetail } from "@/lib/api";
 import { buttonVariants } from "@/components/ui/button";
+import { safeExternalHref } from "@/lib/safe-url";
 
 export interface PipelineStage {
   name: string;
@@ -113,9 +114,9 @@ export function DeploymentStatusCard({
         </div>
 
         <div className="flex items-center gap-2">
-          {data.deployed_url && (
+          {safeExternalHref(data.deployed_url) && (
             <a
-              href={data.deployed_url}
+              href={safeExternalHref(data.deployed_url)!}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonVariants({ variant: "secondary", size: "sm" })}

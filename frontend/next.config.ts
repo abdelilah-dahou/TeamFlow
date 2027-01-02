@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { apiAddress, releaseVersion } from "./src/lib/api-address";
+import { contentPolicy } from "./src/lib/browser-connections";
 
 const securityHeaders = [
   {
@@ -25,7 +27,14 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
+  {
+    key: "Content-Security-Policy",
+    value: contentPolicy(),
+  },
 ];
+
+// Lets the outside check see whether the web app and the API come from the same commit.
+const versionHeader = { key: "X-Web-Version", value: releaseVersion() };
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -38,27 +47,30 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        headers: [...securityHeaders, versionHeader],
       },
     ];
   },
   async rewrites() {
-    const rawBackendUrl =
-      process.env.INTERNAL_API_URL ||
-      (process.env.RAILWAY_SERVICE_TEAMFLOW_BACKEND_URL
-        ? `https://${process.env.RAILWAY_SERVICE_TEAMFLOW_BACKEND_URL}`
-        : "") ||
-      process.env.NEXT_PUBLIC_BACKEND_URL ||
-      "https://teamflow-backend-production-830a.up.railway.app";
+    const backendUrl = apiAddress();
 
-    const backendUrl = rawBackendUrl.replace(/\/$/, "");
-
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${backendUrl}/api/:path*/`,
-      },
-    ];
+    return {
+      // No page calls these. The scheduler and the bots' computer use the API's own address.
+      beforeFiles: ["/api/system/:path*", "/api/agents/bot-relay/:path*"].map((source) => ({
+        source,
+        destination: "/not-forwarded",
+      })),
+      afterFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${backendUrl}/api/:path*/`,
+        },
+        // AI tools connect to TeamFlow at /mcp and read there where to sign in.
+        ...["/mcp", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"].map(
+          (source) => ({ source, destination: `${backendUrl}${source}` })
+        ),
+      ],
+    };
   },
 };
 

@@ -17,6 +17,7 @@ import type {
   SEOAudit,
   Notification,
   User,
+  InvitedMember,
   PulseDashboard,
   TaskStatus,
   ProjectStatus,
@@ -572,13 +573,13 @@ export function useInviteMemberMutation() {
 
   return useMutation({
     mutationFn: async (data: { email: string; name?: string; role?: HumanRole }) => {
-      return apiFetch<User>("/organizations/invite/", {
+      return apiFetch<InvitedMember>("/organizations/invite/", {
         method: "POST",
         body: data,
       });
     },
     onSuccess: (data) => {
-      toast.success(`${data.email} is invited; they join once they accept`);
+      toast.success(`${data.email} is invited`);
       queryClient.invalidateQueries({ queryKey: queryKeys.team });
       queryClient.invalidateQueries({ queryKey: queryKeys.currentOrganization });
     },

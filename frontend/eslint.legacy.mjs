@@ -15,7 +15,6 @@ const files = [
   "src/app/(app)/projects/[id]/page.tsx",
   "src/app/(app)/projects/page.tsx",
   "src/app/(app)/pulse/page.tsx",
-  "src/app/(app)/queues/page.tsx",
   "src/app/(app)/settings/page.tsx",
   "src/app/(app)/team/page.tsx",
   "src/app/page.tsx",

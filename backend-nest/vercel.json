@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run vercel-build",
+  "regions": ["cdg1"],
+  "git": { "deploymentEnabled": false },
+  "schedules": {
+    "daily-cleanup": {
+      "schedule": "0 3 * * *",
+      "path": "/api/system/daily-cleanup",
+      "requestMethod": "GET"
+    }
+  }
+}

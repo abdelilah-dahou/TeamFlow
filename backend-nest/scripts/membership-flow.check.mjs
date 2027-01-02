@@ -3,8 +3,8 @@
 //   DATABASE_URL=postgres://.../test_teamflow npm run test:membership-flow
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
+import { databaseClient } from '../dist/prisma/database.js';
 import { AuthService } from '../dist/auth/auth.service.js';
 import { JwtStrategy } from '../dist/auth/jwt.strategy.js';
 import { OrganizationsService } from '../dist/organizations/organizations.service.js';
@@ -17,9 +17,10 @@ if (!/check|test/i.test(process.env.DATABASE_URL || '')) {
 process.env.JWT_SECRET ||= randomBytes(32).toString('hex');
 process.env.JWT_REFRESH_SECRET ||= randomBytes(32).toString('hex');
 process.env.AGENT_EMAIL_DOMAIN ||= 'agents.test';
+process.env.REGISTRATION_MODE = 'open';
 const agentDomain = process.env.AGENT_EMAIL_DOMAIN;
 
-const prisma = new PrismaClient();
+const prisma = databaseClient();
 const jwt = new JwtService();
 const clerk = { verifyClerkSession: async () => clerkIdentity };
 let clerkIdentity;
@@ -167,6 +168,33 @@ try {
     auth.login({ email: `qa+organization-${a.organizationId}@${agentDomain}`, password: '!agent' }),
     /Invalid email or password/,
   );
+
+  // By invitation only: the link makes the account, once, even for two requests at the same moment.
+  process.env.REGISTRATION_MODE = 'invited';
+  a = await principal(alice);
+  const signUp = (name, invitation) => auth.register({ email: email(name), password: `${name}-password-1`, name, invitation });
+  await rejects(signUp('erin'), /invitation link/);
+  const { invitation_code: code } = await orgs.inviteMember(a, { email: email('erin') });
+  const stored = await prisma.membership.findFirstOrThrow({ where: { user: { email: email('erin') } } });
+  assert.ok(!JSON.stringify(stored).includes(code), 'only a hash of the code is stored');
+  await rejects(signUp('mallory', code), /not valid/);
+  const tries = await Promise.allSettled([signUp('erin', code), signUp('erin', code)]);
+  assert.deepEqual(tries.map((t) => t.status).sort(), ['fulfilled', 'rejected']);
+  const erin = tries.find((t) => t.status === 'fulfilled').value;
+  assert.deepEqual([erin.user.organization, erin.user.role], [a.organizationId, 'member']);
+  await rejects(signUp('erin', code), /not valid/);
+  await rejects(orgs.create(await principal(erin), { name: 'Extra' }), /operator/);
+
+  const late = await orgs.inviteMember(a, { email: email('frank') });
+  await prisma.membership.updateMany({ where: { user: { email: email('frank') } }, data: { invitationExpiresAt: new Date(Date.now() - 1000) } });
+  await rejects(signUp('frank', late.invitation_code), /not valid/);
+
+  // Open to anybody: three workspaces for each person, also when they are asked for at the same moment.
+  process.env.REGISTRATION_MODE = 'open';
+  const gina = await principal(await signUp('gina'));
+  const made = await Promise.allSettled([1, 2, 3, 4].map((n) => orgs.create(gina, { name: `Extra ${n}` })));
+  assert.equal(made.filter((m) => m.status === 'fulfilled').length, 2, String(made.map((m) => m.reason)));
+  assert.equal(await prisma.organization.count({ where: { founderId: gina.id } }), 3);
 
   console.log('membership flow checks passed');
 } finally {

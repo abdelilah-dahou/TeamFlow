@@ -66,6 +66,6 @@ export default tseslint.config(
   },
 
   {
-    ignores: ["dist/**", "node_modules/**", "coverage/**", "scripts/**"],
+    ignores: ["src/generated/**", "dist/**", "node_modules/**", "coverage/**", "scripts/**"],
   }
 );

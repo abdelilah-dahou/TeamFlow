@@ -1,4 +1,4 @@
-// Thin fetch wrapper around the TeamFlow Django API with JWT handling.
+// Thin fetch wrapper around the TeamFlow API with JWT handling.
 
 import type { User, Organization } from "./types";
 
@@ -7,6 +7,11 @@ const API_BASE =
 
 const ACCESS_KEY = "teamflow_access";
 const REFRESH_KEY = "teamflow_refresh";
+/** Who of Clerk this session belongs to. Missing when it began in another way. */
+const CLERK_PERSON_KEY = "teamflow_clerk_person";
+
+/** This browser's session is over: whatever the page remembers belongs to somebody who left. */
+export const SESSION_ENDED = "teamflow:session-ended";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -21,16 +26,39 @@ export function setTokens(access: string, refresh?: string) {
 export function clearTokens() {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
+  localStorage.removeItem(CLERK_PERSON_KEY);
+  window.dispatchEvent(new Event(SESSION_ENDED));
 }
+
+export const clerkPersonOfSession = () => localStorage.getItem(CLERK_PERSON_KEY);
 
 export class ApiError extends Error {
   status: number;
   data: unknown;
-  constructor(status: number, data: unknown) {
+  /** Seconds to wait, when the server refuses because of too many requests. */
+  retryAfter?: number;
+  constructor(status: number, data: unknown, retryAfter?: number) {
     super(`API error ${status}`);
     this.status = status;
     this.data = data;
+    this.retryAfter = retryAfter;
   }
+}
+
+/** The server refused because something was done too often or too much is running. */
+export function isTooMany(err: unknown): err is ApiError {
+  return err instanceof ApiError && err.status === 429;
+}
+
+/** "in 45 seconds", "in 5 minutes", or "in a moment" when the server did not say. */
+export function waitingTime(seconds?: number): string {
+  if (!seconds) return "in a moment";
+  const [count, unit] = seconds < 60 ? [seconds, "second"] : [Math.ceil(seconds / 60), "minute"];
+  return `in ${count} ${unit}${count === 1 ? "" : "s"}`;
+}
+
+function retryAfterOf(res: Response): number | undefined {
+  return Number(res.headers?.get("Retry-After")) || undefined;
 }
 
 /** Human-readable message from an API error body (NestJS `message` or DRF `detail`). */
@@ -42,6 +70,7 @@ export function apiErrorDetail(err: unknown, fallback: string): string {
       if (typeof candidate === "string" && candidate.trim()) return candidate;
     }
   }
+  if (isTooMany(err)) return `Too many requests. Try again ${waitingTime(err.retryAfter)}.`;
   return fallback;
 }
 
@@ -56,6 +85,8 @@ async function performRefresh(): Promise<string | null> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh }),
   });
+  // Too many people behind one address: the session is still good, so it must not end here.
+  if (res.status === 429) throw new ApiError(429, null, retryAfterOf(res));
   if (!res.ok) return null;
   const data = await res.json();
   setTokens(data.access, data.refresh);
@@ -126,7 +157,7 @@ export async function apiFetch<T>(
     } catch {
       /* no body */
     }
-    throw new ApiError(res.status, data);
+    throw new ApiError(res.status, data, retryAfterOf(res));
   }
 
   if (res.status === 204 || res.status === 205) return undefined as T;
@@ -154,12 +185,13 @@ export async function loginWithKeycloakToken(token: string) {
 }
 
 /** Exchange a Clerk session token for a TeamFlow session. The token is the only identity input. */
-export async function loginWithClerkSession(payload: { token: string }) {
+export async function loginWithClerkSession(payload: { token: string; person: string }) {
   const data = await apiFetch<{ access: string; refresh: string; user?: User }>(
     "/auth/clerk/",
     { method: "POST", body: { token: payload.token }, auth: false }
   );
   setTokens(data.access, data.refresh);
+  localStorage.setItem(CLERK_PERSON_KEY, payload.person);
   return data;
 }
 
@@ -168,6 +200,8 @@ export async function register(payload: {
   name: string;
   password: string;
   organization_name?: string;
+  /** The code of an invitation link. */
+  invitation?: string;
 }) {
   return apiFetch("/auth/register/", {
     method: "POST",
@@ -333,7 +367,7 @@ export async function executeSwarmChain(taskId: number, instruction?: string) {
   });
 }
 
-interface AgentEventQuery {
+export interface AgentEventQuery {
   projectId?: number;
   taskId?: number;
   sessionId?: string;
@@ -400,13 +434,17 @@ export async function getAgentEvents(options: AgentEventQuery = {}) {
   }>(`/agents/events/${query ? `?${query}` : ""}`);
 }
 
+/**
+ * Reads events until the server ends the answer. True when it ended because no agent works in what
+ * is watched; false when the minute was over. Use `followAgentEvents` to keep watching.
+ */
 export async function streamAgentEvents(
   options: AgentEventQuery,
   onEvent: (event: import("./types").AgentEvent) => void,
   signal: AbortSignal,
   retry = true,
   onOpen?: () => void,
-) {
+): Promise<boolean> {
   const query = agentEventQuery(options);
   const token = getToken();
   const response = await fetch(`${API_BASE}/agents/events/stream/${query ? `?${query}` : ""}`, {
@@ -419,7 +457,7 @@ export async function streamAgentEvents(
     if (refreshed) return streamAgentEvents(options, onEvent, signal, false, onOpen);
   }
   if (!response.ok || !response.body) {
-    throw new ApiError(response.status, { detail: "Agent event stream unavailable." });
+    throw new ApiError(response.status, { detail: "Agent event stream unavailable." }, retryAfterOf(response));
   }
   onOpen?.();
 
@@ -433,10 +471,13 @@ export async function streamAgentEvents(
     const blocks = buffer.split("\n\n");
     buffer = blocks.pop() || "";
     for (const block of blocks) {
-      const dataLine = block.split("\n").find((line) => line.startsWith("data: "));
+      const lines = block.split("\n");
+      if (lines.includes("event: idle")) return true;
+      const dataLine = lines.find((line) => line.startsWith("data: "));
       if (dataLine) onEvent(JSON.parse(dataLine.slice(6)) as import("./types").AgentEvent);
     }
   }
+  return false;
 }
 
 // --- Pulse execution workspace ---
@@ -528,7 +569,7 @@ export function qaValidateTask(taskId: number) {
   );
 }
 
-// --- RabbitMQ & Dead Letter Queue (DLQ) Operations ---
+// --- Failed runs, for platform staff ---
 
 export async function getQueueMetrics() {
   return apiFetch<import("./types").QueueMetrics>("/queues/metrics/");
@@ -549,19 +590,19 @@ export async function getDeadLetterDetail(id: number) {
 }
 
 export async function replayDeadLetterMessage(id: number) {
-  return apiFetch<{ success: boolean; message: string }>(`/queues/dlq/${id}/replay/`, {
+  return apiFetch<{ success: boolean; replayed_task_id: string | null; queue: string }>(`/queues/dlq/${id}/replay/`, {
     method: "POST",
   });
 }
 
 export async function replayAllDeadLetters() {
-  return apiFetch<{ message: string; replayed_count: number }>(`/queues/dlq/replay-all/`, {
+  return apiFetch<{ total_pending: number; replayed_count: number; errors: string[] }>(`/queues/dlq/replay-all/`, {
     method: "POST",
   });
 }
 
 export async function purgeAllDeadLetters() {
-  return apiFetch<{ message: string; purged_count: number; broker_purged: boolean }>(
+  return apiFetch<{ db_records_purged: number }>(
     `/queues/dlq/purge-all/`,
     { method: "POST" }
   );

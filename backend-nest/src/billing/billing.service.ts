@@ -1,26 +1,33 @@
 import {
   Injectable,
   ForbiddenException,
+  Logger,
   ServiceUnavailableException,
   BadRequestException,
-  Optional,
 } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
-import { PrismaService } from '../prisma/prisma.service.js';
 import { randomUUID } from 'node:crypto';
-import { bridgePost } from '../common/python-bridge.js';
+import Stripe from 'stripe';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { PLANS } from './plans.js';
+import { redirectProblem, withQuery } from './redirect-url.js';
+import { isPaidTier, StripeConnection, type PaidTier } from './stripe-connection.js';
+
+const PRIVILEGED_ROLES = ['ceo', 'tech_lead', 'admin'];
+
+/** Customers made by mock-confirm do not exist in Stripe. */
+const isRealCustomer = (id: string | null): id is string => !!id && !id.startsWith('cus_mock_');
 
 /**
- * Stripe checkout and the customer portal are served by the Django service
- * (which also receives Stripe webhooks). Mock billing exists only for local
- * development with ALLOW_MOCK_BILLING=true.
+ * Stripe checkout and the customer portal. Without a Stripe key, payments are simulated,
+ * only for local development with ALLOW_MOCK_BILLING=true.
  */
 @Injectable()
 export class BillingService {
+  private readonly logger = new Logger(BillingService.name);
+
   constructor(
     private prisma: PrismaService,
-    @Optional() private httpService?: HttpService,
+    private stripe: StripeConnection,
   ) {}
 
   private mockBillingAllowed(): boolean {
@@ -31,146 +38,126 @@ export class BillingService {
   }
 
   private requirePrivilegedWorkspace(user: any) {
-    if (!this.isPrivileged(user) || !user.organizationId) {
+    const privileged = user.isStaff || user.isSuperuser || PRIVILEGED_ROLES.includes(user.role);
+    if (!privileged || !user.organizationId) {
       throw new ForbiddenException('A privileged workspace account is required');
     }
   }
 
-  private async viaStripe(user: any, path: string, body: Record<string, unknown>) {
-    if (!this.httpService) {
-      throw new ServiceUnavailableException('Billing provider is not configured');
-    }
-    const result = await bridgePost(this.httpService, user, path, body);
-    if (result.status === 502) {
-      throw new ServiceUnavailableException('The billing provider rejected the request');
-    }
-    return result.data;
+  private requireMock() {
+    if (!this.mockBillingAllowed()) throw new ServiceUnavailableException('Billing is not configured.');
   }
 
-  private isPrivileged(user: any): boolean {
-    return (
-      user.isStaff ||
-      user.isSuperuser ||
-      ['ceo', 'tech_lead', 'admin'].includes(user.role)
-    );
-  }
-
-  private requireMockBilling(user: any) {
-    if (!this.isPrivileged(user) || !user.organizationId) {
-      throw new ForbiddenException(
-        'A privileged workspace account is required',
-      );
-    }
-    const env = process.env.NODE_ENV || '';
-    if (
-      !['development', 'test'].includes(env) ||
-      process.env.ALLOW_MOCK_BILLING !== 'true'
-    ) {
-      throw new ServiceUnavailableException(
-        'Billing provider is not configured; mock billing is disabled',
-      );
-    }
-  }
-
-
-
-  private validateTier(tier: string) {
-    if (!['starter', 'growth', 'enterprise'].includes(tier))
-      throw new BadRequestException('Invalid subscription tier');
+  private requireRedirectUrl(url: string | undefined, field: string): string {
+    if (!url) throw new BadRequestException(`${field} must be provided by the client`);
+    const problem = redirectProblem(url);
+    if (problem === 'not-absolute') throw new BadRequestException(`${field} must be an absolute http(s) URL`);
+    if (problem) throw new BadRequestException(`${field} origin is not allowed`);
+    return url;
   }
 
   getPlans() {
     return {
-      plans: PLANS.map((plan) => {
-        let price_label: string | null = null;
-        if (plan.tier === 'starter') price_label = process.env.BILLING_PRICE_LABEL_STARTER || null;
-        else if (plan.tier === 'growth') price_label = process.env.BILLING_PRICE_LABEL_GROWTH || null;
-        else if (plan.tier === 'enterprise') price_label = process.env.BILLING_PRICE_LABEL_ENTERPRISE || null;
-        
-        let checkout_available = false;
-        if (plan.tier !== 'starter') {
-          checkout_available = this.mockBillingAllowed() || !!this.httpService;
-        }
-
-        return {
-          tier: plan.tier,
-          name: plan.name,
-          limits: plan.limits,
-          price_label,
-          checkout_available,
-        };
-      })
-    };
-  }
-
-  private requireRedirectUrl(url: string | undefined, field: string): string {
-    if (!url) {
-      throw new BadRequestException(`${field} must be provided by the client`);
-    }
-    try {
-      return new URL(url).toString();
-    } catch {
-      throw new BadRequestException(`${field} must be an absolute URL`);
-    }
-  }
-
-  async createCheckoutSession(
-    user: any,
-    tier = 'growth',
-    successUrl?: string,
-    cancelUrl?: string,
-  ) {
-    this.validateTier(tier);
-    this.requirePrivilegedWorkspace(user);
-    const defaultSuccess = this.requireRedirectUrl(successUrl, 'success_url');
-    const defaultCancel = this.requireRedirectUrl(cancelUrl, 'cancel_url');
-    if (!this.mockBillingAllowed()) {
-      return this.viaStripe(user, '/api/billing/create-checkout-session/', {
+      plans: PLANS.map(({ tier, name, limits }) => ({
         tier,
-        success_url: defaultSuccess,
-        cancel_url: defaultCancel,
-      });
-    }
-    this.requireMockBilling(user);
-
-    const mockSessionId = `cs_mock_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
-    const sep = defaultSuccess.includes('?') ? '&' : '?';
-    const checkoutUrl = `${defaultSuccess}${sep}session_id=${mockSessionId}&tier=${tier}`;
-
-    return {
-      id: mockSessionId,
-      url: checkoutUrl,
-      checkout_url: checkoutUrl,
-      mock: true,
-      tier,
-      success_url: defaultSuccess,
-      cancel_url: defaultCancel,
+        name,
+        limits,
+        price_label: process.env[`BILLING_PRICE_LABEL_${tier.toUpperCase()}`] || null,
+        checkout_available: isPaidTier(tier) && this.canBuy(tier),
+      })),
     };
+  }
+
+  private canBuy(tier: PaidTier): boolean {
+    return this.stripe.client() ? !!this.stripe.price(tier) : this.mockBillingAllowed();
+  }
+
+  async createCheckoutSession(user: any, tier: string = 'growth', successUrl?: string, cancelUrl?: string) {
+    if (!isPaidTier(tier)) throw new BadRequestException('Invalid subscription tier');
+    this.requirePrivilegedWorkspace(user);
+    const success = this.requireRedirectUrl(successUrl, 'success_url');
+    const cancel = this.requireRedirectUrl(cancelUrl, 'cancel_url');
+
+    const stripe = this.stripe.client();
+    if (!stripe) {
+      this.requireMock();
+      const id = `cs_mock_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+      return { id, url: withQuery(success, `session_id=${id}&tier=${tier}`), mock: true };
+    }
+    const price = this.stripe.price(tier);
+    if (!price) throw new ServiceUnavailableException(`No Stripe price is configured for tier: ${tier}`);
+
+    return this.askStripe(async () => {
+      const metadata = { org_id: user.organizationId, tier };
+      const session = await stripe.checkout.sessions.create({
+        customer: await this.customerOf(user.organizationId, stripe),
+        allowed_payment_method_types: ['card'],
+        line_items: [{ price, quantity: 1 }],
+        mode: 'subscription',
+        success_url: withQuery(success, `session_id={CHECKOUT_SESSION_ID}&tier=${tier}`),
+        cancel_url: cancel,
+        metadata,
+        subscription_data: { metadata },
+      });
+      return { id: session.id, url: session.url, mock: false };
+    });
   }
 
   async createPortalSession(user: any, returnUrl?: string) {
     this.requirePrivilegedWorkspace(user);
-    const defaultReturn = this.requireRedirectUrl(returnUrl, 'return_url');
-    if (!this.mockBillingAllowed()) {
-      return this.viaStripe(user, '/api/billing/customer-portal/', {
-        return_url: defaultReturn,
-      });
+    const return_url = this.requireRedirectUrl(returnUrl, 'return_url');
+
+    const stripe = this.stripe.client();
+    if (!stripe) {
+      this.requireMock();
+      return { url: withQuery(return_url, 'portal_mock=true'), mock: true };
     }
-    this.requireMockBilling(user);
+    const { stripeCustomerId: customer } = await this.workspace(user.organizationId);
+    if (!isRealCustomer(customer)) {
+      throw new ServiceUnavailableException('This workspace has no billing account yet.');
+    }
+    return this.askStripe(async () => {
+      const session = await stripe.billingPortal.sessions.create({ customer, return_url });
+      return { url: session.url, mock: false };
+    });
+  }
 
-    const mockPortalId = `portal_mock_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
+  private workspace(id: number) {
+    return this.prisma.organization.findUniqueOrThrow({
+      where: { id },
+      select: { name: true, stripeCustomerId: true },
+    });
+  }
 
-    return {
-      id: mockPortalId,
-      url: defaultReturn,
-      portal_url: defaultReturn,
-      mock: true,
-    };
+  /** The Stripe customer of a workspace, made at the first purchase. */
+  private async customerOf(id: number, stripe: Stripe): Promise<string> {
+    const { name, stripeCustomerId } = await this.workspace(id);
+    if (isRealCustomer(stripeCustomerId)) return stripeCustomerId;
+    const customer = await stripe.customers.create({ name, metadata: { org_id: id } });
+    // Two clicks at once: the first one saved wins, so both purchases belong to one customer.
+    const saved = await this.prisma.organization.updateMany({
+      where: { id, stripeCustomerId },
+      data: { stripeCustomerId: customer.id },
+    });
+    return saved.count ? customer.id : ((await this.workspace(id)).stripeCustomerId ?? customer.id);
+  }
+
+  private async askStripe<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      if (!(error instanceof Stripe.errors.StripeError)) throw error;
+      this.logger.warn(`Stripe refused: ${error.type} ${error.code ?? ''}`);
+      throw new ServiceUnavailableException('The billing provider rejected the request');
+    }
   }
 
   async mockConfirm(user: any, tier = 'growth') {
-    this.validateTier(tier);
-    this.requireMockBilling(user);
+    if (!PLANS.some((plan) => plan.tier === tier)) throw new BadRequestException('Invalid subscription tier');
+    this.requirePrivilegedWorkspace(user);
+    if (!this.mockBillingAllowed()) {
+      throw new ServiceUnavailableException('Billing provider is not configured; mock billing is disabled');
+    }
 
     const org = await this.prisma.organization.update({
       where: { id: user.organizationId },

@@ -380,6 +380,7 @@ class TestDeployAndRollbackJobs(unittest.TestCase):
         cb_req = self.callback_requests[0]
         cb_body = json.loads(cb_req.data.decode("utf-8"))
 
+        self.assertEqual(cb_body["deployment_id"], 301)
         self.assertEqual(cb_body["status"], "success")
         self.assertEqual(cb_body.get("commit_sha"), expected_sha)
         self.assertIn("Railway Deployment: railway-dep-1", cb_body["logs"])
@@ -451,6 +452,7 @@ class TestDeployAndRollbackJobs(unittest.TestCase):
 
         self.assertEqual(len(self.callback_requests), 1)
         cb_body = json.loads(self.callback_requests[0].data.decode("utf-8"))
+        self.assertEqual(cb_body["status"], "failed")
         self.assertEqual(cb_body["commit_sha"], reported_sha)
         self.assertIn("differs from requested commit", cb_body["logs"])
 

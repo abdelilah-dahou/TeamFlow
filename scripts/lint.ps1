@@ -118,16 +118,16 @@ Write-Host "`n>> [8/9] Checking Django migration drift..." -ForegroundColor Yell
 Invoke-Py (Join-Path $RepoRoot "backend\manage.py") @("makemigrations", "--check", "--dry-run")
 Write-Host "No unapplied model changes." -ForegroundColor Green
 
-# 9. Python lint (ruff) for backend/ and cli/
-Write-Host "`n>> [9/9] Running ruff on backend/ and cli/..." -ForegroundColor Yellow
+# 9. Python lint (ruff) for backend/, cli/ and parity/
+Write-Host "`n>> [9/9] Running ruff on backend/, cli/ and parity/..." -ForegroundColor Yellow
 Push-Location $RepoRoot
 try {
     if (Get-Command ruff -ErrorAction SilentlyContinue) {
-        ruff check backend cli
+        ruff check backend cli parity
     } elseif (Get-Command uvx -ErrorAction SilentlyContinue) {
-        uvx ruff@0.17.4 check backend cli
+        uvx ruff@0.17.4 check backend cli parity
     } else {
-        Invoke-Py "-m" @("ruff", "check", "backend", "cli")
+        Invoke-Py "-m" @("ruff", "check", "backend", "cli", "parity")
     }
     if ($LASTEXITCODE -ne 0) { throw "ruff failed with exit code $LASTEXITCODE" }
 } finally {

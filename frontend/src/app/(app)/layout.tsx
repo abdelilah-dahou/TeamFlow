@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { agentRunsAreOn, peoplePage } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
 import { useClerkSync } from "@/lib/providers/clerk-sync";
 import { apiFetch } from "@/lib/api";
@@ -11,6 +12,7 @@ import { Avatar, AgentTypeBadge } from "@/lib/ui";
 import { toast } from "sonner";
 import { BrandMark, Wordmark } from "@/components/Wordmark";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NoWorkspace } from "@/components/NoWorkspace";
 import { WorkspaceInvitations } from "@/components/WorkspaceInvitations";
 import {
   LayoutDashboard,
@@ -19,6 +21,7 @@ import {
   Rocket,
   SearchCheck,
   Settings,
+  Power,
   CreditCard,
   Bell,
   LogOut,
@@ -34,12 +37,22 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projects & Kanban", icon: Kanban },
   { href: "/pulse", label: "Pulse", icon: Timer },
-  { href: "/team", label: "People & AI agents", icon: Users },
+  { href: "/team", label: peoplePage(), icon: Users },
   { href: "/deployments", label: "Deployments", icon: Rocket },
   { href: "/queues", label: "Queues & DLQ", icon: Layers },
+  { href: "/ai-access", label: "AI access", icon: Power },
   { href: "/compliance", label: "SEO audits", icon: SearchCheck },
   { href: "/settings", label: "Workspace settings", icon: Settings },
 ];
+
+/** Pages for the people who run TeamFlow itself. */
+const STAFF_PAGES = ["/queues", "/ai-access"];
+
+/** The pages about AI agents belong to "People & AI agents". */
+function isOpen(href: string, pathname: string) {
+  const within = (base: string) => pathname === base || pathname.startsWith(base + "/");
+  return within(href) || (href === "/team" && within("/agents"));
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading, logout } = useAuth();
@@ -102,7 +115,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const unreadCount = notifications.filter((n) => !n.is_read).length;
   const isAi = Boolean(user.is_ai_agent);
 
-  const navItems = [...NAV];
+  // The server refuses everyone else; this only hides links that would lead nowhere.
+  const navItems = NAV.filter((item) => user.is_staff || !STAFF_PAGES.includes(item.href));
+  const needsWorkspace = !user.organization && !user.is_staff;
   if (user.role === "admin" || user.role === "ceo") {
     navItems.push({ href: "/billing", label: "Billing & plans", icon: CreditCard });
   }
@@ -149,9 +164,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active =
-                pathname === item.href ||
-                (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
+              const active = isOpen(item.href, pathname);
               return (
                 <Link
                   key={item.href}
@@ -254,9 +267,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </div>
                 {navItems.map((item) => {
                   const Icon = item.icon;
-                  const active =
-                    pathname === item.href ||
-                    (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
+                  const active = isOpen(item.href, pathname);
                   return (
                     <Link
                       key={item.href}
@@ -333,14 +344,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </button>
 
             <h1 className="text-sm font-bold text-ink">
-              {navItems.find((n) => pathname === n.href || pathname.startsWith(n.href + "/"))?.label ?? "TeamFlow"}
+              {navItems.find((n) => isOpen(n.href, pathname))?.label ?? "TeamFlow"}
             </h1>
 
             {/* Live Swarm Status Pill */}
-            <div className="hidden lg:inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
-              <span className="flex shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-              <span>LangGraph swarm online (9 AI agent seats)</span>
-            </div>
+            {agentRunsAreOn() && (
+              <div className="hidden lg:inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
+                <span className="flex shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+                <span>AI agent swarm (10 seats)</span>
+              </div>
+            )}
           </div>
 
           {/* Right Toolbar */}
@@ -449,7 +462,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           className="flex-1 overflow-auto p-6 lg:p-8 bg-bg text-ink focus:outline-none transition-colors duration-150"
         >
           <WorkspaceInvitations />
-          {children}
+          {needsWorkspace ? <NoWorkspace /> : children}
         </main>
       </div>
     </div>

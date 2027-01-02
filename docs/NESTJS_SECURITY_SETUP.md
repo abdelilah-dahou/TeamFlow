@@ -25,7 +25,30 @@ not create simulated execution records or automatically retry. After a timeout,
 check traces before retrying because Django might already have queued the job.
 Agent status is now authenticated and reflects Django's runtime checks.
 
-Every new registration founds its own workspace and becomes its CEO; the request
+## Who may make an account, and who may use the AI keys
+
+| Setting of the API | Values |
+|---|---|
+| `REGISTRATION_MODE` | `invited` (also when empty or mistyped): an account needs a one-time link, which an owner or admin gets on the team page when they invite somebody. It works for that address, once, for 7 days; the database keeps only a hash. `open`: anybody may sign up. |
+| `PASSWORD_SIGN_IN` | `on` (also when empty): people sign in with e-mail and password, and with Clerk where it is set. `off`: only with Clerk. The API then refuses signing in, registering, making accounts, changing a password and Keycloak with 403, ends every session of an account that is not linked to Clerk, and does not start unless Clerk is set completely. Another value does not start either. |
+| `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY` | Both, of one Clerk application, or neither. The secret one may be left out with `CLERK_SESSION_CLAIMS=on`. The web app needs the publishable one too, as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` when it is built, and never the secret one. |
+| `CLERK_SESSION_CLAIMS` | `on`: without the secret key, the API takes `email`, `email_verified` and `name` from Clerk's signed session token. They must be added in Clerk first ([how, and what is lost](GOING_ONLINE.md#clerk)). With the secret key set, the API asks Clerk instead. |
+| `CLERK_AUTHORIZED_PARTIES` | The addresses of the web app whose Clerk sessions count. Online exactly one. |
+| `AI_ACCESS_MODE` | `approved` (also when empty or mistyped): only workspaces that platform staff switched on at **AI access** (`/ai-access`) may start agents. `all`: every workspace may. |
+| `AGENT_MAX_RUNS_PER_DAY` | The most runs one workspace may start in a day, 50 unless set. `AGENT_MAX_RUNS_PER_WORKSPACE` and `AGENT_MAX_RUNS` limit how many work at the same time. |
+
+`GET /api/auth/registration` tells the web app what it may offer: `registration` and `password_sign_in`.
+
+With Clerk, an account needs a verified e-mail address. Signing out of TeamFlow also ends the Clerk session. Blocking a
+person in Clerk stops their next sign-in, but does not end a TeamFlow session they already have. An invited person
+signs up with Clerk, with the invited address, and then accepts the invitation in TeamFlow.
+
+With `invited`, only platform staff can make more workspaces; with `open`, a person can make three. The first admin's
+workspace may use agents from the start. Stopping a workspace refuses new runs and lets runs at work end.
+
+## Accounts and sessions
+
+Without an invitation link, every new registration founds its own workspace and becomes its CEO; the request
 cannot choose a role or join an existing workspace. Organization, account and
 membership creation use one transaction. People hold only the CEO, Admin or
 Member workspace roles; specialist roles belong to AI agent seats, which cannot

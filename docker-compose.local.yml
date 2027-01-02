@@ -1,0 +1,50 @@
+# The one TeamFlow on this computer: http://localhost:3100
+#
+# In .env (copy .env.example), next to the other values:
+#   COMPOSE_PROJECT_NAME=teamflow-one
+#   COMPOSE_PATH_SEPARATOR=;
+#   COMPOSE_FILE=docker-compose.yml;docker-compose.local.yml
+# Then:
+#   docker compose up -d --build    start (or update after a code change)
+#   docker compose stop             stop, keeping the data
+#
+# Everything listens on this computer only. The web app is on 3100 because Windows
+# reserves ports 2938-3037 on some machines. The fixed container names of the base
+# file are dropped so that an older copy's stopped containers can stay in place.
+services:
+  db:
+    container_name: !reset null
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT:-5532}:5432"
+  redis:
+    container_name: !reset null
+  backend:
+    container_name: !reset null
+    image: teamflow-one-backend
+    ports: !override
+      - "127.0.0.1:8000:8000"
+  celery_worker:
+    container_name: !reset null
+    # Same image as backend, so it is built once.
+    image: teamflow-one-backend
+    build: !reset null
+    depends_on:
+      backend:
+        condition: service_healthy
+  backend_nest:
+    container_name: !reset null
+    ports: !override
+      - "127.0.0.1:8001:8001"
+  frontend:
+    container_name: !reset null
+    ports: !override
+      - "127.0.0.1:3100:3000"
+
+  # Not needed locally: Celery uses Redis, and tracing is off without Langfuse keys.
+  # Add them with: docker compose --profile extras up -d
+  rabbitmq:
+    container_name: !reset null
+    profiles: ["extras"]
+  langfuse:
+    container_name: !reset null
+    profiles: ["extras"]

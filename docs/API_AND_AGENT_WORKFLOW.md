@@ -1,5 +1,7 @@
 # 📡 TeamFlow API & Agent Workflow Reference
 
+> **This describes the old version, with Django**, except for [Custom AI agents](#custom-ai-agents). Start with the [README](../README.md).
+
 This document provides a reference for the REST API endpoints, autonomous swarm chain execution, Product Manager roadmap decomposition, and real-time inter-agent communication streams.
 
 ---

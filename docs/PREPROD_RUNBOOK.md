@@ -1,5 +1,7 @@
 # TeamFlow pre-production runbook
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 **Updated:** 2026-09-20
 **Supported deployment path:** Railway Infrastructure as Code (`.railway/railway.ts`)
 
@@ -67,7 +69,8 @@ Configure the following variables (by name only):
    - `DATABASE_URL`: Injected via Railway reference `${{teamflow-db.DATABASE_URL}}`.
    - `REDIS_URL`: Injected via Railway reference `${{teamflow-redis.REDIS_URL}}`.
 3. **Authentication (Clerk).**
-   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`.
+   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` (or `CLERK_SESSION_CLAIMS=on`), `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`.
+   - `PASSWORD_SIGN_IN=off` in the NestJS API makes Clerk the only way to sign in.
 4. **AI Agents and model providers.**
    - At least one of `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `OLLAMA_BASE_URL`.
    - `GEMINI_MODEL`, `OPENAI_MODEL`, `OLLAMA_MODEL` (optional overrides).
@@ -192,6 +195,7 @@ reports (`backend/deployments/providers.py`).
 {
   "action": "deploy",
   "deployment_id": 42,
+  "organization_id": 3,
   "project_id": 7,
   "project": "Payments",
   "github_repo": "your-org/payments",
@@ -202,17 +206,19 @@ reports (`backend/deployments/providers.py`).
 }
 ```
 
-`action` is `deploy` or `rollback`. The body is signed with
+`action` is `deploy` or `rollback`. `organization_id` is the workspace that asked. The hook belongs to one
+workspace, the one `DEPLOY_HOOK_WORKSPACE_ID` names; without it nobody can deploy. The body is signed with
 `X-TeamFlow-Signature: sha256=<hex HMAC-SHA256 of the raw body using DEPLOY_HOOK_SECRET>`.
 A 2xx response marks the deployment `in_progress`; anything else marks it `failed`.
 
 **Callback** (`POST callback_url`, JSON, same signature header):
 
 ```json
-{ "status": "success", "logs": "...", "commit_sha": "abc1234" }
+{ "deployment_id": 42, "status": "success", "logs": "...", "commit_sha": "abc1234" }
 ```
 
-`status` is one of `in_progress`, `success`, `failed`, `rolled_back`, `cancelled`.
+`deployment_id` is required: send back the one from the request. A callback without it, or with
+another one, gets 409. `status` is one of `in_progress`, `success`, `failed`, `rolled_back`, `cancelled`.
 Unsigned callbacks get 401; callbacks after a final status get 409.
 
 ## 6. Operations, backups, and restore drill

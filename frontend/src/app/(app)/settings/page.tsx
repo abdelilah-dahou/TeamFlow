@@ -3,10 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { apiFetch, setTokens } from "@/lib/api";
+import { apiErrorDetail, apiFetch, isTooMany, setTokens } from "@/lib/api";
+import { useQueryParam } from "@/lib/hooks";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
+import { safeExternalHref } from "@/lib/safe-url";
 import { Avatar, HUMAN_ROLE_OPTIONS, ROLE_COLORS, ROLE_LABELS, roleLabel } from "@/lib/ui";
-import type { HumanRole } from "@/lib/types";
+import { usePasswordSignIn, useRegistrationMode } from "@/lib/registration";
+import type { HumanRole, InvitedMember } from "@/lib/types";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import {
@@ -46,6 +50,9 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { InvitationLinkModal } from "@/components/InvitationLinkModal";
+import { NoWayIn } from "@/components/auth/ClerkEntry";
+import { ClerkSecurity } from "@/components/auth/ClerkSecurity";
 
 interface SlackIntegrationResponse {
   webhook_configured?: boolean;
@@ -95,6 +102,10 @@ interface GitHubTestResponse {
   };
 }
 
+const CLERK_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+const TABS = ["profile", "security", "workspace", "integrations", "export"] as const;
+type SettingsTab = (typeof TABS)[number];
+
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -137,7 +148,10 @@ export default function SettingsPage() {
   const [testingGithub, setTestingGithub] = useState(false);
 
   // Active tab
-  const [activeTab, setActiveTab] = useState<"profile" | "security" | "workspace" | "integrations" | "export">("profile");
+  const [chosenTab, setActiveTab] = useState<SettingsTab | null>(null);
+  // Other pages link to one tab with ?tab=.
+  const linkedTab = useQueryParam("tab");
+  const activeTab = chosenTab ?? TABS.find((tab) => tab === linkedTab) ?? "profile";
 
   const isWorkspaceOwner = user?.role === "ceo";
   const canManageWorkspace = isWorkspaceOwner || user?.role === "admin";
@@ -150,6 +164,9 @@ export default function SettingsPage() {
   const switchOrgMutation = useSwitchOrganizationMutation();
   const leaveOrgMutation = useLeaveOrganizationMutation();
   const inviteMemberMutation = useInviteMemberMutation();
+  const passwords = usePasswordSignIn();
+  const mayFoundWorkspace = useRegistrationMode() === "open" || Boolean(user?.is_staff);
+  const [invited, setInvited] = useState<InvitedMember | null>(null);
 
   const [workspaceNameDraft, setWorkspaceName] = useState<string | null>(null);
   const [showCreateOrg, setShowCreateOrg] = useState(false);
@@ -202,11 +219,12 @@ export default function SettingsPage() {
     e.preventDefault();
     if (!inviteEmail.trim()) return;
     try {
-      await inviteMemberMutation.mutateAsync({
+      const answer = await inviteMemberMutation.mutateAsync({
         email: inviteEmail.trim(),
         name: inviteName.trim() || undefined,
         role: inviteRole,
       });
+      setInvited(answer);
       setInviteEmail("");
       setInviteName("");
       setShowInviteForm(false);
@@ -284,8 +302,12 @@ export default function SettingsPage() {
       toast.success("Password changed. Other sessions were signed out.");
       setOldPassword("");
       setNewPassword("");
-    } catch {
-      toast.error("Failed to change password. Please check your current password.");
+    } catch (err) {
+      toast.error(
+        isTooMany(err)
+          ? apiErrorDetail(err, "")
+          : "Failed to change password. Please check your current password."
+      );
     } finally {
       setSavingPassword(false);
     }
@@ -415,6 +437,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
+      {invited && <InvitationLinkModal invited={invited} onClose={() => setInvited(null)} />}
       {/* Header */}
       <div className="border-b border-line pb-6">
         <h1 className="text-2xl sm:text-3xl font-bold text-ink">
@@ -426,7 +449,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-line">
+      <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-line">
         <button
           onClick={() => setActiveTab("profile")}
           className={`pb-3 px-3 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
@@ -626,7 +649,8 @@ export default function SettingsPage() {
       {/* Security Tab */}
       {activeTab === "security" && (
         <div className="rounded-card border border-line bg-surface p-6">
-          <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
+          {!passwords && (CLERK_CONFIGURED ? <ClerkSecurity /> : <NoWayIn />)}
+          {passwords && <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
             <h3 className="text-sm font-bold text-ink mb-2 flex items-center gap-2">
               <Key className="h-4 w-4 text-ink-muted" />
               <span>Change password</span>
@@ -660,7 +684,7 @@ export default function SettingsPage() {
             >
               {savingPassword ? "Updating..." : "Update password"}
             </button>
-          </form>
+          </form>}
         </div>
       )}
 
@@ -847,23 +871,23 @@ export default function SettingsPage() {
 
             {/* Plan Feature Badges */}
             <div className="pt-2 border-t border-line flex flex-wrap gap-2 text-xs">
-              <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
-                currentOrg?.limits?.ai_agent_swarm
-                  ? "bg-red-soft border-red-line text-red-text"
-                  : "bg-surface-raised border-line text-ink-muted"
-              }`}>
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>AI agent swarm: {currentOrg?.limits?.ai_agent_swarm ? "Enabled" : "Upgrade required"}</span>
-              </span>
+              {agentRunsAreOn() && (
+                <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
+                  currentOrg?.limits?.ai_agent_swarm
+                    ? "bg-red-soft border-red-line text-red-text"
+                    : "bg-surface-raised border-line text-ink-muted"
+                }`}>
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>AI agent swarm: {currentOrg?.limits?.ai_agent_swarm ? "Enabled" : "Upgrade required"}</span>
+                </span>
+              )}
 
-              <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
-                currentOrg?.limits?.dedicated_clerk_sso
-                  ? "bg-surface-raised border-line text-ink-muted"
-                  : "bg-surface-raised border-line text-ink-muted"
-              }`}>
-                <Shield className="h-3.5 w-3.5" />
-                <span>SSO identity sync: {currentOrg?.limits?.dedicated_clerk_sso ? "Active" : "Disabled"}</span>
-              </span>
+              {CLERK_CONFIGURED && (
+                <span className="px-2.5 py-1 rounded-control border flex items-center gap-1.5 bg-surface-raised border-line text-ink-muted">
+                  <Shield className="h-3.5 w-3.5" />
+                  <span>SSO identity sync: {currentOrg?.limits?.dedicated_clerk_sso ? "Active" : "Disabled"}</span>
+                </span>
+              )}
 
               <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
                 currentOrg?.limits?.unlimited_traces
@@ -871,7 +895,7 @@ export default function SettingsPage() {
                   : "bg-surface-raised border-line text-ink-muted"
               }`}>
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Langfuse tracing: {currentOrg?.limits?.unlimited_traces ? "Unlimited" : "Standard"}</span>
+                <span>Run history: {currentOrg?.limits?.unlimited_traces ? "Unlimited" : "Standard"}</span>
               </span>
             </div>
           </div>
@@ -890,14 +914,16 @@ export default function SettingsPage() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowCreateOrg(!showCreateOrg)}
-                className={buttonVariants({ size: "sm" })}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>New workspace</span>
-              </button>
+              {mayFoundWorkspace && (
+                <button
+                  type="button"
+                  onClick={() => setShowCreateOrg(!showCreateOrg)}
+                  className={buttonVariants({ size: "sm" })}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>New workspace</span>
+                </button>
+              )}
             </div>
 
             {/* Create Workspace Form (Toggleable) */}
@@ -917,7 +943,7 @@ export default function SettingsPage() {
                     className={fieldClasses}
                   />
                   <p className="mt-1 text-caption text-ink-muted">
-                    You become its CEO and keep your other workspaces. New workspaces start on the Starter plan; upgrade from Billing.
+                    You become its CEO and keep your other workspaces. You can make three. New workspaces start on the Starter plan; upgrade from Billing.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 justify-end">
@@ -1027,7 +1053,7 @@ export default function SettingsPage() {
                     <span>Invite team member</span>
                   </h3>
                   <p className="text-xs text-ink-muted mt-0.5">
-                    Invite people to <span className="text-ink font-medium">{currentOrg?.name || user?.organization_name}</span>. AI agents are provided by the workspace.
+                    Invite people to <span className="text-ink font-medium">{currentOrg?.name || user?.organization_name}</span>.{agentRunsAreOn() && " AI agents are provided by the workspace."}
                   </p>
                 </div>
 
@@ -1080,7 +1106,7 @@ export default function SettingsPage() {
                       ))}
                     </select>
                     <p className="mt-1 text-caption text-ink-muted">
-                      They join once they sign in with this email and accept the invitation.
+                      You get a link to copy and send them. They make their account with it, or sign in and accept.
                     </p>
                   </div>
 
@@ -1095,7 +1121,7 @@ export default function SettingsPage() {
                       ) : (
                         <Send className="h-3.5 w-3.5" />
                       )}
-                      <span>Send invitation</span>
+                      <span>Create invitation</span>
                     </button>
                   </div>
                 </form>
@@ -1117,13 +1143,17 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-                    <span>GitHub & autonomous DevOps integration</span>
-                    <span className="text-caption font-bold px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text border border-warning-text/35">
-                      DevOps agent
-                    </span>
+                    <span>{agentRunsAreOn() ? "GitHub & autonomous DevOps integration" : "GitHub"}</span>
+                    {agentRunsAreOn() && (
+                      <span className="text-caption font-bold px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text border border-warning-text/35">
+                        DevOps agent
+                      </span>
+                    )}
                   </h3>
                   <p className="text-xs text-ink-muted mt-0.5">
-                    Empowers the DevOps agent to autonomously provision GitHub repositories, bootstrap CI/CD pipelines, and push branches.
+                    {agentRunsAreOn()
+                      ? "Empowers the DevOps agent to autonomously provision GitHub repositories, bootstrap CI/CD pipelines, and push branches."
+                      : "Keeps this workspace's GitHub connection. Creating repositories and writing code is work of the built-in AI agents, which are switched off here."}
                   </p>
                 </div>
               </div>
@@ -1170,7 +1200,7 @@ export default function SettingsPage() {
                 </div>
 
                 <a
-                  href={githubAccount.html_url}
+                  href={safeExternalHref(githubAccount.html_url) ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: "secondary", size: "sm", className: "shrink-0 self-start sm:self-auto" })}
@@ -1198,66 +1228,71 @@ export default function SettingsPage() {
                   className={fieldClasses}
                 />
                 <p className="text-caption text-ink-muted mt-1">
-                  Configure a token with <code className="text-ink-muted">repo</code> and <code className="text-ink-muted">workflow</code> scopes so the DevOps agent can create repositories and push CI/CD configurations.
+                  Configure a token with <code className="text-ink-muted">repo</code> and <code className="text-ink-muted">workflow</code> scopes{agentRunsAreOn() && " so the DevOps agent can create repositories and push CI/CD configurations"}.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">
-                    Default GitHub account or organization
-                  </label>
-                  <input
-                    type="text"
-                    value={githubOrg}
-                    onChange={(e) => setGithubOrg(e.target.value)}
-                    placeholder="Organization or user"
-                    className={fieldClasses}
-                  />
-                  <p className="text-caption text-ink-muted mt-0.5">
-                    Target account/organization where repositories will be created.
-                  </p>
-                </div>
+              {/* How a new repository is made, which only the built-in agents do. */}
+              {agentRunsAreOn() && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">
+                        Default GitHub account or organization
+                      </label>
+                      <input
+                        type="text"
+                        value={githubOrg}
+                        onChange={(e) => setGithubOrg(e.target.value)}
+                        placeholder="Organization or user"
+                        className={fieldClasses}
+                      />
+                      <p className="text-caption text-ink-muted mt-0.5">
+                        Target account/organization where repositories will be created.
+                      </p>
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">
-                    Default repository visibility
-                  </label>
-                  <select
-                    value={githubVisibility}
-                    onChange={(e) => setGithubVisibility(e.target.value as "public" | "private")}
-                    className={fieldClasses}
-                  >
-                    <option value="public">Public (open source)</option>
-                    <option value="private">Private (restricted access)</option>
-                  </select>
-                  <p className="text-caption text-ink-muted mt-0.5">
-                    New repositories will inherit this visibility by default.
-                  </p>
-                </div>
-              </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">
+                        Default repository visibility
+                      </label>
+                      <select
+                        value={githubVisibility}
+                        onChange={(e) => setGithubVisibility(e.target.value as "public" | "private")}
+                        className={fieldClasses}
+                      >
+                        <option value="public">Public (open source)</option>
+                        <option value="private">Private (restricted access)</option>
+                      </select>
+                      <p className="text-caption text-ink-muted mt-0.5">
+                        New repositories will inherit this visibility by default.
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="border-t border-line pt-3 flex flex-wrap gap-4 text-xs text-ink">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={githubAutoInit}
-                    onChange={(e) => setGithubAutoInit(e.target.checked)}
-                    className="rounded-sm border-line-strong accent-red focus:ring-focus"
-                  />
-                  <span>Auto-initialize README.md & .gitignore</span>
-                </label>
+                  <div className="border-t border-line pt-3 flex flex-wrap gap-4 text-xs text-ink">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={githubAutoInit}
+                        onChange={(e) => setGithubAutoInit(e.target.checked)}
+                        className="rounded-sm border-line-strong accent-red focus:ring-focus"
+                      />
+                      <span>Auto-initialize README.md & .gitignore</span>
+                    </label>
 
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={githubIncludeCi}
-                    onChange={(e) => setGithubIncludeCi(e.target.checked)}
-                    className="rounded-sm border-line-strong text-warning-text focus:ring-focus"
-                  />
-                  <span>Inject DevOps GitHub Actions CI workflow (<code className="text-warning-text">ci.yml</code>)</span>
-                </label>
-              </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={githubIncludeCi}
+                        onChange={(e) => setGithubIncludeCi(e.target.checked)}
+                        className="rounded-sm border-line-strong text-warning-text focus:ring-focus"
+                      />
+                      <span>Inject DevOps GitHub Actions CI workflow (<code className="text-warning-text">ci.yml</code>)</span>
+                    </label>
+                  </div>
+                </>
+              )}
 
               <div className="flex items-center justify-between pt-4 border-t border-line">
                 <button
@@ -1457,7 +1492,7 @@ export default function SettingsPage() {
             Download your full project records, ticket logs, comments, and audit histories in standard portable formats.
           </p>
 
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={() => handleExportData("json")}
               className={buttonVariants()}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   apiFetch,
@@ -14,17 +14,21 @@ import {
   ingestRAGKnowledge,
   normalizeList,
   startPulseFocus,
-  streamAgentEvents,
   updatePulseFocus,
   listApprovals,
   approveRelease,
   rejectRelease,
   apiErrorDetail,
+  isTooMany,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
 import { useAgentClusterStatus } from "@/lib/queries";
+import { isRefused } from "@/lib/queues";
+import { AiAccessNotice } from "@/components/AiAccessNotice";
 import { BotHandoffPanel } from "@/components/BotHandoffPanel";
+import { CommentBox } from "@/components/tickets/CommentBox";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
 import type {
   AgentExecutionTrace,
@@ -86,12 +90,15 @@ import {
   AgentReasoningTerminal,
   ValidationContractCard,
   PullRequestCard,
-  LangfuseSessionCard,
+  AgentRunCard,
   AgentToolConfirmationModal,
   GenerativeMessageRenderer,
 } from "@/components/generative";
+import { safeExternalHref } from "@/lib/safe-url";
 import type { ValidationItem } from "@/components/generative/ValidationContractCard";
 import { type ToolConfirmationRequest } from "@/lib/useAgentStream";
+import { followAgentEvents, type AgentFollower } from "@/lib/agent-live";
+import { CONNECT_GITHUB_HREF, RepositoryNotice } from "@/components/RepositoryNotice";
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -107,7 +114,7 @@ interface TaskCommentResponse {
 }
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return apiErrorDetail(error, error instanceof Error ? error.message : String(error));
 }
 
 /** One shape for a release approval, whether it arrived by stream or by fetch. */
@@ -226,17 +233,18 @@ export default function ProjectBoardPage() {
         },
       });
 
-      if (res.ok && res.html_url) {
+      const safeRepoUrl = safeExternalHref(res.html_url);
+      if (res.ok && safeRepoUrl) {
         toast.success(
           <div className="flex flex-col gap-1">
             <span className="font-bold text-on-red">DevOps agent provisioned GitHub repo</span>
             <a
-              href={res.html_url}
+              href={safeRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-info-text hover:underline inline-flex items-center gap-1 font-mono"
             >
-              {res.repo_name || res.html_url}
+              {res.repo_name || safeRepoUrl}
               <ExternalLink className="h-3.5 w-3.5 inline" />
             </a>
           </div>
@@ -292,6 +300,12 @@ export default function ProjectBoardPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  /** Keeps the board current with its open ticket. A late answer must not open a closed one again. */
+  const showTicket = useCallback((updated: Task) => {
+    setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    setSelected((open) => (open?.id === updated.id ? updated : open));
+  }, []);
 
 
   async function moveTask(task: Task, toStatus: TaskStatus) {
@@ -387,7 +401,7 @@ export default function ProjectBoardPage() {
             </span>
             {project.github_repo && (
               <a
-                href={`https://github.com/${project.github_repo}`}
+                href={safeExternalHref(`https://github.com/${project.github_repo}`) ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-raised border border-line hover:border-line-strong text-caption font-bold text-ink-muted hover:text-ink transition font-mono"
@@ -406,45 +420,51 @@ export default function ProjectBoardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setDevopsRepoName(project.name.toLowerCase().replace(/[^a-z0-9_-]/g, "-"));
-              setShowDevopsModal(true);
-            }}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="DevOps agent: provision and link remote GitHub repository with CI/CD"
-            aria-label="DevOps GitHub provisioning"
-            aria-haspopup="dialog"
-          >
-            <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{project.github_repo ? "DevOps: sync repo" : "DevOps: create repo"}</span>
-          </button>
+          {agentRunsAreOn() && (
+            <button
+              type="button"
+              onClick={() => {
+                setDevopsRepoName(project.name.toLowerCase().replace(/[^a-z0-9_-]/g, "-"));
+                setShowDevopsModal(true);
+              }}
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+              title="DevOps agent: provision and link remote GitHub repository with CI/CD"
+              aria-label="DevOps GitHub provisioning"
+              aria-haspopup="dialog"
+            >
+              <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <span>{project.github_repo ? "DevOps: sync repo" : "DevOps: create repo"}</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setShowFeedModal(true)}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="Flux de communication en direct : observez les agents collaborer et dialoguer en direct"
-            aria-label="Flux de communication en direct"
-            aria-haspopup="dialog"
-          >
-            <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-            <Radio className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>Flux de communication</span>
-          </button>
+          {agentRunsAreOn() && (
+            <button
+              type="button"
+              onClick={() => setShowFeedModal(true)}
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+              title="Flux de communication en direct : observez les agents collaborer et dialoguer en direct"
+              aria-label="Flux de communication en direct"
+              aria-haspopup="dialog"
+            >
+              <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+              <Radio className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <span>Flux de communication</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setShowPmModal(true)}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="AI product manager: decompose plan into Kanban tickets and assign AI specialists"
-            aria-label="Plan with AI product manager"
-            aria-haspopup="dialog"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>Plan with AI PM</span>
-          </button>
+          {agentRunsAreOn() && (
+            <button
+              type="button"
+              onClick={() => setShowPmModal(true)}
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+              title="AI product manager: decompose plan into Kanban tickets and assign AI specialists"
+              aria-label="Plan with AI product manager"
+              aria-haspopup="dialog"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <span>Plan with AI PM</span>
+            </button>
+          )}
 
           <Link
             href={`/pulse?project=${projectId}`}
@@ -456,17 +476,19 @@ export default function ProjectBoardPage() {
             <span>Pulse cockpit</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handleIngestRag}
-            disabled={ingestingRag}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="Ingest architecture documents & codebase chunks into pgvector"
-            aria-label="Ingest RAG knowledge into pgvector"
-          >
-            <Database className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{ingestingRag ? "Ingesting pgvector…" : "Ingest RAG knowledge"}</span>
-          </button>
+          {agentRunsAreOn() && (
+            <button
+              type="button"
+              onClick={handleIngestRag}
+              disabled={ingestingRag}
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+              title="Ingest architecture documents & codebase chunks into pgvector"
+              aria-label="Ingest RAG knowledge into pgvector"
+            >
+              <Database className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <span>{ingestingRag ? "Ingesting pgvector…" : "Ingest RAG knowledge"}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -791,13 +813,11 @@ export default function ProjectBoardPage() {
       {selected && (
         <TaskDetailPanel
           task={selected}
+          hasRepository={Boolean(project.github_repo)}
           teamMembers={teamMembers}
           currentUserRole={user?.role}
           onClose={() => setSelected(null)}
-          onChanged={(updated) => {
-            setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-            setSelected(updated);
-          }}
+          onChanged={showTicket}
         />
       )}
 
@@ -828,6 +848,7 @@ export default function ProjectBoardPage() {
             </div>
 
             <form onSubmit={handlePmGenerateTasks} className="space-y-4">
+              <AiAccessNotice />
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Feature vision / sprint roadmap plan
@@ -1072,12 +1093,14 @@ export default function ProjectBoardPage() {
 
 function TaskDetailPanel({
   task,
+  hasRepository,
   teamMembers,
   currentUserRole,
   onClose,
   onChanged,
 }: {
   task: Task;
+  hasRepository: boolean;
   teamMembers: User[];
   currentUserRole?: string;
   onClose: () => void;
@@ -1200,10 +1223,11 @@ function TaskDetailPanel({
   const [activeAgent, setActiveAgent] = useState<{ name: string; role: string } | null>(null);
   const [activeTool, setActiveTool] = useState<{ name: string; args?: unknown; status: string } | null>(null);
   const [pendingConfirmation, setPendingConfirmation] = useState<ToolConfirmationRequest | null>(null);
-  const lastEventIdRef = useRef<number>(0);
+  const followerRef = useRef<AgentFollower | null>(null);
 
   const [decisionBusy, setDecisionBusy] = useState(false);
   const { user } = useAuth();
+  const router = useRouter();
 
   // A pending release is shown whether it arrived on the live stream or was waiting
   // before this page was opened.
@@ -1266,115 +1290,99 @@ function TaskDetailPanel({
         toast.success("Release rejected.");
       }
       setPendingConfirmation(null);
+      followerRef.current?.wake();
       refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "The decision could not be recorded.");
+      toast.error(apiErrorDetail(error, "The decision could not be recorded."));
     } finally {
       setDecisionBusy(false);
     }
   };
 
   const refresh = useCallback(() => {
-    apiFetch<Task>(`/tasks/${task.id}/`).then(setDetail);
+    apiFetch<Task>(`/tasks/${task.id}/`)
+      .then((current) => {
+        setDetail(current);
+        onChanged(current);
+      })
+      .catch(() => {});
     getAgentTraces(task.id).then(setTraces).catch(() => {});
-  }, [task.id]);
+  }, [task.id, onChanged]);
 
   useEffect(() => {
     refresh();
   }, [refresh]);
 
-  // Fetch initial agent events for this task
+  // Follow the agents at work on this ticket, after the events already recorded
   useEffect(() => {
-    getAgentEvents({ taskId: task.id })
-      .then((res) => {
-        if (res.events && res.events.length > 0) {
-          setLiveEvents(res.events);
-          lastEventIdRef.current = res.last_event_id || res.events[res.events.length - 1].id;
-        }
-      })
-      .catch(() => {});
-  }, [task.id]);
-
-  // Real-time SSE stream subscription for this task
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-
-    async function listen() {
-      while (active && !controller.signal.aborted) {
-        try {
-          await streamAgentEvents(
-            { taskId: task.id, after: lastEventIdRef.current },
-            (event) => {
-              if (!active) return;
-              lastEventIdRef.current = Math.max(lastEventIdRef.current, event.id);
-              setLiveEvents((prev) => {
-                if (prev.some((e) => e.id === event.id)) return prev;
-                return [...prev, event].slice(-100);
-              });
-
-              if (event.sender_name) {
-                setActiveAgent({ name: event.sender_name, role: event.sender_role });
-              }
-
-              if (
-                event.event_type === "thought" ||
-                event.event_type === "tool_call" ||
-                event.event_type === "progress" ||
-                event.event_type === "started"
-              ) {
-                setIsStreaming(true);
-                setStreamingStatus(event.message || "The AI is reasoning...");
-                if (event.event_type === "thought") {
-                  setActiveTokens(event.message);
-                } else if (event.event_type === "tool_call") {
-                  setActiveTool({
-                    name: String(event.metadata?.tool_name || "Tool execution"),
-                    args: event.metadata?.tool_args,
-                    status: "running",
-                  });
-                }
-              }
-              if (event.metadata?.requires_confirmation && event.metadata?.approval_id) {
-                // The release gate emits this as a `blocked` event, not a tool call.
-                setPendingConfirmation(approvalToConfirmation({
-                  id: Number(event.metadata.approval_id),
-                  title: String(event.metadata.confirmation_title || "Approve release"),
-                  description: String(
-                    event.metadata.confirmation_description || event.message || "Human approval required."
-                  ),
-                  danger_level: String(event.metadata.danger_level || "high"),
-                  tool_args: (event.metadata.tool_args as Record<string, unknown>) || {},
-                }));
-              }
-              if (event.event_type === "completed" || event.event_type === "failed") {
-                setIsStreaming(false);
-                setStreamingStatus(null);
-                setActiveTokens("");
-                setActiveTool(null);
-                refresh();
-                if (event.event_type === "completed") {
-                  toast.success(`${event.sender_name || "PM agent"} completed execution.`);
-                }
-              }
-            },
-            controller.signal,
-          );
-        } catch {
-          // Pause briefly before reconnecting
-        }
-        if (active && !controller.signal.aborted) {
-          await new Promise((r) => setTimeout(r, 1000));
-        }
-      }
+    function showNobodyWorks() {
+      setIsStreaming(false);
+      setStreamingStatus(null);
+      setActiveTokens("");
+      setActiveTool(null);
     }
 
-    void listen();
+    const follower = followAgentEvents(
+      { taskId: task.id },
+      {
+        onHistory: (events) => {
+          if (events.length > 0) setLiveEvents(events);
+        },
+        onEvent: (event) => {
+          setLiveEvents((prev) => {
+            if (prev.some((e) => e.id === event.id)) return prev;
+            return [...prev, event].slice(-100);
+          });
 
-    return () => {
-      active = false;
-      controller.abort();
-    };
+          if (event.sender_name) {
+            setActiveAgent({ name: event.sender_name, role: event.sender_role });
+          }
+
+          if (
+            event.event_type === "thought" ||
+            event.event_type === "tool_call" ||
+            event.event_type === "progress" ||
+            event.event_type === "started"
+          ) {
+            setIsStreaming(true);
+            setStreamingStatus(event.message || "The AI is reasoning...");
+            if (event.event_type === "thought") {
+              setActiveTokens(event.message);
+            } else if (event.event_type === "tool_call") {
+              setActiveTool({
+                name: String(event.metadata?.tool_name || "Tool execution"),
+                args: event.metadata?.tool_args,
+                status: "running",
+              });
+            }
+          }
+          if (event.metadata?.requires_confirmation && event.metadata?.approval_id) {
+            // The release gate emits this as a `blocked` event, not a tool call.
+            // The agents are done until someone decides, so show what they did.
+            refresh();
+            setPendingConfirmation(approvalToConfirmation({
+              id: Number(event.metadata.approval_id),
+              title: String(event.metadata.confirmation_title || "Approve release"),
+              description: String(
+                event.metadata.confirmation_description || event.message || "Human approval required."
+              ),
+              danger_level: String(event.metadata.danger_level || "high"),
+              tool_args: (event.metadata.tool_args as Record<string, unknown>) || {},
+            }));
+          }
+          if (event.event_type === "completed" || event.event_type === "failed") {
+            showNobodyWorks();
+            refresh();
+            if (event.event_type === "completed") {
+              toast.success(`${event.sender_name || "PM agent"} completed execution.`);
+            }
+          }
+        },
+        onIdle: showNobodyWorks,
+      }
+    );
+    followerRef.current = follower;
+    return () => follower.stop();
   }, [task.id, refresh]);
 
   async function updateField(patch: Partial<Task>) {
@@ -1388,6 +1396,26 @@ function TaskDetailPanel({
 
   // A ticket assigned to a custom agent runs that agent; any other ticket runs the swarm.
   const customAgent = assignedCustomAgent(teamMembers, detail.assignee);
+  // The swarm writes code; a custom agent may not need to, so the server decides for those.
+  const canRun = agentRunsAreOn() && (hasRepository || Boolean(customAgent));
+  /** What agents left behind stays visible where they are switched off. */
+  const showAgentWork = agentRunsAreOn() || traces.length > 0;
+
+  const botPanel = (className: string) => (
+    <BotHandoffPanel
+      key={detail.id}
+      className={className}
+      taskId={detail.id}
+      assignee={detail.assignee ?? null}
+      agentName={customAgent?.name}
+      onAssign={(assignee) => {
+        updateField({ assignee }).catch((err) => toast.error(getErrorMessage(err)));
+      }}
+      commentCount={detail.comments?.length ?? 0}
+      ticketTitle={detail.title}
+      ticketDescription={detail.description ?? ""}
+    />
+  );
 
   async function handleRunSwarm() {
     setRunningSwarm(true);
@@ -1395,13 +1423,19 @@ function TaskDetailPanel({
     setStreamingStatus(customAgent ? "Queued..." : "Dispatching the PM agent & autonomous swarm...");
     try {
       const result = await dispatchAgentSwarm(detail.id);
+      followerRef.current?.wake();
       setTraces((current) => [result.trace, ...current]);
       setActiveTab("agents");
       toast.success(
         `${customAgent?.name ?? "Autonomous swarm"} queued. Live updates will appear in the agent stream.`,
       );
     } catch (err) {
-      toast.error(apiErrorDetail(err, "The run could not be started."));
+      toast.error(
+        apiErrorDetail(err, "The run could not be started."),
+        hasRepository || isTooMany(err) || isRefused(err)
+          ? undefined
+          : { action: { label: "Connect GitHub", onClick: () => router.push(CONNECT_GITHUB_HREF) } }
+      );
       setIsStreaming(false);
     } finally {
       setRunningSwarm(false);
@@ -1414,6 +1448,7 @@ function TaskDetailPanel({
     setStreamingStatus("Running autonomous swarm chain...");
     try {
       const res = await executeSwarmChain(detail.id, comment.trim());
+      followerRef.current?.wake();
       setTraces((current) => [res.trace, ...current]);
       setActiveTab("agents");
       setComment("");
@@ -1430,16 +1465,6 @@ function TaskDetailPanel({
     e.preventDefault();
     if (!comment.trim()) return;
     setPosting(true);
-    const hasAgentMention = /@(pm|tech_lead|backend|frontend|qa|devops|designer|seo|all)/i.test(comment);
-    const commentBody = comment.trim();
-    if (hasAgentMention) {
-      setIsStreaming(true);
-      setStreamingStatus("The PM agent is analyzing prompt & querying RAG...");
-      executeSwarmChain(task.id, commentBody).then((chainRes) => {
-        setTraces((current) => [chainRes.trace, ...current]);
-        toast.success("The PM agent has picked up your prompt and started execution.");
-      }).catch(() => {});
-    }
     try {
       const res = await apiFetch<TaskCommentResponse>(`/tasks/${task.id}/comments/`, {
         method: "POST",
@@ -1454,14 +1479,16 @@ function TaskDetailPanel({
         const agentName = res.agent_replies[0].agent_name || "AI agent";
         toast.success(`${agentName} responded & updated status to ${updated.status}!`);
       } else if (res.agent_run) {
-        setTraces((current) => [res.agent_run!, ...current]);
+        setTraces((current) => [res.agent_run!, ...current.filter((trace) => trace.id !== res.agent_run!.id)]);
+        setIsStreaming(true);
+        setStreamingStatus("Queued...");
+        followerRef.current?.wake();
         toast.success("Agent prompt queued. The response will arrive in the live stream.");
       } else {
         toast.success("Comment added");
       }
     } catch (err) {
-      toast.error("Failed to add comment: " + String(err));
-      setIsStreaming(false);
+      toast.error("Failed to add comment: " + getErrorMessage(err));
     } finally {
       setPosting(false);
     }
@@ -1531,85 +1558,95 @@ function TaskDetailPanel({
           </div>
 
           {/* Autonomous Multi-Agent Swarm Banner */}
-          <div className="p-4 text-ink rounded-card bg-surface border border-line transition-colors">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
-                  <Bot className="h-3.5 w-3.5 text-ink-muted" />
-                  <span className="type-overline text-ink-muted">
-                    Google Antigravity SDK & swarm
-                  </span>
+          {agentRunsAreOn() ? (
+            <div className="p-4 text-ink rounded-card bg-surface border border-line transition-colors">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
+                    <Bot className="h-3.5 w-3.5 text-ink-muted" />
+                    <span className="type-overline text-ink-muted">
+                      AI agents & swarm
+                    </span>
+                  </div>
+                  <p className="text-xs text-ink-muted font-medium">
+                    Autonomous agents grounded in pgvector RAG, with every run kept on the ticket.
+                  </p>
                 </div>
-                <p className="text-xs text-ink-muted font-medium">
-                  Autonomous agents grounded in pgvector RAG, traced with Langfuse and Antigravity SDK.
-                </p>
+
+                {canRun && (
+                  <div className="flex items-center gap-2">
+                    {hasRepository && (
+                      <button
+                        type="button"
+                        onClick={handleRunSwarmChain}
+                        disabled={runningChain || runningSwarm}
+                        className={buttonVariants({ variant: "secondary", className: "shrink-0" })}
+                        title="Exécute la chaîne séquentielle complète : tech lead ➔ backend ➔ frontend ➔ QA ➔ merge ➔ DevOps"
+                      >
+                        <Zap className="h-3.5 w-3.5 text-success-text" />
+                        <span>{runningChain ? "Flux en cours…" : "Flux autonome"}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleRunSwarm}
+                      disabled={runningSwarm || runningChain}
+                      className={buttonVariants({ className: "shrink-0" })}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span className="max-w-48 truncate">
+                        {runningSwarm
+                          ? customAgent
+                            ? `Running ${customAgent.name}…`
+                            : "Running swarm…"
+                          : customAgent
+                            ? `Run ${customAgent.name}`
+                            : "Run swarm"}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleRunSwarmChain}
-                  disabled={runningChain || runningSwarm}
-                  className={buttonVariants({ variant: "secondary", className: "shrink-0" })}
-                  title="Exécute la chaîne séquentielle complète : tech lead ➔ backend ➔ frontend ➔ QA ➔ merge ➔ DevOps"
-                >
-                  <Zap className="h-3.5 w-3.5 text-success-text" />
-                  <span>{runningChain ? "Flux en cours…" : "Flux autonome"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleRunSwarm}
-                  disabled={runningSwarm || runningChain}
-                  className={buttonVariants({ className: "shrink-0" })}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span className="max-w-48 truncate">
-                    {runningSwarm
-                      ? customAgent
-                        ? `Running ${customAgent.name}…`
-                        : "Running swarm…"
-                      : customAgent
-                        ? `Run ${customAgent.name}`
-                        : "Run swarm"}
-                  </span>
-                </button>
+              <div className="mt-3 empty:hidden">
+                <AiAccessNotice />
               </div>
+              {!hasRepository && (
+                <div className="mt-3">
+                  <RepositoryNotice>
+                    This project has no GitHub repository, so agents cannot write code for it.
+                  </RepositoryNotice>
+                </div>
+              )}
+
+              {botPanel("mt-3 border-t border-line pt-3")}
+
+              {/* Live Streaming Indicator inside Banner */}
+              {isStreaming && (
+                <div className="mt-3 flex items-center justify-between p-2.5 rounded-control bg-success-soft border border-success-text/35 text-success-text text-xs">
+                  <div className="flex items-center gap-2 overflow-hidden">
+                    <span className="relative flex h-2 w-2 shrink-0">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-text opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-success-text"></span>
+                    </span>
+                    <span className="font-bold shrink-0">{customAgent?.name ?? "The PM agent"} is reasoning</span>
+                    <span className="text-caption text-success-text font-mono truncate max-w-xs">{streamingStatus}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("agents")}
+                    className="shrink-0 text-caption font-bold text-success-text underline hover:text-ink cursor-pointer ml-2"
+                  >
+                    View stream
+                  </button>
+                </div>
+              )}
             </div>
-
-            {customAgent && (
-              <BotHandoffPanel
-                key={detail.id}
-                taskId={detail.id}
-                agentName={customAgent.name}
-                commentCount={detail.comments?.length ?? 0}
-                ticketTitle={detail.title}
-                ticketDescription={detail.description ?? ""}
-              />
-            )}
-
-            {/* Live Streaming Indicator inside Banner */}
-            {isStreaming && (
-              <div className="mt-3 flex items-center justify-between p-2.5 rounded-control bg-success-soft border border-success-text/35 text-success-text text-xs">
-                <div className="flex items-center gap-2 overflow-hidden">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-text opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success-text"></span>
-                  </span>
-                  <span className="font-bold shrink-0">{customAgent?.name ?? "The PM agent"} is reasoning</span>
-                  <span className="text-caption text-success-text font-mono truncate max-w-xs">{streamingStatus}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("agents")}
-                  className="shrink-0 text-caption font-bold text-success-text underline hover:text-ink cursor-pointer ml-2"
-                >
-                  View stream
-                </button>
-              </div>
-            )}
-          </div>
+          ) : (
+            botPanel("rounded-card border border-line bg-surface p-4")
+          )}
 
           {/* QA Alert if Rejected */}
           {detail.qa_rejected && (
@@ -1691,13 +1728,13 @@ function TaskDetailPanel({
               </div>
             )}
 
-            {detail.pr_url && (
+            {safeExternalHref(detail.pr_url) && (
               <div>
                 <span className="text-ink-muted block font-semibold mb-0.5">Pull request</span>
                 <a
-                  href={detail.pr_url}
+                  href={safeExternalHref(detail.pr_url)!}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink inline-flex items-center gap-1"
                 >
                   <GitPullRequest className="h-3.5 w-3.5" />
@@ -1730,6 +1767,7 @@ function TaskDetailPanel({
                 <button
                   key={s}
                   onClick={() => updateField({ status: s })}
+                  aria-pressed={detail.status === s}
                   className={`rounded-control px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                     detail.status === s
                       ? "bg-red-soft text-red-text"
@@ -1781,17 +1819,19 @@ function TaskDetailPanel({
               >
                 Audit trail ({detail.activities?.length || 0})
               </button>
-              <button
-                onClick={() => setActiveTab("agents")}
-                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === "agents"
-                    ? "border-red text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
-                <Bot className="h-3.5 w-3.5" />
-                <span>Multi-agent traces ({traces.length})</span>
-              </button>
+              {showAgentWork && (
+                <button
+                  onClick={() => setActiveTab("agents")}
+                  className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                    activeTab === "agents"
+                      ? "border-red text-ink"
+                      : "border-transparent text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  <Bot className="h-3.5 w-3.5" />
+                  <span>Multi-agent traces ({traces.length})</span>
+                </button>
+              )}
               <button
                 onClick={() => setActiveTab("pulse")}
                 className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
@@ -1816,36 +1856,42 @@ function TaskDetailPanel({
             {/* TAB: Validation Contract (Factory Missions Definition of Done) */}
             {activeTab === "contract" && (
               <div className="space-y-4">
-                <ValidationContractCard
-                  contract={{
-                    title: "Definition of done (DoD) · Acceptance assertions",
-                    summary: "Objective criteria established in planning and verified by QA agent before code merge.",
-                    qa_agent_name: "QA agent",
-                    qa_status: detail.qa_rejected ? "rejected" : detail.status === "done" ? "passed" : "pending",
-                    coverage_percentage: detail.contract_compliance_score ? Math.round(detail.contract_compliance_score) : 88,
-                    items: (detail.validation_contract && detail.validation_contract.length > 0)
-                      ? detail.validation_contract.map((clause, idx) => ({
-                          id: clause.id || `clause-${idx}`,
-                          label: clause.assertion || `Requirement #${idx + 1}`,
-                          category: (clause.category?.toLowerCase() as ValidationItem["category"]) || "functionality",
-                          passed: clause.status === "PASSED",
-                          blocker: clause.status === "FAILED" || clause.category === "Security",
-                          notes: clause.evidence,
-                        }))
-                      : [
-                          { id: "c1", label: "Zero-trust JWT verification & token rotation", category: "security", passed: true },
-                          { id: "c2", label: "Accessible UI components conforming to WCAG AA", category: "accessibility", passed: true },
-                          { id: "c3", label: "End-to-end integration test pass rate >= 95%", category: "functionality", passed: detail.status === "done" },
-                          { id: "c4", label: "Automated Docker container build & smoke check", category: "performance", passed: detail.status === "done" },
-                        ],
-                  }}
-                  interactive={true}
-                  onStatusChange={(updatedItems) => {
-                    const passed = updatedItems.filter((i) => i.passed).length;
-                    const score = updatedItems.length > 0 ? (passed / updatedItems.length) * 100 : 0;
-                    updateField({ contract_compliance_score: score });
-                  }}
-                />
+                {!agentRunsAreOn() && !detail.validation_contract?.length ? (
+                  <p className="py-3 text-center text-xs text-ink-muted">This ticket has no acceptance criteria.</p>
+                ) : (
+                  <ValidationContractCard
+                    contract={{
+                      title: "Definition of done (DoD) · Acceptance assertions",
+                      summary: agentRunsAreOn()
+                        ? "Objective criteria established in planning and verified by QA agent before code merge."
+                        : "What has to be true before this ticket is done.",
+                      qa_agent_name: agentRunsAreOn() ? "QA agent" : "QA review",
+                      qa_status: detail.qa_rejected ? "rejected" : detail.status === "done" ? "passed" : "pending",
+                      coverage_percentage: detail.contract_compliance_score ? Math.round(detail.contract_compliance_score) : 88,
+                      items: (detail.validation_contract && detail.validation_contract.length > 0)
+                        ? detail.validation_contract.map((clause, idx) => ({
+                            id: clause.id || `clause-${idx}`,
+                            label: clause.assertion || `Requirement #${idx + 1}`,
+                            category: (clause.category?.toLowerCase() as ValidationItem["category"]) || "functionality",
+                            passed: clause.status === "PASSED",
+                            blocker: clause.status === "FAILED" || clause.category === "Security",
+                            notes: clause.evidence,
+                          }))
+                        : [
+                            { id: "c1", label: "Zero-trust JWT verification & token rotation", category: "security", passed: true },
+                            { id: "c2", label: "Accessible UI components conforming to WCAG AA", category: "accessibility", passed: true },
+                            { id: "c3", label: "End-to-end integration test pass rate >= 95%", category: "functionality", passed: detail.status === "done" },
+                            { id: "c4", label: "Automated Docker container build & smoke check", category: "performance", passed: detail.status === "done" },
+                          ],
+                    }}
+                    interactive={true}
+                    onStatusChange={(updatedItems) => {
+                      const passed = updatedItems.filter((i) => i.passed).length;
+                      const score = updatedItems.length > 0 ? (passed / updatedItems.length) * 100 : 0;
+                      updateField({ contract_compliance_score: score });
+                    }}
+                  />
+                )}
               </div>
             )}
 
@@ -1876,10 +1922,9 @@ function TaskDetailPanel({
 
                 {latestTrace ? (
                   <div className="space-y-4">
-                    <LangfuseSessionCard
+                    <AgentRunCard
                       data={{
                         session_id: latestTrace.session_id,
-                        langfuse_url: latestTrace.langfuse_url,
                         total_tokens: latestTrace.tokens_used,
                         cost_usd: latestTrace.cost_usd,
                         duration_seconds: latestTrace.duration_seconds,
@@ -1911,12 +1956,12 @@ function TaskDetailPanel({
                               {step.message}
                             </p>
 
-                            {step.pr_url && (
+                            {safeExternalHref(step.pr_url) && (
                               <div className="pt-1">
                                 <a
-                                  href={step.pr_url}
+                                  href={safeExternalHref(step.pr_url)!}
                                   target="_blank"
-                                  rel="noreferrer"
+                                  rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 text-caption font-bold text-ink bg-surface-raised border border-line px-2 py-0.5 rounded-sm hover:border-line-strong"
                                 >
                                   <GitPullRequest className="h-3.5 w-3.5" />
@@ -1954,17 +1999,19 @@ function TaskDetailPanel({
                     <Bot className="h-8 w-8 text-ink-muted mx-auto" />
                     <h4 className="text-xs font-bold text-ink">No multi-agent swarm executed yet</h4>
                     <p className="text-xs text-ink-muted max-w-xs mx-auto">
-                      Run the autonomous LangGraph swarm on this ticket to decompose tasks, write code, run QA, and trigger deployments.
+                      Run the autonomous agent swarm on this ticket to decompose tasks, write code, run QA, and trigger deployments.
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleRunSwarm}
-                      disabled={runningSwarm}
-                      className={buttonVariants({ className: "mx-auto" })}
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing swarm…" : "Trigger autonomous swarm now"}</span>
-                    </button>
+                    {canRun && (
+                      <button
+                        type="button"
+                        onClick={handleRunSwarm}
+                        disabled={runningSwarm}
+                        className={buttonVariants({ className: "mx-auto" })}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing swarm…" : "Trigger autonomous swarm now"}</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -2012,8 +2059,7 @@ function TaskDetailPanel({
                           <div className="text-ink font-normal leading-relaxed">
                             <GenerativeMessageRenderer
                               content={c.body}
-                              senderName={c.author_detail?.name}
-                              senderRole={c.author_detail?.role}
+                              writtenByAgent={isAi}
                             />
                           </div>
                         </div>
@@ -2022,7 +2068,10 @@ function TaskDetailPanel({
                   })}
                   {(!detail.comments || detail.comments.length === 0) && (
                     <p className="text-xs text-ink-muted py-3 text-center">
-                      No comments yet. Tag an agent with <code>@tech_lead</code> or <code>@backend</code> to prompt a response.
+                      No comments yet.
+                      {agentRunsAreOn() && (
+                        <> Tag an agent with <code>@tech_lead</code> or <code>@backend</code> to prompt a response.</>
+                      )}
                     </p>
                   )}
                 </div>
@@ -2042,63 +2091,67 @@ function TaskDetailPanel({
                 )}
 
                 {/* CEO Agent Tag Mention Pills */}
-                <div className="pt-2 border-t border-line space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="type-overline text-ink-muted flex items-center gap-1">
-                      <Bot className="h-3.5 w-3.5 text-ink-muted" />
-                      <span>Tag autonomous agent to prompt</span>
-                    </span>
-                    <span className="text-caption text-ink-muted font-mono">Click to insert tag</span>
-                  </div>
+                {agentRunsAreOn() ? (
+                  <div className="pt-2 border-t border-line space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="type-overline text-ink-muted flex items-center gap-1">
+                        <Bot className="h-3.5 w-3.5 text-ink-muted" />
+                        <span>Tag autonomous agent to prompt</span>
+                      </span>
+                      <span className="text-caption text-ink-muted font-mono">Click to insert tag</span>
+                    </div>
 
-                  <div className="flex flex-wrap gap-1">
-                    {[
-                      { tag: "@pm", label: "PM (Planner)", color: "hover:border-line-strong hover:text-ink-muted" },
-                      { tag: "@tech_lead", label: "Tech lead", color: "hover:border-line-strong hover:text-ink" },
-                      { tag: "@backend", label: "Backend", color: "hover:border-info-text hover:text-info-text" },
-                      { tag: "@frontend", label: "Frontend", color: "hover:border-info-text hover:text-info-text" },
-                      { tag: "@qa", label: "QA gate", color: "hover:border-success-text hover:text-success-text" },
-                      { tag: "@devops", label: "DevOps", color: "hover:border-warning-text hover:text-warning-text" },
-                      { tag: "@designer", label: "UI/UX", color: "hover:border-line-strong hover:text-ink-muted" },
-                      { tag: "@seo", label: "SEO", color: "hover:border-success-text hover:text-success-text" },
-                      { tag: "@all", label: "All swarm", color: "hover:border-line-strong hover:text-ink-muted" },
-                    ].map((pill) => (
+                    <div className="flex flex-wrap gap-1">
+                      {[
+                        { tag: "@pm", label: "PM (Planner)", color: "hover:border-line-strong hover:text-ink-muted" },
+                        { tag: "@tech_lead", label: "Tech lead", color: "hover:border-line-strong hover:text-ink" },
+                        { tag: "@backend", label: "Backend", color: "hover:border-info-text hover:text-info-text" },
+                        { tag: "@frontend", label: "Frontend", color: "hover:border-info-text hover:text-info-text" },
+                        { tag: "@qa", label: "QA gate", color: "hover:border-success-text hover:text-success-text" },
+                        { tag: "@devops", label: "DevOps", color: "hover:border-warning-text hover:text-warning-text" },
+                        { tag: "@designer", label: "UI/UX", color: "hover:border-line-strong hover:text-ink-muted" },
+                        { tag: "@seo", label: "SEO", color: "hover:border-success-text hover:text-success-text" },
+                        { tag: "@all", label: "All swarm", color: "hover:border-line-strong hover:text-ink-muted" },
+                      ].map((pill) => (
+                        <button
+                          key={pill.tag}
+                          type="button"
+                          onClick={() => {
+                            setComment((prev) => (prev ? `${prev} ${pill.tag} ` : `${pill.tag} `));
+                          }}
+                          className={`px-2 py-0.5 rounded-control text-caption font-bold border border-line bg-bg text-ink-muted transition cursor-pointer ${pill.color}`}
+                        >
+                          {pill.tag}
+                        </button>
+                      ))}
+                    </div>
+
+                    <form onSubmit={addComment} className="flex gap-2 pt-1">
+                      <input
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                        placeholder="Prompt an agent, e.g.: @tech_lead break down the tasks..."
+                        className={cn(fieldClasses, "flex-1")}
+                      />
                       <button
-                        key={pill.tag}
-                        type="button"
-                        onClick={() => {
-                          setComment((prev) => (prev ? `${prev} ${pill.tag} ` : `${pill.tag} `));
-                        }}
-                        className={`px-2 py-0.5 rounded-control text-caption font-bold border border-line bg-bg text-ink-muted transition cursor-pointer ${pill.color}`}
+                        type="submit"
+                        disabled={posting}
+                        className={buttonVariants({ className: "shrink-0" })}
                       >
-                        {pill.tag}
+                        {posting ? (
+                          <span>Thinking…</span>
+                        ) : (
+                          <>
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>Prompt / send</span>
+                          </>
+                        )}
                       </button>
-                    ))}
+                    </form>
                   </div>
-
-                  <form onSubmit={addComment} className="flex gap-2 pt-1">
-                    <input
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      placeholder="Prompt an agent, e.g.: @tech_lead break down the tasks..."
-                      className={cn(fieldClasses, "flex-1")}
-                    />
-                    <button
-                      type="submit"
-                      disabled={posting}
-                      className={buttonVariants({ className: "shrink-0" })}
-                    >
-                      {posting ? (
-                        <span>Thinking…</span>
-                      ) : (
-                        <>
-                          <Sparkles className="h-3.5 w-3.5" />
-                          <span>Prompt / send</span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-                </div>
+                ) : (
+                  <CommentBox value={comment} onChange={setComment} onSubmit={addComment} isPosting={posting} />
+                )}
               </div>
             )}
 
@@ -2372,34 +2425,22 @@ function SwarmLiveFeedModal({
 
   useEffect(() => {
     if (!liveStream || loading) return;
-    const controller = new AbortController();
-
-    async function connect() {
-      while (!controller.signal.aborted) {
-        try {
-          await streamAgentEvents(
-            { projectId, after: lastEventId.current },
-            (event) => {
-              lastEventId.current = Math.max(lastEventId.current, event.id);
-              setFeed((current) => {
-                if (current.some((item) => item.id === event.id)) return current;
-                return [...current, event].slice(-200);
-              });
-              setStreamError("");
-            },
-            controller.signal,
-          );
-        } catch (error) {
-          if (!controller.signal.aborted) setStreamError(getErrorMessage(error));
-        }
-        if (!controller.signal.aborted) {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
+    const follower = followAgentEvents(
+      { projectId },
+      {
+        after: lastEventId.current,
+        onEvent: (event) => {
+          lastEventId.current = Math.max(lastEventId.current, event.id);
+          setFeed((current) => {
+            if (current.some((item) => item.id === event.id)) return current;
+            return [...current, event].slice(-200);
+          });
+        },
+        onOpen: () => setStreamError(""),
+        onError: (error) => setStreamError(getErrorMessage(error)),
       }
-    }
-
-    void connect();
-    return () => controller.abort();
+    );
+    return () => follower.stop();
   }, [liveStream, loading, projectId]);
 
   const filteredFeed = feed.filter((item) => {
@@ -2551,7 +2592,8 @@ function SwarmLiveFeedModal({
                 <div className="text-xs text-ink font-normal leading-relaxed pl-1">
                   <GenerativeMessageRenderer
                     content={item.message}
-                    senderName={item.sender_name}
+                    // Events can quote what a person wrote, such as a ticket's title.
+                    writtenByAgent={false}
                     metadata={item.metadata}
                   />
                 </div>

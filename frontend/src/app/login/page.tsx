@@ -1,69 +1,75 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { ApiError, register } from "@/lib/api";
-import { toast } from "sonner";
-import { Sparkles, ShieldCheck } from "lucide-react";
+import { usePasswordSignIn, useSignUp, type SignUp } from "@/lib/registration";
+import { Sparkles } from "lucide-react";
+import { AccountForm } from "@/components/auth/AccountForm";
+import { ClerkEntry, NoWayIn } from "@/components/auth/ClerkEntry";
+import { LinkProblem, SignUpClosed } from "@/components/auth/SignUpNotice";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Wordmark } from "@/components/Wordmark";
-import { buttonVariants } from "@/components/ui/button";
-import { fieldClasses } from "@/components/ui/input";
 
-const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const HAS_CLERK = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+type Mode = "login" | "register";
+
+function loginText(passwords: boolean): string {
+  if (!passwords) return "Sign in to your workspace";
+  return HAS_CLERK ? "Enter your email or use Clerk to continue" : "Enter your email and password to continue";
+}
+
+function headings(mode: Mode, signUp: SignUp, passwords: boolean): { title: string; text: string } {
+  if (mode === "login") return { title: "Welcome back", text: loginText(passwords) };
+  if (signUp.state === "invited") {
+    const text = passwords
+      ? "You are invited. Choose a password to make your account"
+      : `You are invited. Make your account with ${signUp.invitation.email}, then accept the invitation in TeamFlow`;
+    return { title: `Join ${signUp.invitation.workspace}`, text };
+  }
+  if (signUp.state === "open") {
+    return { title: "Create an account", text: passwords ? "Enter your workspace details to get started" : "You get a workspace of your own" };
+  }
+  return { title: "Create an account", text: signUp.state === "loading" ? "One moment…" : "Accounts are made by invitation" };
+}
+
+/** Clerk, the form for email and password, or both: whatever the server accepts for what the person wants. */
+function Entry({ mode, signUp, passwords }: { mode: Mode; signUp: SignUp; passwords: boolean }) {
+  const isNew = mode === "register";
+  if (isNew && signUp.state === "loading") return null;
+  const problem = isNew && "problem" in signUp && signUp.problem;
+  // With passwords, an invitation link leads straight to choosing one.
+  const byClerk = HAS_CLERK && !(isNew && passwords && signUp.state === "invited");
+  return (
+    <>
+      {problem && <LinkProblem>{problem}</LinkProblem>}
+      {isNew && signUp.state === "closed" ? (
+        <SignUpClosed />
+      ) : (
+        <>
+          {byClerk && <ClerkEntry mode={mode} alone={!passwords} />}
+          {passwords && <AccountForm mode={mode} signUp={signUp} />}
+          {!passwords && !HAS_CLERK && <NoWayIn />}
+        </>
+      )}
+    </>
+  );
+}
 
 export default function LoginPage() {
-  const { user, loading, login } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
-
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [organizationName, setOrganizationName] = useState("");
-  const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const baseId = useId();
+  const { code, signUp } = useSignUp();
+  const [chosen, setMode] = useState<Mode | null>(null);
+  // Whoever opens an invitation link came to make an account.
+  const mode = chosen ?? (code ? "register" : "login");
+  const passwords = usePasswordSignIn();
+  const { title, text } = headings(mode, signUp, passwords);
 
   useEffect(() => {
     if (!loading && user) router.replace("/dashboard");
   }, [user, loading, router]);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      if (mode === "register") {
-        await register({
-          email,
-          name,
-          password,
-          organization_name: organizationName || undefined,
-        });
-        toast.success("Account created");
-      }
-      await login(email, password);
-      toast.success(`Welcome back, ${email}!`);
-      router.replace("/dashboard");
-    } catch (err) {
-      if (err instanceof ApiError) {
-        const data = err.data as Record<string, unknown> | null;
-        const detail =
-          (data && (data.detail as string)) ||
-          (data && Object.values(data).flat().join(" ")) ||
-          "Invalid credentials. Please try again.";
-        toast.error(String(detail));
-      } else {
-        toast.error("Network error — please verify server status.");
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  function loginWithClerk() {
-    router.push(mode === "register" ? "/sign-up" : "/sign-in");
-  }
 
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2 bg-bg text-ink transition-colors">
@@ -81,7 +87,7 @@ export default function LoginPage() {
               <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
               <span>All systems operational</span>
             </div>
-            {Boolean(CLERK_PUBLISHABLE_KEY) && (
+            {HAS_CLERK && (
               <>
                 <span>•</span>
                 <div className="flex items-center gap-1.5 text-ink-muted">
@@ -112,114 +118,14 @@ export default function LoginPage() {
               <Wordmark />
             </div>
             <h1 className="text-2xl font-bold text-ink">
-              {mode === "login" ? "Welcome back" : "Create an account"}
+              {title}
             </h1>
             <p className="text-xs text-ink-muted">
-              {mode === "login"
-                ? (CLERK_PUBLISHABLE_KEY ? "Enter your email or use Clerk to continue" : "Enter your email and password to continue")
-                : "Enter your workspace details to get started"}
+              {text}
             </p>
           </div>
 
-          {/* Clerk SSO Button */}
-          {Boolean(CLERK_PUBLISHABLE_KEY) && (
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={loginWithClerk}
-                className={buttonVariants({ variant: "secondary", className: "w-full" })}
-              >
-                <ShieldCheck className="h-4 w-4 text-ink-muted" />
-                <span>{mode === "register" ? "Sign up with Clerk" : "Continue with Clerk"}</span>
-              </button>
-
-              <div className="relative flex items-center justify-center">
-                <div className="w-full border-t border-line"></div>
-                <span className="bg-surface px-2 text-caption font-bold text-ink-muted">
-                  Or continue with email
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={onSubmit} className="space-y-3.5">
-            {mode === "register" && (
-              <>
-                <div className="space-y-1">
-                  <label htmlFor={`${baseId}-name`} className="mb-1.5 block text-xs font-semibold text-ink">
-                    Full name
-                  </label>
-                  <input
-                    id={`${baseId}-name`}
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Morgan"
-                    className={fieldClasses}
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor={`${baseId}-organization`} className="mb-1.5 block text-xs font-semibold text-ink">
-                    Company / organization
-                  </label>
-                  <input
-                    id={`${baseId}-organization`}
-                    type="text"
-                    required
-                    value={organizationName}
-                    onChange={(e) => setOrganizationName(e.target.value)}
-                    placeholder="Acme Corp"
-                    className={fieldClasses}
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="space-y-1">
-              <label htmlFor={`${baseId}-email`} className="mb-1.5 block text-xs font-semibold text-ink">
-                Email
-              </label>
-              <input
-                id={`${baseId}-email`}
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.example"
-                className={fieldClasses}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor={`${baseId}-password`} className="mb-1.5 block text-xs font-semibold text-ink">
-                Password
-              </label>
-              <input
-                id={`${baseId}-password`}
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className={fieldClasses}
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className={buttonVariants({ className: "w-full" })}
-            >
-              {submitting
-                ? "Processing..."
-                : mode === "login"
-                ? "Sign in to workspace"
-                : "Create account"}
-            </button>
-          </form>
+          <Entry mode={mode} signUp={signUp} passwords={passwords} />
 
           {/* Toggle Login / Register */}
           <div className="text-center text-xs text-ink-muted">

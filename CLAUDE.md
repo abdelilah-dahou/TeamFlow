@@ -10,7 +10,7 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
 |---|---|---|---|
 | `frontend/` | Web Client & Reasoning Terminal | Next.js 16 (App Router, React 19, Tailwind CSS, Turbopack) | 3000 |
 | `backend-nest/` | Type-Safe API Gateway & Event Stream | NestJS 12, Prisma ORM Client, SSE Distributor | 8001 |
-| `backend/` | AI Agent Engine, Celery Workers, RAG | Django 5 REST Framework, LangGraph, Antigravity SDK | 8000 |
+| `backend/` | The old version. Not online; kept as the reference for `parity/` | Django 5 REST Framework, LangGraph, Antigravity SDK | 8000 |
 | `cli/` | Developer & Agent CLI Tool | Python 3.10+ Click / Typer CLI | — |
 | `deploy-receiver/` | Ephemeral Deployment Receiver | Node.js / Docker runner | 9000 |
 | `nginx/` | Reverse Proxy & Routing | Nginx Alpine | 80 / 443 |
@@ -23,12 +23,12 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
 - **Zero-Emoji Policy**: NEVER use raw emojis in UI code. All icons must be imported as vector components from `lucide-react` (with `aria-hidden="true"` when paired with labels).
 - **Interactive Feedback**: Always use **Sonner toasts** (`toast.success()`, `toast.error()`, `toast.promise()`) instead of browser dialogs or native `alert()`.
 - **Styling**: Carmin brand chart, through its token classes only: page `bg-bg`, cards `bg-surface border-line`, text `text-ink` / `text-ink-muted`, primary action `bg-red`. No hex values, no stock palette names in new code. See `STYLE_GUIDE.md`.
-- **Real-Time Streaming**: Stream reasoning steps via SSE from `/api/agents/events/stream/`. UI latency must remain under 200ms.
+- **Real-Time Streaming**: Stream reasoning steps via SSE from `/api/agents/events/stream/`. An event must be on the screen within 200ms after the browser receives it; the API looks for new events once a second. Keep the stream open only while a run is active, and close it when the tab is hidden.
 
 ### 2.2 Data Access & Boundaries
 - **Frontend**: NEVER connect directly to the database. All CRUD operations go through the NestJS Gateway (`/api/...`).
-- **NestJS Gateway**: Uses Prisma Client with mapped tables (`@@map`) matching the PostgreSQL 16 schema.
-- **Django Engine**: Uses Django ORM for migrations and agent worker states, plus `pgvector` for embeddings.
+- **NestJS Gateway**: Uses Prisma Client with mapped tables (`@@map`) matching the PostgreSQL 17 schema. `backend-nest/prisma/` is the only owner of the schema.
+- **Django** (the old version): its migrations serve only its own tests and the comparison in `parity/`.
 - **Never bypass the Gateway** from the frontend client.
 - These boundaries are enforced, not just written down: ESLint `no-restricted-imports` blocks database
   drivers and other packages' code in `frontend/`, and other packages' code in `backend-nest/`; ruff
@@ -70,7 +70,9 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
   python manage.py makemigrations --check --dry-run
   python manage.py test --noinput
   ```
-- **Python lint** (repo root): `ruff check backend cli` (CI uses ruff 0.17.4).
+- **Python lint** (repo root): `ruff check backend cli parity` (CI uses ruff 0.17.4).
+- **Same behaviour as the Python version** (repo root; `parity/README.md`): `node parity/functions/run.mjs`,
+  `node parity/routes/run.mjs` and `node parity/runs/run.mjs`. A difference is fixed, or approved with a reason.
 - **End-to-end journeys** (with the stack running): `cd e2e && npm ci && npm run test:smoke`. CI runs
   `@smoke` and `@visual` on every PR and the full suite nightly (`.github/workflows/e2e.yml`).
   "E2E (Playwright)" is a required check: a PR cannot merge until those journeys pass.

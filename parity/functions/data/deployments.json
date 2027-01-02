@@ -1,0 +1,1688 @@
+{
+ "group": "deployments",
+ "step": 13,
+ "source": "backend/deployments/providers.py, services.py, views.py",
+ "functions": {
+  "provider_callback": {
+   "step": 13,
+   "about": "Arguments: raw body, X-TeamFlow-Signature ('right' means: sign the body yourself), DEPLOY_HOOK_SECRET, the deployment before (started 90 seconds ago unless said). The time is 2026-01-02 03:04:05 UTC.",
+   "cases": [
+    {
+     "name": "reports queued",
+     "args": [
+      "{\"status\": \"queued\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: 'queued'"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "reports in_progress",
+     "args": [
+      "{\"status\": \"in_progress\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "in_progress"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'in_progress'.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "reports success",
+     "args": [
+      "{\"status\": \"success\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "success"
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'success'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "reports failed",
+     "args": [
+      "{\"status\": \"failed\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "failed"
+      },
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'failed'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "reports rolled_back",
+     "args": [
+      "{\"status\": \"rolled_back\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "rolled_back"
+      },
+      "deployment": {
+       "status": "rolled_back",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'rolled_back'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "reports cancelled",
+     "args": [
+      "{\"status\": \"cancelled\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "cancelled"
+      },
+      "deployment": {
+       "status": "cancelled",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'cancelled'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "already queued",
+     "args": [
+      "{\"status\": \"success\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "queued",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "success"
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'success'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "already in_progress",
+     "args": [
+      "{\"status\": \"success\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "success"
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'success'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "already success",
+     "args": [
+      "{\"status\": \"success\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "success",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Deployment already reached a final status."
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "already failed",
+     "args": [
+      "{\"status\": \"success\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "failed",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Deployment already reached a final status."
+      },
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "already rolled_back",
+     "args": [
+      "{\"status\": \"success\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "rolled_back",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Deployment already reached a final status."
+      },
+      "deployment": {
+       "status": "rolled_back",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "already cancelled",
+     "args": [
+      "{\"status\": \"success\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "cancelled",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Deployment already reached a final status."
+      },
+      "deployment": {
+       "status": "cancelled",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "unknown status",
+     "args": [
+      "{\"status\": \"exploded\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: 'exploded'"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "status with quotes",
+     "args": [
+      "{\"status\": \"it's \\\"x\\\"\\n \u00e9\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: 'it\\'s \"x\"\\n \u00e9'"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "status with spaces",
+     "args": [
+      "{\"status\": \" success \"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "success"
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'success'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "status in capitals",
+     "args": [
+      "{\"status\": \"SUCCESS\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: 'SUCCESS'"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "no status",
+     "args": [
+      "{}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: ''"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "status null",
+     "args": [
+      "{\"status\": null}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: 'None'"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "status is a number",
+     "args": [
+      "{\"status\": 5}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: '5'"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "status true",
+     "args": [
+      "{\"status\": true}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: 'True'"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "commit and logs",
+     "args": [
+      "{\"status\": \"success\", \"commit_sha\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"logs\": \" built \\n\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "success"
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "branch": "main",
+       "logs": "start\nbuilt\n[2026-01-02 03:04:05Z] Provider reported status 'success'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "long commit",
+     "args": [
+      "{\"status\": \"success\", \"commit_sha\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "success"
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'success'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "commit null",
+     "args": [
+      "{\"status\": \"success\", \"commit_sha\": null}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "ccccccc",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "success"
+      },
+      "deployment": {
+       "status": "success",
+       "commit_sha": "None",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'success'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "logs are a list",
+     "args": [
+      "{\"status\": \"in_progress\", \"logs\": [\"a\", 1, null, true]}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "in_progress"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n['a', 1, None, True]\n[2026-01-02 03:04:05Z] Provider reported status 'in_progress'.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "logs in other languages",
+     "args": [
+      "{\"status\": \"in_progress\", \"logs\": \"d\u00e9ploy\u00e9 \u90e8\u7f72 \ud83d\ude80\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "in_progress"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\nd\u00e9ploy\u00e9 \u90e8\u7f72 \ud83d\ude80\n[2026-01-02 03:04:05Z] Provider reported status 'in_progress'.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "finished in the past",
+     "args": [
+      "{\"status\": \"failed\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n",
+       "started_ago": 90.9
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "failed"
+      },
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'failed'.\n",
+       "duration_seconds": 90,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "clock went back",
+     "args": [
+      "{\"status\": \"failed\"}",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n",
+       "started_ago": -5
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "failed"
+      },
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n[2026-01-02 03:04:05Z] Provider reported status 'failed'.\n",
+       "duration_seconds": 0,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "logs too long, counted in whole emoji",
+     "args": [
+      {
+       "$join": [
+        "{\"status\":\"in_progress\",\"logs\":\"",
+        {
+         "$repeat": [
+          "\ud83d\ude80",
+          20001
+         ]
+        },
+        "\"}"
+       ]
+      },
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 200,
+      "body": {
+       "id": 41,
+       "status": "in_progress"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": {
+        "$sha256": "defa3fa67ae23a495ef4805c96f22d6a8f9e30419bbd191725637c3b2dd000e9",
+        "length": 20070,
+        "start": "start\n\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80",
+        "end": "\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\n[2026-01-02 03:04:05Z] Provider reported status 'in_progress'.\n"
+       },
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "wrong signature",
+     "args": [
+      "{\"status\":\"success\"}",
+      "sha256=0000000000000000000000000000000000000000000000000000000000000000",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 401,
+      "body": {
+       "detail": "Invalid signature."
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "no signature",
+     "args": [
+      "{\"status\":\"success\"}",
+      "",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 401,
+      "body": {
+       "detail": "Invalid signature."
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "no secret set",
+     "args": [
+      "{\"status\":\"success\"}",
+      "right",
+      "",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 401,
+      "body": {
+       "detail": "Invalid signature."
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "not JSON",
+     "args": [
+      "hello",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid JSON body."
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "empty body",
+     "args": [
+      "",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 409,
+      "body": {
+       "detail": "Unsupported deployment status: ''"
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "a list",
+     "args": [
+      "[]",
+      "right",
+      "parity-hook",
+      {
+       "status": "in_progress",
+       "commit_sha": "",
+       "logs": "start\n"
+      }
+     ],
+     "result": {
+      "status": 400,
+      "body": {
+       "detail": "Invalid JSON body."
+      },
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "start\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    }
+   ]
+  },
+  "start_deployment": {
+   "step": 13,
+   "about": "Arguments: what was asked, what the hook answers, the settings. The deployment gets id 41 in project 3.",
+   "cases": [
+    {
+     "name": "accepted",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "with a commit",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       },
+       "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "branch": "release"
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"release\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=64655df1ebd2856e976942112c9fa98bd8b1dc875600656cedb950ddfcb13dd8"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "branch": "release",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of release @ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "rollback",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       },
+       "action": "rollback",
+       "commit_sha": "abc1234"
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"rollback\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"abc1234\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=628f32992cf3d3eb0bb75840e594c5e3157e018270bb92882b08907385d48c9e"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "abc1234",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Rollback of main @ abc1234 to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "other languages in the name",
+     "args": [
+      {
+       "project": "V\u00e9lo \u90e8\u7f72 \ud83d\ude80 \"x\" \\",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"V\\u00e9lo \\u90e8\\u7f72 \\ud83d\\ude80 \\\"x\\\" \\\\\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=e7847661f8fccca87bfb46245e0d077284d90829ed11049c75514707ba6559c5"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "no secret: no signature",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "no callback address",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": ""
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=162fc74fe65932ba1f96518d7c93e4fbc66bc2c5ba61cee8c1da11573ef873cd"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "no branch",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       },
+       "branch": ""
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "person without a name",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by o@example.test.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "nobody",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "",
+        "email": ""
+       }
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "in_progress",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by TeamFlow.\n[2026-01-02 03:04:05Z] Deployment provider accepted the request (HTTP 202). Waiting for the provider to report the outcome.\n",
+       "duration_seconds": 0,
+       "finished": false
+      }
+     }
+    },
+    {
+     "name": "refused",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 500,
+       "text": " broken \u00e9 "
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider rejected the request (HTTP 500). broken \u00e9\n",
+       "duration_seconds": 0,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "refused with a long text",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 400,
+       "text": {
+        "$repeat": [
+         "\ud83d\ude80",
+         600
+        ]
+       }
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider rejected the request (HTTP 400). \ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80\n",
+       "duration_seconds": 0,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "redirect counts as refused",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 302
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider rejected the request (HTTP 302).\n",
+       "duration_seconds": 0,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "does not answer in time",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "fails": "Timeout"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider rejected the request (no response). Deploy hook unreachable: Timeout\n",
+       "duration_seconds": 0,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "cannot be reached",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "fails": "ConnectionError"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": null,
+      "sent": [
+       {
+        "url": "https://hook.example.test/x",
+        "body": "{\"action\":\"deploy\",\"branch\":\"main\",\"callback_url\":\"https://api.example.test/api/deployments/41/provider_callback/\",\"commit_sha\":\"\",\"deployment_id\":41,\"environment\":\"staging\",\"github_repo\":\"parity-owner/shop\",\"project\":\"Shop\",\"project_id\":3}",
+        "headers": {
+         "Content-Type": "application/json",
+         "User-Agent": "TeamFlow-Deployments/1.0",
+         "X-TeamFlow-Signature": "sha256=7723309898b02837b6e3dfb66fdf2ef6962b2994e1e609481219f93ee70768d9"
+        },
+        "timeout": 15
+       }
+      ],
+      "deployment": {
+       "status": "failed",
+       "commit_sha": "",
+       "branch": "main",
+       "logs": "[2026-01-02 03:04:05Z] Deploy of main to staging requested by Parity Owner.\n[2026-01-02 03:04:05Z] Deployment provider rejected the request (no response). Deploy hook unreachable: ConnectionError\n",
+       "duration_seconds": 0,
+       "finished": true
+      }
+     }
+    },
+    {
+     "name": "no hook",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       }
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {}
+     ],
+     "result": {
+      "refused": "No deployment provider is configured for the 'staging' environment.",
+      "sent": [],
+      "deployment": null
+     }
+    },
+    {
+     "name": "hook of another environment",
+     "args": [
+      {
+       "project": "Shop",
+       "github_repo": "parity-owner/shop",
+       "actor": {
+        "name": "Parity Owner",
+        "email": "o@example.test"
+       },
+       "environment": "production"
+      },
+      {
+       "status": 202,
+       "text": "queued"
+      },
+      {
+       "hook": " https://hook.example.test/x ",
+       "secret": "parity-hook",
+       "callback": "https://api.example.test/"
+      }
+     ],
+     "result": {
+      "refused": "No deployment provider is configured for the 'production' environment.",
+      "sent": [],
+      "deployment": null
+     }
+    }
+   ]
+  },
+  "callback_url_for": {
+   "step": 13,
+   "about": "",
+   "cases": [
+    {
+     "name": "usual",
+     "args": [
+      "https://a.test",
+      41
+     ],
+     "result": "https://a.test/api/deployments/41/provider_callback/"
+    },
+    {
+     "name": "slashes",
+     "args": [
+      "https://a.test//",
+      41
+     ],
+     "result": "https://a.test/api/deployments/41/provider_callback/"
+    },
+    {
+     "name": "none",
+     "args": [
+      "",
+      41
+     ],
+     "result": ""
+    }
+   ]
+  }
+ }
+}

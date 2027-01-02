@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { streamAgentEvents, getAgentEvents, approveRelease, rejectRelease } from "@/lib/api";
+import { apiErrorDetail, approveRelease, rejectRelease } from "@/lib/api";
+import { followAgentEvents, type AgentFollower } from "@/lib/agent-live";
 import type { AgentEvent } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -53,7 +54,7 @@ export function useAgentStream({
     useState<ToolConfirmationRequest | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const followerRef = useRef<AgentFollower | null>(null);
   const seenEventIdsRef = useRef<Set<number>>(new Set());
 
   // Handle individual event processing
@@ -136,52 +137,37 @@ export function useAgentStream({
   const connect = useCallback(() => {
     if (!taskId && !projectId) return;
 
-    abortControllerRef.current?.abort();
-    const ac = new AbortController();
-    abortControllerRef.current = ac;
-
-    // Initial historical events catch-up
-    getAgentEvents({ taskId, projectId, sessionId })
-      .then((res) => {
-        if (res.events && res.events.length > 0) {
-          res.events.forEach((ev) => {
+    followerRef.current?.stop();
+    followerRef.current = followAgentEvents(
+      { taskId, projectId, sessionId },
+      {
+        onHistory: (recorded) => {
+          recorded.forEach((ev) => {
             if (ev.id) seenEventIdsRef.current.add(ev.id);
           });
-          setEvents(res.events);
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not prefetch historical agent events:", err);
-      });
-
-    // Begin SSE stream
-    streamAgentEvents(
-      { taskId, projectId, sessionId },
-      handleIncomingEvent,
-      ac.signal,
-      true,
-      () => {
-        setIsStreaming(true);
-        setError(null);
-      }
-    )
-      .then(() => {
-        setIsStreaming(false);
-        setActiveTokens("");
-        if (onStreamComplete) onStreamComplete();
-      })
-      .catch((err) => {
-        if (!ac.signal.aborted) {
-          console.error("SSE agent stream error:", err);
+          if (recorded.length > 0) setEvents(recorded);
+        },
+        onEvent: handleIncomingEvent,
+        onOpen: () => {
+          setIsStreaming(true);
+          setError(null);
+        },
+        onIdle: () => {
+          setIsStreaming(false);
+          setActiveTokens("");
+          if (onStreamComplete) onStreamComplete();
+        },
+        onError: (err) => {
           setError(err instanceof Error ? err.message : String(err));
           setIsStreaming(false);
-        }
-      });
+        },
+      }
+    );
   }, [taskId, projectId, sessionId, handleIncomingEvent, onStreamComplete]);
 
   const disconnect = useCallback(() => {
-    abortControllerRef.current?.abort();
-    abortControllerRef.current = null;
+    followerRef.current?.stop();
+    followerRef.current = null;
     setIsStreaming(false);
   }, []);
 
@@ -221,8 +207,9 @@ export function useAgentStream({
           toast.success("Release rejected.");
         }
         setPendingConfirmation(null);
+        followerRef.current?.wake();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "The decision could not be recorded.");
+        toast.error(apiErrorDetail(error, "The decision could not be recorded."));
       }
     },
     [pendingConfirmation]

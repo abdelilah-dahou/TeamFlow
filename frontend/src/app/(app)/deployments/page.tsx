@@ -12,6 +12,7 @@ import DeploymentsLoading from "./loading";
 import type { Deployment } from "@/lib/types";
 import { Avatar, Badge } from "@/lib/ui";
 import { Rocket, Terminal, RotateCcw, AlertTriangle, GitBranch, X } from "lucide-react";
+import { RepositoryNotice } from "@/components/RepositoryNotice";
 import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
 import { valueLabel } from "@/lib/utils";
@@ -69,18 +70,17 @@ export default function DeploymentsPage() {
     if (selectedProjectId) return selectedProjectId;
     return projects.length > 0 ? projects[0].id : "";
   }, [selectedProjectId, projects]);
+  const needsRepository = projects.some((p) => p.id === effectiveProjectId && !p.github_repo);
 
   async function handleTrigger(e: React.FormEvent) {
     e.preventDefault();
     const pid = selectedProjectId || effectiveProjectId;
     if (!pid) return;
-    const commit = Math.random().toString(16).substring(2, 9);
     try {
       await triggerMutation.mutateAsync({
         project: Number(pid),
         environment: selectedEnv,
         branch: selectedBranch,
-        commit_sha: commit,
       });
       setShowTriggerModal(false);
     } catch {
@@ -125,7 +125,7 @@ export default function DeploymentsPage() {
       </div>
 
       {/* Deployments Table */}
-      <div className="overflow-hidden rounded-card border border-line bg-surface">
+      <div className="relative overflow-x-auto rounded-card border border-line bg-surface">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-line bg-bg text-caption font-bold text-ink-muted">
             <tr>
@@ -162,10 +162,10 @@ export default function DeploymentsPage() {
                   <span className="font-mono text-caption text-ink-muted font-semibold">{d.commit_sha || "—"}</span>
                 </td>
                 <td className="px-5 py-4">
-                  {d.triggered_by_detail ? (
+                  {d.triggered_by_name ? (
                     <div className="flex items-center gap-2">
-                      <Avatar name={d.triggered_by_detail.name} email={d.triggered_by_detail.email} size={22} />
-                      <span className="text-ink font-medium">{d.triggered_by_detail.name}</span>
+                      <Avatar name={d.triggered_by_name} size={22} />
+                      <span className="text-ink font-medium">{d.triggered_by_name}</span>
                     </div>
                   ) : (
                     <span className="text-ink-muted italic">Automated CI</span>
@@ -181,7 +181,7 @@ export default function DeploymentsPage() {
                       <Terminal className="h-3.5 w-3.5" />
                       <span>Logs</span>
                     </button>
-                    {canDeploy && d.status === "success" && (
+                    {canDeploy && d.status === "success" && d.commit_sha && (
                       <button
                         onClick={() => handleRollback(d.id)}
                         className={buttonVariants({ variant: "secondary", size: "sm" })}
@@ -224,7 +224,7 @@ export default function DeploymentsPage() {
                 <label className="mb-1.5 block text-xs font-semibold text-ink">Target project *</label>
                 <select
                   required
-                  value={selectedProjectId}
+                  value={effectiveProjectId}
                   onChange={(e) => setSelectedProjectId(Number(e.target.value))}
                   className={fieldClasses}
                 >
@@ -235,6 +235,12 @@ export default function DeploymentsPage() {
                   ))}
                 </select>
               </div>
+
+              {needsRepository && (
+                <RepositoryNotice>
+                  This project has no GitHub repository, so there is nothing to deploy yet.
+                </RepositoryNotice>
+              )}
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-ink">Environment *</label>
@@ -275,7 +281,7 @@ export default function DeploymentsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={triggerMutation.isPending}
+                  disabled={triggerMutation.isPending || needsRepository}
                   className={buttonVariants()}
                 >
                   <Rocket className="h-3.5 w-3.5" />
@@ -298,7 +304,7 @@ export default function DeploymentsPage() {
                   <span>Build & execution logs</span>
                 </h3>
                 <span className="text-xs text-ink-muted">
-                  {activeLogDeployment.project_name} ({activeLogDeployment.environment}) — {activeLogDeployment.commit_sha}
+                  {activeLogDeployment.project_name} ({activeLogDeployment.environment}) — {activeLogDeployment.commit_sha || "no commit recorded"}
                 </span>
               </div>
               <button
@@ -310,12 +316,11 @@ export default function DeploymentsPage() {
             </div>
 
             <div className="mt-4 flex-1 overflow-y-auto font-mono text-xs text-success-text bg-bg p-4 rounded-control leading-relaxed whitespace-pre-wrap border border-line">
-              {activeLogDeployment.logs ||
-                "=== Build Logs ===\n[INFO] Starting deployment sequence...\n[INFO] Running tests and migrations... OK\n[INFO] Build successful."}
+              {activeLogDeployment.logs || "No logs recorded yet."}
             </div>
 
             <div className="mt-4 flex justify-between items-center text-xs text-ink-muted border-t border-line pt-3">
-              <span>Duration: {activeLogDeployment.duration_seconds || 42} seconds</span>
+              <span>Duration: {activeLogDeployment.duration_seconds ? `${activeLogDeployment.duration_seconds} seconds` : "—"}</span>
               <button
                 onClick={() => setActiveLogDeployment(null)}
                 className={buttonVariants({ variant: "secondary", size: "sm" })}

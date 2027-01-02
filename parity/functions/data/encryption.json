@@ -1,0 +1,353 @@
+{
+ "group": "encryption",
+ "step": 4,
+ "source": "backend/integrations/models.py",
+ "functions": {
+  "encrypt_integration_secret": {
+   "step": 4,
+   "about": "Arguments: text, INTEGRATION_ENCRYPTION_KEY, and the 12 random bytes in hex, fixed here so the result is too.",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      "",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": ""
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n ",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.650POcdf7frQTeZx8HhnCw.t_UJXQ"
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.45fiJPIX0wT0fbGykQ6UeQ.1YlqEYR9QhaIP8HbIhWYlG8ugUO_jOQtxk-eBdkOyj9yuQd9"
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.WWYvR1OJtX-_iiRlBxW9UA.85lzEY8kFjqIb8HbPFyy8U8DqX8"
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.2XIJQHPyV4udYYB6-TIztw.4o9mD780Ul7ZLY3CdyOQ3XEuigav2rw"
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.FznVuzLGU7y_7XI7bbl8HA.0z-qDYwyXxuAesPAZRiTlHOtZr9cQ_oqj0uTQDrZjw0zqh5-BupfyxdBj6R_9p-9I60"
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.4uKYpPI1Z-Hq8Hni7jVpzw.05nP_JAxWReIcsjaMVyGxnqDZFI"
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.KQqzaFoNlIciu7O7NCAOSw.U0xwCYEzVAuBP-Rw2zi_5j-LV0pbW-A"
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.0QRIqM9MSFjI-MpEKWWwVw.WWPN6S74-N0jvGMhi9k4Fz-BRegOJCg"
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.e_YJTodVU34U2iW5uEzKew.xIhxHCPCU14CsyzYIFwXDoE"
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.HRhw1y8V0Ppy31ZB8_HV3A.fn-rml3vFpl0pEgJ0JVXAfbSRAZ8aSa8ZIsV4l2aLO5yO_SXyUmH6zyT"
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.HjP3gU0acXdvLgnRpevNdA.T1Ta-zj67t_NxxhtxKRbbLZvPoFGblPwPpUv6CD9j4TzAdXUiQ"
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.CwFso-62EmQzuE0aBPvVag.d1irnUTz1tpV_wg5pdhSVLrIxsY7TGv6Z9tSyBndEL32d5eplA"
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.pPEYtq-WwWC7ZPNpjRbdew.fF2fl1fl2uNVP0A63ZBrAPPoZg"
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.NZCHwjNc1KZyZs8w3PUpcQ.VUEjn2X6FrxfP08l5VwWE7ZvnuQt"
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.Ha7fpm-W1LhZrFmAb2JeGA.5JRqDcA0Ql4dgDc0ZRKZwz-_ebc2CAvSFqRk29kWxA"
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.yo5ClMQANqqhLsisKTbHGQ.Z2GRzsCtpu5t7z0k7VwGFLH4D6ERDyXp"
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.dcQp5GjGOZd44S0ok9py8Q.551wDgLdvQmCbcmUPxmE2_3Pa1H2jv83xtRN35sWwg"
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.FCJoJjzog8Rp3CjVkEe3Gw.8ZVxDpR9WheDeqC-NhmV23Erxkr2hO5S7A"
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.Yzp1jD3w27iKzD-WB555eA.9h6D1YK_tteOFMm4IL5z0g"
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.TB9nhcm9GsD3zW1VIlBrkA.9g"
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL.J2DKA2gZT0KpkFDoZUu34A.tt0iXc1wG17SIJI"
+    },
+    {
+     "name": "already encrypted",
+     "args": [
+      "enc:v1:a.b.c",
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "very long",
+     "args": [
+      {
+       "$repeat": [
+        "\u00e9\ud83d\ude80x",
+        20000
+       ]
+      },
+      "parity integration key \u00e9",
+      "000102030405060708090a0b"
+     ],
+     "result": {
+      "$sha256": "56aa2a0783f337d789ab613df546d96416aa89a240f77e7d8ab7857167162ff0",
+      "length": 186714,
+      "start": "enc:v1:AAECAwQFBgcICQoL.UB7jXcFLzUmpQW-XdkSQBw.VFXz4nrdTr1E7zIuxQQ1He_QfKbnKSKveaF2GDrQX8LIWA_Ogzqkkj5Tj62vGXf-8Rpk92s8q2bN5A27XqVOpxxJJGAYrwGYOZUfv_IEc_R0ST9FqF0rTPf0iL5RnG_xXhoZNyXmhs9lfLKdwp3lnab1M",
+      "end": "mDgGYs82PdEau1qmJn3QYEPInSZvrE7NZpzDooxYqAKqh3PLpQo1mEqJK2tEGuVp2MTtXOpctFuUOUTDmGl-EK_Y6V0sMGv86aObpHXTGvP671JpmrjO9QwQbUlvP9EMtnk63UPOgmC-2vfFRwzWvs2pRWBJizbqd49k7UoLpKQjBZBORJBBUGxZJZg0hjop7BghrESg"
+     }
+    },
+    {
+     "name": "another key",
+     "args": [
+      "value",
+      "another key",
+      "000102030405060708090a0b"
+     ],
+     "result": "enc:v1:AAECAwQFBgcICQoL._-dceXdS-aQr-bZs4yY2Yg.NWUbGBQ"
+    },
+    {
+     "name": "another iv",
+     "args": [
+      "value",
+      "parity integration key \u00e9",
+      "ffeeddccbbaa998877665544"
+     ],
+     "result": "enc:v1:_-7dzLuqmYh3ZlVE.n_cjt7zrYw9dcXgeGX7E3w.uzAXpOc"
+    }
+   ]
+  },
+  "decrypt_integration_secret": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "round trip",
+     "args": [
+      "enc:v1:AAECAwQFBgcICQoL.FOQ1zYhobJcw367VGpR-5g.9tx1HIwoU14utg",
+      "parity integration key \u00e9"
+     ],
+     "result": "a value \u00e9"
+    },
+    {
+     "name": "round trip of an emoji",
+     "args": [
+      "enc:v1:AAECAwQFBgcICQoL.VtUTq0MTEhkwctIOogrG4A.Z2OZ_Q",
+      "parity integration key \u00e9"
+     ],
+     "result": "\ud83d\ude80"
+    },
+    {
+     "name": "empty",
+     "args": [
+      "",
+      "parity integration key \u00e9"
+     ],
+     "result": ""
+    },
+    {
+     "name": "plain text stays",
+     "args": [
+      "not encrypted",
+      "parity integration key \u00e9"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "two parts only",
+     "args": [
+      "enc:v1:a.b",
+      "parity integration key \u00e9"
+     ],
+     "error": "Malformed encrypted integration secret"
+    },
+    {
+     "name": "short iv",
+     "args": [
+      "enc:v1:AAEC.FOQ1zYhobJcw367VGpR-5g.9tx1HIwoU14utg",
+      "parity integration key \u00e9"
+     ],
+     "error": "Invalid IV or authentication tag length in encrypted secret"
+    }
+   ]
+  },
+  "decrypt_refuses": {
+   "step": 4,
+   "about": "True when decrypting raises an error. Its text may differ.",
+   "cases": [
+    {
+     "name": "wrong key",
+     "args": [
+      "enc:v1:AAECAwQFBgcICQoL.FOQ1zYhobJcw367VGpR-5g.9tx1HIwoU14utg",
+      "another key"
+     ],
+     "result": true
+    },
+    {
+     "name": "changed text",
+     "args": [
+      "enc:v1:AAECAwQFBgcICQoL.FOQ1zYhobJcw367VGpR-5g.Atx1HIwoU14utg",
+      "parity integration key \u00e9"
+     ],
+     "result": true
+    },
+    {
+     "name": "changed tag",
+     "args": [
+      "enc:v1:AAECAwQFBgcICQoL.AOQ1zYhobJcw367VGpR-5g.9tx1HIwoU14utg",
+      "parity integration key \u00e9"
+     ],
+     "result": true
+    },
+    {
+     "name": "right key",
+     "args": [
+      "enc:v1:AAECAwQFBgcICQoL.FOQ1zYhobJcw367VGpR-5g.9tx1HIwoU14utg",
+      "parity integration key \u00e9"
+     ],
+     "result": false
+    }
+   ]
+  }
+ }
+}

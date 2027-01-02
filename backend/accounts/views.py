@@ -129,18 +129,22 @@ class KeycloakAuthView(APIView):
 
         # 1. If an authorization code was received, exchange it with Keycloak
         if code and not token:
-            if not redirect_uri:
+            if not redirect_uri or not _is_allowed_redirect_uri(redirect_uri):
                 return Response(
-                    {"detail": "redirect_uri is required when exchanging an authorization code."},
+                    {"detail": "A valid allowed redirect_uri is required when exchanging an authorization code."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             try:
-                data = urllib.parse.urlencode({
+                form_params = {
                     "grant_type": "authorization_code",
                     "client_id": settings.KEYCLOAK_CLIENT_ID,
                     "code": code,
                     "redirect_uri": redirect_uri,
-                }).encode("utf-8")
+                }
+                client_secret = getattr(settings, "KEYCLOAK_CLIENT_SECRET", "")
+                if client_secret:
+                    form_params["client_secret"] = client_secret
+                data = urllib.parse.urlencode(form_params).encode("utf-8")
                 req = urllib.request.Request(
                     settings.KEYCLOAK_TOKEN_URL,
                     data=data,
@@ -165,19 +169,10 @@ class KeycloakAuthView(APIView):
         except KeycloakTokenError as exc:
             raise AuthenticationFailed(str(exc)) from exc
 
-        email = (claims.get("email") or claims.get("preferred_username")).lower()
+        email = claims["email"].lower()
         name = claims.get("name") or claims.get("given_name", "") or email.split("@")[0]
         idp_role = role_from_claims(claims, {choice for choice, _label in User.Role.choices})
-
-        # 3. Only an explicit organization claim selects a shared workspace.
-        org_name = (
-            claims.get("organization")
-            or claims.get("org")
-            or claims.get("tenant")
-            or claims.get("workspace")
-        )
-        org_name = org_name.strip() if isinstance(org_name, str) else ""
-        user = _provision_keycloak_user(email, name, idp_role, org_name)
+        user = _provision_keycloak_user(email, name, idp_role)
 
         refresh = RefreshToken.for_user(user)
         return Response(
@@ -191,12 +186,10 @@ class KeycloakAuthView(APIView):
 
 
 @transaction.atomic
-def _provision_keycloak_user(email, name, idp_role, org_name):
+def _provision_keycloak_user(email, name, idp_role):
     """
-    Find or create the person behind verified Keycloak claims.
-
-    New people found their own workspace unless the identity provider names one.
-    Roles from the identity provider are mapped onto the roles a person can hold.
+    Find or create the person behind verified Keycloak claims without joining arbitrary
+    organizations by mutable display name or reactivating suspended memberships.
     """
     user = User.objects.filter(email=email).first()
     if user is not None and (user.agent_key or not user.is_active):
@@ -204,31 +197,25 @@ def _provision_keycloak_user(email, name, idp_role, org_name):
     if user is None and is_reserved_agent_email(email):
         raise AuthenticationFailed("This address is reserved for AI agent seats.")
 
-    org = Organization.objects.filter(name=org_name).order_by("id").first() if org_name else None
-    created_org = False
-    if org is None and (org_name or user is None):
-        org = Organization.objects.create(name=org_name or f"{name}'s workspace")
-        created_org = True
-    role = Membership.Role.OWNER if created_org else human_role_for(idp_role or Membership.Role.MEMBER)
-
     if user is None:
-        user = User(email=email, name=name, role=role, organization=org, user_status=User.Status.ACTIVE)
+        org = Organization.objects.create(name=f"{name}'s workspace")
+        user = User(
+            email=email,
+            name=name,
+            role=Membership.Role.OWNER,
+            organization=org,
+            user_status=User.Status.ACTIVE,
+        )
         user.set_unusable_password()
         user.save()
-        add_member(user, org, role)
+        add_member(user, org, Membership.Role.OWNER)
         return user
 
-    if org is not None:
-        seat = Membership.objects.filter(user=user, organization=org).first()
-        if seat is None or idp_role is not None or created_org:
-            seat = add_member(user, org, role)
-        elif seat.status != Membership.Status.ACTIVE:
-            seat.status = Membership.Status.ACTIVE
-            seat.save(update_fields=["status", "updated_at"])
-        if user.organization_id in (None, org.id):
-            user.organization = org
-            user.role = seat.role
-            user.save(update_fields=["organization", "role"])
+    if idp_role is not None and user.organization_id is not None:
+        seat = Membership.objects.filter(user=user, organization_id=user.organization_id).first()
+        if seat is not None and seat.status == Membership.Status.ACTIVE:
+            seat.role = human_role_for(idp_role)
+            seat.save(update_fields=["role", "updated_at"])
     return user
 
 

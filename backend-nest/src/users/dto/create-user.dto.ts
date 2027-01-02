@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'engineer@company.example' })
@@ -21,8 +21,8 @@ export class CreateUserDto {
   @IsString()
   role?: string;
 
-  @ApiPropertyOptional({ example: 'active' })
+  @ApiPropertyOptional({ example: 'active', enum: ['active', 'offline', 'pending', 'disabled'] })
   @IsOptional()
-  @IsString()
+  @IsIn(['active', 'offline', 'pending', 'disabled'])
   user_status?: string;
 }

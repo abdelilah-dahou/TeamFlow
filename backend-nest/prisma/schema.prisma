@@ -3,85 +3,21 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// TypeScript client, bundled by Vercel like our own code. "prisma-client-js" fails
+/// there: its WebAssembly file is left out of the function. The output is not in Git.
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  engineType          = "client"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
-enum Role {
-  ceo
-  pm
-  tech_lead
-  backend
-  frontend
-  devops
-  qa
-  designer
-  seo
-  admin
-  member
-}
-
-enum UserStatus {
-  active
-  offline
-  pending
-  disabled
-}
-
-enum ProjectStatus {
-  active
-  on_hold
-  completed
-  archived
-}
-
-enum TaskStatus {
-  todo
-  in_progress
-  in_review
-  qa
-  done
-}
-
-enum TaskType {
-  feature
-  bug
-  task
-}
-
-enum Priority {
-  low
-  medium
-  high
-  urgent
-}
-
-enum DeploymentStatus {
-  queued
-  in_progress
-  success
-  failed
-  rolled_back
-  cancelled
-}
-
-enum DeploymentEnvironment {
-  dev
-  staging
-  production
-}
-
-enum TimeBlock {
-  morning
-  afternoon
-  evening
-}
-
-enum FocusSessionStatus {
-  active
-  paused
-  completed
-}
+// This schema is the only owner of the database. Table and column names come from the
+// Django version and stay as they are. What Prisma cannot express (check constraints,
+// partial unique indexes, row security) is written by hand in the migrations; see
+// prisma/README.md before adding a table.
 
 model Organization {
   id                   Int      @id @default(autoincrement())
@@ -91,8 +27,12 @@ model Organization {
   subscriptionTier     String   @default("starter") @map("subscription_tier") @db.VarChar(20)
   subscriptionStatus   String   @default("active") @map("subscription_status") @db.VarChar(20)
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Whether its agents may use the AI keys of the platform. Platform staff decide.
+  aiAllowed            Boolean  @default(false) @map("ai_allowed")
+  founderId            Int?     @map("founder_id")
 
-  users              User[]
+  founder            User?    @relation("WorkspaceFounder", fields: [founderId], references: [id], onDelete: SetNull)
+  users              User[]   @relation("ActiveWorkspace")
   memberships        Membership[]
   projects           Project[]
   tasks              Task[]
@@ -104,50 +44,64 @@ model Organization {
   seoAudits          SEOAudit[]
   codebaseEmbeddings CodebaseEmbedding[]
   agentEvents        AgentEvent[]
+  approvalRequests   ApprovalRequest[]
+  contributions      Contribution[]
+  slackIntegration   SlackIntegration?
+  githubIntegration  GitHubIntegration?
 
+  @@index([founderId])
   @@map("organizations_organization")
 }
 
 model User {
-  id          Int      @id @default(autoincrement())
-  password    String   @db.VarChar(128)
+  id          Int       @id @default(autoincrement())
+  password    String    @db.VarChar(128)
   lastLogin   DateTime? @map("last_login") @db.Timestamptz(6)
-  isSuperuser Boolean  @default(false) @map("is_superuser")
-  email       String   @unique @db.VarChar(254)
-  clerkId     String?  @unique @map("clerk_id") @db.VarChar(128)
-  firstName   String   @default("") @map("first_name") @db.VarChar(150)
-  lastName    String   @default("") @map("last_name") @db.VarChar(150)
-  name        String   @default("") @db.VarChar(150)
-  role        String   @default("member") @db.VarChar(20)
-  agentKey    String   @default("") @map("agent_key") @db.VarChar(64)
-  userStatus  String   @default("active") @map("user_status") @db.VarChar(20)
-  avatarUrl   String   @default("") @map("avatar_url") @db.VarChar(200)
-  bio         String   @default("") @db.Text
-  isStaff     Boolean  @default(false) @map("is_staff")
-  isActive    Boolean  @default(true) @map("is_active")
-  dateJoined  DateTime @default(now()) @map("date_joined") @db.Timestamptz(6)
+  isSuperuser Boolean   @default(false) @map("is_superuser")
+  email       String    @unique @db.VarChar(254)
+  clerkId     String?   @unique @map("clerk_id") @db.VarChar(128)
+  firstName   String    @default("") @map("first_name") @db.VarChar(150)
+  lastName    String    @default("") @map("last_name") @db.VarChar(150)
+  name        String    @default("") @db.VarChar(150)
+  role        String    @default("member") @db.VarChar(20)
+  agentKey    String    @default("") @map("agent_key") @db.VarChar(64)
+  userStatus  String    @default("active") @map("user_status") @db.VarChar(20)
+  avatarUrl   String    @default("") @map("avatar_url") @db.VarChar(200)
+  bio         String    @default("") @db.Text
+  isStaff     Boolean   @default(false) @map("is_staff")
+  isActive    Boolean   @default(true) @map("is_active")
+  dateJoined  DateTime  @default(now()) @map("date_joined") @db.Timestamptz(6)
 
   // Active workspace and the role held in it; memberships are the source of truth.
   organizationId Int?          @map("organization_id")
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation("ActiveWorkspace", fields: [organizationId], references: [id], onDelete: Cascade)
 
-  memberships         Membership[]          @relation("MembershipUser")
-  invitationsSent     Membership[]          @relation("MembershipInvitedBy")
-  ownedProjects       Project[]             @relation("ProjectOwner")
-  projectMemberships  ProjectMember[]
-  assignedTasks       Task[]                @relation("TaskAssignee")
-  createdTasks        Task[]                @relation("TaskCreatedBy")
-  comments            Comment[]
-  taskActivities      TaskActivity[]
-  pulsePlanItems      PulsePlanItem[]
-  pulseNotes          PulseNote[]
-  pulseFocusSessions  PulseFocusSession[]
-  notificationsRx     Notification[]        @relation("NotificationRecipient")
-  notificationsTx     Notification[]        @relation("NotificationActor")
-  deploymentsTriggered Deployment[]         @relation("DeploymentTriggeredBy")
-  agentEventsSent     AgentEvent[]
+  foundedWorkspaces    Organization[]      @relation("WorkspaceFounder")
+  memberships          Membership[]        @relation("MembershipUser")
+  invitationsSent      Membership[]        @relation("MembershipInvitedBy")
+  ownedProjects        Project[]           @relation("ProjectOwner")
+  projectMemberships   ProjectMember[]
+  assignedTasks        Task[]              @relation("TaskAssignee")
+  createdTasks         Task[]              @relation("TaskCreatedBy")
+  comments             Comment[]
+  taskActivities       TaskActivity[]
+  pulsePlanItems       PulsePlanItem[]
+  pulseNotes           PulseNote[]
+  pulseFocusSessions   PulseFocusSession[]
+  notificationsRx      Notification[]      @relation("NotificationRecipient")
+  notificationsTx      Notification[]      @relation("NotificationActor")
+  deploymentsTriggered Deployment[]        @relation("DeploymentTriggeredBy")
+  agentEventsSent      AgentEvent[]
+  customAgent          CustomAgent?        @relation("CustomAgentSeat")
+  customAgentsCreated  CustomAgent[]       @relation("CustomAgentCreator")
+  botHandoffsSent      BotHandoff[]
+  decidedApprovals     ApprovalRequest[]
+  contributions        Contribution[]
+  refreshSessions      RefreshSession[]
 
+  // One seat per agent and workspace: partial unique index "unique_agent_seat_per_organization".
   @@index([agentKey])
+  @@index([organizationId])
   @@map("accounts_user")
 }
 
@@ -159,6 +113,9 @@ model Membership {
   role           String   @default("member") @db.VarChar(20)
   status         String   @default("active") @db.VarChar(20)
   invitedById    Int?     @map("invited_by_id")
+  /// Of the code in a one-time invitation link; the code itself is never stored.
+  invitationHash      String?   @unique @map("invitation_hash") @db.VarChar(64)
+  invitationExpiresAt DateTime? @map("invitation_expires_at") @db.Timestamptz(6)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -168,17 +125,18 @@ model Membership {
 
   @@unique([userId, organizationId], map: "unique_membership_per_workspace")
   @@index([organizationId, status], map: "membership_org_status_idx")
+  @@index([invitedById])
   @@map("organizations_membership")
 }
 
 model Project {
-  id           Int      @id @default(autoincrement())
-  name         String   @db.VarChar(200)
-  description  String   @default("") @db.Text
-  status       String   @default("active") @db.VarChar(20)
-  githubRepo   String   @default("") @map("github_repo") @db.VarChar(255)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(200)
+  description String   @default("") @db.Text
+  status      String   @default("active") @db.VarChar(20)
+  githubRepo  String   @default("") @map("github_repo") @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   ownerId        Int?          @map("owner_id")
   owner          User?         @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
@@ -190,38 +148,42 @@ model Project {
   deployments        Deployment[]
   codebaseEmbeddings CodebaseEmbedding[]
   agentEvents        AgentEvent[]
+  contributions      Contribution[]
 
+  @@index([organizationId, status], map: "proj_org_stat_idx")
+  @@index([ownerId])
   @@map("projects_project")
 }
 
 model ProjectMember {
-  id        Int     @id @default(autoincrement())
-  projectId Int     @map("project_id")
-  userId    Int     @map("user_id")
+  id        Int @id @default(autoincrement())
+  projectId Int @map("project_id")
+  userId    Int @map("user_id")
 
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
+  @@index([userId])
   @@map("projects_project_members")
 }
 
 model Task {
-  id                      Int      @id @default(autoincrement())
-  title                   String   @db.VarChar(255)
-  description             String   @default("") @db.Text
-  status                  String   @default("todo") @db.VarChar(20)
-  taskType                String   @default("task") @map("task_type") @db.VarChar(20)
-  priority                String   @default("medium") @db.VarChar(20)
+  id                      Int       @id @default(autoincrement())
+  title                   String    @db.VarChar(255)
+  description             String    @default("") @db.Text
+  status                  String    @default("todo") @db.VarChar(20)
+  taskType                String    @default("task") @map("task_type") @db.VarChar(20)
+  priority                String    @default("medium") @db.VarChar(20)
   dueDate                 DateTime? @map("due_date") @db.Date
-  prUrl                   String   @default("") @map("pr_url") @db.VarChar(200)
-  validationContract      Json     @default("[]") @map("validation_contract")
-  contractComplianceScore Float    @default(0.0) @map("contract_compliance_score")
-  qaRejected              Boolean  @default(false) @map("qa_rejected")
-  qaRejectionReason       String   @default("") @map("qa_rejection_reason") @db.Text
-  order                   Int      @default(0)
-  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  prUrl                   String    @default("") @map("pr_url") @db.VarChar(200)
+  validationContract      Json      @default("[]") @map("validation_contract")
+  contractComplianceScore Float     @default(0.0) @map("contract_compliance_score")
+  qaRejected              Boolean   @default(false) @map("qa_rejected")
+  qaRejectionReason       String    @default("") @map("qa_rejection_reason") @db.Text
+  order                   Int       @default(0)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   projectId      Int           @map("project_id")
   project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -232,12 +194,19 @@ model Task {
   organizationId Int?          @map("organization_id")
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  comments       Comment[]
-  activities     TaskActivity[]
-  pulsePlanItems PulsePlanItem[]
-  agentTraces    AgentExecutionTrace[]
-  agentEvents    AgentEvent[]
+  comments         Comment[]
+  activities       TaskActivity[]
+  pulsePlanItems   PulsePlanItem[]
+  agentTraces      AgentExecutionTrace[]
+  agentEvents      AgentEvent[]
+  botHandoffs      BotHandoff[]
+  approvalRequests ApprovalRequest[]
+  contributions    Contribution[]
 
+  @@index([projectId, status, order], map: "task_proj_stat_ord_idx")
+  @@index([organizationId, status], map: "task_org_stat_idx")
+  @@index([assigneeId, status], map: "task_assignee_stat_idx")
+  @@index([createdById])
   @@map("tasks_task")
 }
 
@@ -245,12 +214,16 @@ model Comment {
   id        Int      @id @default(autoincrement())
   body      String   @db.Text
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Set by background steps, so that running a step twice writes one row.
+  stepKey   String?  @unique @map("step_key") @db.VarChar(160)
 
   taskId   Int   @map("task_id")
   task     Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
   authorId Int?  @map("author_id")
   author   User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
+  @@index([taskId, createdAt], map: "comment_task_created_idx")
+  @@index([authorId])
   @@map("tasks_comment")
 }
 
@@ -265,6 +238,8 @@ model TaskActivity {
   actorId Int?  @map("actor_id")
   actor   User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
+  @@index([taskId, createdAt(sort: Desc)], map: "act_task_created_idx")
+  @@index([actorId])
   @@map("tasks_taskactivity")
 }
 
@@ -286,6 +261,9 @@ model Deployment {
   organizationId Int?          @map("organization_id")
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@index([organizationId])
+  @@index([projectId])
+  @@index([triggeredById])
   @@map("deployments_deployment")
 }
 
@@ -295,7 +273,7 @@ model PulsePlanItem {
   timeBlock String   @default("morning") @map("time_block") @db.VarChar(12)
   position  Int      @default(0)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organizationId Int                 @map("organization_id")
   organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -307,6 +285,7 @@ model PulsePlanItem {
 
   @@unique([userId, date, taskId], name: "pulse_unique_daily_task_per_user")
   @@index([organizationId, userId, date])
+  @@index([taskId])
   @@map("pulse_pulseplanitem")
 }
 
@@ -315,15 +294,14 @@ model PulseNote {
   date      DateTime @db.Date
   body      String   @default("") @db.Text
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organizationId Int          @map("organization_id")
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userId         Int          @map("user_id")
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, date], name: "pulse_unique_daily_note_per_user")
-  @@index([organizationId, userId, date])
+  @@unique([organizationId, userId, date], name: "pulse_unique_daily_note_per_workspace")
   @@map("pulse_pulsenote")
 }
 
@@ -335,17 +313,19 @@ model PulseFocusSession {
   elapsedSeconds Int       @default(0) @map("elapsed_seconds")
   endedAt        DateTime? @map("ended_at") @db.Timestamptz(6)
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organizationId Int           @map("organization_id")
-  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  userId         Int           @map("user_id")
-  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  planItemId     Int?          @map("plan_item_id")
+  organizationId Int            @map("organization_id")
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         Int            @map("user_id")
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planItemId     Int?           @map("plan_item_id")
   planItem       PulsePlanItem? @relation(fields: [planItemId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, userId, status])
   @@index([organizationId, userId, startedAt])
+  @@index([userId])
+  @@index([planItemId])
   @@map("pulse_pulsefocussession")
 }
 
@@ -364,6 +344,9 @@ model Notification {
   organizationId Int?          @map("organization_id")
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@index([recipientId, createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@index([actorId])
   @@map("notifications_notification")
 }
 
@@ -382,17 +365,20 @@ model SEOAudit {
   organizationId Int?          @map("organization_id")
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@index([organizationId])
   @@map("seo_seoaudit")
 }
 
 model CodebaseEmbedding {
-  id         Int      @id @default(autoincrement())
-  filePath   String   @map("file_path") @db.VarChar(500)
-  chunkIndex Int      @default(0) @map("chunk_index")
-  content    String   @db.Text
-  metadata   Json     @default("{}")
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id         Int                                    @id @default(autoincrement())
+  filePath   String                                 @map("file_path") @db.VarChar(500)
+  chunkIndex Int                                    @default(0) @map("chunk_index")
+  content    String                                 @db.Text
+  /// Read and written with raw SQL: OPERATOR(extensions.<=>).
+  embedding  Unsupported("extensions.vector(384)")?
+  metadata   Json                                   @default("{}")
+  createdAt  DateTime                               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime                               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organizationId Int?          @map("organization_id")
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -401,11 +387,16 @@ model CodebaseEmbedding {
 
   @@index([filePath])
   @@index([projectId])
+  @@index([organizationId])
   @@map("agents_codebaseembedding")
 }
 
 model AgentExecutionTrace {
   id              Int       @id @default(autoincrement())
+  /// graph, chain, custom, prompt or release.
+  kind            String    @default("graph") @db.VarChar(20)
+  /// The Vercel Workflow run doing the work; empty until it has started.
+  workflowRunId   String?   @unique @map("workflow_run_id") @db.VarChar(128)
   sessionId       String    @map("session_id") @db.VarChar(128)
   status          String    @default("running") @db.VarChar(32)
   graphState      Json      @default("{}") @map("graph_state")
@@ -413,16 +404,20 @@ model AgentExecutionTrace {
   tokensUsed      Int       @default(0) @map("tokens_used")
   costUsd         Decimal   @default(0.0) @map("cost_usd") @db.Decimal(10, 4)
   durationSeconds Float     @default(0.0) @map("duration_seconds")
-  langfuseUrl     String    @default("") @map("langfuse_url") @db.VarChar(500)
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
 
   taskId Int  @map("task_id")
   task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
-  events AgentEvent[]
+  events           AgentEvent[]
+  approvalRequests ApprovalRequest[]
+  deadLetters      DeadLetter[]
 
+  // One running run per ticket, prompts aside: partial unique index "one_active_run_per_ticket".
   @@index([sessionId])
+  @@index([taskId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
   @@map("agents_agentexecutiontrace")
 }
 
@@ -437,6 +432,8 @@ model AgentEvent {
   remainingWork Json     @default("[]") @map("remaining_work")
   metadata      Json     @default("{}")
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Set by background steps, so that running a step twice writes one row.
+  stepKey       String?  @unique @map("step_key") @db.VarChar(160)
 
   organizationId Int                  @map("organization_id")
   organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -451,5 +448,231 @@ model AgentEvent {
 
   @@index([organizationId, projectId, id])
   @@index([taskId, sessionId, id])
+  @@index([projectId])
+  @@index([traceId])
+  @@index([senderId])
+  @@index([sessionId])
   @@map("agents_agentevent")
+}
+
+/// An AI agent a workspace defined itself. The linked user is its seat: name, workspace,
+/// "custom-<slug>" agent key and on/off state live there.
+model CustomAgent {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(120)
+  instructions String   @db.Text
+  canWriteCode Boolean  @default(false) @map("can_write_code")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  userId      Int   @unique @map("user_id")
+  user        User  @relation("CustomAgentSeat", fields: [userId], references: [id], onDelete: Cascade)
+  createdById Int?  @map("created_by_id")
+  createdBy   User? @relation("CustomAgentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  botHandoffs BotHandoff[]
+
+  @@index([createdById])
+  @@map("agents_customagent")
+}
+
+/// A ticket a person sent to a bot through the relay on the bots' computer.
+model BotHandoff {
+  id          Int       @id @default(autoincrement())
+  /// The relay uses this key to recognize a handoff it has already handled.
+  key         String    @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bot         String    @db.VarChar(60)
+  /// The ticket as it was when sent; later edits never reach the bot.
+  title       String    @db.VarChar(255)
+  description String    @default("") @db.Text
+  status      String    @default("queued") @db.VarChar(20)
+  relayId     String    @default("") @map("relay_id") @db.VarChar(64)
+  claimedAt   DateTime? @map("claimed_at") @db.Timestamptz(6)
+  replyIds    Json      @default("[]") @map("reply_ids")
+  error       String    @default("") @db.VarChar(300)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  taskId   Int         @map("task_id")
+  task     Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  agentId  Int         @map("agent_id")
+  agent    CustomAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  sentById Int?        @map("sent_by_id")
+  sentBy   User?       @relation(fields: [sentById], references: [id], onDelete: SetNull)
+
+  // One open handoff per ticket: partial unique index "one_active_bot_handoff".
+  @@index([taskId])
+  @@index([agentId])
+  @@index([sentById])
+  @@map("agents_bothandoff")
+}
+
+/// A person's decision on a release, pinned to one exact commit.
+model ApprovalRequest {
+  id             Int       @id @default(autoincrement())
+  kind           String    @default("release") @db.VarChar(32)
+  status         String    @default("pending") @db.VarChar(32)
+  branch         String    @db.VarChar(255)
+  headSha        String    @map("head_sha") @db.VarChar(40)
+  repo           String    @default("") @db.VarChar(255)
+  prUrl          String    @default("") @map("pr_url") @db.VarChar(500)
+  engine         String    @default("graph") @db.VarChar(32)
+  requestedAt    DateTime  @default(now()) @map("requested_at") @db.Timestamptz(6)
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(6)
+  decisionReason String    @default("") @map("decision_reason") @db.Text
+  result         Json?
+  /// The release run this decision started. Unique, so a late second click cannot start another.
+  workflowRunId  String?   @unique @map("workflow_run_id") @db.VarChar(128)
+
+  organizationId Int                  @map("organization_id")
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  taskId         Int                  @map("task_id")
+  task           Task                 @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  traceId        Int?                 @map("trace_id")
+  trace          AgentExecutionTrace? @relation(fields: [traceId], references: [id], onDelete: SetNull)
+  decidedById    Int?                 @map("decided_by_id")
+  decidedBy      User?                @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, taskId, status], map: "agents_appr_org_task_stat_idx")
+  @@index([taskId])
+  @@index([traceId])
+  @@index([decidedById])
+  @@map("agents_approvalrequest")
+}
+
+/// One piece of real work an AI agent finished, for its calendar. Written at the moment the work
+/// succeeded and never changed: the app may only add and read rows.
+model Contribution {
+  id         Int      @id @default(autoincrement())
+  /// commit, pull_request, review, comment, ticket_completed or deployment
+  kind       String   @db.VarChar(20)
+  /// Names the work itself, so that a step that runs twice counts once.
+  sourceKey  String   @map("source_key") @db.VarChar(180)
+  title      String   @db.VarChar(255)
+  url        String   @default("") @db.VarChar(500)
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(6)
+
+  organizationId Int          @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agentId        Int          @map("agent_user_id")
+  agent          User         @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  projectId      Int          @map("project_id")
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// Empty for work on no single ticket, and after the ticket was deleted.
+  taskId         Int?         @map("task_id")
+  task           Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, sourceKey])
+  @@index([organizationId, agentId, occurredAt(sort: Desc)])
+  @@index([organizationId, occurredAt(sort: Desc)])
+  @@index([projectId, occurredAt(sort: Desc)])
+  @@index([agentId])
+  @@index([taskId])
+  @@map("agents_contribution")
+}
+
+/// webhook_url and bot_token are secrets: store them encrypted ("enc:v1:...") only.
+model SlackIntegration {
+  id                     Int      @id @default(autoincrement())
+  webhookUrl             String   @default("") @map("webhook_url") @db.Text
+  botToken               String   @default("") @map("bot_token") @db.Text
+  defaultChannel         String   @default("#general") @map("default_channel") @db.VarChar(100)
+  devopsChannel          String   @default("#devops") @map("devops_channel") @db.VarChar(100)
+  qaChannel              String   @default("#qa") @map("qa_channel") @db.VarChar(100)
+  seoChannel             String   @default("#seo") @map("seo_channel") @db.VarChar(100)
+  isEnabled              Boolean  @default(true) @map("is_enabled")
+  notifyOnTicketAssigned Boolean  @default(true) @map("notify_on_ticket_assigned")
+  notifyOnDeployment     Boolean  @default(true) @map("notify_on_deployment")
+  notifyOnQaRejection    Boolean  @default(true) @map("notify_on_qa_rejection")
+  notifyOnSeoDrop        Boolean  @default(true) @map("notify_on_seo_drop")
+  notifyOnAgentResponse  Boolean  @default(true) @map("notify_on_agent_response")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organizationId Int          @unique @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("integrations_slackintegration")
+}
+
+/// github_token is a secret: store it encrypted ("enc:v1:...") only.
+model GitHubIntegration {
+  id                Int      @id @default(autoincrement())
+  githubToken       String   @default("") @map("github_token") @db.Text
+  githubOrg         String   @default("") @map("github_org") @db.VarChar(100)
+  defaultVisibility String   @default("public") @map("default_visibility") @db.VarChar(20)
+  autoInit          Boolean  @default(true) @map("auto_init")
+  includeCiWorkflow Boolean  @default(true) @map("include_ci_workflow")
+  isEnabled         Boolean  @default(true) @map("is_enabled")
+  accountLogin      String   @default("") @map("account_login") @db.VarChar(100)
+  accountName       String   @default("") @map("account_name") @db.VarChar(150)
+  accountAvatarUrl  String   @default("") @map("account_avatar_url") @db.VarChar(500)
+  accountType       String   @default("User") @map("account_type") @db.VarChar(50)
+  publicReposCount  Int      @default(0) @map("public_repos_count")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organizationId Int          @unique @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("integrations_githubintegration")
+}
+
+/// Background work that finally failed, kept for the queues page and for replay.
+model DeadLetter {
+  id               Int       @id @default(autoincrement())
+  taskId           String    @map("task_id") @db.VarChar(255)
+  taskName         String    @map("task_name") @db.VarChar(255)
+  queueName        String    @default("agent-runs") @map("queue_name") @db.VarChar(100)
+  payload          Json      @default("{}")
+  args             Json      @default("[]")
+  kwargs           Json      @default("{}")
+  exceptionClass   String    @default("") @map("exception_class") @db.VarChar(255)
+  exceptionMessage String    @default("") @map("exception_message") @db.Text
+  traceback        String    @default("") @db.Text
+  status           String    @default("pending") @db.VarChar(20)
+  retryCount       Int       @default(0) @map("retry_count")
+  lastReplayedAt   DateTime? @map("last_replayed_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  /// The failed run. "task_id" above is the workflow run id, not a ticket.
+  traceId Int?                 @map("trace_id")
+  trace   AgentExecutionTrace? @relation(fields: [traceId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc)], map: "dlq_status_created_idx")
+  @@index([queueName, status], map: "dlq_queue_status_idx")
+  @@index([createdAt])
+  @@index([taskId])
+  @@index([traceId])
+  @@map("queues_deadlettermessage")
+}
+
+/// One refresh token. Only its SHA-256 is stored, never the token.
+model RefreshSession {
+  id        Int       @id @default(autoincrement())
+  jti       String    @unique @db.VarChar(64)
+  tokenHash String    @map("token_hash") @db.Char(64)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  /// Set when the token was exchanged for a new one: seeing it again means it was stolen.
+  rotatedAt DateTime? @map("rotated_at") @db.Timestamptz(6)
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_refresh_session")
+}
+
+/// Request counts for sign-in and relay limits, shared by every function instance.
+model RateLimitBucket {
+  id       Int      @id @default(autoincrement())
+  /// Limit name plus a hash of the address or account, never the plain value.
+  key      String   @unique @db.VarChar(160)
+  hits     Int      @default(0)
+  resetsAt DateTime @map("resets_at") @db.Timestamptz(6)
+
+  @@index([resetsAt])
+  @@map("rate_limit_bucket")
 }

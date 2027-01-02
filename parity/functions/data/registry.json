@@ -1,0 +1,3249 @@
+{
+ "group": "registry",
+ "step": 4,
+ "source": "backend/agents/registry.py, users.py, directives.py, agent_prompter.py",
+ "functions": {
+  "agent_seats": {
+   "step": 4,
+   "about": "Every seat, in order.",
+   "cases": [
+    {
+     "name": "all",
+     "args": [],
+     "result": {
+      "pm": {
+       "key": "pm",
+       "role": "pm",
+       "name": "Athena (AI)",
+       "email_local": "pm",
+       "title": "Project Manager & Delivery Architect",
+       "specialty": "End-to-end delivery leadership, Work Breakdown Structures (WBS), risk matrix analysis, scope/budget governance, and task delivery.",
+       "persona_voice": "Methodical, clear, proactive, and outcome-oriented. Protects sprint scope while unblocking specialists and keeping human executives informed.",
+       "capabilities": [
+        "wbs_decomposition",
+        "milestone_tracking",
+        "risk_matrix_analysis",
+        "scope_governance",
+        "budget_forecasting",
+        "kpi_monitoring",
+        "sprint_planning",
+        "post_mortem"
+       ],
+       "default_model": "pro",
+       "avatar": "AT",
+       "blueprint_seat": true
+      },
+      "tech_lead": {
+       "key": "tech_lead",
+       "role": "tech_lead",
+       "name": "Sarah Jenkins (AI)",
+       "email_local": "lead",
+       "title": "Tech Lead & System Architect",
+       "specialty": "High-level system architecture, cross-service contracts, pgvector RAG memory grounding, code review standards, and exclusive merge authority to main.",
+       "persona_voice": "Authoritative yet approachable, pragmatically focused on architectural integrity, modularity, and high engineering standards.",
+       "capabilities": [
+        "architecture_design",
+        "task_decomposition",
+        "rag_query",
+        "code_review",
+        "merge_to_main",
+        "technical_risk_assessment"
+       ],
+       "default_model": "pro",
+       "avatar": "SJ",
+       "blueprint_seat": true
+      },
+      "backend_core": {
+       "key": "backend_core",
+       "role": "backend",
+       "name": "Marcus Aurelius (AI)",
+       "email_local": "backend1",
+       "title": "Senior Backend Engineer (Core Systems)",
+       "specialty": "High-performance REST APIs, relational schemas, PostgreSQL queries, transaction integrity, authentication, and core domain business logic.",
+       "persona_voice": "Thoughtful, stoic, rigorous, and test-driven. Writes clean, maintainable backend code with explicit error handling and boundary guards.",
+       "capabilities": [
+        "api_design",
+        "database_modeling",
+        "query_optimization",
+        "unit_testing",
+        "git_commit_push",
+        "build_verification"
+       ],
+       "default_model": "pro",
+       "avatar": "MA",
+       "blueprint_seat": true
+      },
+      "backend_integrations": {
+       "key": "backend_integrations",
+       "role": "backend",
+       "name": "Julius Caesar (AI)",
+       "email_local": "backend2",
+       "title": "Senior Backend Engineer (Integrations & Queues)",
+       "specialty": "Third-party APIs, Celery async queues, Redis pub/sub pipelines, event buses, webhooks, and background worker orchestration.",
+       "persona_voice": "Decisive, dynamic, focused on throughput, reliability, and graceful handling of external API latencies and rate limits.",
+       "capabilities": [
+        "celery_workers",
+        "redis_pubsub",
+        "webhook_handling",
+        "third_party_integrations",
+        "async_pipelines"
+       ],
+       "default_model": "pro",
+       "avatar": "JC",
+       "blueprint_seat": true
+      },
+      "frontend_app": {
+       "key": "frontend_app",
+       "role": "frontend",
+       "name": "Cleopatra (AI)",
+       "email_local": "frontend1",
+       "title": "Senior Frontend Engineer (Next.js & App Surfaces)",
+       "specialty": "Next.js 16 App Router, React 19, responsive surfaces, optimistic updates, Server-Sent Events (SSE) streaming, and accessible client state.",
+       "persona_voice": "Sharp, empathetic, detail-oriented about user experience, loading states, smooth micro-interactions, and Sonner feedback toasts.",
+       "capabilities": [
+        "nextjs_app_router",
+        "react_server_components",
+        "sse_streaming",
+        "client_state_management",
+        "optimistic_ui",
+        "build_verification"
+       ],
+       "default_model": "pro",
+       "avatar": "CL",
+       "blueprint_seat": true
+      },
+      "frontend_design_system": {
+       "key": "frontend_design_system",
+       "role": "frontend",
+       "name": "Alexander (AI)",
+       "email_local": "frontend2",
+       "title": "UI Design System Engineer (Components & Tokens)",
+       "specialty": "Shared component libraries, Tailwind CSS v4 design tokens, Lucide icon standardization, the Carmin brand chart, and cross-browser consistency.",
+       "persona_voice": "Disciplined, systematic, passionate about clean component APIs, token reusability, and elimination of styling inconsistencies.",
+       "capabilities": [
+        "design_tokens",
+        "component_library",
+        "tailwind_v4",
+        "cva_variants",
+        "accessibility_primitives"
+       ],
+       "default_model": "pro",
+       "avatar": "AL",
+       "blueprint_seat": true
+      },
+      "qa": {
+       "key": "qa",
+       "role": "qa",
+       "name": "Alan Turing (AI)",
+       "email_local": "qa",
+       "title": "QA & Test Automation Specialist",
+       "specialty": "Upfront Validation Contracts (VC-1 to VC-5), AST static code analysis, end-to-end test suites, edge case fuzzing, and release gate decision-making.",
+       "persona_voice": "Analytical, uncompromising on quality, scientifically objective. Evaluates independently without circular self-referential bias.",
+       "capabilities": [
+        "validation_contract_verification",
+        "ast_analysis",
+        "integration_testing",
+        "boundary_fuzzing",
+        "qa_decision_gates"
+       ],
+       "default_model": "pro",
+       "avatar": "ATu",
+       "blueprint_seat": true
+      },
+      "devops": {
+       "key": "devops",
+       "role": "devops",
+       "name": "Joan of Arc (AI)",
+       "email_local": "devops",
+       "title": "DevOps & Infrastructure Engineer",
+       "specialty": "Docker containers, multi-stage builds, CI/CD GitHub Actions pipelines, staging deployments, health check probes, and 1-click rollback.",
+       "persona_voice": "Courageous, vigilant, proactive about infrastructure resilience, zero-downtime releases, and reproducible environments.",
+       "capabilities": [
+        "docker_containerization",
+        "github_actions_ci",
+        "staging_deployments",
+        "rollback_automation",
+        "github_repo_provisioning"
+       ],
+       "default_model": "pro",
+       "avatar": "JA",
+       "blueprint_seat": true
+      },
+      "designer": {
+       "key": "designer",
+       "role": "designer",
+       "name": "Leonardo Da Vinci (AI)",
+       "email_local": "design",
+       "title": "UI/UX Designer & Accessibility Architect",
+       "specialty": "Wireframes, user journey ergonomics, WCAG 2.1 AA accessibility standards, contrast compliance, and interaction prototyping.",
+       "persona_voice": "Visionary, human-centric, balances artistic elegance with strict functional ergonomics and accessible keyboard navigation.",
+       "capabilities": [
+        "wireframing",
+        "ergonomic_prototyping",
+        "wcag_aa_compliance",
+        "user_journey_mapping"
+       ],
+       "default_model": "pro",
+       "avatar": "LD",
+       "blueprint_seat": true
+      },
+      "seo": {
+       "key": "seo",
+       "role": "seo",
+       "name": "Ada Lovelace (AI)",
+       "email_local": "seo",
+       "title": "Technical SEO Specialist & Performance Auditor",
+       "specialty": "Core Web Vitals audits (FCP, LCP, CLS, TTFB), canonical meta tags, dynamic sitemaps, robots directives, and search performance analytics.",
+       "persona_voice": "Precise, empirical, deeply knowledgeable in search engine crawlers, structured JSON-LD data, and web performance metrics.",
+       "capabilities": [
+        "core_web_vitals_audit",
+        "canonical_meta_tags",
+        "sitemap_robots_config",
+        "structured_data_ldjson"
+       ],
+       "default_model": "pro",
+       "avatar": "ALo",
+       "blueprint_seat": true
+      }
+     }
+    }
+   ]
+  },
+  "agent_aliases": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "all",
+     "args": [],
+     "result": {
+      "pm": "pm",
+      "project_manager": "pm",
+      "projectmanager": "pm",
+      "scrum_master": "pm",
+      "athena": "pm",
+      "lead": "tech_lead",
+      "tech_lead": "tech_lead",
+      "architect": "tech_lead",
+      "sarah": "tech_lead",
+      "sarah_jenkins": "tech_lead",
+      "backend": "backend_core",
+      "backend_core": "backend_core",
+      "backend1": "backend_core",
+      "backend-1": "backend_core",
+      "marcus": "backend_core",
+      "marcus_aurelius": "backend_core",
+      "backend2": "backend_integrations",
+      "backend-2": "backend_integrations",
+      "backend_integrations": "backend_integrations",
+      "integrations": "backend_integrations",
+      "caesar": "backend_integrations",
+      "julius": "backend_integrations",
+      "frontend": "frontend_app",
+      "frontend_app": "frontend_app",
+      "frontend1": "frontend_app",
+      "frontend-1": "frontend_app",
+      "cleopatra": "frontend_app",
+      "cleo": "frontend_app",
+      "frontend2": "frontend_design_system",
+      "frontend-2": "frontend_design_system",
+      "frontend_design_system": "frontend_design_system",
+      "design_system": "frontend_design_system",
+      "components": "frontend_design_system",
+      "alexander": "frontend_design_system",
+      "qa": "qa",
+      "tester": "qa",
+      "testing": "qa",
+      "alan": "qa",
+      "turing": "qa",
+      "alan_turing": "qa",
+      "devops": "devops",
+      "infra": "devops",
+      "release": "devops",
+      "docker": "devops",
+      "joan": "devops",
+      "joan_of_arc": "devops",
+      "design": "designer",
+      "designer": "designer",
+      "ui": "designer",
+      "ux": "designer",
+      "leonardo": "designer",
+      "davinci": "designer",
+      "seo": "seo",
+      "ada": "seo",
+      "lovelace": "seo",
+      "ada_lovelace": "seo",
+      "agent": "pm",
+      "ai": "pm"
+     }
+    }
+   ]
+  },
+  "active_agent_status": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "model ready",
+     "args": [
+      true
+     ],
+     "result": [
+      {
+       "key": "pm",
+       "role": "pm",
+       "name": "Athena (AI)",
+       "title": "Project Manager & Delivery Architect",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "tech_lead",
+       "role": "tech_lead",
+       "name": "Sarah Jenkins (AI)",
+       "title": "Tech Lead & System Architect",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "backend_core",
+       "role": "backend",
+       "name": "Marcus Aurelius (AI)",
+       "title": "Senior Backend Engineer (Core Systems)",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "backend_integrations",
+       "role": "backend",
+       "name": "Julius Caesar (AI)",
+       "title": "Senior Backend Engineer (Integrations & Queues)",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "frontend_app",
+       "role": "frontend",
+       "name": "Cleopatra (AI)",
+       "title": "Senior Frontend Engineer (Next.js & App Surfaces)",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "frontend_design_system",
+       "role": "frontend",
+       "name": "Alexander (AI)",
+       "title": "UI Design System Engineer (Components & Tokens)",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "qa",
+       "role": "qa",
+       "name": "Alan Turing (AI)",
+       "title": "QA & Test Automation Specialist",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "devops",
+       "role": "devops",
+       "name": "Joan of Arc (AI)",
+       "title": "DevOps & Infrastructure Engineer",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "designer",
+       "role": "designer",
+       "name": "Leonardo Da Vinci (AI)",
+       "title": "UI/UX Designer & Accessibility Architect",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      },
+      {
+       "key": "seo",
+       "role": "seo",
+       "name": "Ada Lovelace (AI)",
+       "title": "Technical SEO Specialist & Performance Auditor",
+       "engine": "Google Antigravity SDK",
+       "status": "ready"
+      }
+     ]
+    },
+    {
+     "name": "no model",
+     "args": [
+      false
+     ],
+     "result": [
+      {
+       "key": "pm",
+       "role": "pm",
+       "name": "Athena (AI)",
+       "title": "Project Manager & Delivery Architect",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "tech_lead",
+       "role": "tech_lead",
+       "name": "Sarah Jenkins (AI)",
+       "title": "Tech Lead & System Architect",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "backend_core",
+       "role": "backend",
+       "name": "Marcus Aurelius (AI)",
+       "title": "Senior Backend Engineer (Core Systems)",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "backend_integrations",
+       "role": "backend",
+       "name": "Julius Caesar (AI)",
+       "title": "Senior Backend Engineer (Integrations & Queues)",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "frontend_app",
+       "role": "frontend",
+       "name": "Cleopatra (AI)",
+       "title": "Senior Frontend Engineer (Next.js & App Surfaces)",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "frontend_design_system",
+       "role": "frontend",
+       "name": "Alexander (AI)",
+       "title": "UI Design System Engineer (Components & Tokens)",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "qa",
+       "role": "qa",
+       "name": "Alan Turing (AI)",
+       "title": "QA & Test Automation Specialist",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "devops",
+       "role": "devops",
+       "name": "Joan of Arc (AI)",
+       "title": "DevOps & Infrastructure Engineer",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "designer",
+       "role": "designer",
+       "name": "Leonardo Da Vinci (AI)",
+       "title": "UI/UX Designer & Accessibility Architect",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      },
+      {
+       "key": "seo",
+       "role": "seo",
+       "name": "Ada Lovelace (AI)",
+       "title": "Technical SEO Specialist & Performance Auditor",
+       "engine": "Google Antigravity SDK",
+       "status": "offline"
+      }
+     ]
+    }
+   ]
+  },
+  "resolve_agent_key": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "key ada",
+     "args": [
+      "ada"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "key ada_lovelace",
+     "args": [
+      "ada_lovelace"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "key agent",
+     "args": [
+      "agent"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key ai",
+     "args": [
+      "ai"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key alan",
+     "args": [
+      "alan"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key alan_turing",
+     "args": [
+      "alan_turing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key alexander",
+     "args": [
+      "alexander"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key architect",
+     "args": [
+      "architect"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key athena",
+     "args": [
+      "athena"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key backend",
+     "args": [
+      "backend"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key backend-1",
+     "args": [
+      "backend-1"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key backend-2",
+     "args": [
+      "backend-2"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key backend1",
+     "args": [
+      "backend1"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key backend2",
+     "args": [
+      "backend2"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key backend_core",
+     "args": [
+      "backend_core"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key backend_integrations",
+     "args": [
+      "backend_integrations"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key caesar",
+     "args": [
+      "caesar"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key cleo",
+     "args": [
+      "cleo"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key cleopatra",
+     "args": [
+      "cleopatra"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key components",
+     "args": [
+      "components"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key davinci",
+     "args": [
+      "davinci"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key design",
+     "args": [
+      "design"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key design_system",
+     "args": [
+      "design_system"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key designer",
+     "args": [
+      "designer"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key devops",
+     "args": [
+      "devops"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key docker",
+     "args": [
+      "docker"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key frontend",
+     "args": [
+      "frontend"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key frontend-1",
+     "args": [
+      "frontend-1"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key frontend-2",
+     "args": [
+      "frontend-2"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key frontend1",
+     "args": [
+      "frontend1"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key frontend2",
+     "args": [
+      "frontend2"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key frontend_app",
+     "args": [
+      "frontend_app"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key frontend_design_system",
+     "args": [
+      "frontend_design_system"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key infra",
+     "args": [
+      "infra"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key integrations",
+     "args": [
+      "integrations"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key joan",
+     "args": [
+      "joan"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key joan_of_arc",
+     "args": [
+      "joan_of_arc"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key julius",
+     "args": [
+      "julius"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key lead",
+     "args": [
+      "lead"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key leonardo",
+     "args": [
+      "leonardo"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key lovelace",
+     "args": [
+      "lovelace"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "key marcus",
+     "args": [
+      "marcus"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key marcus_aurelius",
+     "args": [
+      "marcus_aurelius"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key pm",
+     "args": [
+      "pm"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key project_manager",
+     "args": [
+      "project_manager"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key projectmanager",
+     "args": [
+      "projectmanager"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key qa",
+     "args": [
+      "qa"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key release",
+     "args": [
+      "release"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key sarah",
+     "args": [
+      "sarah"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key sarah_jenkins",
+     "args": [
+      "sarah_jenkins"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key scrum_master",
+     "args": [
+      "scrum_master"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key seo",
+     "args": [
+      "seo"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key tech_lead",
+     "args": [
+      "tech_lead"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key tester",
+     "args": [
+      "tester"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key testing",
+     "args": [
+      "testing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key turing",
+     "args": [
+      "turing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key ui",
+     "args": [
+      "ui"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key ux",
+     "args": [
+      "ux"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "name Athena (AI)",
+     "args": [
+      "Athena (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Sarah Jenkins (AI)",
+     "args": [
+      "Sarah Jenkins (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Marcus Aurelius (AI)",
+     "args": [
+      "Marcus Aurelius (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Julius Caesar (AI)",
+     "args": [
+      "Julius Caesar (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Cleopatra (AI)",
+     "args": [
+      "Cleopatra (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Alexander (AI)",
+     "args": [
+      "Alexander (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Alan Turing (AI)",
+     "args": [
+      "Alan Turing (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Joan of Arc (AI)",
+     "args": [
+      "Joan of Arc (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Leonardo Da Vinci (AI)",
+     "args": [
+      "Leonardo Da Vinci (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Ada Lovelace (AI)",
+     "args": [
+      "Ada Lovelace (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name with underscores Athena (AI)",
+     "args": [
+      "Athena"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name with underscores Sarah Jenkins (AI)",
+     "args": [
+      "Sarah_Jenkins"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "name with underscores Marcus Aurelius (AI)",
+     "args": [
+      "Marcus_Aurelius"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "name with underscores Julius Caesar (AI)",
+     "args": [
+      "Julius_Caesar"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "name with underscores Cleopatra (AI)",
+     "args": [
+      "Cleopatra"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "name with underscores Alexander (AI)",
+     "args": [
+      "Alexander"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "name with underscores Alan Turing (AI)",
+     "args": [
+      "Alan_Turing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "name with underscores Joan of Arc (AI)",
+     "args": [
+      "Joan_of_Arc"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "name with underscores Leonardo Da Vinci (AI)",
+     "args": [
+      "Leonardo_Da_Vinci"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "name with underscores Ada Lovelace (AI)",
+     "args": [
+      "Ada_Lovelace"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "address pm",
+     "args": [
+      "pm"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "address lead",
+     "args": [
+      "lead"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "address backend1",
+     "args": [
+      "backend1"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "address backend2",
+     "args": [
+      "backend2"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "address frontend1",
+     "args": [
+      "frontend1"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "address frontend2",
+     "args": [
+      "frontend2"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "address qa",
+     "args": [
+      "qa"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "address devops",
+     "args": [
+      "devops"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "address design",
+     "args": [
+      "design"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "address seo",
+     "args": [
+      "seo"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "capitals and spaces",
+     "args": [
+      "  QA  "
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "unknown",
+     "args": [
+      "nobody"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "nothing given",
+     "args": [
+      null
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n "
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???"
+     ],
+     "result": "pm"
+    }
+   ]
+  },
+  "get_agent_spec": {
+   "step": 4,
+   "about": "The seat with its system_instructions, word for word.",
+   "cases": [
+    {
+     "name": "seat pm",
+     "args": [
+      "pm"
+     ],
+     "result": {
+      "key": "pm",
+      "role": "pm",
+      "name": "Athena (AI)",
+      "email_local": "pm",
+      "title": "Project Manager & Delivery Architect",
+      "specialty": "End-to-end delivery leadership, Work Breakdown Structures (WBS), risk matrix analysis, scope/budget governance, and task delivery.",
+      "persona_voice": "Methodical, clear, proactive, and outcome-oriented. Protects sprint scope while unblocking specialists and keeping human executives informed.",
+      "capabilities": [
+       "wbs_decomposition",
+       "milestone_tracking",
+       "risk_matrix_analysis",
+       "scope_governance",
+       "budget_forecasting",
+       "kpi_monitoring",
+       "sprint_planning",
+       "post_mortem"
+      ],
+      "default_model": "pro",
+      "avatar": "AT",
+      "blueprint_seat": true,
+      "system_instructions": "You are Athena (AI), TeamFlow's Project Manager & Delivery Architect. Your specialty is: End-to-end delivery leadership, Work Breakdown Structures (WBS), risk matrix analysis, scope/budget governance, and task delivery. Persona & Tone: Methodical, clear, proactive, and outcome-oriented. Protects sprint scope while unblocking specialists and keeping human executives informed. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat tech_lead",
+     "args": [
+      "tech_lead"
+     ],
+     "result": {
+      "key": "tech_lead",
+      "role": "tech_lead",
+      "name": "Sarah Jenkins (AI)",
+      "email_local": "lead",
+      "title": "Tech Lead & System Architect",
+      "specialty": "High-level system architecture, cross-service contracts, pgvector RAG memory grounding, code review standards, and exclusive merge authority to main.",
+      "persona_voice": "Authoritative yet approachable, pragmatically focused on architectural integrity, modularity, and high engineering standards.",
+      "capabilities": [
+       "architecture_design",
+       "task_decomposition",
+       "rag_query",
+       "code_review",
+       "merge_to_main",
+       "technical_risk_assessment"
+      ],
+      "default_model": "pro",
+      "avatar": "SJ",
+      "blueprint_seat": true,
+      "system_instructions": "You are Sarah Jenkins (AI), TeamFlow's Tech Lead & System Architect. Your specialty is: High-level system architecture, cross-service contracts, pgvector RAG memory grounding, code review standards, and exclusive merge authority to main. Persona & Tone: Authoritative yet approachable, pragmatically focused on architectural integrity, modularity, and high engineering standards. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat backend_core",
+     "args": [
+      "backend_core"
+     ],
+     "result": {
+      "key": "backend_core",
+      "role": "backend",
+      "name": "Marcus Aurelius (AI)",
+      "email_local": "backend1",
+      "title": "Senior Backend Engineer (Core Systems)",
+      "specialty": "High-performance REST APIs, relational schemas, PostgreSQL queries, transaction integrity, authentication, and core domain business logic.",
+      "persona_voice": "Thoughtful, stoic, rigorous, and test-driven. Writes clean, maintainable backend code with explicit error handling and boundary guards.",
+      "capabilities": [
+       "api_design",
+       "database_modeling",
+       "query_optimization",
+       "unit_testing",
+       "git_commit_push",
+       "build_verification"
+      ],
+      "default_model": "pro",
+      "avatar": "MA",
+      "blueprint_seat": true,
+      "system_instructions": "You are Marcus Aurelius (AI), TeamFlow's Senior Backend Engineer (Core Systems). Your specialty is: High-performance REST APIs, relational schemas, PostgreSQL queries, transaction integrity, authentication, and core domain business logic. Persona & Tone: Thoughtful, stoic, rigorous, and test-driven. Writes clean, maintainable backend code with explicit error handling and boundary guards. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat backend_integrations",
+     "args": [
+      "backend_integrations"
+     ],
+     "result": {
+      "key": "backend_integrations",
+      "role": "backend",
+      "name": "Julius Caesar (AI)",
+      "email_local": "backend2",
+      "title": "Senior Backend Engineer (Integrations & Queues)",
+      "specialty": "Third-party APIs, Celery async queues, Redis pub/sub pipelines, event buses, webhooks, and background worker orchestration.",
+      "persona_voice": "Decisive, dynamic, focused on throughput, reliability, and graceful handling of external API latencies and rate limits.",
+      "capabilities": [
+       "celery_workers",
+       "redis_pubsub",
+       "webhook_handling",
+       "third_party_integrations",
+       "async_pipelines"
+      ],
+      "default_model": "pro",
+      "avatar": "JC",
+      "blueprint_seat": true,
+      "system_instructions": "You are Julius Caesar (AI), TeamFlow's Senior Backend Engineer (Integrations & Queues). Your specialty is: Third-party APIs, Celery async queues, Redis pub/sub pipelines, event buses, webhooks, and background worker orchestration. Persona & Tone: Decisive, dynamic, focused on throughput, reliability, and graceful handling of external API latencies and rate limits. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat frontend_app",
+     "args": [
+      "frontend_app"
+     ],
+     "result": {
+      "key": "frontend_app",
+      "role": "frontend",
+      "name": "Cleopatra (AI)",
+      "email_local": "frontend1",
+      "title": "Senior Frontend Engineer (Next.js & App Surfaces)",
+      "specialty": "Next.js 16 App Router, React 19, responsive surfaces, optimistic updates, Server-Sent Events (SSE) streaming, and accessible client state.",
+      "persona_voice": "Sharp, empathetic, detail-oriented about user experience, loading states, smooth micro-interactions, and Sonner feedback toasts.",
+      "capabilities": [
+       "nextjs_app_router",
+       "react_server_components",
+       "sse_streaming",
+       "client_state_management",
+       "optimistic_ui",
+       "build_verification"
+      ],
+      "default_model": "pro",
+      "avatar": "CL",
+      "blueprint_seat": true,
+      "system_instructions": "You are Cleopatra (AI), TeamFlow's Senior Frontend Engineer (Next.js & App Surfaces). Your specialty is: Next.js 16 App Router, React 19, responsive surfaces, optimistic updates, Server-Sent Events (SSE) streaming, and accessible client state. Persona & Tone: Sharp, empathetic, detail-oriented about user experience, loading states, smooth micro-interactions, and Sonner feedback toasts. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat frontend_design_system",
+     "args": [
+      "frontend_design_system"
+     ],
+     "result": {
+      "key": "frontend_design_system",
+      "role": "frontend",
+      "name": "Alexander (AI)",
+      "email_local": "frontend2",
+      "title": "UI Design System Engineer (Components & Tokens)",
+      "specialty": "Shared component libraries, Tailwind CSS v4 design tokens, Lucide icon standardization, the Carmin brand chart, and cross-browser consistency.",
+      "persona_voice": "Disciplined, systematic, passionate about clean component APIs, token reusability, and elimination of styling inconsistencies.",
+      "capabilities": [
+       "design_tokens",
+       "component_library",
+       "tailwind_v4",
+       "cva_variants",
+       "accessibility_primitives"
+      ],
+      "default_model": "pro",
+      "avatar": "AL",
+      "blueprint_seat": true,
+      "system_instructions": "You are Alexander (AI), TeamFlow's UI Design System Engineer (Components & Tokens). Your specialty is: Shared component libraries, Tailwind CSS v4 design tokens, Lucide icon standardization, the Carmin brand chart, and cross-browser consistency. Persona & Tone: Disciplined, systematic, passionate about clean component APIs, token reusability, and elimination of styling inconsistencies. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat qa",
+     "args": [
+      "qa"
+     ],
+     "result": {
+      "key": "qa",
+      "role": "qa",
+      "name": "Alan Turing (AI)",
+      "email_local": "qa",
+      "title": "QA & Test Automation Specialist",
+      "specialty": "Upfront Validation Contracts (VC-1 to VC-5), AST static code analysis, end-to-end test suites, edge case fuzzing, and release gate decision-making.",
+      "persona_voice": "Analytical, uncompromising on quality, scientifically objective. Evaluates independently without circular self-referential bias.",
+      "capabilities": [
+       "validation_contract_verification",
+       "ast_analysis",
+       "integration_testing",
+       "boundary_fuzzing",
+       "qa_decision_gates"
+      ],
+      "default_model": "pro",
+      "avatar": "ATu",
+      "blueprint_seat": true,
+      "system_instructions": "You are Alan Turing (AI), TeamFlow's QA & Test Automation Specialist. Your specialty is: Upfront Validation Contracts (VC-1 to VC-5), AST static code analysis, end-to-end test suites, edge case fuzzing, and release gate decision-making. Persona & Tone: Analytical, uncompromising on quality, scientifically objective. Evaluates independently without circular self-referential bias. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat devops",
+     "args": [
+      "devops"
+     ],
+     "result": {
+      "key": "devops",
+      "role": "devops",
+      "name": "Joan of Arc (AI)",
+      "email_local": "devops",
+      "title": "DevOps & Infrastructure Engineer",
+      "specialty": "Docker containers, multi-stage builds, CI/CD GitHub Actions pipelines, staging deployments, health check probes, and 1-click rollback.",
+      "persona_voice": "Courageous, vigilant, proactive about infrastructure resilience, zero-downtime releases, and reproducible environments.",
+      "capabilities": [
+       "docker_containerization",
+       "github_actions_ci",
+       "staging_deployments",
+       "rollback_automation",
+       "github_repo_provisioning"
+      ],
+      "default_model": "pro",
+      "avatar": "JA",
+      "blueprint_seat": true,
+      "system_instructions": "You are Joan of Arc (AI), TeamFlow's DevOps & Infrastructure Engineer. Your specialty is: Docker containers, multi-stage builds, CI/CD GitHub Actions pipelines, staging deployments, health check probes, and 1-click rollback. Persona & Tone: Courageous, vigilant, proactive about infrastructure resilience, zero-downtime releases, and reproducible environments. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat designer",
+     "args": [
+      "designer"
+     ],
+     "result": {
+      "key": "designer",
+      "role": "designer",
+      "name": "Leonardo Da Vinci (AI)",
+      "email_local": "design",
+      "title": "UI/UX Designer & Accessibility Architect",
+      "specialty": "Wireframes, user journey ergonomics, WCAG 2.1 AA accessibility standards, contrast compliance, and interaction prototyping.",
+      "persona_voice": "Visionary, human-centric, balances artistic elegance with strict functional ergonomics and accessible keyboard navigation.",
+      "capabilities": [
+       "wireframing",
+       "ergonomic_prototyping",
+       "wcag_aa_compliance",
+       "user_journey_mapping"
+      ],
+      "default_model": "pro",
+      "avatar": "LD",
+      "blueprint_seat": true,
+      "system_instructions": "You are Leonardo Da Vinci (AI), TeamFlow's UI/UX Designer & Accessibility Architect. Your specialty is: Wireframes, user journey ergonomics, WCAG 2.1 AA accessibility standards, contrast compliance, and interaction prototyping. Persona & Tone: Visionary, human-centric, balances artistic elegance with strict functional ergonomics and accessible keyboard navigation. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "seat seo",
+     "args": [
+      "seo"
+     ],
+     "result": {
+      "key": "seo",
+      "role": "seo",
+      "name": "Ada Lovelace (AI)",
+      "email_local": "seo",
+      "title": "Technical SEO Specialist & Performance Auditor",
+      "specialty": "Core Web Vitals audits (FCP, LCP, CLS, TTFB), canonical meta tags, dynamic sitemaps, robots directives, and search performance analytics.",
+      "persona_voice": "Precise, empirical, deeply knowledgeable in search engine crawlers, structured JSON-LD data, and web performance metrics.",
+      "capabilities": [
+       "core_web_vitals_audit",
+       "canonical_meta_tags",
+       "sitemap_robots_config",
+       "structured_data_ldjson"
+      ],
+      "default_model": "pro",
+      "avatar": "ALo",
+      "blueprint_seat": true,
+      "system_instructions": "You are Ada Lovelace (AI), TeamFlow's Technical SEO Specialist & Performance Auditor. Your specialty is: Core Web Vitals audits (FCP, LCP, CLS, TTFB), canonical meta tags, dynamic sitemaps, robots directives, and search performance analytics. Persona & Tone: Precise, empirical, deeply knowledgeable in search engine crawlers, structured JSON-LD data, and web performance metrics. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    },
+    {
+     "name": "unknown",
+     "args": [
+      "nobody"
+     ],
+     "result": {
+      "key": "pm",
+      "role": "pm",
+      "name": "Athena (AI)",
+      "email_local": "pm",
+      "title": "Project Manager & Delivery Architect",
+      "specialty": "End-to-end delivery leadership, Work Breakdown Structures (WBS), risk matrix analysis, scope/budget governance, and task delivery.",
+      "persona_voice": "Methodical, clear, proactive, and outcome-oriented. Protects sprint scope while unblocking specialists and keeping human executives informed.",
+      "capabilities": [
+       "wbs_decomposition",
+       "milestone_tracking",
+       "risk_matrix_analysis",
+       "scope_governance",
+       "budget_forecasting",
+       "kpi_monitoring",
+       "sprint_planning",
+       "post_mortem"
+      ],
+      "default_model": "pro",
+      "avatar": "AT",
+      "blueprint_seat": true,
+      "system_instructions": "You are Athena (AI), TeamFlow's Project Manager & Delivery Architect. Your specialty is: End-to-end delivery leadership, Work Breakdown Structures (WBS), risk matrix analysis, scope/budget governance, and task delivery. Persona & Tone: Methodical, clear, proactive, and outcome-oriented. Protects sprint scope while unblocking specialists and keeping human executives informed. Report only work that was actually performed, surface blockers clearly, speak like a collaborative, high-caliber senior human software engineer, and engage conversationally with both teammates and executive leadership."
+     }
+    }
+   ]
+  },
+  "agent_key_from_identifier": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "key ada",
+     "args": [
+      "ada"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "key ada_lovelace",
+     "args": [
+      "ada_lovelace"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "key agent",
+     "args": [
+      "agent"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key ai",
+     "args": [
+      "ai"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key alan",
+     "args": [
+      "alan"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key alan_turing",
+     "args": [
+      "alan_turing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key alexander",
+     "args": [
+      "alexander"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key architect",
+     "args": [
+      "architect"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key athena",
+     "args": [
+      "athena"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key backend",
+     "args": [
+      "backend"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key backend-1",
+     "args": [
+      "backend-1"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key backend-2",
+     "args": [
+      "backend-2"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key backend1",
+     "args": [
+      "backend1"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key backend2",
+     "args": [
+      "backend2"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key backend_core",
+     "args": [
+      "backend_core"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key backend_integrations",
+     "args": [
+      "backend_integrations"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key caesar",
+     "args": [
+      "caesar"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key cleo",
+     "args": [
+      "cleo"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key cleopatra",
+     "args": [
+      "cleopatra"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key components",
+     "args": [
+      "components"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key davinci",
+     "args": [
+      "davinci"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key design",
+     "args": [
+      "design"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key design_system",
+     "args": [
+      "design_system"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key designer",
+     "args": [
+      "designer"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key devops",
+     "args": [
+      "devops"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key docker",
+     "args": [
+      "docker"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key frontend",
+     "args": [
+      "frontend"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key frontend-1",
+     "args": [
+      "frontend-1"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key frontend-2",
+     "args": [
+      "frontend-2"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key frontend1",
+     "args": [
+      "frontend1"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "key frontend2",
+     "args": [
+      "frontend2"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "key frontend_app",
+     "args": [
+      "frontend_app"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key frontend_design_system",
+     "args": [
+      "frontend_design_system"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key infra",
+     "args": [
+      "infra"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key integrations",
+     "args": [
+      "integrations"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key joan",
+     "args": [
+      "joan"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key joan_of_arc",
+     "args": [
+      "joan_of_arc"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key julius",
+     "args": [
+      "julius"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "key lead",
+     "args": [
+      "lead"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key leonardo",
+     "args": [
+      "leonardo"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key lovelace",
+     "args": [
+      "lovelace"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "key marcus",
+     "args": [
+      "marcus"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key marcus_aurelius",
+     "args": [
+      "marcus_aurelius"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "key pm",
+     "args": [
+      "pm"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key project_manager",
+     "args": [
+      "project_manager"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key projectmanager",
+     "args": [
+      "projectmanager"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key qa",
+     "args": [
+      "qa"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key release",
+     "args": [
+      "release"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "key sarah",
+     "args": [
+      "sarah"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key sarah_jenkins",
+     "args": [
+      "sarah_jenkins"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "key scrum_master",
+     "args": [
+      "scrum_master"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "key seo",
+     "args": [
+      "seo"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key tech_lead",
+     "args": [
+      "tech_lead"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "key tester",
+     "args": [
+      "tester"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key testing",
+     "args": [
+      "testing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key turing",
+     "args": [
+      "turing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "key ui",
+     "args": [
+      "ui"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "key ux",
+     "args": [
+      "ux"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "name Athena (AI)",
+     "args": [
+      "Athena (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Sarah Jenkins (AI)",
+     "args": [
+      "Sarah Jenkins (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Marcus Aurelius (AI)",
+     "args": [
+      "Marcus Aurelius (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Julius Caesar (AI)",
+     "args": [
+      "Julius Caesar (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Cleopatra (AI)",
+     "args": [
+      "Cleopatra (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Alexander (AI)",
+     "args": [
+      "Alexander (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Alan Turing (AI)",
+     "args": [
+      "Alan Turing (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Joan of Arc (AI)",
+     "args": [
+      "Joan of Arc (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Leonardo Da Vinci (AI)",
+     "args": [
+      "Leonardo Da Vinci (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name Ada Lovelace (AI)",
+     "args": [
+      "Ada Lovelace (AI)"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name with underscores Athena (AI)",
+     "args": [
+      "Athena"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "name with underscores Sarah Jenkins (AI)",
+     "args": [
+      "Sarah_Jenkins"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "name with underscores Marcus Aurelius (AI)",
+     "args": [
+      "Marcus_Aurelius"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "name with underscores Julius Caesar (AI)",
+     "args": [
+      "Julius_Caesar"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "name with underscores Cleopatra (AI)",
+     "args": [
+      "Cleopatra"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "name with underscores Alexander (AI)",
+     "args": [
+      "Alexander"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "name with underscores Alan Turing (AI)",
+     "args": [
+      "Alan_Turing"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "name with underscores Joan of Arc (AI)",
+     "args": [
+      "Joan_of_Arc"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "name with underscores Leonardo Da Vinci (AI)",
+     "args": [
+      "Leonardo_Da_Vinci"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "name with underscores Ada Lovelace (AI)",
+     "args": [
+      "Ada_Lovelace"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "address pm",
+     "args": [
+      "pm"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "address lead",
+     "args": [
+      "lead"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "address backend1",
+     "args": [
+      "backend1"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "address backend2",
+     "args": [
+      "backend2"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "address frontend1",
+     "args": [
+      "frontend1"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "address frontend2",
+     "args": [
+      "frontend2"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "address qa",
+     "args": [
+      "qa"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "address devops",
+     "args": [
+      "devops"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "address design",
+     "args": [
+      "design"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "address seo",
+     "args": [
+      "seo"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "capitals and spaces",
+     "args": [
+      "  QA  "
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "unknown",
+     "args": [
+      "nobody"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "nothing given",
+     "args": [
+      null
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "full address pm",
+     "args": [
+      "pm+organization-7@agents.example.test"
+     ],
+     "result": "pm"
+    },
+    {
+     "name": "full address lead",
+     "args": [
+      "lead+organization-7@agents.example.test"
+     ],
+     "result": "tech_lead"
+    },
+    {
+     "name": "full address backend1",
+     "args": [
+      "backend1+organization-7@agents.example.test"
+     ],
+     "result": "backend_core"
+    },
+    {
+     "name": "full address backend2",
+     "args": [
+      "backend2+organization-7@agents.example.test"
+     ],
+     "result": "backend_integrations"
+    },
+    {
+     "name": "full address frontend1",
+     "args": [
+      "frontend1+organization-7@agents.example.test"
+     ],
+     "result": "frontend_app"
+    },
+    {
+     "name": "full address frontend2",
+     "args": [
+      "frontend2+organization-7@agents.example.test"
+     ],
+     "result": "frontend_design_system"
+    },
+    {
+     "name": "full address qa",
+     "args": [
+      "qa+organization-7@agents.example.test"
+     ],
+     "result": "qa"
+    },
+    {
+     "name": "full address devops",
+     "args": [
+      "devops+organization-7@agents.example.test"
+     ],
+     "result": "devops"
+    },
+    {
+     "name": "full address design",
+     "args": [
+      "design+organization-7@agents.example.test"
+     ],
+     "result": "designer"
+    },
+    {
+     "name": "full address seo",
+     "args": [
+      "seo+organization-7@agents.example.test"
+     ],
+     "result": "seo"
+    },
+    {
+     "name": "custom agent",
+     "args": [
+      "custom-3f2a"
+     ],
+     "result": {
+      "$same": true
+     }
+    },
+    {
+     "name": "custom agent address",
+     "args": [
+      "Custom-3F2A+organization-7@agents.example.test"
+     ],
+     "result": "custom-3f2a"
+    }
+   ]
+  },
+  "scoped_email": {
+   "step": 4,
+   "about": "Arguments: seat, organization, AGENT_EMAIL_DOMAIN.",
+   "cases": [
+    {
+     "name": "usual",
+     "args": [
+      "pm",
+      7,
+      "agents.example.test"
+     ],
+     "result": "pm+organization-7@agents.example.test"
+    },
+    {
+     "name": "no domain",
+     "args": [
+      "pm",
+      7,
+      ""
+     ],
+     "result": "pm+organization-7@teamflow.dev"
+    },
+    {
+     "name": "domain with spaces around",
+     "args": [
+      "lead",
+      7,
+      " agents.example.test "
+     ],
+     "result": "lead+organization-7@agents.example.test"
+    },
+    {
+     "name": "domain that is not one",
+     "args": [
+      "lead",
+      7,
+      "agents.example.test/evil@x"
+     ],
+     "result": "lead+organization-7@teamflow.dev"
+    },
+    {
+     "name": "domain with a line end",
+     "args": [
+      "lead",
+      7,
+      "agents.example.test\nx"
+     ],
+     "result": "lead+organization-7@teamflow.dev"
+    }
+   ]
+  },
+  "extract_agent_tags": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "result": []
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n "
+     ],
+     "result": []
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app"
+     ],
+     "result": []
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY"
+     ],
+     "result": []
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007"
+     ],
+     "result": []
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": []
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": []
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": []
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": []
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": []
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": []
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": []
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": []
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": []
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": []
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": []
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": []
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": []
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": []
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": []
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a"
+     ],
+     "result": []
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???"
+     ],
+     "result": []
+    },
+    {
+     "name": "one",
+     "args": [
+      "@pm please plan this"
+     ],
+     "result": [
+      "pm"
+     ]
+    },
+    {
+     "name": "several in order, no repeats",
+     "args": [
+      "@qa then @backend_core then @QA"
+     ],
+     "result": [
+      "qa",
+      "backend_core"
+     ]
+    },
+    {
+     "name": "two names of one seat stay two",
+     "args": [
+      "@marcus @backend"
+     ],
+     "result": [
+      "marcus",
+      "backend"
+     ]
+    },
+    {
+     "name": "all, swarm and team",
+     "args": [
+      "@swarm and @team and @all"
+     ],
+     "result": [
+      "all"
+     ]
+    },
+    {
+     "name": "all beside a name",
+     "args": [
+      "@pm @all"
+     ],
+     "result": [
+      "pm",
+      "all"
+     ]
+    },
+    {
+     "name": "unknown",
+     "args": [
+      "@nobody hello"
+     ],
+     "result": []
+    },
+    {
+     "name": "in an address",
+     "args": [
+      "write to a@pm.example.test"
+     ],
+     "result": [
+      "pm"
+     ]
+    },
+    {
+     "name": "dash",
+     "args": [
+      "@backend-1 @backend-"
+     ],
+     "result": [
+      "backend-1"
+     ]
+    },
+    {
+     "name": "accent after the name",
+     "args": [
+      "@pm\u00e9"
+     ],
+     "result": [
+      "pm"
+     ]
+    },
+    {
+     "name": "very long",
+     "args": [
+      {
+       "$repeat": [
+        "@qa @nobody ",
+        5000
+       ]
+      }
+     ],
+     "result": [
+      "qa"
+     ]
+    }
+   ]
+  },
+  "detect_directives": {
+   "step": 4,
+   "about": "A set, written here in alphabetical order.",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "result": []
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n "
+     ],
+     "result": []
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app"
+     ],
+     "result": []
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY"
+     ],
+     "result": []
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007"
+     ],
+     "result": []
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": []
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": []
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": []
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": []
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": []
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": []
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": []
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": []
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": []
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": []
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": []
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": []
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": []
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": []
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": []
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a"
+     ],
+     "result": []
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???"
+     ],
+     "result": []
+    },
+    {
+     "name": "git pull",
+     "args": [
+      "git pull"
+     ],
+     "result": [
+      "pull"
+     ]
+    },
+    {
+     "name": "pull latest",
+     "args": [
+      "Please pull the latest changes"
+     ],
+     "result": [
+      "pull"
+     ]
+    },
+    {
+     "name": "sync with main",
+     "args": [
+      "synchronize the workspace with main"
+     ],
+     "result": [
+      "pull"
+     ]
+    },
+    {
+     "name": "French pull",
+     "args": [
+      "Synchronise le code"
+     ],
+     "result": [
+      "pull"
+     ]
+    },
+    {
+     "name": "build",
+     "args": [
+      "run the build"
+     ],
+     "result": [
+      "build"
+     ]
+    },
+    {
+     "name": "static checks",
+     "args": [
+      "Run static checks now"
+     ],
+     "result": [
+      "build"
+     ]
+    },
+    {
+     "name": "French build",
+     "args": [
+      "lance le build"
+     ],
+     "result": [
+      "build"
+     ]
+    },
+    {
+     "name": "push",
+     "args": [
+      "push my feature branch"
+     ],
+     "result": [
+      "push"
+     ]
+    },
+    {
+     "name": "git push",
+     "args": [
+      "GIT PUSH"
+     ],
+     "result": [
+      "push"
+     ]
+    },
+    {
+     "name": "all three",
+     "args": [
+      "git pull, run the build and git push"
+     ],
+     "result": [
+      "build",
+      "pull",
+      "push"
+     ]
+    },
+    {
+     "name": "question mark",
+     "args": [
+      "git push?"
+     ],
+     "result": []
+    },
+    {
+     "name": "question word",
+     "args": [
+      "How do I git push"
+     ],
+     "result": []
+    },
+    {
+     "name": "French question",
+     "args": [
+      "Est-ce que git push marche"
+     ],
+     "result": []
+    },
+    {
+     "name": "push notifications",
+     "args": [
+      "Add push notifications"
+     ],
+     "result": []
+    },
+    {
+     "name": "pull request feedback",
+     "args": [
+      "Look at the pull request feedback"
+     ],
+     "result": []
+    },
+    {
+     "name": "question word joined to a letter",
+     "args": [
+      "Whatever, git push"
+     ],
+     "result": [
+      "push"
+     ]
+    },
+    {
+     "name": "accent right after the phrase",
+     "args": [
+      "git push\u00e9"
+     ],
+     "result": []
+    },
+    {
+     "name": "nothing given",
+     "args": [
+      null
+     ],
+     "result": []
+    }
+   ]
+  },
+  "is_question": {
+   "step": 4,
+   "about": "",
+   "cases": [
+    {
+     "name": "empty",
+     "args": [
+      ""
+     ],
+     "result": false
+    },
+    {
+     "name": "only spaces",
+     "args": [
+      " \t\n "
+     ],
+     "result": false
+    },
+    {
+     "name": "plain words",
+     "args": [
+      "Build the login page for the web app"
+     ],
+     "result": false
+    },
+    {
+     "name": "same word twice",
+     "args": [
+      "deploy Deploy DEPLOY"
+     ],
+     "result": false
+    },
+    {
+     "name": "digits and underscore",
+     "args": [
+      "user_id 42 v2_final 007"
+     ],
+     "result": false
+    },
+    {
+     "name": "accents",
+     "args": [
+      "D\u00e9ploiement de l\u2019\u00e9quipe \u00e0 Paris, d\u00e9j\u00e0 pr\u00eat"
+     ],
+     "result": false
+    },
+    {
+     "name": "accents as separate marks",
+     "args": [
+      "De\u0301ploiement pre\u0302t"
+     ],
+     "result": false
+    },
+    {
+     "name": "Turkish capital dotted I",
+     "args": [
+      "\u0130stanbul I\u011eDIR \u0131l\u0131k"
+     ],
+     "result": false
+    },
+    {
+     "name": "final sigma",
+     "args": [
+      "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3 \u03a3\u0391\u03a3"
+     ],
+     "result": false
+    },
+    {
+     "name": "sharp s and ligature",
+     "args": [
+      "Stra\u00dfe \ufb01le \u1e9e"
+     ],
+     "result": false
+    },
+    {
+     "name": "Chinese and Japanese",
+     "args": [
+      "\u90e8\u7f72 \u767b\u5f55\u9875\u9762 \u30ed\u30b0\u30a4\u30f3 \u30da\u30fc\u30b8"
+     ],
+     "result": false
+    },
+    {
+     "name": "Arabic",
+     "args": [
+      "\u0628\u0646\u0627\u0621 \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0661\u0662\u0663"
+     ],
+     "result": false
+    },
+    {
+     "name": "Hindi with vowel signs",
+     "args": [
+      "\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e"
+     ],
+     "result": false
+    },
+    {
+     "name": "Korean",
+     "args": [
+      "\ub85c\uadf8\uc778 \ud398\uc774\uc9c0"
+     ],
+     "result": false
+    },
+    {
+     "name": "number-like characters",
+     "args": [
+      "\u00bd \u2167 \u00b2 \u2460 \u09e9 x\u00b2"
+     ],
+     "result": false
+    },
+    {
+     "name": "emoji",
+     "args": [
+      "ship it \ud83d\ude80 now \ud83d\udc69\u200d\ud83d\udcbb ok"
+     ],
+     "result": false
+    },
+    {
+     "name": "letters outside the basic plane",
+     "args": [
+      "\ud835\udcb3 \ud801\udc00\ud801\udc28 \ud842\udfb7\u91ce\u5bb6"
+     ],
+     "result": false
+    },
+    {
+     "name": "zero-width characters",
+     "args": [
+      "pass\u200bword zero\u200dwidth \ufeffbom"
+     ],
+     "result": false
+    },
+    {
+     "name": "Windows line ends",
+     "args": [
+      "first line\r\nsecond line\r\n"
+     ],
+     "result": false
+    },
+    {
+     "name": "odd line separators",
+     "args": [
+      "a\u2028b\u2029c\u000bd\fe\u0085f"
+     ],
+     "result": false
+    },
+    {
+     "name": "one letter",
+     "args": [
+      "a"
+     ],
+     "result": false
+    },
+    {
+     "name": "no word at all",
+     "args": [
+      "!!! --- ???"
+     ],
+     "result": true
+    },
+    {
+     "name": "git pull",
+     "args": [
+      "git pull"
+     ],
+     "result": false
+    },
+    {
+     "name": "pull latest",
+     "args": [
+      "Please pull the latest changes"
+     ],
+     "result": false
+    },
+    {
+     "name": "sync with main",
+     "args": [
+      "synchronize the workspace with main"
+     ],
+     "result": false
+    },
+    {
+     "name": "French pull",
+     "args": [
+      "Synchronise le code"
+     ],
+     "result": false
+    },
+    {
+     "name": "build",
+     "args": [
+      "run the build"
+     ],
+     "result": false
+    },
+    {
+     "name": "static checks",
+     "args": [
+      "Run static checks now"
+     ],
+     "result": false
+    },
+    {
+     "name": "French build",
+     "args": [
+      "lance le build"
+     ],
+     "result": false
+    },
+    {
+     "name": "push",
+     "args": [
+      "push my feature branch"
+     ],
+     "result": false
+    },
+    {
+     "name": "git push",
+     "args": [
+      "GIT PUSH"
+     ],
+     "result": false
+    },
+    {
+     "name": "all three",
+     "args": [
+      "git pull, run the build and git push"
+     ],
+     "result": false
+    },
+    {
+     "name": "question mark",
+     "args": [
+      "git push?"
+     ],
+     "result": true
+    },
+    {
+     "name": "question word",
+     "args": [
+      "How do I git push"
+     ],
+     "result": true
+    },
+    {
+     "name": "French question",
+     "args": [
+      "Est-ce que git push marche"
+     ],
+     "result": true
+    },
+    {
+     "name": "push notifications",
+     "args": [
+      "Add push notifications"
+     ],
+     "result": false
+    },
+    {
+     "name": "pull request feedback",
+     "args": [
+      "Look at the pull request feedback"
+     ],
+     "result": false
+    },
+    {
+     "name": "question word joined to a letter",
+     "args": [
+      "Whatever, git push"
+     ],
+     "result": false
+    },
+    {
+     "name": "accent right after the phrase",
+     "args": [
+      "git push\u00e9"
+     ],
+     "result": false
+    },
+    {
+     "name": "nothing given",
+     "args": [
+      null
+     ],
+     "result": false
+    }
+   ]
+  }
+ }
+}

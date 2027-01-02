@@ -34,6 +34,11 @@ BOTS = {
     "software-factory": "software factory",
 }
 POLL_SECONDS = 15
+# With nothing going on the relay asks less often: a free hosting plan counts every call.
+IDLE_POLL_SECONDS = 60
+BUSY_SECONDS = 10 * 60
+# So that the person looking at the terminal sees that the relay is alive.
+SIGN_OF_LIFE_SECONDS = 15 * 60
 MAX_PER_HOUR = 10
 MAX_TITLE = 200
 MAX_DESCRIPTION = 8000
@@ -112,6 +117,23 @@ class State:
     def sent_last_hour(self) -> int:
         return sum(handoff["at"] > time.time() - 3600 for handoff in self.handoffs.values())
 
+    def waiting(self) -> int:
+        """Tickets a bot has and has not answered yet, as far as this relay knows."""
+        return sum(handoff["stage"] == "sent" and not handoff["replies"] for handoff in self.handoffs.values())
+
+
+class Refused(CliError):
+    """TeamFlow itself said no. Asking again with the same secret changes nothing."""
+
+
+def _said_no(response: httpx.Response) -> bool:
+    """A 403 with a reason of TeamFlow's own. A hosting service in front of it can also answer 403, for a while."""
+    try:
+        data = response.json()
+    except ValueError:
+        return False
+    return isinstance(data, dict) and any(isinstance(data.get(name), str) for name in ("detail", "message"))
+
 
 class RelayApi:
     """The two TeamFlow endpoints the relay's secret opens."""
@@ -128,6 +150,11 @@ class RelayApi:
 
     def _post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
         response = self._http.post(path, json={"relay_id": self._relay_id, **body})
+        if response.status_code == 403 and _said_no(response):
+            raise Refused(
+                f"TeamFlow refused this relay: {error_detail(response)} The relay stops. "
+                "Start it again when the relay is switched on in TeamFlow with the secret of this computer."
+            )
         if response.status_code != 200:
             raise ApiError(response.status_code, error_detail(response))
         return response.json()
@@ -289,27 +316,48 @@ class Relay:
                 self._state.save()
 
     def _post_answer(self, key: str, handoff: dict[str, Any], reply: Reply) -> None:
+        # Half an emoji or a NUL cannot be sent. Without this one such reply would hold up all work for good.
+        body = reply.body[:MAX_REPLY].encode("utf-8", "replace").decode("utf-8").replace("\0", "")
         try:
-            self._api.report(key, "answered", message_id=reply.id, body=reply.body[:MAX_REPLY])
+            self._api.report(key, "answered", message_id=reply.id, body=body)
             self._log(f"An answer to ticket #{handoff['ticket']} was posted.")
         except ApiError as exc:
             if exc.status not in (400, 404):
                 raise
             self._log(f"TeamFlow no longer takes answers for ticket #{handoff['ticket']}.")
 
-    def run(self, sleep: Callable[[float], None] = time.sleep) -> None:
+    def _pause(self) -> int:
+        """Short while there is work, long when nothing happened for a while."""
+        newest = max((handoff["at"] for handoff in self._state.handoffs.values()), default=0.0)
+        return POLL_SECONDS if time.time() - newest < BUSY_SECONDS else IDLE_POLL_SECONDS
+
+    def run(self, sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic) -> None:
         self.start()
-        self._log("The relay is running. Press Ctrl+C to stop it.")
+        self._log("The relay has started. Press Ctrl+C to stop it.")
         trouble = ""
+        told = None
         while True:
             try:
                 self.tick()
-                trouble = ""
+                if trouble:
+                    self._log("It works again.")
+                    trouble = ""
+                if told is None or clock() - told >= SIGN_OF_LIFE_SECONDS:
+                    told = clock()
+                    self._log(f"Running. TeamFlow answers. Tickets waiting for a bot: {self._state.waiting()}.")
             except (httpx.HTTPError, ApiError, KeyError, ValueError) as exc:
-                if isinstance(exc, ApiError) and exc.status == 403:
-                    raise CliError(exc.detail) from exc
                 # Said once per outage, not every round.
                 if trouble != type(exc).__name__:
                     trouble = type(exc).__name__
-                    self._log(f"This round failed and will be tried again: {str(exc)[:200]}")
-            sleep(POLL_SECONDS)
+                    self._log(_in_words(exc))
+            # Short during an outage too, so that a ticket does not wait longer than needed after it.
+            sleep(POLL_SECONDS if trouble else self._pause())
+
+
+def _in_words(exc: Exception) -> str:
+    again = "The relay keeps trying, and nothing is lost: answers of the bots wait here."
+    if isinstance(exc, httpx.HTTPError):
+        return f"TeamFlow cannot be reached ({type(exc).__name__}). Is this computer online? {again}"
+    if isinstance(exc, ApiError):
+        return f"TeamFlow is there, but answered {exc.status}: {exc.detail[:200]}. {again}"
+    return f"This round failed: {str(exc)[:200]}. {again}"

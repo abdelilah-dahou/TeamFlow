@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import subprocess
+import uuid
 from dataclasses import dataclass
 from typing import Any, Mapping, Optional
 
@@ -164,7 +165,8 @@ class PracticeBot:
         self._replies: list[Reply] = []
 
     def open_mailbox(self, run_id: str) -> str:
-        return "practice"
+        # New at every start, like the replies: they are numbered from 1 again.
+        return f"practice-{uuid.uuid4()}"
 
     def ask(self, name: str, subject: str, body: str, request_id: str) -> str:
         question_id = f"practice-{request_id}"

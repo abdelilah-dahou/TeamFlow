@@ -3,6 +3,7 @@ import { Injectable, Optional, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { mayHoldSession } from './password-sign-in.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
 import { ACTIVE_SEATS, withActiveSeat } from '../common/workspace.js';
 
@@ -52,7 +53,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
 
     // AI agent seats never hold sessions.
-    if (!user || !user.isActive || user.agentKey) {
+    if (!user || !user.isActive || user.agentKey || !mayHoldSession(user)) {
       throw new UnauthorizedException('User not found or inactive');
     }
 

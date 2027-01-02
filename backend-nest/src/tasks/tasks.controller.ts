@@ -1,5 +1,7 @@
 import {
   Controller,
+  HttpStatus,
+  Res,
   Get,
   Post,
   Patch,
@@ -12,6 +14,8 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { CommentAgentsService } from './comment-agents.service.js';
 import { TasksService } from './tasks.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
@@ -19,13 +23,18 @@ import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { QaRejectDto } from './dto/qa-reject.dto.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { LimitPerPerson } from '../rate-limit/limit-requests.js';
+import { COMMENTS } from '../rate-limit/rate-limits.js';
 
 @ApiTags('tasks')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('tasks')
 export class TasksController {
-  constructor(private tasksService: TasksService) {}
+  constructor(
+    private tasksService: TasksService,
+    private agents: CommentAgentsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List tasks with board filters' })
@@ -120,13 +129,19 @@ export class TasksController {
     return this.tasksService.qaReject(id, dto.reason, user);
   }
 
+  @LimitPerPerson(COMMENTS)
   @Post(':id/comments')
   @ApiOperation({ summary: 'Add a comment / update thread on a task' })
   async addComment(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CreateCommentDto,
     @CurrentUser() user: any,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    return this.tasksService.addComment(id, dto.body, user);
+    const comment = await this.tasksService.addComment(id, dto.body, user);
+    const agent_run = await this.agents.start(id, dto.body, user);
+    if (!agent_run) return comment;
+    res.status(HttpStatus.ACCEPTED);
+    return { ...comment, agent_run };
   }
 }

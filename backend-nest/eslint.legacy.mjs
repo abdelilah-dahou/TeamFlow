@@ -7,13 +7,11 @@
 
 /** Paths are relative to this package; glob characters in them are escaped below. */
 const files = [
-  "src/agents/agents.service.ts",
   "src/auth/auth.service.ts",
   "src/auth/clerk.service.ts",
   "src/auth/keycloak.service.ts",
   "src/mcp/mcp.service.ts",
   "src/organizations/organizations.service.ts",
-  "src/projects/projects.service.ts",
   "src/pulse/pulse.service.ts",
   "src/seo/seo.service.ts",
   "src/tasks/tasks.service.ts",

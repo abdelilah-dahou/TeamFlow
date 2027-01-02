@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export interface Account {
@@ -35,9 +35,25 @@ export async function createProject(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByPlaceholder('e.g. Next-gen mobile app').fill(name);
   // Never provision a real GitHub repository from a test.
-  await page.getByLabel('DevOps agent: automatically provision & link GitHub repository').uncheck();
+  const provision = page.getByLabel('DevOps agent: automatically provision & link GitHub repository');
+  if (await provision.count()) await provision.uncheck(); // Not offered where the built-in agents are off.
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText(name).first()).toBeVisible();
+}
+
+/** Creates a project without a repository and one ticket in it, and opens the ticket. */
+export async function openNewTicket(page: Page): Promise<void> {
+  const project = uniqueName('E2E Board');
+  await createProject(page, project);
+  await page.locator('a[href^="/projects/"]', { hasText: project }).first().click();
+  await expect(page).toHaveURL(/\/projects\/[^/?#]+$/);
+
+  const title = uniqueName('E2E ticket');
+  await page.getByRole('button', { name: 'Create new ticket' }).click();
+  await page.getByPlaceholder('e.g. Implement user login with JWT').fill(title);
+  await page.getByRole('button', { name: 'Create ticket', exact: true }).click();
+  await page.getByText(title).first().click();
+  await expect(page.getByRole('button', { name: /^Comments/ })).toBeVisible();
 }
 
 /** Unique, readable names for things a test creates. */
@@ -60,7 +76,17 @@ export async function registerAccount(request: APIRequestContext): Promise<Accou
   return account;
 }
 
+/** Out of 198.18.0.0/15, the addresses kept for tests. */
+const visitorAddress = () => `198.${randomInt(18, 20)}.${randomInt(256)}.${randomInt(1, 255)}`;
+
 export const test = base.extend<{ account: Account }>({
+  /**
+   * Each test is a visitor with an address of its own, as real people are. From one address, the
+   * whole suite would reach the API's limit of sign-ins a minute. Online the proxy sets this header.
+   */
+  extraHTTPHeaders: async ({}, use) => {
+    await use({ 'X-Forwarded-For': visitorAddress() });
+  },
   /** The sign-up journey itself goes through the UI; every other test starts from this. */
   account: async ({ request }, use) => {
     await use(await registerAccount(request));

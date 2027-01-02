@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
+import { fakeLimits } from './fake-limits.js';
 
 // Exercise compiled code so Nest's emitted DI metadata matches production.
 describe('HTTP authentication and tenant boundaries', () => {
@@ -16,11 +17,13 @@ describe('HTTP authentication and tenant boundaries', () => {
     isActive: true,
     memberships: [{ organizationId: 10, role: 'member' }],
   };
+  const limits = fakeLimits();
   const prisma = {
     user: { findUnique: vi.fn().mockResolvedValue(user) },
     comment: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn() },
     task: { findFirst: vi.fn().mockResolvedValue(null), update: vi.fn() },
-    $queryRaw: vi.fn().mockResolvedValue([{ result: 1 }]),
+    refreshSession: { findFirst: vi.fn().mockResolvedValue({ rotatedAt: null }) },
+    $queryRaw: vi.fn(limits.countHit),
   };
 
   beforeAll(async () => {
@@ -63,6 +66,22 @@ describe('HTTP authentication and tenant boundaries', () => {
   it('rejects unauthenticated comment enumeration', async () => {
     await request(app.getHttpServer()).get('/api/comments').expect(401);
     expect(prisma.comment.findMany).not.toHaveBeenCalled();
+  });
+  it('keeps queues from signed-out visitors and from people who are not staff', async () => {
+    const routes = [
+      ['get', 'metrics'],
+      ['get', 'dlq'],
+      ['get', 'dlq/1'],
+      ['post', 'dlq/1/replay'],
+      ['post', 'dlq/replay-all'],
+      ['post', 'dlq/purge-all'],
+      ['post', 'simulate-failure'],
+    ] as const;
+    for (const [method, path] of routes) {
+      const url = `/api/queues/${path}`;
+      await request(app.getHttpServer())[method](url).expect(401);
+      await request(app.getHttpServer())[method](url).auth(access, { type: 'bearer' }).expect(403);
+    }
   });
   it('passes the authenticated user into comment scoping', async () => {
     await request(app.getHttpServer())
@@ -125,7 +144,7 @@ describe('HTTP authentication and tenant boundaries', () => {
       .auth(sessionless, { type: 'bearer' })
       .expect(401);
 
-    prisma.$queryRaw.mockResolvedValueOnce([{ blacklisted: true }]);
+    prisma.refreshSession.findFirst.mockResolvedValueOnce({ rotatedAt: new Date() });
     await request(app.getHttpServer())
       .get('/api/comments')
       .auth(access, { type: 'bearer' })

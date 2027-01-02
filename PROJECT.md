@@ -1,5 +1,7 @@
 # Project: TeamFlow Production Engineering Readiness (Phase 0 & Phase 1)
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](README.md).
+
 ## Architecture
 TeamFlow is a multi-service monorepo supporting an agentic software development workspace:
 - **`frontend/`**: Next.js 16 (React 19, Tailwind CSS, Lucide icons, Vitest, ESLint 9 Flat Config)

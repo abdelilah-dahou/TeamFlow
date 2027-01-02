@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SESSION_ENDED } from "@/lib/api";
 
 interface QueryProviderProps {
   children: React.ReactNode;
+}
+
+/** The next person in this tab must not see what was loaded for the one before. */
+export function forgetOnSessionEnd(queryClient: QueryClient) {
+  const forget = () => queryClient.clear();
+  window.addEventListener(SESSION_ENDED, forget);
+  return () => window.removeEventListener(SESSION_ENDED, forget);
 }
 
 export function QueryProvider({ children }: QueryProviderProps) {
@@ -24,6 +32,8 @@ export function QueryProvider({ children }: QueryProviderProps) {
         },
       })
   );
+
+  useEffect(() => forgetOnSessionEnd(queryClient), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
