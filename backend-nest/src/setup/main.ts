@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { requireWayToSignIn } from '../auth/password-sign-in.js';
 import { closeDatabasePool, databaseClient } from '../prisma/database.js';
 import { checkDatabase, checkMigrations, checkSettings } from './check-config.js';
 import { checkModel } from './check-model.js';
@@ -19,6 +20,15 @@ async function checkConfig() {
   if (findings.some(({ status }) => status === 'FAIL')) throw new SetupError('The configuration is not ready.');
 }
 
+/** Part of the build on Vercel: an API that would refuse to start must not take the place of the one online. */
+function checkSignIn() {
+  try {
+    requireWayToSignIn(env);
+  } catch (error) {
+    throw new SetupError((error as Error).message);
+  }
+}
+
 function fileAndAddress(args: string[], example: string): [string, string] {
   const [file, address, ...more] = args;
   if (!file || !address || more.length) throw new SetupError(`Give a file and an address: ${example}`);
@@ -35,6 +45,7 @@ const COMMANDS: Record<string, (args: string[]) => unknown> = {
   },
   'make-owner': (args) => withOwnerDatabase(env, (db) => makeOwner(db, terminal, args, env)),
   'check-config': checkConfig,
+  'check-sign-in': checkSignIn,
   'check-model': () => checkModel({ env, fetch, now: () => new Date() }, terminal),
   'agents-export': async (args) => {
     const [file, address] = fileAndAddress(args, 'npm run agents:export -- ../../agents.json http://localhost:3100');

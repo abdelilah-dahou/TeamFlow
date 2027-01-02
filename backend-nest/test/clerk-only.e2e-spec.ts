@@ -1,6 +1,8 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import { startFakeClerk } from './fake-clerk.js';
 import { FakeDatabase } from './fake-database.js';
@@ -253,6 +255,19 @@ describe('Clerk is the only way to sign in', () => {
       await post('/auth/clerk', { token: clerk.token('user_claims', claims('owner@example.test'), 'strangers') }).expect(401);
       await post('/auth/clerk', { email: 'owner@example.test', email_verified: true, clerk_id: 'user_claims' }).expect((answer) => expect([400, 401]).toContain(answer.status));
     });
+  });
+
+  it('stops the build on Vercel when nobody could sign in, so that the version online stays', () => {
+    const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(scripts['vercel-build']).toContain('&& node dist/setup/main.js check-sign-in &&');
+    const build = (more: object) => {
+      const { status, stdout, stderr } = spawnSync(process.execPath, ['dist/setup/main.js', 'check-sign-in'], { env: { ...process.env, ...more }, encoding: 'utf8' });
+      return { status, text: stdout + stderr };
+    };
+    expect(build({})).toEqual({ status: 0, text: '' });
+    const wrong = build({ CLERK_SECRET_KEY: 'sk_live_typed-wrong' });
+    expect(wrong).toMatchObject({ status: 1, text: expect.stringContaining('one Clerk key is for development, the other for production') });
+    expect(wrong.text).not.toContain('typed-wrong');
   });
 
   it.each(['CLERK_SECRET_KEY', 'CLERK_PUBLISHABLE_KEY'])('does not start without %s, because nobody could sign in', async (name) => {
