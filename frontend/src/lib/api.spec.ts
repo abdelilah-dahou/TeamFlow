@@ -21,11 +21,13 @@ Object.defineProperty(global, "localStorage", {
 });
 
 Object.defineProperty(global, "window", {
-  value: { localStorage: mockLocalStorage },
+  value: Object.assign(new EventTarget(), { localStorage: mockLocalStorage }),
   writable: true,
 });
 
-import { normalizeList, ApiError, getToken, setTokens, clearTokens, apiErrorDetail, apiFetch, isTooMany, loginWithClerkSession, waitingTime } from "./api";
+import { QueryClient } from "@tanstack/react-query";
+import { forgetOnSessionEnd } from "./providers/query-provider";
+import { clerkPersonOfSession, normalizeList, ApiError, getToken, setTokens, clearTokens, apiErrorDetail, apiFetch, isTooMany, loginWithClerkSession, waitingTime } from "./api";
 
 describe("Frontend API Client & Utilities", () => {
   beforeEach(() => {
@@ -86,6 +88,23 @@ describe("Frontend API Client & Utilities", () => {
       clearTokens();
       expect(getToken()).toBeNull();
       expect(mockLocalStorage.getItem("teamflow_refresh")).toBeNull();
+    });
+
+    it("forgets with the session whose it was and everything loaded for them", () => {
+      const loaded = new QueryClient();
+      const stop = forgetOnSessionEnd(loaded);
+      setTokens("mock_access_token", "mock_refresh_token");
+      mockLocalStorage.setItem("teamflow_clerk_person", "user_1");
+      loaded.setQueryData(["projects"], ["Secret"]);
+
+      clearTokens();
+      expect(clerkPersonOfSession()).toBeNull();
+      expect(loaded.getQueryData(["projects"])).toBeUndefined();
+
+      stop();
+      loaded.setQueryData(["projects"], ["Mine"]);
+      clearTokens();
+      expect(loaded.getQueryData(["projects"])).toEqual(["Mine"]);
     });
 
     it("updates only access token if refresh token is omitted", () => {
@@ -161,7 +180,7 @@ describe("Frontend API Client & Utilities", () => {
       });
       global.fetch = fetchMock;
 
-      const payload = { token: "clerk_test_jwt" };
+      const payload = { token: "clerk_test_jwt", person: "user_42" };
 
       const result = await loginWithClerkSession(payload);
 
@@ -170,8 +189,9 @@ describe("Frontend API Client & Utilities", () => {
       expect(calledUrl).toContain("/auth/clerk/");
       expect(calledOptions.method).toBe("POST");
       expect(calledOptions.headers.Authorization).toBeUndefined();
-      expect(JSON.parse(calledOptions.body)).toEqual(payload);
       expect(result).toEqual(mockAuthResponse);
+      expect(JSON.parse(calledOptions.body)).toEqual({ token: "clerk_test_jwt" });
+      expect(clerkPersonOfSession()).toBe("user_42");
       expect(getToken()).toBe("teamflow_jwt_access_clerk");
     });
   });
