@@ -1,5 +1,8 @@
 # TeamFlow
 
+[![Frontend Pipeline](https://github.com/abdelilah-dahou/TeamFlow/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/abdelilah-dahou/TeamFlow/actions/workflows/frontend.yml?query=branch%3Amain)
+[![Backend Pipeline](https://github.com/abdelilah-dahou/TeamFlow/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/abdelilah-dahou/TeamFlow/actions/workflows/backend.yml?query=branch%3Amain)
+
 TeamFlow keeps the projects, tickets, reviews and releases of a software team in one workspace. The owner can
 also hand a ticket to an AI bot that runs on their own computer, and get its answer back as a comment.
 
@@ -132,6 +135,9 @@ npx playwright install chromium
 cd ..
 node e2e/with-stand-ins.mjs --workers=2
 ```
+
+GitHub has one pipeline for the web app and one for the API. Each checks, tests and builds its side, and publishes its images from `main`.
+A pull request that changes only one side skips the heavy jobs of the other. Neither pipeline puts anything online.
 
 GitHub runs these checks and more on every pull request. [CLAUDE.md](CLAUDE.md) has the full list and the rules for the
 code, and [e2e/README.md](e2e/README.md) the journeys.

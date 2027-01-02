@@ -70,12 +70,18 @@ server {
 
 ## CI/CD
 
-- `.github/workflows/ci.yml` runs Django tests, migration and deploy checks,
-  NestJS lint, type check, unit and HTTP tests, the frontend lint, tests and build,
-  validates the production compose and nginx configuration, and builds all images.
-- `.github/workflows/deploy.yml` publishes `ghcr.io/<owner>/<repo>-backend`,
-  `-backend-nest` and `-frontend` after CI succeeds on `main` (tags `main`,
-  `sha-<commit>`) and for `v*.*.*` tags. It does not roll out to any environment.
+- `.github/workflows/frontend.yml` checks, tests and builds the frontend and its image.
+- `.github/workflows/backend.yml` runs the NestJS lint, type check, unit and HTTP
+  tests, the workspace flows, the comparison with the old version, the Django
+  tests, migration and deploy checks and the CLI tests, and builds both backend images.
+- `.github/workflows/checks.yml` has what both share: duplication, Python lint,
+  and the production compose and nginx configuration.
+- After its own jobs pass on `main`, each pipeline publishes its own images:
+  `ghcr.io/<owner>/<repo>-frontend`, or `-backend` and `-backend-nest` (tags `main`
+  and `sha-<commit>`). A `v*.*.*` tag runs the same jobs and publishes that version.
+  Nothing is rolled out to any environment.
+- A pull request that changes only one side skips the heavy jobs of the other
+  (`.github/workflows/changed-files.yml`).
 
 ## Local development
 

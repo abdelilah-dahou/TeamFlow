@@ -1,0 +1,57 @@
+name: Changed Files
+
+# Called by frontend.yml and backend.yml, which always start and then skip what a pull request
+# does not need. A path filter on the workflow would not do: a required check that never starts
+# blocks the pull request for ever. The answer is only "false" for a pull request whose list of
+# files is known. On main, for tags, by hand and after any error, everything runs.
+on:
+  workflow_call:
+    outputs:
+      frontend:
+        description: '"false" when the frontend jobs can be skipped'
+        value: ${{ jobs.look.outputs.frontend }}
+      backend:
+        description: '"false" when the backend jobs can be skipped'
+        value: ${{ jobs.look.outputs.backend }}
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Look at the changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.sides.outputs.frontend }}
+      backend: ${{ steps.sides.outputs.backend }}
+
+    steps:
+      # A pull request is checked out as a merge into main, so its first parent is main.
+      - name: Checkout the last two commits
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Which sides are needed
+        id: sides
+        run: |
+          files=""
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && git rev-parse --verify --quiet "HEAD^2" > /dev/null; then
+            files="$(git diff --no-renames --name-only "HEAD^1" HEAD)" || files=""
+          fi
+          frontend=false
+          backend=false
+          while IFS= read -r file; do
+            case "$file" in
+              # A Django test compares the old admin console with these colours.
+              frontend/src/styles/carmin-tokens.css) frontend=true; backend=true ;;
+              frontend/*) frontend=true ;;
+              backend/* | backend-nest/* | cli/* | parity/*) backend=true ;;
+              # Everything else is shared. An empty list ends here too.
+              *) frontend=true; backend=true ;;
+            esac
+          done <<< "$files"
+          printf 'Changed files:\n%s\n' "${files:-not known, so everything runs}"
+          echo "frontend=$frontend" | tee -a "$GITHUB_OUTPUT"
+          echo "backend=$backend" | tee -a "$GITHUB_OUTPUT"

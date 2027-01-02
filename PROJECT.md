@@ -80,7 +80,7 @@ Every feature from the Phase 0 and Phase 1 Survey is inventoried and assigned to
 - `TeamFlow/.jscpd.json`: Root JSCPD configuration file
 - `TeamFlow/.github/`:
   - `CODEOWNERS`: Explicit ownership rules for red-zone files
-  - `workflows/ci.yml`: CI workflow incorporating deterministic quality gates
+  - `workflows/frontend.yml`, `workflows/backend.yml`, `workflows/checks.yml`: one pipeline per side and the shared checks, incorporating deterministic quality gates
   - `workflows/agent-implementer.yml`: Automated implementer agent workflow template
 - `TeamFlow/scripts/`:
   - `setup.sh` / `setup.ps1`: One-command environment and dependency setup

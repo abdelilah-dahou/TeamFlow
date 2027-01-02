@@ -225,7 +225,7 @@ jobs:
             - [x] Python lint (`ruff`)
             - [x] Secret scan of the changes (`gitleaks`)
 
-            The implementer run approves this PR's checks (CI, the secret scan and E2E): GitHub holds runs on PRs opened by the workflow token until someone approves them.
+            The implementer run approves this PR's checks (both pipelines, the shared checks, the secret scan and E2E): GitHub holds runs on PRs opened by the workflow token until someone approves them.
 
             Closes #${{ github.event.issue.number }}
           labels: |
@@ -326,7 +326,7 @@ jobs:
   # GitHub creates the PR's own pull_request runs (the only ones that count as its checks)
   # but holds them for approval, because it treats github-actions[bot] as a first-time
   # contributor. Approve them here. They run nothing the agent's job did not: GITHUB_TOKEN
-  # cannot push workflow files, CI and E2E use no secrets, and the secret scan runs no
+  # cannot push workflow files, the pipelines and E2E use no secrets on a PR, and the secret scan runs no
   # repository code. A separate job, so the job the agent runs in never holds `actions: write`.
   start-checks:
     name: Start the PR's checks
@@ -338,7 +338,7 @@ jobs:
       actions: write
       pull-requests: write
     steps:
-      - name: Approve the PR's held CI, secret-scan and E2E runs
+      - name: Approve the PR's held pipeline, secret-scan and E2E runs
         uses: actions/github-script@v7
         env:
           PR_NUMBER: ${{ needs.implement.outputs.pr_number }}
@@ -350,7 +350,7 @@ jobs:
             const prNumber = Number(process.env.PR_NUMBER);
             const headSha = process.env.PR_HEAD_SHA;
             // Workflow names (not job names) of every run that holds a required check on main.
-            const required = ['CI Pipeline', 'Secret Scan', 'E2E'];
+            const required = ['Frontend Pipeline', 'Backend Pipeline', 'Shared Checks', 'Secret Scan', 'E2E'];
             const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
             // The runs appear a few seconds after the push; wait until all of them exist.

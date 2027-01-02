@@ -47,6 +47,9 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
   jscpd, knip x2, `prisma validate`, Django `check`, `makemigrations --check`, and ruff.
 - **Pre-commit hook**: `scripts/setup.sh` sets `core.hooksPath` to `.githooks`, which lints the staged
   TypeScript and Python files before each commit. CI runs every gate regardless.
+- **On GitHub**: `frontend.yml` and `backend.yml` check, test, build and, on `main`, publish images; `checks.yml` has
+  what both share. A PR that touches one side only skips the other side's jobs (`changed-files.yml`). If a check of
+  one side starts to read a file of the other, add that file there.
 - **Frontend**:
   ```bash
   cd frontend
@@ -102,7 +105,7 @@ Never point the `postgres` server at production, and never switch it to `unrestr
 ## 3. The "Never Do" List
 
 1. **NEVER use raw emojis** in any frontend component, markup, or notification. Use `lucide-react`.
-2. **NEVER alter or weaken CI safety workflows** (`.github/workflows/ci.yml`, `deploy.yml`). These are locked Red-Zone files.
+2. **NEVER alter or weaken CI safety workflows** (`.github/workflows/frontend.yml`, `backend.yml`, `checks.yml`, `changed-files.yml`, and every other file there). These are locked Red-Zone files.
 3. **NEVER edit generated migrations manually** without running dry-run checks on both Django (`makemigrations --check`) and Prisma (`prisma validate`).
 4. **NEVER re-implement existing utility functions**. Check `@/components/ui`, `lib/`, and existing services before writing new helpers.
 5. **NEVER hardcode test logic or mock invariants** to artificially pass a failing test.

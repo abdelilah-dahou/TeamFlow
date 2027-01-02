@@ -1,0 +1,72 @@
+name: Shared Checks
+
+# What belongs to both sides, on every change: duplication and Python lint over the whole
+# repository, and the configuration that puts the services together. The images themselves are
+# built in frontend.yml and backend.yml; the secret scan and E2E have workflows of their own.
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  # By hand, on any branch. Such a run is not a PR's check: GitHub counts only
+  # the PR's own pull_request runs (agent PRs get theirs from agent-implementer.yml).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-${{ github.ref }}
+  # A newer push replaces the run of a pull request. On main, every run that started ends.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static-gates:
+    name: Static gates (duplication, Python lint)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Duplication under 3% (jscpd, settings in .jscpd.json)
+        run: npx --yes jscpd@5.4.2 .
+
+      - name: Commands for going online (settings, deploy, check from outside)
+        run: node --test "scripts/online/*.test.mjs"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Python lint for backend/, cli/ and parity/ (ruff, settings in ruff.toml)
+        run: |
+          python -m pip install ruff==0.17.4
+          ruff check backend cli parity
+
+  deployment-config:
+    # The name is a required check on main, so it stays although the images moved to the pipelines.
+    name: Deployment configuration (compose, nginx, images)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Validate production compose file
+        run: |
+          docker compose -f docker-compose.prod.yml --env-file .env.production.example config --quiet
+
+      - name: Validate nginx configuration
+        run: |
+          docker run --rm \
+            -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            -v "$PWD/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+            --add-host backend:127.0.0.1 --add-host frontend:127.0.0.1 --add-host backend_nest:127.0.0.1 \
+            nginx:1.27-alpine nginx -t
