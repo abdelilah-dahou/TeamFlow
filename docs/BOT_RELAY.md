@@ -15,7 +15,8 @@ below, in TeamFlow and on the computer.
 3. The bot replies. The relay posts each reply (five at most) as a comment by the agent, and a To Do or
    In Progress ticket moves to In Review. An answer never closes or reopens a ticket.
 
-If the relay doesn't fetch the ticket within an hour, it's dropped and the ticket says so. An answer is
+If the relay doesn't fetch the ticket within an hour, or the bot's seat is turned off or the sender loses their role before that,
+it's dropped and the ticket says so. An answer is
 expected within 24 hours and accepted for 7 days.
 
 ## How you see that it runs

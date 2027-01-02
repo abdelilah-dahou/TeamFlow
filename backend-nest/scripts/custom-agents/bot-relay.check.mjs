@@ -294,6 +294,30 @@ describe('the relay', () => {
     assert.match(handoff.error, /Is it running\?/);
   });
 
+  it('holds a ticket back when its sender or the bot may no longer', async () => {
+    const admin = await shop.join('admin', 'admin');
+    const seat = { userId_organizationId: { userId: admin.id, organizationId: shop.org.id } };
+    const heldBack = async () => {
+      assert.equal(await claim(), null);
+      const { handoff } = await shown();
+      assert.equal(handoff.status, 'failed');
+      assert.match(handoff.error, /held back/);
+    };
+    assert.equal((await send(ticket, undefined, admin)).status, 201);
+    await db.membership.update({ where: seat, data: { role: 'member' } });
+    await heldBack();
+    await db.membership.update({ where: seat, data: { role: 'admin' } });
+    assert.equal((await send(ticket, undefined, admin)).status, 201);
+    await db.membership.delete({ where: seat });
+    await heldBack();
+    await sent();
+    await db.user.update({ where: { id: agent.userId }, data: { isActive: false } });
+    await heldBack();
+    await db.user.update({ where: { id: agent.userId }, data: { isActive: true } });
+    await sent();
+    assert.ok(await claim());
+  });
+
   it('shows a failure without secrets, and the ticket can be sent again', async () => {
     await sent();
     const { key } = await claim();

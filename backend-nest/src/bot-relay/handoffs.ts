@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { MANAGER_ROLES } from '../common/workspace.js';
 import { inTransaction, type EngineDeps } from '../engine/deps.js';
 import { recordInTransaction } from '../engine/contributions/record.js';
 import { commentOn } from '../engine/contributions/ticket-work.js';
@@ -25,11 +26,25 @@ const MAX_REPLY = 20_000;
 const MAX_ERROR = 300;
 
 const QUEUED_TIMEOUT = 'The relay did not fetch the ticket within an hour. Is it running?';
+const NO_LONGER_ALLOWED = 'The ticket was held back: the bot was turned off, or whoever sent it may no longer send tickets to bots.';
 const DELIVERING_TIMEOUT = "The relay took the ticket but never confirmed it. Look at the bot's chats before sending again.";
 
 export const inWorkspace = (organizationId: number) => ({ task: { organizationId } });
 
-/** Ends handoffs nobody fetched, confirmed or answered in time. */
+/** The bot's seat is still on, and whoever sent the ticket may still do so. Up to an hour lies between sending and fetching. */
+const stillAllowed = (organizationId: number): Prisma.BotHandoffWhereInput => ({
+  agent: { user: { isActive: true } },
+  sentBy: {
+    isActive: true,
+    OR: [
+      { isStaff: true },
+      { isSuperuser: true },
+      { memberships: { some: { organizationId, status: 'active', role: { in: [...MANAGER_ROLES] } } } },
+    ],
+  },
+});
+
+/** Ends handoffs that may not go out any more, and those nobody fetched, confirmed or answered in time. */
 export async function dropStale(deps: EngineDeps, organizationId: number): Promise<void> {
   const { botHandoff } = deps.db;
   const before = (ms: number) => ({ lt: new Date(deps.now().getTime() - ms) });
@@ -37,6 +52,10 @@ export async function dropStale(deps: EngineDeps, organizationId: number): Promi
   await botHandoff.updateMany({
     where: { ...mine, status: 'queued', createdAt: before(HOUR_MS) },
     data: { status: 'failed', error: QUEUED_TIMEOUT },
+  });
+  await botHandoff.updateMany({
+    where: { ...mine, status: 'queued', NOT: stillAllowed(organizationId) },
+    data: { status: 'failed', error: NO_LONGER_ALLOWED },
   });
   await botHandoff.updateMany({
     where: { ...mine, status: 'delivering', OR: [{ claimedAt: before(HOUR_MS) }, { claimedAt: null, createdAt: before(HOUR_MS) }] },
