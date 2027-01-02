@@ -28,11 +28,13 @@ export async function sendToBot(
   if (!bot) throw refusal(`${agent.user.name} is not one of the relay's bots.`);
   await dropStale(deps, organizationId);
   const lastHour = { gt: new Date(deps.now().getTime() - HOUR_MS) };
-  if ((await deps.db.botHandoff.count({ where: { ...inWorkspace(organizationId), createdAt: lastHour } })) >= MAX_SENDS_PER_HOUR) {
-    throw refusal(`Only ${MAX_SENDS_PER_HOUR} tickets an hour can go to bots. Try again later.`);
-  }
 
   await inTransaction(deps, async (tx) => {
+    // One at a time per workspace, so that many sends at the same moment cannot all find the last place free.
+    await tx.db.$executeRaw`SELECT id FROM organizations_organization WHERE id = ${organizationId} FOR NO KEY UPDATE`;
+    if ((await tx.db.botHandoff.count({ where: { ...inWorkspace(organizationId), createdAt: lastHour } })) >= MAX_SENDS_PER_HOUR) {
+      throw refusal(`Only ${MAX_SENDS_PER_HOUR} tickets an hour can go to bots. Try again later.`);
+    }
     // Locked, so the text that is checked is the text that is sent.
     await tx.db.$queryRaw`SELECT id FROM tasks_task WHERE id = ${taskId} FOR UPDATE`;
     const { title, description, assigneeId } = await tx.db.task.findUniqueOrThrow({ where: { id: taskId } });

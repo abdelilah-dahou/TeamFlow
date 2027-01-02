@@ -153,6 +153,13 @@ describe('sending a ticket to its bot', () => {
     await sent();
   });
 
+  it('allows no more than ten when many are sent at the same moment', async () => {
+    const tickets = await Promise.all(Array.from({ length: 14 }, () => shop.ticket(agent.userId)));
+    const answers = await Promise.all(tickets.map((one) => send(one)));
+    assert.equal(answers.filter(({ status }) => status === 201).length, 10);
+    assert.equal(answers.filter(({ status }) => status === 400).length, 4);
+  });
+
   it('sends exactly the text the person confirmed', async () => {
     const before = await shown();
     assert.equal(before.bot, 'audit');
