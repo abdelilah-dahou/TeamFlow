@@ -192,6 +192,7 @@ export class ClerkService {
     } catch {
       throw new UnauthorizedException('Malformed Clerk token encoding');
     }
+    if (!header || !payload) throw new UnauthorizedException('Malformed Clerk token encoding');
 
     if (header.alg !== 'RS256') {
       throw new UnauthorizedException(

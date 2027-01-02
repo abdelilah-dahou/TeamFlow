@@ -140,6 +140,14 @@ describe('Clerk is the only way to sign in', () => {
     await me(old.access).expect(401);
   });
 
+  it('refuses a token whose parts are JSON but no objects', async () => {
+    const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const head = part({ alg: 'RS256', kid: 'ours' });
+    for (const token of [`${head}.${part(null)}.x`, `${part(null)}.${part({})}.x`, `${head}.${part([])}.x`, `${head}.${part('text')}.x`]) {
+      await post('/auth/clerk', { token }).expect(401);
+    }
+  });
+
   it.each([
     ['another issuer', { iss: 'https://clerk.stranger.test' }],
     ['a time that is over', { exp: Math.floor(Date.now() / 1000) - 120 }],
