@@ -4,3 +4,15 @@
 
 # PR #7: a placeholder in the CLAUDE.md MCP table (USER:PASSWORD@host.docker.internal), since replaced.
 d611aa61e3f7cfd0febc03688854f2d5252c3ca2:CLAUDE.md:hardcoded-database-password:81
+
+# The pull request of the version on NestJS and Supabase. Every value below was invented for a test and opens nothing.
+# clerk-only.e2e-spec.ts: "invented-password-1" to "-5", sent to prove that the API refuses passwords when only Clerk may sign people in.
+482468bcf30b63688ffd6149b5ebb4364ea6fdeb:backend-nest/test/clerk-only.e2e-spec.ts:generic-password-assignment:90
+482468bcf30b63688ffd6149b5ebb4364ea6fdeb:backend-nest/test/clerk-only.e2e-spec.ts:generic-password-assignment:91
+482468bcf30b63688ffd6149b5ebb4364ea6fdeb:backend-nest/test/clerk-only.e2e-spec.ts:generic-password-assignment:122
+482468bcf30b63688ffd6149b5ebb4364ea6fdeb:backend-nest/test/clerk-only.e2e-spec.ts:generic-password-assignment:124
+76b8dcd9831202b3190877b4b3e897508e137627:backend-nest/test/clerk-only.e2e-spec.ts:generic-password-assignment:129
+# check-config.spec.ts: "nobody-should-see" in an address at db.example.test, to prove that the check never prints a password.
+058c0795ad066e59bede6366930742834de26aa5:backend-nest/src/setup/check-config.spec.ts:hardcoded-database-password:52
+# queues/tests.py: the password of a user that exists only in Django's throwaway test database.
+2fb519d3b0f7a1dca5d6c63ff06ad73128f6945c:backend/queues/tests.py:generic-password-assignment:154
