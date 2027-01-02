@@ -5,7 +5,7 @@ import { fieldClasses } from "./input";
 import { ChevronDown } from "lucide-react";
 
 export const selectVariants = cva(
-  cn(fieldClasses, "appearance-none pr-9"),
+  cn(fieldClasses, "cursor-pointer appearance-none truncate pr-9"),
   {
     variants: {
       variant: {
@@ -23,23 +23,23 @@ export interface SelectProps
   extends React.SelectHTMLAttributes<HTMLSelectElement>,
     VariantProps<typeof selectVariants> {
   error?: string;
+  /** For the box around the select, such as its width. */
+  boxClassName?: string;
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, variant, error, children, ...props }, ref) => {
+  ({ className, boxClassName, variant, error, children, ...props }, ref) => {
     return (
-      <div className="relative w-full">
+      <div className={cn("relative w-full", boxClassName)}>
         <select
           ref={ref}
           className={cn(selectVariants({ variant: error ? "danger" : variant, className }))}
-          aria-invalid={Boolean(error)}
+          aria-invalid={error ? true : undefined}
           {...props}
         >
           {children}
         </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-ink-muted">
-          <ChevronDown className="h-4 w-4" aria-hidden="true" />
-        </div>
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
         {error && (
           <p className="mt-1 text-xs text-danger-text font-medium" role="alert">
             {error}

@@ -80,23 +80,58 @@
   --shadow-red: var(--cm-shadow-red);
 }
 
-/* Small uppercase section titles: the only uppercase the chart allows. */
+/* Small section titles and field groups. Sentence case: weight and colour set them apart, not capitals. */
 @utility type-overline {
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--cm-ink-muted);
 }
 
-/* Large figures. */
+/* Large figures: the display face with digits of one width, so that columns line up. */
 @utility type-numeric {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: 28px;
   line-height: 32px;
-  font-weight: 500;
+  font-weight: 650;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+/* What opens on a person's action comes from where it belongs: a sheet from below, a panel from the side. */
+@theme {
+  --animate-fade: fade 140ms ease-out;
+  --animate-rise: rise 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-panel: panel 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-travel: travel 2.4s cubic-bezier(0.5, 0, 0.2, 1) 300ms both;
+
+  /* The ticket's way from the first stage to the last, once. */
+  @keyframes travel {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes panel {
+    from {
+      transform: translateX(32px);
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -104,6 +139,8 @@
     background: var(--cm-bg);
     color: var(--cm-ink);
     font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -114,21 +151,45 @@
   h4 {
     font-family: var(--font-display);
     letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Page titles are set a little wider than the text below them: Archivo has a width axis. */
+  h1,
+  .font-display {
+    font-stretch: 108%;
   }
 
   th {
     color: var(--cm-ink-muted);
-    background: var(--cm-surface-raised);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     white-space: nowrap;
   }
 
   ::selection {
     background: var(--cm-red);
     color: var(--cm-on-red);
+  }
+
+  /* A small font in a field makes an iPhone zoom in on it. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
