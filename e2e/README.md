@@ -97,6 +97,10 @@ Nothing leaves your computer. It needs Docker and the ports 18400 and 18401, and
 
 ### With Clerk as the only way to sign in
 
+It uses ports 18400 and 18401. When another workspace uses them, set `E2E_PORT=18420`: that port and the next one are
+taken instead. On a computer that is busy or short of memory add `--workers=2`; eight browsers at once can freeze it, and
+then every journey runs out of time together.
+
 `node e2e/with-stand-ins.mjs --clerk` does the same with `PASSWORD_SIGN_IN=off` and a stand-in for Clerk
 (`stand-in-clerk.mjs`): invented keys and people, and a small script in the place of Clerk's. The browser still sees
 Clerk's address, so the content rules are checked too, and the API checks the tokens as it checks real ones. It builds

@@ -6,6 +6,7 @@
 //   node e2e/with-stand-ins.mjs --bots       only the journeys where the built-in agents are off and the relay to
 //                                            the Orca bots is open; needs uv, and messages no bot
 // It needs Docker, and builds the API and the web app first; E2E_SKIP_BUILD=1 uses the builds from before.
+// It listens on ports 18400 and 18401. If another workspace uses them, set E2E_PORT: that port and the next one are taken.
 import { spawn } from 'node:child_process';
 import { cpSync } from 'node:fs';
 import { createServer, connect } from 'node:net';
@@ -18,8 +19,8 @@ import { openRelay, RELAY_API } from './bots.mjs';
 import { startStandInClerk } from './stand-in-clerk.mjs';
 
 // The web app learns the API's address when it is built, so that address is always the same.
-const API_PORT = 18401;
-const WEB_PORT = 18400;
+const WEB_PORT = Number(process.env.E2E_PORT || 18400);
+const API_PORT = WEB_PORT + 1;
 const WEB = `http://127.0.0.1:${WEB_PORT}`;
 const REPOSITORY = 'parity-owner/e2e-shop';
 
