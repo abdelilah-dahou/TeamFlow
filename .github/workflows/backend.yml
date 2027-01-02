@@ -1,0 +1,468 @@
+name: Backend Pipeline
+
+# The API (backend-nest/), its comparison with the old version (parity/), the old version itself
+# (backend/) and the CLI (cli/): check, test and build side by side, then publish the two images
+# on main and for version tags. Nothing here goes online: that is go-online.yml, by hand.
+# A pull request that changes only the frontend skips the heavy jobs (changed-files.yml).
+on:
+  push:
+    branches: [ main, master ]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [ main, master ]
+  # By hand, on any branch. Such a run is not a PR's check: GitHub counts only
+  # the PR's own pull_request runs (agent PRs get theirs from agent-implementer.yml).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  # A newer push replaces the run of a pull request. On main, a run that may be publishing ends first.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: What changed
+    uses: ./.github/workflows/changed-files.yml
+
+  # ---------- Check ----------
+  check:
+    name: Check NestJS (lint, types, schema, dead code)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+
+    env:
+      JWT_SECRET: "ci-secret-jwt-key-minimum-32-characters-length"
+      JWT_REFRESH_SECRET: "ci-refresh-secret-jwt-key-minimum-32-chars"
+      PYTHON_AI_JWT_SECRET: "ci-bridge-secret-key-32-characters-minimum"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: backend-nest/package-lock.json
+
+      - name: Install NestJS Dependencies
+        working-directory: backend-nest
+        run: npm ci --legacy-peer-deps
+
+      - name: Generate Prisma Client
+        working-directory: backend-nest
+        run: npx prisma generate
+
+      - name: Lint
+        working-directory: backend-nest
+        run: npm run lint
+
+      - name: Type check
+        working-directory: backend-nest
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Prisma schema
+        working-directory: backend-nest
+        env:
+          # validate only parses the schema; it never connects
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+        run: npx prisma validate
+
+      - name: Dead code and unused dependencies (knip)
+        working-directory: backend-nest
+        # knip is not a devDependency; pin it so the gate cannot change under us.
+        run: npx --yes knip@6.44.1
+
+  # ---------- Test ----------
+  test:
+    name: Test NestJS (unit tests, HTTP tests)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+
+    env:
+      JWT_SECRET: "ci-secret-jwt-key-minimum-32-characters-length"
+      JWT_REFRESH_SECRET: "ci-refresh-secret-jwt-key-minimum-32-chars"
+      PYTHON_AI_JWT_SECRET: "ci-bridge-secret-key-32-characters-minimum"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: backend-nest/package-lock.json
+
+      - name: Install NestJS Dependencies
+        working-directory: backend-nest
+        run: npm ci --legacy-peer-deps
+
+      - name: Generate Prisma Client
+        working-directory: backend-nest
+        run: npx prisma generate
+
+      - name: Unit tests
+        working-directory: backend-nest
+        run: npm test
+
+      - name: HTTP tests (builds the app first)
+        working-directory: backend-nest
+        run: npm run test:e2e
+
+  workspace-flows:
+    # The name is a required check on main, so it stays although Django no longer makes the schema.
+    name: Workspace flows (Django schema + NestJS)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        # The major version of the online database.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: test_teamflow
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # Three accounts, as online: "postgres" only prepares, the owner migrates, the app runs.
+      ADMIN_DATABASE_URL: postgresql://postgres:test_password@localhost:5432/test_teamflow
+      TEAMFLOW_OWNER_PASSWORD: "ci-secret-owner-password"
+      TEAMFLOW_APP_PASSWORD: "ci-secret-app-password"
+      DIRECT_URL: postgresql://teamflow_owner:ci-secret-owner-password@localhost:5432/test_teamflow
+      DATABASE_URL: postgresql://teamflow_app:ci-secret-app-password@localhost:5432/test_teamflow
+      AGENT_EMAIL_DOMAIN: "example.invalid"
+      JWT_SECRET: "ci-secret-jwt-key-minimum-32-characters-length"
+      JWT_REFRESH_SECRET: "ci-refresh-secret-jwt-key-minimum-32-chars"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: backend-nest/package-lock.json
+
+      - name: Install NestJS Dependencies
+        working-directory: backend-nest
+        run: npm ci --legacy-peer-deps
+
+      - name: Create the roles and apply the Prisma migrations to an empty database
+        working-directory: backend-nest
+        run: |
+          npm run db:api-roles
+          npm run db:setup
+          npm run db:migrate
+
+      - name: Setup and migrations can run again
+        working-directory: backend-nest
+        run: |
+          npm run db:setup
+          npm run db:migrate
+
+      - name: The migrations give exactly the Prisma schema
+        working-directory: backend-nest
+        run: npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: No table is open to Supabase's public API
+        working-directory: backend-nest
+        env:
+          REQUIRE_API_ROLES: "1"
+        run: |
+          npm run db:check-access
+          npm run test:access-check
+
+      - name: Run membership flows through NestJS against the migrated schema
+        working-directory: backend-nest
+        run: npm run test:membership-flow
+
+      - name: Check the rules only the database enforces
+        working-directory: backend-nest
+        run: npm run test:schema-rules
+
+  backend-django:
+    name: Backend Django (tests, migrations, deploy checks)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: test_teamflow
+          POSTGRES_USER: teamflow
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://teamflow:test_password@localhost:5432/test_teamflow
+      SECRET_KEY: "ci-secret-key-minimum-32-characters-length-security"
+      GIT_AUTHOR_NAME: "TeamFlow CI Agent"
+      GIT_AUTHOR_EMAIL: "agents@example.invalid"
+      AGENT_EMAIL_DOMAIN: "example.invalid"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Verify models, system checks and migrations
+        env:
+          DEBUG: "True"
+        run: |
+          cd backend
+          python manage.py makemigrations --check --dry-run
+          python manage.py check
+          python manage.py migrate --noinput
+
+      - name: Production configuration check
+        env:
+          DEBUG: "False"
+          ALLOWED_HOSTS: "teamflow.example.com"
+          CSRF_TRUSTED_ORIGINS: "https://teamflow.example.com"
+          CORS_ALLOWED_ORIGINS: "https://teamflow.example.com"
+          SECRET_KEY: "ci-deploy-check-${{ github.run_id }}-a-long-random-looking-secret-value-0123456789"
+        run: |
+          cd backend
+          python manage.py check --deploy --fail-level ERROR
+
+      - name: Run backend tests
+        env:
+          DEBUG: "True"
+        run: |
+          cd backend
+          python manage.py test --noinput
+
+  # Runs on every pull request, it takes seconds. GitHub reports a skipped matrix job once, as
+  # "Python ${{ matrix.python-version }}", so the two required checks would never arrive.
+  cli:
+    name: CLI (tests, Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+          cache-dependency-path: cli/pyproject.toml
+
+      - name: Build and install the CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install ./cli
+
+      - name: Unit tests
+        working-directory: cli
+        run: python -m unittest discover -s tests -t .
+
+  # The two jobs below prove that NestJS does what the Python version did (parity/README.md).
+  comparison:
+    name: Comparison (NestJS against the recorded Python answers)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: backend-nest/package-lock.json
+
+      - name: Install NestJS Dependencies
+        working-directory: backend-nest
+        run: npm ci --legacy-peer-deps
+
+      - name: Function data
+        run: |
+          (cd backend-nest && npx prisma generate)
+          node parity/functions/run.mjs
+
+      - name: Routes
+        run: node parity/routes/run.mjs
+
+      - name: Full runs
+        run: node parity/runs/run.mjs
+
+      - name: A planted difference is noticed
+        env:
+          PARITY_SKIP_BUILD: "1"
+        run: |
+          if node parity/routes/run.mjs --plant > "$RUNNER_TEMP/planted.log" 2>&1; then
+            echo "::error::The planted difference was not noticed"
+            exit 1
+          fi
+          grep -A 3 "tickets: create:" "$RUNNER_TEMP/planted.log"
+
+  reference:
+    name: Comparison (the Python version still gives the recorded answers)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Code (all commits, because the old gateway is built from one of them)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Function data
+        run: node parity/functions/run.mjs --reference
+
+      - name: Routes
+        run: node parity/routes/run.mjs --reference
+
+      - name: Full runs
+        run: node parity/runs/run.mjs --reference
+
+  # ---------- Build ----------
+  images:
+    name: Build (image ${{ matrix.component }})
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend-nest, backend]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./${{ matrix.component }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+
+  # The name is a required check on main; it also stands for both images. It always runs when the
+  # backend is needed: a job that is skipped because an earlier one failed would count as passed.
+  backend-nest:
+    name: Backend NestJS (lint, tests, HTTP tests, build)
+    needs: [changes, check, test, images]
+    if: ${{ always() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Every job above has passed
+        env:
+          CHECK: ${{ needs.check.result }}
+          TEST: ${{ needs.test.result }}
+          IMAGES: ${{ needs.images.result }}
+        run: |
+          passed=true
+          for job in CHECK TEST IMAGES; do
+            echo "$job: ${!job}"
+            [ "${!job}" = "success" ] || passed=false
+          done
+          [ "$passed" = "true" ]
+
+  # ---------- Publish ----------
+  publish:
+    name: Publish image ${{ matrix.component }}
+    needs: [backend-nest, workspace-flows, backend-django, cli, comparison, reference]
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend-nest, backend]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}-${{ matrix.component }}
+          tags: |
+            type=raw,value=sha-${{ github.sha }}
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
+            type=semver,pattern={{version}},enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ./${{ matrix.component }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}

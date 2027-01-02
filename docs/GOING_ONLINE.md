@@ -345,7 +345,7 @@ So a migration may only add things, and the API must also work with the web app 
 ## Going online from GitHub
 
 Not set up yet; going online works from this computer. The code is public on GitHub, so `.github/workflows/go-online.yml` can do
-the same work from `main`, with an approval on GitHub. It starts only by hand. Set up once, under **Settings > Environments**:
+the same work from `main`, with an approval on GitHub. It starts only by hand, and only for a commit on which `frontend.yml`, `backend.yml` and `checks.yml` passed on `main`. Set up once, under **Settings > Environments**:
 
 1. `online-database`: **Required reviewers** is the owner, branch `main` only. Secrets: `DIRECT_URL` and `DATABASE_CA_CERT`.
 2. `online`: branch `main` only. Secret: `VERCEL_TOKEN`, with an end date. Variables: `WEB_URL`, `API_URL`, `SUPABASE_URL`,

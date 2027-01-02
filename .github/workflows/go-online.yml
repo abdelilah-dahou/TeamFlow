@@ -30,10 +30,14 @@ jobs:
           if [ "$REF" != "refs/heads/main" ]; then
             echo "::error::Only main goes online."; exit 1
           fi
-          passed="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=success" --jq .total_count)"
-          if [ "$passed" -eq 0 ]; then
-            echo "::error::The CI Pipeline has not passed for this commit."; exit 1
-          fi
+          # Only the runs of main itself count: they run every job, a pull request may skip some.
+          for workflow in frontend.yml backend.yml checks.yml; do
+            runs="repos/$REPO/actions/workflows/$workflow/runs?head_sha=$SHA&branch=main&event=push&status=success"
+            passed="$(gh api "$runs" --jq .total_count)" || passed=""
+            if ! [[ "$passed" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::$workflow has not passed on main for this commit."; exit 1
+            fi
+          done
           # GitHub makes a missing environment by itself, without any protection, so look first.
           reviewers="$(gh api "repos/$REPO/environments/online-database" \
             --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' || echo 0)"

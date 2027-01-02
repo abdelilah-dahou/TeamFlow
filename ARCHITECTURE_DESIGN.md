@@ -498,7 +498,7 @@ Because Railway container hosts expose up to 48 vCPUs to virtualized guests, unc
 **Resolution:** Strictly configured with `--concurrency=2`, stabilizing RAM usage at <250 MB under heavy agent workloads.
 
 ### Continuous Deployment Pipeline (Railway GitHub integration)
-Railway deploys every push to `main` itself, through its GitHub integration: `teamflow-backend`, `teamflow-celery` and `teamflow-frontend` each rebuild from the pushed commit. GitHub Actions only tests (`ci.yml`) and, once CI passes, publishes images to GitHub Container Registry (`deploy.yml`).
+Railway deploys every push to `main` itself, through its GitHub integration: `teamflow-backend`, `teamflow-celery` and `teamflow-frontend` each rebuild from the pushed commit. GitHub Actions only tests and, once the checks pass, publishes images to GitHub Container Registry, in one pipeline per side (`frontend.yml`, `backend.yml`).
 
 ```mermaid
 flowchart LR
@@ -506,7 +506,8 @@ flowchart LR
     Railway --> BE["teamflow-backend"]
     Railway --> Celery["teamflow-celery"]
     Railway --> FE["teamflow-frontend"]
-    Push --> CI["CI Pipeline (ci.yml)"] -->|green| Images["Publish images to ghcr.io (deploy.yml)"]
+    Push --> Front["Frontend Pipeline (frontend.yml)"] -->|green| WebImage["Publish the frontend image to ghcr.io"]
+    Push --> Back["Backend Pipeline (backend.yml)"] -->|green| ApiImages["Publish the two backend images to ghcr.io"]
 ```
 
 ---
