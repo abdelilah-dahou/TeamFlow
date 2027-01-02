@@ -1,21 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  Rocket,
-  CheckCircle2,
-  XCircle,
-  Loader2,
-  Clock,
-  RotateCcw,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { useState } from "react";
+import { Check, Circle, ExternalLink, Loader2, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { apiErrorDetail } from "@/lib/api";
-import { buttonVariants } from "@/components/ui/button";
 import { safeExternalHref } from "@/lib/safe-url";
+import { StatusDot } from "@/lib/ui";
+import { valueLabel } from "@/lib/utils";
 
 export interface PipelineStage {
   name: string;
@@ -35,16 +27,25 @@ export interface DeploymentCardData {
   can_rollback?: boolean;
 }
 
-export function DeploymentStatusCard({
-  data,
-  onRollback,
-}: {
-  data: DeploymentCardData;
-  onRollback?: () => Promise<void>;
-}) {
-  const [stages] = useState<PipelineStage[]>(data.stages || []);
+const DOTS: Record<DeploymentCardData["status"], string> = {
+  deployed: "bg-success-text",
+  deploying: "bg-info-text",
+  failed: "bg-red",
+  rolled_back: "bg-line-strong",
+};
+
+const STAGE_ICONS: Record<PipelineStage["status"], React.ReactNode> = {
+  success: <Check className="h-4 w-4 text-success-text" aria-hidden="true" />,
+  running: <Loader2 className="h-4 w-4 animate-spin text-info-text" aria-hidden="true" />,
+  failed: <X className="h-4 w-4 text-red-text" aria-hidden="true" />,
+  pending: <Circle className="h-4 w-4 text-ink-muted" aria-hidden="true" />,
+};
+
+/** A version on its way to, or on, one of the places the project runs. */
+export function DeploymentStatusCard({ data, onRollback }: { data: DeploymentCardData; onRollback?: () => Promise<void> }) {
   const [isRollingBack, setIsRollingBack] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const url = safeExternalHref(data.deployed_url);
+  const stages = data.stages ?? [];
 
   const handleRollback = async () => {
     if (!onRollback) return;
@@ -59,129 +60,49 @@ export function DeploymentStatusCard({
     }
   };
 
-  const isSuccess = data.status === "deployed";
-  const isDeploying = data.status === "deploying";
-
-  const hasStages = stages && stages.length > 0;
-
   return (
-    <div className="rounded-card border border-info-text/35 bg-surface shadow-float overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between p-3.5 bg-info-soft border-b border-line">
-        <div className="flex items-center gap-3">
-          <div
-            className={`h-9 w-9 rounded-control flex items-center justify-center border ${
-              isSuccess
-                ? "bg-success-soft border-success-text/35 text-success-text"
-                : isDeploying
-                ? "bg-info-soft border-info-text/35 text-info-text"
-                : "bg-red-soft border-red-line text-red-text"
-            }`}
-          >
-            {isDeploying ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
-            ) : (
-              <Rocket className="h-5 w-5" />
-            )}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-ink">
-                DevOps CI/CD deployment · {data.environment}
-              </h4>
-              <span
-                className={`text-caption font-mono font-bold px-2 py-0.5 rounded-sm border ${
-                  isSuccess
-                    ? "bg-success-soft text-success-text border-success-text/35"
-                    : isDeploying
-                    ? "bg-info-soft text-info-text border-info-text/35"
-                    : "bg-red-soft text-red-text border-red-line"
-                }`}
-              >
-                {data.status.charAt(0).toUpperCase() + data.status.slice(1)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-caption font-mono text-ink-muted mt-0.5">
-              <span>{data.version}</span>
-              {data.commit_hash && (
-                <>
-                  <span>•</span>
-                  <span className="text-info-text">{data.commit_hash.slice(0, 7)}</span>
-                </>
-              )}
-            </div>
+    <section aria-label="Deployment" className="rounded-card border border-line bg-surface text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="min-w-0">
+          <h4 className="text-base font-bold text-ink">Deployment to {data.environment}</h4>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-caption text-ink-muted">
+            <StatusDot dot={DOTS[data.status]}>{valueLabel(data.status)}</StatusDot>
+            <span>{data.version}</span>
+            {data.commit_hash && <span className="font-mono">{data.commit_hash.slice(0, 7)}</span>}
           </div>
         </div>
-
-        <div className="flex items-center gap-2">
-          {safeExternalHref(data.deployed_url) && (
-            <a
-              href={safeExternalHref(data.deployed_url)!}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
-              <span>View app</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+        <div className="flex flex-wrap gap-2">
+          {url && (
+            <a href={url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+              <span>Open the app</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           )}
           {onRollback && data.can_rollback !== false && (
-            <button
-              type="button"
-              onClick={handleRollback}
-              disabled={isRollingBack}
-              className={buttonVariants({ variant: "danger", size: "sm" })}
-            >
-              <RotateCcw className={`h-3 w-3 ${isRollingBack ? "animate-spin" : ""}`} />
-              <span>Rollback</span>
-            </button>
-          )}
-          {hasStages && (
-            <button
-              type="button"
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1.5 rounded-control text-ink-muted hover:text-ink transition cursor-pointer"
-            >
-              {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </button>
+            <Button variant="danger" size="sm" onClick={handleRollback} isLoading={isRollingBack}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Roll back</span>
+            </Button>
           )}
         </div>
       </div>
-
-      {/* Expanded Pipeline Stages */}
-      {isExpanded && hasStages && (
-        <div className="p-3 bg-bg space-y-2 border-t border-line">
-          <span className="type-overline text-ink-muted">
-            Pipeline stages:
-          </span>
-          <div className="space-y-1.5">
-            {stages.map((stg, idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between p-2 rounded-control bg-surface border border-line text-xs"
-              >
-                <div className="flex items-center gap-2">
-                  {stg.status === "success" ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text" />
-                  ) : stg.status === "running" ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-info-text" />
-                  ) : stg.status === "failed" ? (
-                    <XCircle className="h-3.5 w-3.5 text-ink-muted" />
-                  ) : (
-                    <Clock className="h-3.5 w-3.5 text-ink-muted" />
-                  )}
-                  <span className="text-ink font-medium">{stg.name}</span>
-                </div>
-                {stg.duration_seconds && (
-                  <span className="text-caption font-mono text-ink-muted">
-                    {stg.duration_seconds}s
-                  </span>
-                )}
-              </div>
+      {stages.length > 0 && (
+        <details className="border-t border-line">
+          <summary className="flex min-h-10 cursor-pointer items-center px-4 font-semibold text-ink pointer-coarse:min-h-11">
+            {stages.length} {stages.length === 1 ? "step" : "steps"}
+          </summary>
+          <ol className="space-y-2 px-4 pb-4">
+            {stages.map((stage, index) => (
+              <li key={index} className="flex items-center gap-2 text-ink">
+                {STAGE_ICONS[stage.status]}
+                <span>{stage.name}</span>
+                <span className="sr-only">{stage.status}</span>
+                {Boolean(stage.duration_seconds) && <span className="ml-auto tabular-nums text-ink-muted">{stage.duration_seconds} s</span>}
+              </li>
             ))}
-          </div>
-        </div>
+          </ol>
+        </details>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { cardInText, readDeployment, readPullRequest, readValidation } from "./card-data";
 import { ValidationContractCard } from "./ValidationContractCard";
 import { PullRequestCard } from "./PullRequestCard";
@@ -27,7 +26,7 @@ export function GenerativeMessageRenderer({ content, writtenByAgent, metadata, i
 
   return (
     <div className="space-y-3">
-      <div className="text-xs text-ink leading-relaxed whitespace-pre-wrap">{text}</div>
+      <div className="whitespace-pre-wrap text-sm text-ink">{text}</div>
       {validation && <ValidationContractCard contract={validation} interactive={interactive} />}
       {pullRequest && <PullRequestCard data={pullRequest} />}
       {deployment && <DeploymentStatusCard data={deployment} />}

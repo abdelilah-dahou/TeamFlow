@@ -1,24 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useMemo } from "react";
-import {
-  Terminal,
-  Loader2,
-  ChevronDown,
-  ChevronUp,
-  Sparkles,
-  Layers,
-  CheckCircle2,
-  XCircle,
-  Bot,
-  Copy,
-  Check,
-  Maximize2,
-  Minimize2,
-  Trash2,
-} from "lucide-react";
-import type { AgentEvent } from "@/lib/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Copy, Maximize2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { Select } from "@/components/ui/select";
+import type { AgentEvent } from "@/lib/types";
+import { StatusDot } from "@/lib/ui";
+import { cn, valueLabel } from "@/lib/utils";
 
 export interface AgentReasoningTerminalProps {
   events: AgentEvent[];
@@ -32,276 +22,130 @@ export interface AgentReasoningTerminalProps {
   showIfEmpty?: boolean;
 }
 
-export function AgentReasoningTerminal({
-  events,
-  isStreaming = false,
-  activeTokens = "",
-  activeAgent,
-  onClear,
-  title = "Live agent activity",
-  maxHeight = "max-h-80",
-  showIfEmpty = false,
-}: AgentReasoningTerminalProps) {
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const [isExpanded, setIsExpanded] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [filterType, setFilterType] = useState<"all" | "thought" | "tool_call" | "qa">("all");
-  const [expandedTools, setExpandedTools] = useState<Record<number, boolean>>({});
+type Kind = "all" | "thought" | "tool_call" | "qa";
 
-  useEffect(() => {
-    if (isExpanded) {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [events, activeTokens, isExpanded]);
+const KINDS: { value: Kind; label: string }[] = [
+  { value: "all", label: "Everything" },
+  { value: "thought", label: "Thoughts" },
+  { value: "tool_call", label: "Tools" },
+  { value: "qa", label: "QA" },
+];
 
-  const toggleTool = (id: number) => {
-    setExpandedTools((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+const DOTS: Partial<Record<AgentEvent["event_type"], string>> = {
+  tool_call: "bg-info-text",
+  completed: "bg-success-text",
+  failed: "bg-red",
+  blocked: "bg-warning-text",
+};
+
+const time = (value: string): string => new Date(value).toLocaleTimeString("en-GB");
+const isQa = (e: AgentEvent): boolean =>
+  e.sender_role === "qa" || Boolean(e.metadata && typeof e.metadata === "object" && "qa_gate" in e.metadata);
+
+/** What agents think and do, line by line, while they do it. */
+export function AgentReasoningTerminal(props: AgentReasoningTerminalProps) {
+  const { events, isStreaming = false, activeTokens = "", activeAgent, onClear, title = "Live agent activity", maxHeight = "max-h-80", showIfEmpty = false } = props;
+  const [kind, setKind] = useState<Kind>("all");
+  const [isLarge, setIsLarge] = useState(false);
+
+  const shown = useMemo(() => {
+    if (kind === "all") return events;
+    return events.filter((e) => (kind === "qa" ? isQa(e) : e.event_type === kind));
+  }, [events, kind]);
+
+  if (events.length === 0 && !isStreaming && !showIfEmpty) return null;
 
   const copyLog = () => {
-    const text = events
-      .map(
-        (e) =>
-          `[${new Date(e.created_at).toLocaleTimeString()}] ${e.sender_name || "Agent"} (${e.event_type}): ${
-            e.message
-          }`
-      )
-      .join("\n");
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    toast.success("Execution logs copied to clipboard");
-    setTimeout(() => setCopied(false), 2000);
+    const text = events.map((e) => `[${time(e.created_at)}] ${e.sender_name || "Agent"} (${e.event_type}): ${e.message}`).join("\n");
+    void navigator.clipboard.writeText(text);
+    toast.success("Copied");
   };
-
-  const filteredEvents = useMemo(() => {
-    if (filterType === "all") return events;
-    if (filterType === "thought") return events.filter((e) => e.event_type === "thought");
-    if (filterType === "tool_call") return events.filter((e) => e.event_type === "tool_call");
-    if (filterType === "qa")
-      return events.filter(
-        (e) =>
-          e.sender_role === "qa" ||
-          (e.metadata && typeof e.metadata === "object" && "qa_gate" in e.metadata)
-      );
-    return events;
-  }, [events, filterType]);
-
-  if (events.length === 0 && !isStreaming && !showIfEmpty) {
-    return null;
-  }
-
-  const containerClasses = isFullscreen
-    ? "fixed inset-4 z-80 flex flex-col bg-bg border border-red-line rounded-modal shadow-modal overflow-hidden"
-    : "rounded-card border border-line bg-bg shadow-float overflow-hidden text-xs";
+  const list = (height: string) => <EventList events={shown} writing={isStreaming ? activeTokens : ""} isStreaming={isStreaming} className={height} />;
 
   return (
-    <div className={containerClasses}>
-      {/* Terminal Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 bg-surface border-b border-line">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative flex h-2.5 w-2.5 items-center justify-center">
-            {isStreaming ? (
-              <>
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-text opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-success-text" />
-              </>
-            ) : (
-              <span className="inline-flex rounded-full h-2 w-2 bg-red" />
-            )}
-          </div>
-          <Terminal className="h-3.5 w-3.5 text-ink-muted" />
-          <span className="type-overline text-ink">
-            {title}
-          </span>
-
-          {isStreaming ? (
-            <span className="text-caption font-mono px-2 py-0.5 rounded-sm bg-success-soft border border-success-text/35 text-success-text font-semibold flex items-center gap-1">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-success-text" />
-              <span>Streaming live (SSE)</span>
-            </span>
-          ) : (
-            <span className="text-caption font-mono px-2 py-0.5 rounded-sm bg-surface-raised text-ink-muted font-medium">
-              {events.length} events logged
-            </span>
-          )}
-
-          {activeAgent && (
-            <span className="text-caption font-mono text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm flex items-center gap-1">
-              <Bot className="h-3.5 w-3.5 text-ink-muted" />
-              <span>{activeAgent.name}</span>
-            </span>
-          )}
+    <section aria-label={title} className="rounded-card border border-line bg-surface">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-2 pl-4 pr-2">
+        <div className="min-w-0 flex-1 basis-44">
+          <h3 className="text-base font-bold text-ink">{title}</h3>
+          <StatusDot dot={isStreaming ? "bg-success-text animate-pulse motion-reduce:animate-none" : "bg-line-strong"} className="text-ink-muted">
+            {isStreaming ? `${activeAgent?.name ?? "An agent"} is working` : `${events.length} messages, nobody at work now`}
+          </StatusDot>
         </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center gap-1.5">
-          {/* Filter Pills */}
-          <div className="hidden sm:flex items-center gap-1 mr-2 bg-surface p-0.5 rounded-control border border-line">
-            {(["all", "thought", "tool_call", "qa"] as const).map((ft) => (
-              <button
-                key={ft}
-                type="button"
-                onClick={() => setFilterType(ft)}
-                className={`px-2 py-0.5 text-caption font-mono rounded-sm capitalize transition cursor-pointer ${
-                  filterType === ft
-                    ? "bg-red text-on-red font-bold"
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                {ft === "all" ? "All" : ft === "thought" ? "Thoughts" : ft === "tool_call" ? "Tools" : "QA"}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={copyLog}
-            className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
-            title="Copy execution logs"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-success-text" /> : <Copy className="h-3.5 w-3.5" />}
-          </button>
-
-          {onClear && (
-            <button
-              type="button"
-              onClick={onClear}
-              className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
-              title="Clear logs"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
-            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-          >
-            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 rounded-sm text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
-            title={isExpanded ? "Collapse" : "Expand"}
-          >
-            {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Terminal Content Area */}
-      {isExpanded && (
-        <div
-          className={`p-3 overflow-y-auto space-y-2 font-mono text-caption bg-bg ${
-            isFullscreen ? "flex-1" : maxHeight
-          }`}
+        <Select
+          aria-label="Show"
+          boxClassName="w-32"
+          className="h-8 text-xs"
+          value={kind}
+          onChange={(e) => setKind(e.target.value as Kind)}
         >
-          {filteredEvents.length === 0 && !isStreaming && (
-            <div className="text-center py-6 text-ink-muted font-mono text-xs">
-              No live reasoning events yet. Dispatch a task or swarm to stream agent steps.
-            </div>
-          )}
-
-          {filteredEvents.map((e) => {
-            const isThought = e.event_type === "thought";
-            const isTool = e.event_type === "tool_call";
-            const isCompleted = e.event_type === "completed";
-            const isFailed = e.event_type === "failed";
-            const isToolExpanded = expandedTools[e.id];
-
-            return (
-              <div
-                key={e.id}
-                className={`p-2.5 rounded-control border transition-all duration-150 ${
-                  isThought
-                    ? "bg-red-soft border-red-line text-red-text"
-                    : isTool
-                    ? "bg-warning-soft border-warning-text/35 text-warning-text"
-                    : isCompleted
-                    ? "bg-success-soft border-success-text/35 text-success-text"
-                    : isFailed
-                    ? "bg-red-soft border-red-line text-red-text"
-                    : "bg-surface border-line text-ink"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {isThought ? (
-                      <Sparkles className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                    ) : isTool ? (
-                      <Layers className="h-3.5 w-3.5 text-warning-text shrink-0" />
-                    ) : isCompleted ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                    ) : isFailed ? (
-                      <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                    ) : (
-                      <Bot className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                    )}
-                    <span className="type-overline text-ink">
-                      {e.sender_name || "Agent"} · {e.event_type}
-                    </span>
-                    {e.metadata && typeof e.metadata === "object" && "tool_name" in e.metadata && (
-                      <span className="bg-warning-soft border border-warning-text/35 text-warning-text px-1.5 py-0.5 rounded-sm text-caption font-bold font-mono">
-                        {String(e.metadata.tool_name)}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-caption text-ink-muted font-mono">
-                    {new Date(e.created_at).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      second: "2-digit",
-                    })}
-                  </span>
-                </div>
-
-                <div className="text-xs text-ink whitespace-pre-wrap leading-relaxed">
-                  {e.message}
-                </div>
-
-                {/* Tool parameters & output disclosure */}
-                {isTool && e.metadata && (
-                  <div className="mt-2 pt-1.5 border-t border-warning-text/35">
-                    <button
-                      type="button"
-                      onClick={() => toggleTool(e.id)}
-                      className="text-caption font-mono text-warning-text hover:text-warning-text flex items-center gap-1 cursor-pointer"
-                    >
-                      {isToolExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                      <span>{isToolExpanded ? "Hide tool details" : "View tool arguments & result"}</span>
-                    </button>
-                    {isToolExpanded && (
-                      <pre className="mt-1.5 p-2 rounded-control bg-bg text-caption text-warning-text font-mono overflow-x-auto">
-                        {JSON.stringify(e.metadata, null, 2)}
-                      </pre>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {/* Active Streaming Token Delta with Pulse Cursor */}
-          {isStreaming && activeTokens && (
-            <div className="p-2.5 rounded-control border border-success-text/35 bg-success-soft text-success-text">
-              <div className="type-overline flex items-center gap-1.5 mb-1 text-success-text">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Streaming partial tokens…</span>
-              </div>
-              <div className="text-xs font-mono text-success-text whitespace-pre-wrap leading-relaxed">
-                {activeTokens}
-                <span className="inline-block w-1.5 h-3.5 bg-success-text ml-1 animate-pulse align-middle" />
-              </div>
-            </div>
-          )}
-
-          <div ref={bottomRef} />
+          {KINDS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+        <div className="flex">
+          <ToolButton label="Copy the messages" icon={Copy} onClick={copyLog} />
+          {onClear && <ToolButton label="Clear the list" icon={Trash2} onClick={onClear} />}
+          <ToolButton label="Show larger" icon={Maximize2} onClick={() => setIsLarge(true)} />
         </div>
+      </header>
+      {list(maxHeight)}
+      <Modal isOpen={isLarge} onClose={() => setIsLarge(false)} title={title} maxWidth="4xl" className="sm:h-[85vh]">
+        {list("")}
+      </Modal>
+    </section>
+  );
+}
+
+function ToolButton({ label, icon: Icon, onClick }: { label: string; icon: typeof Copy; onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="icon" className="text-ink-muted" aria-label={label} title={label} onClick={onClick}>
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </Button>
+  );
+}
+
+function EventList({ events, writing, isStreaming, className }: { events: AgentEvent[]; writing: string; isStreaming: boolean; className: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  // The newest message stays in sight, without moving the page around the list.
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [events, writing]);
+
+  return (
+    <div ref={box} className={cn("divide-y divide-line overflow-y-auto px-4 text-xs", className)}>
+      {events.length === 0 && !isStreaming && <p className="py-4 text-ink-muted">Nothing to show. Messages appear here while an agent works.</p>}
+      {events.map((event) => (
+        <EventLine key={event.id} event={event} />
+      ))}
+      {writing && (
+        <p className="whitespace-pre-wrap py-3 text-ink">
+          {writing}
+          <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-ink align-middle motion-reduce:animate-none" aria-hidden="true" />
+        </p>
+      )}
+    </div>
+  );
+}
+
+function EventLine({ event }: { event: AgentEvent }) {
+  const details = event.event_type === "tool_call" && event.metadata;
+  const tool = event.metadata && typeof event.metadata === "object" && "tool_name" in event.metadata ? String(event.metadata.tool_name) : "";
+  return (
+    <div className="py-3">
+      <div className="flex flex-wrap items-center gap-x-2 text-caption text-ink-muted">
+        <span className="font-semibold text-ink">{event.sender_name || "Agent"}</span>
+        <StatusDot dot={DOTS[event.event_type] ?? "bg-line-strong"}>{valueLabel(event.event_type)}</StatusDot>
+        {tool && <span className="font-mono">{tool}</span>}
+        <time className="ml-auto tabular-nums">{time(event.created_at)}</time>
+      </div>
+      <p className="mt-0.5 whitespace-pre-wrap break-words text-ink">{event.message}</p>
+      {details && (
+        <details className="mt-1 text-caption text-ink-muted">
+          <summary className="flex cursor-pointer items-center pointer-coarse:min-h-11">What it was given and what came back</summary>
+          <pre className="mt-1 overflow-x-auto rounded-control bg-surface-sunken p-3 font-mono">{JSON.stringify(event.metadata, null, 2)}</pre>
+        </details>
       )}
     </div>
   );

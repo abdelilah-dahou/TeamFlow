@@ -201,10 +201,10 @@ export function useUpdateTaskStatus(projectId?: number) {
           context.previousTasks
         );
       }
-      toast.error(`Échec du déplacement de la tâche : ${err instanceof Error ? err.message : "Erreur inconnue"}`);
+      toast.error(apiErrorDetail(err, "The ticket was not moved."));
     },
     onSuccess: (data) => {
-      toast.success(`Tâche déplacée vers : ${data.status.replace("_", " ")}`);
+      toast.success(`Ticket moved to ${data.status.replace("_", " ")}`);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.tasks(projectId) });
@@ -221,12 +221,12 @@ export function useQaValidateTaskMutation(projectId?: number) {
       return qaValidateTask(taskId);
     },
     onSuccess: (data) => {
-      toast.success(`Porte QA validée avec succès pour le ticket #${data.id}`);
+      toast.success(`Ticket ${data.id} has passed QA`);
       queryClient.invalidateQueries({ queryKey: queryKeys.tasks(projectId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.task(data.id) });
     },
     onError: (err) => {
-      toast.error(`Échec de la validation QA : ${err instanceof Error ? err.message : "Erreur d'accès"}`);
+      toast.error(apiErrorDetail(err, "The ticket could not be approved."));
     },
   });
 }
@@ -247,7 +247,7 @@ export function useTriggerDeploymentMutation() {
       });
     },
     onSuccess: (data) => {
-      toast.success(`Deployment #${data.id} to ${data.environment} was accepted by the provider.`);
+      toast.success(`The deployment to ${data.environment} has started`);
       queryClient.invalidateQueries({ queryKey: queryKeys.deployments });
     },
     onError: (err) => {
@@ -265,7 +265,7 @@ export function useRollbackDeploymentMutation() {
       return rollbackDeployment(deploymentId);
     },
     onSuccess: (data) => {
-      toast.success(`Rollback #${data.id} to ${data.commit_sha || "the previous release"} was accepted by the provider.`);
+      toast.success(`The rollback to ${data.commit_sha?.slice(0, 7) || "the previous version"} has started`);
       queryClient.invalidateQueries({ queryKey: queryKeys.deployments });
     },
     onError: (err) => {
@@ -286,11 +286,11 @@ export function useTriggerSeoAuditMutation() {
       });
     },
     onSuccess: (data) => {
-      toast.success(`Audit SEO #${data.id} terminé (Score: ${data.score}/100, ${data.issues?.length || 0} anomalies détectées)`);
+      toast.success(`The page is checked: ${data.score} of 100, ${data.issues?.length || 0} things to put right`);
       queryClient.invalidateQueries({ queryKey: queryKeys.seoAudits });
     },
     onError: (err) => {
-      toast.error(`Échec de l'audit SEO : ${err instanceof Error ? err.message : "Erreur probe HTTP"}`);
+      toast.error(apiErrorDetail(err, "The page could not be checked."));
     },
   });
 }
@@ -314,11 +314,11 @@ export function useCreateSeoTaskMutation() {
       });
     },
     onSuccess: (data) => {
-      toast.success(`Ticket Kanban #${data.task_id} généré depuis l'audit SEO`);
+      toast.success(`Ticket ${data.task_id} is on the board`);
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
     onError: (err) => {
-      toast.error(`Impossible de créer le ticket : ${err instanceof Error ? err.message : "Erreur de conversion"}`);
+      toast.error(apiErrorDetail(err, "The ticket could not be made."));
     },
   });
 }
@@ -338,11 +338,11 @@ export function useCreateProjectMutation() {
       });
     },
     onSuccess: (data) => {
-      toast.success(`Projet "${data.name}" créé avec succès`);
+      toast.success(`The project "${data.name}" is ready`);
       queryClient.invalidateQueries({ queryKey: queryKeys.projects });
     },
     onError: (err) => {
-      toast.error(`Échec de création du projet : ${err instanceof Error ? err.message : "Erreur inconnue"}`);
+      toast.error(apiErrorDetail(err, "The project could not be made."));
     },
   });
 }
@@ -366,12 +366,12 @@ export function useCreateTaskMutation(projectId?: number) {
       });
     },
     onSuccess: (data) => {
-      toast.success(`Tâche #${data.id} créée avec succès`);
+      toast.success(`Ticket ${data.id} is on the board`);
       queryClient.invalidateQueries({ queryKey: queryKeys.tasks(projectId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.projects });
     },
     onError: (err) => {
-      toast.error(`Échec de création de la tâche : ${err instanceof Error ? err.message : "Erreur inconnue"}`);
+      toast.error(apiErrorDetail(err, "The ticket could not be made."));
     },
   });
 }

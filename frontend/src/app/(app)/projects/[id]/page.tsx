@@ -3,108 +3,70 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { BookOpen, Ellipsis, FolderGit2, FolderX, Plus, Radio, Sparkles, Timer, X } from "lucide-react";
+import { toast } from "sonner";
+import { BotHandoffPanel } from "@/components/BotHandoffPanel";
+import { CONNECT_GITHUB_HREF } from "@/components/RepositoryNotice";
+import { Board } from "@/components/board/board";
+import { BoardFilters, NO_FILTER, type BoardFilter } from "@/components/board/board-filters";
+import { LiveFeedDialog } from "@/components/board/live-feed-dialog";
+import { NewTicketDialog } from "@/components/board/new-ticket-dialog";
+import { PlanDialog } from "@/components/board/plan-dialog";
+import { RepositoryDialog } from "@/components/board/repository-dialog";
+import { AgentReasoningTerminal, AgentToolConfirmationModal } from "@/components/generative";
+import { ProjectStatusDot, RepositoryLink } from "@/components/projects/project-parts";
+import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
+import { AgentWork } from "@/components/ticket/agent-work";
+import { AgentsBox } from "@/components/ticket/agents-box";
+import { CommentList, PromptBox } from "@/components/ticket/comments";
+import { TicketCriteria } from "@/components/ticket/criteria";
+import { TicketHistory } from "@/components/ticket/history";
+import { PulsePlan } from "@/components/ticket/pulse-plan";
+import { QaDecision, QaNote } from "@/components/ticket/qa-decision";
+import { ReleaseNotice } from "@/components/ticket/release-notice";
+import { TicketFacts } from "@/components/ticket/ticket-facts";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Drawer } from "@/components/ui/drawer";
+import { EmptyState, LoadError } from "@/components/ui/empty-state";
+import { Menu } from "@/components/ui/menu";
+import { PageHeader } from "@/components/ui/page-header";
+import { TabBar } from "@/components/ui/tab-bar";
+import { StageTrack } from "@/components/ui/track";
 import {
+  ApiError,
+  apiErrorDetail,
   apiFetch,
+  approveRelease,
   createPulsePlanItem,
   dispatchAgentSwarm,
   executeSwarmChain,
-  getAgentEvents,
   getAgentTraces,
   getPulseDashboard,
   ingestRAGKnowledge,
+  isTooMany,
+  listApprovals,
   normalizeList,
+  rejectRelease,
   startPulseFocus,
   updatePulseFocus,
-  listApprovals,
-  approveRelease,
-  rejectRelease,
-  apiErrorDetail,
-  isTooMany,
 } from "@/lib/api";
+import { followAgentEvents, type AgentFollower } from "@/lib/agent-live";
 import { useAuth } from "@/lib/auth";
-import { assignedCustomAgent, canBeAssigned } from "@/lib/custom-agents";
-import { useAgentClusterStatus } from "@/lib/queries";
+import { assignedCustomAgent } from "@/lib/custom-agents";
 import { isRefused } from "@/lib/queues";
-import { AiAccessNotice } from "@/components/AiAccessNotice";
-import { BotHandoffPanel } from "@/components/BotHandoffPanel";
-import { KanbanSkeleton } from "@/components/skeletons/KanbanSkeleton";
 import type {
-  AgentExecutionTrace,
   AgentEvent,
-  Priority,
+  AgentExecutionTrace,
   Project,
   PulseFocusSession,
   PulsePlanItem,
   PulseTimeBlock,
-  Role,
   Task,
   TaskStatus,
-  TaskType,
   User,
 } from "@/lib/types";
-import {
-  Avatar,
-  Badge,
-  PRIORITY_STYLES,
-  ROLE_LABELS, roleLabel,
-  STATUS_DOT,
-  TASK_COLUMNS,
-  TASK_STATUS_LABELS,
-  TASK_TYPE_STYLES,
-  AgentTypeBadge,
-} from "@/lib/ui";
-import { toast } from "sonner";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Plus,
-  Search,
-  Bot,
-  Sparkles,
-  Database,
-  CheckCircle2,
-  XCircle,
-  GitPullRequest,
-  MessageSquare,
-  Activity,
-  ExternalLink,
-  Calendar,
-  X,
-  Radio,
-  Zap,
-  RefreshCw,
-  ShieldCheck,
-  Timer,
-  Play,
-  Pause,
-  SquareCheckBig,
-  Loader2,
-  FolderGit2,
-  Rocket,
-  Lock,
-  Globe,
-} from "lucide-react";
-import {
-  AgentReasoningTerminal,
-  ValidationContractCard,
-  PullRequestCard,
-  AgentRunCard,
-  AgentToolConfirmationModal,
-  GenerativeMessageRenderer,
-} from "@/components/generative";
-import { safeExternalHref } from "@/lib/safe-url";
-import type { ValidationItem } from "@/components/generative/ValidationContractCard";
+import { PriorityMark, STAGES, TASK_STATUS_LABELS, TaskTypeMark } from "@/lib/ui";
 import { type ToolConfirmationRequest } from "@/lib/useAgentStream";
-import { followAgentEvents, type AgentFollower } from "@/lib/agent-live";
-import { CONNECT_GITHUB_HREF, RepositoryNotice } from "@/components/RepositoryNotice";
-import { buttonVariants } from "@/components/ui/button";
-import { fieldClasses } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-
-interface PmGenerateTasksResponse {
-  pm_summary?: string;
-  tasks_created_count?: number;
-}
 
 interface TaskCommentResponse {
   agent_replies?: Array<{ agent_name?: string }>;
@@ -143,130 +105,22 @@ export default function ProjectBoardPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [teamMembers, setTeamMembers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [selected, setSelected] = useState<Task | null>(null);
-  const [dragId, setDragId] = useState<number | null>(null);
-  const [showFeedModal, setShowFeedModal] = useState(false);
-
-  // Filters
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterAssignee, setFilterAssignee] = useState<string>("all");
-  const [filterPriority, setFilterPriority] = useState<string>("all");
-  const [filterType, setFilterType] = useState<string>("all");
-
-  // Create Modal
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [targetColumn, setTargetColumn] = useState<TaskStatus>("todo");
-  const [newTitle, setNewTitle] = useState("");
-  const [newDescription, setNewDescription] = useState("");
-  const [newType, setNewType] = useState<TaskType>("feature");
-  const [newPriority, setNewPriority] = useState<Priority>("medium");
-  const [newAssignee, setNewAssignee] = useState<string>("");
-  const [newDueDate, setNewDueDate] = useState<string>("");
-  const [newPrUrl, setNewPrUrl] = useState<string>("");
+  const [filter, setFilter] = useState<BoardFilter>(NO_FILTER);
+  const [newTicketIn, setNewTicketIn] = useState<TaskStatus | null>(null);
+  const [openDialog, setOpenDialog] = useState<"plan" | "repository" | "feed" | null>(null);
   const [ingestingRag, setIngestingRag] = useState(false);
-  const [showPmModal, setShowPmModal] = useState(false);
-  const [pmPlanText, setPmPlanText] = useState("");
-  const [generatingPmTasks, setGeneratingPmTasks] = useState(false);
 
   async function handleIngestRag() {
     setIngestingRag(true);
     try {
       const res = await ingestRAGKnowledge(projectId);
-      toast.success(res.message || "RAG knowledge indexed in pgvector");
+      toast.success(res.message || "Agents can now look things up in this project");
     } catch (err) {
-      toast.error("Error ingesting RAG knowledge: " + String(err));
+      toast.error(getErrorMessage(err));
     } finally {
       setIngestingRag(false);
-    }
-  }
-
-  async function handlePmGenerateTasks(e?: React.FormEvent) {
-    if (e) e.preventDefault();
-    if (!pmPlanText.trim()) {
-      toast.error("Please provide a plan or feature roadmap");
-      return;
-    }
-    setGeneratingPmTasks(true);
-    try {
-      const res = await apiFetch<PmGenerateTasksResponse>(`/projects/${projectId}/pm_generate_tasks/`, {
-        method: "POST",
-        body: { plan: pmPlanText.trim() },
-      });
-      toast.success(res.pm_summary ? "The PM agent created sprint tickets with assigned agents" : `Created ${res.tasks_created_count || 3} tickets`);
-      setShowPmModal(false);
-      setPmPlanText("");
-      load();
-    } catch (err) {
-      toast.error(getErrorMessage(err) || "Failed to generate tasks with AI PM");
-    } finally {
-      setGeneratingPmTasks(false);
-    }
-  }
-
-  // DevOps Repo Modal State
-  const [showDevopsModal, setShowDevopsModal] = useState(false);
-  const [devopsRepoName, setDevopsRepoName] = useState("");
-  const [devopsRepoOrg, setDevopsRepoOrg] = useState("");
-  const [devopsRepoPrivate, setDevopsRepoPrivate] = useState(false);
-  const [devopsCreatingRepo, setDevopsCreatingRepo] = useState(false);
-
-  async function handleDevopsCreateRepo(e?: React.FormEvent) {
-    if (e) e.preventDefault();
-    setDevopsCreatingRepo(true);
-    try {
-      const res = await apiFetch<{
-        ok: boolean;
-        status?: string;
-        message?: string;
-        repo_name?: string;
-        html_url?: string;
-        error?: string;
-      }>(`/projects/${projectId}/devops_create_repo/`, {
-        method: "POST",
-        body: {
-          repo_name: devopsRepoName.trim() || undefined,
-          org: devopsRepoOrg.trim() || undefined,
-          private: devopsRepoPrivate,
-          description: project?.description || undefined,
-        },
-      });
-
-      const safeRepoUrl = safeExternalHref(res.html_url);
-      if (res.ok && safeRepoUrl) {
-        toast.success(
-          <div className="flex flex-col gap-1">
-            <span className="font-bold text-on-red">DevOps agent provisioned GitHub repo</span>
-            <a
-              href={safeRepoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-info-text hover:underline inline-flex items-center gap-1 font-mono"
-            >
-              {res.repo_name || safeRepoUrl}
-              <ExternalLink className="h-3.5 w-3.5 inline" />
-            </a>
-          </div>
-        );
-        setShowDevopsModal(false);
-        load();
-      } else if (res.ok || res.status === "queued") {
-        toast.info(
-          <div className="flex flex-col gap-1">
-            <span className="font-bold text-on-red">Repository provisioning queued</span>
-            <span className="text-xs text-ink">
-              DevOps agent is provisioning the GitHub repository in the background.
-            </span>
-          </div>
-        );
-        setShowDevopsModal(false);
-        load();
-      } else {
-        toast.error(res.error || "DevOps agent failed to provision repo");
-      }
-    } catch (err) {
-      toast.error(getErrorMessage(err) || "Failed to create GitHub repository");
-    } finally {
-      setDevopsCreatingRepo(false);
     }
   }
 
@@ -279,6 +133,7 @@ export default function ProjectBoardPage() {
       apiFetch<unknown>("/users/"),
     ])
       .then(([p, t, u]) => {
+        setLoadError(null);
         setProject(p);
         const loaded = normalizeList<Task>(t);
         setTasks(loaded);
@@ -291,7 +146,10 @@ export default function ProjectBoardPage() {
           if (match) setSelected(match);
         }
       })
-      .catch((err) => console.error("Error loading project board:", err))
+      .catch((err) => {
+        console.error("Error loading project board:", err);
+        setLoadError(err);
+      })
       .finally(() => setLoading(false));
   }, [projectId]);
 
@@ -304,7 +162,6 @@ export default function ProjectBoardPage() {
     setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
     setSelected((open) => (open?.id === updated.id ? updated : open));
   }, []);
-
 
   async function moveTask(task: Task, toStatus: TaskStatus) {
     if (task.status === toStatus) return;
@@ -322,484 +179,99 @@ export default function ProjectBoardPage() {
         method: "PATCH",
         body: { status: toStatus },
       });
-      toast.success(`Ticket déplacé vers : ${TASK_STATUS_LABELS[toStatus]}`);
+      toast.success(`Ticket moved to ${TASK_STATUS_LABELS[toStatus]}`);
     } catch (err) {
       // Instant rollback
       setTasks(previousTasks);
-      toast.error(`Échec du déplacement : ${err instanceof Error ? err.message : "Erreur réseau"}`);
+      toast.error(`The ticket was not moved: ${getErrorMessage(err)}`);
     }
   }
 
-  async function handleCreateTask(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-    try {
-      const created = await apiFetch<Task>("/tasks/", {
-        method: "POST",
-        body: {
-          project: projectId,
-          title: newTitle,
-          description: newDescription,
-          status: targetColumn,
-          task_type: newType,
-          priority: newPriority,
-          assignee: newAssignee ? Number(newAssignee) : null,
-          due_date: newDueDate || null,
-          pr_url: newPrUrl || "",
-        },
-      });
-      setTasks((prev) => [...prev, created]);
-      setShowCreateModal(false);
-      setNewTitle("");
-      setNewDescription("");
-      setNewPrUrl("");
-      setNewDueDate("");
-      toast.success("Created new ticket");
-      load();
-    } catch {
-      toast.error("Failed to create ticket");
-    }
-  }
-
-  // Filter tasks
-  const filteredTasks = tasks.filter((t) => {
-    if (searchQuery && !t.title.toLowerCase().includes(searchQuery.toLowerCase())) {
-      return false;
-    }
-    if (filterAssignee !== "all" && String(t.assignee) !== filterAssignee) {
-      return false;
-    }
-    if (filterPriority !== "all" && t.priority !== filterPriority) {
-      return false;
-    }
-    if (filterType !== "all" && t.task_type !== filterType) {
-      return false;
-    }
-    return true;
-  });
+  const filteredTasks = tasks.filter(
+    (t) =>
+      (!filter.search || t.title.toLowerCase().includes(filter.search.toLowerCase())) &&
+      (filter.assignee === "all" || String(t.assignee) === filter.assignee) &&
+      (filter.priority === "all" || t.priority === filter.priority) &&
+      (filter.type === "all" || t.task_type === filter.type)
+  );
 
   if (loading) {
     return <KanbanSkeleton />;
   }
-  if (!project) return <div className="p-6 text-center text-ink-muted">Project not found.</div>;
+  if (!project) return <NoProject error={loadError} onRetry={load} />;
+
+  const closeDialog = () => setOpenDialog(null);
+  const closeAndReload = () => {
+    closeDialog();
+    load();
+  };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Top Project Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface border border-line p-6 rounded-card transition-colors">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <Link href="/projects" className="text-xs text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink font-semibold flex items-center gap-1">
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Projects</span>
-            </Link>
-            <span className="text-ink-muted">/</span>
-            <span className="text-caption font-bold text-ink-muted bg-surface-raised px-2 py-0.5 rounded-sm capitalize">
-              {project.status}
-            </span>
-            {project.github_repo && (
-              <a
-                href={safeExternalHref(`https://github.com/${project.github_repo}`) ?? undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-raised border border-line hover:border-line-strong text-caption font-bold text-ink-muted hover:text-ink transition font-mono"
-                title="View linked GitHub repository"
-              >
-                <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" />
-                <span>{project.github_repo}</span>
-                <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />
-              </a>
-            )}
-          </div>
-          <h1 className="text-2xl font-bold text-ink mt-1">
-            {project.name}
-          </h1>
-          <p className="text-xs text-ink-muted mt-1 max-w-2xl">{project.description || "No description provided."}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setDevopsRepoName(project.name.toLowerCase().replace(/[^a-z0-9_-]/g, "-"));
-              setShowDevopsModal(true);
-            }}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="DevOps agent: provision and link remote GitHub repository with CI/CD"
-            aria-label="DevOps GitHub provisioning"
-            aria-haspopup="dialog"
-          >
-            <FolderGit2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{project.github_repo ? "DevOps: sync repo" : "DevOps: create repo"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowFeedModal(true)}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="Flux de communication en direct : observez les agents collaborer et dialoguer en direct"
-            aria-label="Flux de communication en direct"
-            aria-haspopup="dialog"
-          >
-            <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-            <Radio className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>Flux de communication</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowPmModal(true)}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="AI product manager: decompose plan into Kanban tickets and assign AI specialists"
-            aria-label="Plan with AI product manager"
-            aria-haspopup="dialog"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>Plan with AI PM</span>
-          </button>
-
-          <Link
-            href={`/pulse?project=${projectId}`}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="Personal execution: daily planning, focus sessions & time blocks for this project"
-            aria-label="Pulse cockpit"
-          >
-            <Timer className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>Pulse cockpit</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={handleIngestRag}
-            disabled={ingestingRag}
-            className={buttonVariants({ variant: "secondary", size: "sm" })}
-            title="Ingest architecture documents & codebase chunks into pgvector"
-            aria-label="Ingest RAG knowledge into pgvector"
-          >
-            <Database className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            <span>{ingestingRag ? "Ingesting pgvector…" : "Ingest RAG knowledge"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTargetColumn("todo");
-              setShowCreateModal(true);
-            }}
-            className={buttonVariants({ size: "sm" })}
-            aria-label="Create new ticket"
-            aria-haspopup="dialog"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New ticket</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Filters Toolbar */}
-      <div className="flex flex-wrap items-center gap-3 bg-surface p-3.5 rounded-card border border-line transition-colors">
-        <div className="flex-1 min-w-[200px] relative">
-          <Search className="h-3.5 w-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-          <input
-            type="text"
-            placeholder="Search tickets by title..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search tickets by title"
-            className="w-full rounded-control border border-line-strong bg-bg pl-8.5 pr-3 py-1.5 text-xs text-ink placeholder-ink-muted focus:outline-none focus:border-focus focus:ring-1 focus:ring-focus"
-          />
-        </div>
-
-        <select
-          value={filterAssignee}
-          onChange={(e) => setFilterAssignee(e.target.value)}
-          className={cn(fieldClasses, "w-auto")}
-        >
-          <option value="all">All assignees</option>
-          {teamMembers.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name || m.email}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={filterPriority}
-          onChange={(e) => setFilterPriority(e.target.value)}
-          className={cn(fieldClasses, "w-auto")}
-        >
-          <option value="all">All priorities</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-          <option value="urgent">Critical</option>
-        </select>
-
-        <select
-          value={filterType}
-          onChange={(e) => setFilterType(e.target.value)}
-          className={cn(fieldClasses, "w-auto")}
-        >
-          <option value="all">All types</option>
-          <option value="feature">Feature</option>
-          <option value="bug">Bug</option>
-          <option value="task">Task</option>
-        </select>
-
-        {(searchQuery || filterAssignee !== "all" || filterPriority !== "all" || filterType !== "all") && (
-          <button
-            onClick={() => {
-              setSearchQuery("");
-              setFilterAssignee("all");
-              setFilterPriority("all");
-              setFilterType("all");
-            }}
-            className="text-xs font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink px-2 cursor-pointer"
-          >
-            Clear filters
-          </button>
-        )}
-      </div>
-
-      {/* 5-Column Kanban Board */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 items-start">
-        {TASK_COLUMNS.map((col) => {
-          const colTasks = filteredTasks
-            .filter((t) => t.status === col)
-            .sort((a, b) => a.order - b.order);
-
-          return (
-            <div
-              key={col}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => {
-                const task = tasks.find((t) => t.id === dragId);
-                if (task) moveTask(task, col);
-                setDragId(null);
-              }}
-              className="flex flex-col rounded-card bg-surface-raised border border-line p-3.5 min-h-[540px] transition-colors"
-            >
-              <div className="mb-3.5 flex items-center justify-between px-1">
-                <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${STATUS_DOT[col]}`} />
-                  <span className="text-xs font-semibold text-ink">
-                    {TASK_STATUS_LABELS[col]}
-                  </span>
-                  <span className="text-caption font-bold text-ink-muted bg-surface px-2 py-0.5 rounded-sm border border-line">
-                    {colTasks.length}
-                  </span>
-                </div>
-                <button
-                  onClick={() => {
-                    setTargetColumn(col);
-                    setShowCreateModal(true);
-                  }}
-                  className="h-6 w-6 rounded-control bg-surface-raised text-ink-muted hover:text-ink hover:bg-surface-overlay flex items-center justify-center font-bold text-sm transition cursor-pointer"
-                  title={`Add ticket to ${TASK_STATUS_LABELS[col]}`}
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="flex flex-1 flex-col gap-2.5">
-                {colTasks.map((t) => {
-                  const typeInfo = TASK_TYPE_STYLES[t.task_type || "task"];
-                  const priorityInfo = PRIORITY_STYLES[t.priority || "medium"];
-
-                  return (
-                    <div
-                      key={t.id}
-                      draggable
-                      onDragStart={() => setDragId(t.id)}
-                      onClick={() => setSelected(t)}
-                      className={`cursor-pointer rounded-control border p-3.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-line-strong ${
-                        t.qa_rejected
-                          ? "border-red-line bg-red-soft"
-                          : "border-line bg-surface hover:bg-bg"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1 mb-2">
-                        <Badge className={typeInfo.style}>
-                          <span className="mr-1">{typeInfo.icon}</span>
-                          {typeInfo.label}
-                        </Badge>
-                        <Badge className={priorityInfo.style}>{priorityInfo.label}</Badge>
-                      </div>
-
-                      <div className="text-xs font-bold text-ink leading-snug line-clamp-2 mb-2">
-                        {t.title}
-                      </div>
-
-                      {t.qa_rejected && (
-                        <div className="mb-2 rounded-control bg-red-soft border border-red-line px-2 py-1 text-caption text-red-text font-semibold flex items-center gap-1.5">
-                          <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                          <span>QA rejected</span>
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between gap-2 border-t border-line pt-2 text-caption text-ink-muted">
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelected(t);
-                            }}
-                            className="flex items-center gap-1 text-ink-muted hover:text-ink font-bold transition cursor-pointer"
-                            title="Plan or focus this ticket in Pulse"
-                          >
-                            <Timer className="h-3.5 w-3.5 inline text-ink-muted" />
-                            <span>Pulse</span>
-                          </button>
-                          {t.pr_url && (
-                            <span className="text-ink-muted font-bold flex items-center gap-1" title="GitHub PR linked">
-                              <GitPullRequest className="h-3.5 w-3.5 inline" /> PR
-                            </span>
-                          )}
-                          {t.comments?.length > 0 && (
-                            <span className="flex items-center gap-1">
-                              <MessageSquare className="h-3.5 w-3.5 inline" /> {t.comments.length}
-                            </span>
-                          )}
-                        </div>
-                        {t.assignee_detail ? (
-                          <div className="flex min-w-0 items-center gap-1.5">
-                            <span className="truncate max-w-[70px] text-ink font-semibold">
-                              {t.assignee_detail.name.split(" ")[0]}
-                            </span>
-                            <Avatar name={t.assignee_detail.name} email={t.assignee_detail.email} size={18} />
-                          </div>
-                        ) : (
-                          <span className="text-ink-muted italic">Unassigned</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {colTasks.length === 0 && (
-                  <div className="rounded-control border border-dashed border-line py-10 text-center text-xs text-ink-muted font-medium">
-                    Empty column
-                  </div>
-                )}
-              </div>
+    <>
+      <PageHeader
+        back={{ href: "/projects", label: "Projects" }}
+        title={project.name}
+        description={
+          <>
+            {project.description && <p>{project.description}</p>}
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <ProjectStatusDot status={project.status} />
+              {project.github_repo && <RepositoryLink repo={project.github_repo} />}
             </div>
-          );
-        })}
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <Menu
+              label="More"
+              icon={Ellipsis}
+              items={[
+                { label: "Plan your day in Pulse", hint: "Your own work on this project", icon: Timer, href: `/pulse?project=${projectId}` },
+                { label: "GitHub repository", hint: project.github_repo ? "Set up the linked one" : "Make one for this project", icon: FolderGit2, onSelect: () => setOpenDialog("repository") },
+                { label: "Watch the agents", hint: "What they say and do now", icon: Radio, onSelect: () => setOpenDialog("feed") },
+                { label: ingestingRag ? "Agents are reading it…" : "Let agents read the project", hint: "So that they can look things up in it", icon: BookOpen, onSelect: handleIngestRag, disabled: ingestingRag },
+              ]}
+            />
+            <Button variant="secondary" aria-haspopup="dialog" onClick={() => setOpenDialog("plan")}>
+              <Sparkles className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+              <span>Plan with AI</span>
+            </Button>
+            <Button aria-haspopup="dialog" aria-label="Create new ticket" onClick={() => setNewTicketIn("todo")}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>New ticket</span>
+            </Button>
+          </>
+        }
+      />
 
-      {/* Create Ticket Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
-          <div className="w-full max-w-lg rounded-modal bg-surface-overlay p-6 shadow-modal border border-line animate-in fade-in zoom-in-95 duration-150 space-y-4 transition-colors">
-            <div className="flex items-center justify-between pb-3 border-b border-line">
-              <h2 className="text-base font-bold text-ink">Create new ticket</h2>
-              <button onClick={() => setShowCreateModal(false)} className="text-ink-muted hover:text-ink cursor-pointer">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form onSubmit={handleCreateTask} className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ink">Title *</label>
-                <input
-                  required
-                  autoFocus
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="e.g. Implement user login with JWT"
-                  className={fieldClasses}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ink">Description</label>
-                <textarea
-                  rows={3}
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
-                  placeholder="Requirements, acceptance criteria, context..."
-                  className={cn(fieldClasses, "h-auto py-2")}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">Type</label>
-                  <select
-                    value={newType}
-                    onChange={(e) => setNewType(e.target.value as TaskType)}
-                    className={fieldClasses}
-                  >
-                    <option value="feature">Feature</option>
-                    <option value="bug">Bug</option>
-                    <option value="task">Task</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">Priority</label>
-                  <select
-                    value={newPriority}
-                    onChange={(e) => setNewPriority(e.target.value as Priority)}
-                    className={fieldClasses}
-                  >
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Critical</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">Assignee</label>
-                  <select
-                    value={newAssignee}
-                    onChange={(e) => setNewAssignee(e.target.value)}
-                    className={fieldClasses}
-                  >
-                    <option value="">Unassigned</option>
-                    {teamMembers.map((m) => (
-                      <option key={m.id} value={m.id} disabled={!canBeAssigned(m)}>
-                        {m.name || m.email} ({ROLE_LABELS[m.role] || m.role})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">Due date</label>
-                  <input
-                    type="date"
-                    value={newDueDate}
-                    onChange={(e) => setNewDueDate(e.target.value)}
-                    className={fieldClasses}
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-line">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className={buttonVariants()}
-                >
-                  Create ticket
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {tasks.length === 0 ? (
+        <EmptyState
+          icon={Plus}
+          title="Write the first ticket"
+          text="One ticket is one thing that has to be done. It starts in To do and goes from stage to stage until it is done."
+        >
+          <Button onClick={() => setNewTicketIn("todo")}>Write a ticket</Button>
+        </EmptyState>
+      ) : (
+        <>
+          <BoardFilters value={filter} onChange={setFilter} people={teamMembers} />
+          <Board tickets={filteredTasks} onOpen={setSelected} onMove={moveTask} onAdd={setNewTicketIn} />
+        </>
       )}
 
-      {/* Task Detail Drawer */}
+      {newTicketIn && (
+        <NewTicketDialog
+          projectId={projectId}
+          stage={newTicketIn}
+          people={teamMembers}
+          onClose={() => setNewTicketIn(null)}
+          onCreated={(created) => {
+            setTasks((prev) => [...prev, created]);
+            setNewTicketIn(null);
+            load();
+          }}
+        />
+      )}
       {selected && (
         <TaskDetailPanel
           task={selected}
@@ -810,276 +282,33 @@ export default function ProjectBoardPage() {
           onChanged={showTicket}
         />
       )}
-
-      {/* AI Product Manager Planning & Task Breakdown Modal */}
-      {showPmModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-          <div className="w-full max-w-xl rounded-modal bg-surface-overlay p-6 shadow-modal border border-line space-y-4 transition-colors">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-control bg-surface-raised border border-line flex items-center justify-center text-ink-muted">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-                    <span>PM agent</span>
-                  </h3>
-                  <p className="text-xs text-ink-muted">
-                    Give a plan or feature vision — The PM agent will break it into a structured WBS, set scope boundaries, and assign specialist agents.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowPmModal(false)}
-                className="rounded-control p-1.5 text-ink-muted hover:bg-surface-raised hover:text-ink transition cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handlePmGenerateTasks} className="space-y-4">
-              <AiAccessNotice />
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ink">
-                  Feature vision / sprint roadmap plan
-                </label>
-                <textarea
-                  required
-                  rows={5}
-                  value={pmPlanText}
-                  onChange={(e) => setPmPlanText(e.target.value)}
-                  placeholder="e.g. Build an end-to-end Stripe billing integration with webhook listener, checkout button, pricing table view, and automated QA load testing."
-                  className={cn(fieldClasses, "h-auto py-2")}
-                />
-              </div>
-
-              {/* Quick Templates */}
-              <div className="space-y-1.5">
-                <span className="type-overline text-ink-muted">
-                  Quick roadmap templates:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    "User auth & Clerk SSO with session refresh",
-                    "Stripe subscription billing & webhook dispatcher",
-                    "Real-time Slack notifications & incident alerting",
-                    "Automated CI/CD deployment with Docker staging & rollbacks",
-                  ].map((tpl) => (
-                    <button
-                      key={tpl}
-                      type="button"
-                      onClick={() => setPmPlanText(tpl)}
-                      className="rounded-control border border-line bg-bg px-2.5 py-1 text-caption font-medium text-ink hover:border-line-strong hover:text-ink-muted transition cursor-pointer"
-                    >
-                      {tpl}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line">
-                <div className="flex items-center gap-1.5 text-caption text-ink-muted">
-                  <Bot className="h-3.5 w-3.5 text-ink-muted" />
-                  <span>Auto-assigns backend, frontend & QA with team chat</span>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowPmModal(false)}
-                    className="px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-ink transition cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={generatingPmTasks}
-                    className={buttonVariants()}
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>{generatingPmTasks ? "Decomposing & creating tickets…" : "Generate tickets & team chat"}</span>
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* DevOps Agent GitHub Provisioning Modal */}
-      {showDevopsModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-          <div className="w-full max-w-xl rounded-modal bg-surface-overlay p-6 shadow-modal border border-info-text/35 space-y-4 animate-in fade-in zoom-in-95 duration-150 transition-colors">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-control bg-info-soft border border-info-text/35 flex items-center justify-center text-info-text">
-                  <FolderGit2 className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-                    <span>DevOps agent</span>
-                    <span className="text-caption font-mono text-info-text bg-info-soft border border-info-text/35 px-1.5 py-0.5 rounded-sm">
-                      DevOps agent
-                    </span>
-                  </h3>
-                  <p className="text-xs text-info-text">
-                    Autonomously provisions a remote repository on GitHub, commits CI/CD workflows, and links it to TeamFlow.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowDevopsModal(false)}
-                className="rounded-control p-1.5 text-ink-muted hover:bg-surface-raised hover:text-ink transition cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleDevopsCreateRepo} className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ink">
-                  Repository name *
-                </label>
-                <input
-                  required
-                  value={devopsRepoName}
-                  onChange={(e) => setDevopsRepoName(e.target.value)}
-                  placeholder="e.g. teamflow-billing-service"
-                  className={cn(fieldClasses, "font-mono")}
-                />
-                <p className="text-caption text-ink-muted mt-1">
-                  Letters, numbers, hyphens, and underscores only.
-                </p>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ink">
-                  GitHub account or organization
-                </label>
-                <input
-                  value={devopsRepoOrg}
-                  onChange={(e) => setDevopsRepoOrg(e.target.value)}
-                  placeholder="Organization or user (leave empty to use configured default)"
-                  className={cn(fieldClasses, "font-mono")}
-                />
-                <p className="text-caption text-ink-muted mt-1">
-                  DevOps agent creates the repository under this account or organization.
-                </p>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ink">
-                  Repository visibility
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setDevopsRepoPrivate(false)}
-                    className={`rounded-control border p-3 text-left transition cursor-pointer flex items-start gap-2.5 ${
-                      !devopsRepoPrivate
-                        ? "border-info-text bg-info-soft text-ink"
-                        : "border-line bg-bg text-ink-muted hover:border-line-strong"
-                    }`}
-                  >
-                    <Globe className="h-4 w-4 text-success-text shrink-0 mt-0.5" />
-                    <div>
-                      <div className="text-xs font-bold text-ink">Public</div>
-                      <div className="text-caption text-ink-muted">Visible to everyone on GitHub</div>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDevopsRepoPrivate(true)}
-                    className={`rounded-control border p-3 text-left transition cursor-pointer flex items-start gap-2.5 ${
-                      devopsRepoPrivate
-                        ? "border-info-text bg-info-soft text-ink"
-                        : "border-line bg-bg text-ink-muted hover:border-line-strong"
-                    }`}
-                  >
-                    <Lock className="h-4 w-4 text-warning-text shrink-0 mt-0.5" />
-                    <div>
-                      <div className="text-xs font-bold text-ink">Private</div>
-                      <div className="text-caption text-ink-muted">Only authorized members can view</div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* Automated checklist */}
-              <div className="rounded-control border border-line bg-bg p-3 space-y-1.5 text-xs text-ink">
-                <div className="type-overline text-ink-muted mb-1">
-                  Automated DevOps actions:
-                </div>
-                <div className="flex items-center gap-2 text-caption text-ink">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  <span>Provisions remote repository on GitHub via REST API</span>
-                </div>
-                <div className="flex items-center gap-2 text-caption text-ink">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  <span>Bootstraps local repo with README.md & .gitignore</span>
-                </div>
-                <div className="flex items-center gap-2 text-caption text-ink">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  <span>Generates .github/workflows/ci.yml GitHub Actions pipeline</span>
-                </div>
-                <div className="flex items-center gap-2 text-caption text-ink">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  <span>Uses the configured Git identity and pushes the initial scaffold to main</span>
-                </div>
-                <div className="flex items-center gap-2 text-caption text-ink">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  <span>Links remote repository directly to this TeamFlow project</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line">
-                <div className="flex items-center gap-1.5 text-caption text-ink-muted">
-                  <ShieldCheck className="h-3.5 w-3.5 text-info-text" />
-                  <span>Uses configured GitHub PAT token</span>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowDevopsModal(false)}
-                    className="px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-ink transition cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={devopsCreatingRepo}
-                    className={buttonVariants({ variant: "secondary" })}
-                  >
-                    {devopsCreatingRepo ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>DevOps provisioning repo…</span>
-                      </>
-                    ) : (
-                      <>
-                        <Rocket className="h-3.5 w-3.5" />
-                        <span>Provision GitHub repository</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Swarm Live Communication Stream Modal */}
-      {showFeedModal && (
-        <SwarmLiveFeedModal
-          projectId={projectId}
-          projectName={project.name}
-          onClose={() => setShowFeedModal(false)}
-        />
-      )}
-    </div>
+      {openDialog === "plan" && <PlanDialog projectId={projectId} onClose={closeDialog} onPlanned={closeAndReload} />}
+      {openDialog === "repository" && <RepositoryDialog project={project} onClose={closeDialog} onDone={closeAndReload} />}
+      {openDialog === "feed" && <LiveFeedDialog projectId={projectId} projectName={project.name} onClose={closeDialog} />}
+    </>
   );
 }
+
+function NoProject({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  if (error instanceof ApiError && (error.status === 404 || error.status === 403)) {
+    return (
+      <EmptyState
+        icon={FolderX}
+        title="This project is not here"
+        text="It was deleted, or you have not been added to it. An owner or admin of the workspace can add you."
+      >
+        <Link href="/projects" className={buttonVariants({ variant: "secondary" })}>
+          Go to your projects
+        </Link>
+      </EmptyState>
+    );
+  }
+  return <LoadError what="This project" onRetry={onRetry} />;
+}
+
+type TicketTab = "contract" | "comments" | "activity" | "agents" | "pulse";
+
+const FOCUS_DONE = { pause: "Paused", resume: "The clock is running again", complete: "Done. Your time is in Pulse." };
 
 function TaskDetailPanel({
   task,
@@ -1098,10 +327,8 @@ function TaskDetailPanel({
 }) {
   const [comment, setComment] = useState("");
   const [detail, setDetail] = useState<Task>(task);
-  const [activeTab, setActiveTab] = useState<"contract" | "comments" | "activity" | "agents" | "pulse">("contract");
+  const [activeTab, setActiveTab] = useState<TicketTab>("comments");
   const [posting, setPosting] = useState(false);
-  const [rejectModal, setRejectModal] = useState(false);
-  const [rejectReason, setRejectReason] = useState("");
   const [traces, setTraces] = useState<AgentExecutionTrace[]>([]);
   const [pulsePlanItem, setPulsePlanItem] = useState<PulsePlanItem | null>(null);
   const [pulseSession, setPulseSession] = useState<PulseFocusSession | null>(null);
@@ -1167,10 +394,10 @@ function TaskDetailPanel({
         time_block: block,
         position: 0,
       });
-      toast.success(`Task scheduled for ${block} segment in Pulse`);
+      toast.success(`Planned for this ${block}`);
       await loadPulseStatus();
     } catch (err) {
-      toast.error("Failed to plan task in Pulse: " + getErrorMessage(err));
+      toast.error("The ticket was not planned: " + getErrorMessage(err));
     } finally {
       setPlanningBlock(null);
     }
@@ -1181,7 +408,7 @@ function TaskDetailPanel({
       const started = await startPulseFocus({ task: task.id });
       setPulseSession(started);
       setPulseElapsed(started.elapsed_seconds || 0);
-      toast.success("Pulse focus session started for this ticket", {
+      toast.success("The clock is running", {
         action: {
           label: "Open Pulse",
           onClick: () => window.open(`/pulse?project=${task.project}`, "_blank"),
@@ -1189,7 +416,7 @@ function TaskDetailPanel({
       });
       await loadPulseStatus();
     } catch (err) {
-      toast.error("Could not start focus session: " + getErrorMessage(err));
+      toast.error("The clock did not start: " + getErrorMessage(err));
     }
   }
 
@@ -1198,10 +425,10 @@ function TaskDetailPanel({
     try {
       const updated = await updatePulseFocus(pulseSession.id, action);
       setPulseSession(action === "complete" ? null : updated);
-      toast.success(`Focus session ${action}d`);
+      toast.success(FOCUS_DONE[action]);
       await loadPulseStatus();
     } catch (err) {
-      toast.error(`Failed to ${action} focus session: ` + getErrorMessage(err));
+      toast.error("The clock did not change: " + getErrorMessage(err));
     }
   }
   const [runningSwarm, setRunningSwarm] = useState(false);
@@ -1213,6 +440,7 @@ function TaskDetailPanel({
   const [activeAgent, setActiveAgent] = useState<{ name: string; role: string } | null>(null);
   const [activeTool, setActiveTool] = useState<{ name: string; args?: unknown; status: string } | null>(null);
   const [pendingConfirmation, setPendingConfirmation] = useState<ToolConfirmationRequest | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const followerRef = useRef<AgentFollower | null>(null);
 
   const [decisionBusy, setDecisionBusy] = useState(false);
@@ -1274,12 +502,13 @@ function TaskDetailPanel({
     try {
       if (approved) {
         await approveRelease(req.approvalId, reason);
-        toast.success("Release approved — merging now.");
+        toast.success("Release approved. It is being merged.");
       } else {
         await rejectRelease(req.approvalId, reason);
         toast.success("Release rejected.");
       }
       setPendingConfirmation(null);
+      setShowConfirmation(false);
       followerRef.current?.wake();
       refresh();
     } catch (error) {
@@ -1335,12 +564,12 @@ function TaskDetailPanel({
             event.event_type === "started"
           ) {
             setIsStreaming(true);
-            setStreamingStatus(event.message || "The AI is reasoning...");
+            setStreamingStatus(event.message || "Thinking...");
             if (event.event_type === "thought") {
               setActiveTokens(event.message);
             } else if (event.event_type === "tool_call") {
               setActiveTool({
-                name: String(event.metadata?.tool_name || "Tool execution"),
+                name: String(event.metadata?.tool_name || "Tool"),
                 args: event.metadata?.tool_args,
                 status: "running",
               });
@@ -1364,7 +593,7 @@ function TaskDetailPanel({
             showNobodyWorks();
             refresh();
             if (event.event_type === "completed") {
-              toast.success(`${event.sender_name || "PM agent"} completed execution.`);
+              toast.success(`${event.sender_name || "The PM agent"} is done.`);
             }
           }
         },
@@ -1392,14 +621,14 @@ function TaskDetailPanel({
   async function handleRunSwarm() {
     setRunningSwarm(true);
     setIsStreaming(true);
-    setStreamingStatus(customAgent ? "Queued..." : "Dispatching the PM agent & autonomous swarm...");
+    setStreamingStatus(customAgent ? "Queued..." : "Starting the agents...");
     try {
       const result = await dispatchAgentSwarm(detail.id);
       followerRef.current?.wake();
       setTraces((current) => [result.trace, ...current]);
       setActiveTab("agents");
       toast.success(
-        `${customAgent?.name ?? "Autonomous swarm"} queued. Live updates will appear in the agent stream.`,
+        `${customAgent?.name ?? "Swarm"} queued. You can follow it under Agent work.`,
       );
     } catch (err) {
       toast.error(
@@ -1417,16 +646,16 @@ function TaskDetailPanel({
   async function handleRunSwarmChain() {
     setRunningChain(true);
     setIsStreaming(true);
-    setStreamingStatus("Running autonomous swarm chain...");
+    setStreamingStatus("Starting the chain...");
     try {
       const res = await executeSwarmChain(detail.id, comment.trim());
       followerRef.current?.wake();
       setTraces((current) => [res.trace, ...current]);
       setActiveTab("agents");
       setComment("");
-      toast.success("Flux autonome mis en file d’attente. Suivez son avancement dans le flux en direct.");
+      toast.success("The chain is queued. You can follow it under Agent work.");
     } catch (err) {
-      toast.error("Erreur lors de l'exécution du flux autonome : " + getErrorMessage(err));
+      toast.error("The chain could not be started: " + getErrorMessage(err));
       setIsStreaming(false);
     } finally {
       setRunningChain(false);
@@ -1449,18 +678,18 @@ function TaskDetailPanel({
       setComment("");
       if (res.agent_replies && res.agent_replies.length > 0) {
         const agentName = res.agent_replies[0].agent_name || "AI agent";
-        toast.success(`${agentName} responded & updated status to ${updated.status}!`);
+        toast.success(`${agentName} answered. The ticket is in ${TASK_STATUS_LABELS[updated.status]}.`);
       } else if (res.agent_run) {
         setTraces((current) => [res.agent_run!, ...current.filter((trace) => trace.id !== res.agent_run!.id)]);
         setIsStreaming(true);
         setStreamingStatus("Queued...");
         followerRef.current?.wake();
-        toast.success("Agent prompt queued. The response will arrive in the live stream.");
+        toast.success("The agent has your message. Its answer appears in the comments.");
       } else {
         toast.success("Comment added");
       }
     } catch (err) {
-      toast.error("Failed to add comment: " + getErrorMessage(err));
+      toast.error("The comment was not added: " + getErrorMessage(err));
     } finally {
       setPosting(false);
     }
@@ -1471,1120 +700,153 @@ function TaskDetailPanel({
       const res = await apiFetch<Task>(`/tasks/${task.id}/qa_validate/`, { method: "POST" });
       setDetail(res);
       onChanged(res);
-      toast.success("Ticket QA approved and marked done");
+      toast.success("Approved. The ticket is done.");
     } catch {
-      toast.error("QA validation failed.");
+      toast.error("The ticket could not be approved.");
     }
   }
 
-  async function handleQaReject(e: React.FormEvent) {
-    e.preventDefault();
-    if (!rejectReason.trim()) return;
+  async function handleQaReject(reason: string): Promise<boolean> {
     try {
       const res = await apiFetch<Task>(`/tasks/${task.id}/qa_reject/`, {
         method: "POST",
-        body: { reason: rejectReason },
+        body: { reason },
       });
       setDetail(res);
       onChanged(res);
-      setRejectModal(false);
-      setRejectReason("");
-      toast.warning("Ticket QA rejected and sent back to In progress.");
+      toast.success("Sent back to In progress, with your reason");
+      return true;
     } catch {
-      toast.error("QA rejection failed.");
+      toast.error("The ticket could not be sent back.");
+      return false;
     }
   }
 
-  const typeInfo = TASK_TYPE_STYLES[detail.task_type || "task"];
-  const priorityInfo = PRIORITY_STYLES[detail.priority || "medium"];
   const canPerformQa =
     currentUserRole === "qa" ||
     currentUserRole === "tech_lead" ||
     currentUserRole === "ceo" ||
     currentUserRole === "admin";
 
-  const latestTrace = traces[0] || null;
+  const terminal = (showIfEmpty: boolean) => (
+    <AgentReasoningTerminal
+      events={liveEvents}
+      isStreaming={isStreaming}
+      activeTokens={activeTokens}
+      activeAgent={activeAgent}
+      activeTool={activeTool}
+      showIfEmpty={showIfEmpty}
+      onClear={() => setLiveEvents([])}
+    />
+  );
+  const change = (patch: Partial<Task>) => {
+    updateField(patch).catch((err) => toast.error(getErrorMessage(err)));
+  };
+  const tabs: { value: TicketTab; label: string }[] = [
+    { value: "comments", label: `Comments (${detail.comments?.length || 0})` },
+    { value: "contract", label: `Criteria (${detail.validation_contract?.length || 0})` },
+    { value: "activity", label: "History" },
+    { value: "agents", label: `Agent work (${traces.length})` },
+    { value: "pulse", label: pulseSession?.status === "active" ? "My time, running" : "My time" },
+  ];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-overlay" onClick={onClose}>
-      <div
-        className="h-full w-full max-w-xl overflow-y-auto bg-surface p-6 shadow-modal border-l border-line flex flex-col justify-between transition-colors"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="space-y-5">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1.5">
-                <Badge className={typeInfo.style}>
-                  <span className="mr-1">{typeInfo.icon}</span>
-                  {typeInfo.label}
-                </Badge>
-                <Badge className={priorityInfo.style}>{priorityInfo.label}</Badge>
-              </div>
-              <h2 className="text-lg font-bold text-ink leading-tight">{detail.title}</h2>
-            </div>
-            <button onClick={onClose} className="text-ink-muted hover:text-ink cursor-pointer">
-              <X className="h-5 w-5" />
-            </button>
+    <Drawer isOpen onClose={onClose} label={`Ticket: ${detail.title}`}>
+      <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-4 py-4 sm:px-6">
+        <div className="min-w-0">
+          <div className="mb-1 flex flex-wrap items-center gap-x-3">
+            <span className="text-caption tabular-nums text-ink-muted">Ticket {detail.id}</span>
+            <TaskTypeMark type={detail.task_type || "task"} />
+            <PriorityMark priority={detail.priority || "medium"} />
           </div>
+          <h2 className="break-words text-xl font-bold">{detail.title}</h2>
+        </div>
+        <Button variant="ghost" size="icon" className="-mr-2 text-ink-muted" aria-label="Close ticket" onClick={onClose}>
+          <X className="h-5 w-5" aria-hidden="true" />
+        </Button>
+      </header>
 
-          {/* Autonomous Multi-Agent Swarm Banner */}
-          <div className="p-4 text-ink rounded-card bg-surface border border-line transition-colors">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="flex shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
-                  <Bot className="h-3.5 w-3.5 text-ink-muted" />
-                  <span className="type-overline text-ink-muted">
-                    AI agents & swarm
-                  </span>
-                </div>
-                <p className="text-xs text-ink-muted font-medium">
-                  Autonomous agents grounded in pgvector RAG, with every run kept on the ticket.
-                </p>
-              </div>
+      <div className="flex-1 space-y-6 overflow-y-auto px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 sm:px-6">
+        <StageTrack label="Stage of this ticket" stages={STAGES} value={detail.status} onChange={(status) => change({ status })} />
 
-              {canRun && (
-                <div className="flex items-center gap-2">
-                  {hasRepository && (
-                    <button
-                      type="button"
-                      onClick={handleRunSwarmChain}
-                      disabled={runningChain || runningSwarm}
-                      className={buttonVariants({ variant: "secondary", className: "shrink-0" })}
-                      title="Exécute la chaîne séquentielle complète : tech lead ➔ backend ➔ frontend ➔ QA ➔ merge ➔ DevOps"
-                    >
-                      <Zap className="h-3.5 w-3.5 text-success-text" />
-                      <span>{runningChain ? "Flux en cours…" : "Flux autonome"}</span>
-                    </button>
-                  )}
+        {pendingConfirmation && (
+          <ReleaseNotice title={pendingConfirmation.title} canDecide={canDecideReleases} onOpen={() => setShowConfirmation(true)} />
+        )}
+        {detail.qa_rejected && <QaNote reason={detail.qa_rejection_reason} />}
+        {detail.status === "qa" && canPerformQa && <QaDecision onApprove={handleQaValidate} onReject={handleQaReject} />}
 
-                  <button
-                    type="button"
-                    onClick={handleRunSwarm}
-                    disabled={runningSwarm || runningChain}
-                    className={buttonVariants({ className: "shrink-0" })}
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span className="max-w-48 truncate">
-                      {runningSwarm
-                        ? customAgent
-                          ? `Running ${customAgent.name}…`
-                          : "Running swarm…"
-                        : customAgent
-                          ? `Run ${customAgent.name}`
-                          : "Run swarm"}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
+        {detail.description && <p className="max-w-[68ch] whitespace-pre-wrap break-words text-sm text-ink">{detail.description}</p>}
+        <TicketFacts ticket={detail} people={teamMembers} onChange={change} />
 
-            <div className="mt-3 empty:hidden">
-              <AiAccessNotice />
-            </div>
-            {!hasRepository && (
-              <div className="mt-3">
-                <RepositoryNotice>
-                  This project has no GitHub repository, so agents cannot write code for it.
-                </RepositoryNotice>
+        <AgentsBox
+          hasRepository={hasRepository}
+          agentName={customAgent?.name}
+          canRun={canRun}
+          isRunning={runningSwarm}
+          isRunningChain={runningChain}
+          onRun={handleRunSwarm}
+          onRunChain={handleRunSwarmChain}
+          working={isStreaming ? (streamingStatus ?? "") : null}
+          onWatch={() => setActiveTab("agents")}
+        >
+          {customAgent && (
+            <BotHandoffPanel
+              key={detail.id}
+              taskId={detail.id}
+              agentName={customAgent.name}
+              commentCount={detail.comments?.length ?? 0}
+              ticketTitle={detail.title}
+              ticketDescription={detail.description ?? ""}
+            />
+          )}
+        </AgentsBox>
+
+        <div>
+          <TabBar label="Parts of the ticket" items={tabs} value={activeTab} onChange={setActiveTab} />
+          <div className="pt-5">
+            {activeTab === "comments" && (
+              <div className="space-y-5">
+                <CommentList comments={detail.comments ?? []} />
+                {isStreaming && terminal(false)}
+                <PromptBox value={comment} onChange={setComment} onSubmit={addComment} isPosting={posting} />
               </div>
             )}
-
-            {customAgent && (
-              <BotHandoffPanel
-                key={detail.id}
-                taskId={detail.id}
-                agentName={customAgent.name}
-                commentCount={detail.comments?.length ?? 0}
-                ticketTitle={detail.title}
-                ticketDescription={detail.description ?? ""}
+            {activeTab === "contract" && (
+              <TicketCriteria ticket={detail} onScore={(score) => change({ contract_compliance_score: score })} />
+            )}
+            {activeTab === "activity" && <TicketHistory items={detail.activities ?? []} />}
+            {activeTab === "agents" && (
+              <AgentWork ticket={detail} run={traces[0] ?? null} canRun={canRun}>
+                {terminal(traces.length > 0)}
+              </AgentWork>
+            )}
+            {activeTab === "pulse" && (
+              <PulsePlan
+                projectId={detail.project}
+                session={pulseSession}
+                elapsed={pulseElapsed}
+                plan={pulsePlanItem}
+                saving={planningBlock}
+                onStart={handleStartTaskFocus}
+                onUpdate={handleUpdateFocus}
+                onPlan={handlePlanInPulse}
               />
             )}
-
-            {/* Live Streaming Indicator inside Banner */}
-            {isStreaming && (
-              <div className="mt-3 flex items-center justify-between p-2.5 rounded-control bg-success-soft border border-success-text/35 text-success-text text-xs">
-                <div className="flex items-center gap-2 overflow-hidden">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-text opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success-text"></span>
-                  </span>
-                  <span className="font-bold shrink-0">{customAgent?.name ?? "The PM agent"} is reasoning</span>
-                  <span className="text-caption text-success-text font-mono truncate max-w-xs">{streamingStatus}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("agents")}
-                  className="shrink-0 text-caption font-bold text-success-text underline hover:text-ink cursor-pointer ml-2"
-                >
-                  View stream
-                </button>
-              </div>
-            )}
           </div>
-
-          {/* QA Alert if Rejected */}
-          {detail.qa_rejected && (
-            <div className="p-3.5 bg-red-soft border border-red-line rounded-control text-xs text-red-text space-y-1">
-              <div className="font-bold flex items-center gap-1.5 text-red-text">
-                <XCircle className="h-3.5 w-3.5 text-ink-muted" />
-                <span>QA review rejection note</span>
-              </div>
-              <p className="leading-relaxed font-medium">{detail.qa_rejection_reason || "Rejection reason specified in comments."}</p>
-            </div>
-          )}
-
-          {/* QA Workflow Actions Bar */}
-          {detail.status === "qa" && canPerformQa && (
-            <div className="p-4 bg-surface-raised border border-line rounded-control space-y-2">
-              <span className="type-overline text-ink-muted block">
-                QA engineer decision gate
-              </span>
-              <p className="text-xs text-ink-muted">
-                Verify this ticket against acceptance criteria and PR review before approval.
-              </p>
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  onClick={handleQaValidate}
-                  className={buttonVariants({ className: "flex-1" })}
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Approve & close</span>
-                </button>
-                <button
-                  onClick={() => setRejectModal(true)}
-                  className={buttonVariants({ variant: "danger", className: "flex-1" })}
-                >
-                  <XCircle className="h-3.5 w-3.5" />
-                  <span>Reject to In progress</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Core Properties */}
-          <div className="grid grid-cols-2 gap-4 text-xs bg-bg p-4 rounded-control border border-line">
-            <div>
-              <span className="text-ink-muted block font-semibold mb-1">Assignee</span>
-              <select
-                value={detail.assignee || ""}
-                onChange={(e) => updateField({ assignee: e.target.value ? Number(e.target.value) : null })}
-                className={fieldClasses}
-              >
-                <option value="">Unassigned</option>
-                {teamMembers.map((m) => (
-                  <option key={m.id} value={m.id} disabled={!canBeAssigned(m)}>
-                    {m.name || m.email}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <span className="text-ink-muted block font-semibold mb-1">Priority</span>
-              <select
-                value={detail.priority}
-                onChange={(e) => updateField({ priority: e.target.value as Priority })}
-                className={fieldClasses}
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Critical</option>
-              </select>
-            </div>
-
-            {detail.due_date && (
-              <div>
-                <span className="text-ink-muted block font-semibold mb-0.5">Due date</span>
-                <span className="font-bold text-ink flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5 inline text-ink-muted" /> {detail.due_date}
-                </span>
-              </div>
-            )}
-
-            {safeExternalHref(detail.pr_url) && (
-              <div>
-                <span className="text-ink-muted block font-semibold mb-0.5">Pull request</span>
-                <a
-                  href={safeExternalHref(detail.pr_url)!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink inline-flex items-center gap-1"
-                >
-                  <GitPullRequest className="h-3.5 w-3.5" />
-                  <span>GitHub PR</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Description */}
-          {detail.description && (
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-ink">
-                Description
-              </label>
-              <div className="rounded-control border border-line bg-bg p-3.5 text-xs text-ink whitespace-pre-wrap leading-relaxed">
-                {detail.description}
-              </div>
-            </div>
-          )}
-
-          {/* Status Progression */}
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink">
-              Status progression
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {TASK_COLUMNS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => updateField({ status: s })}
-                  className={`rounded-control px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    detail.status === s
-                      ? "bg-red-soft text-red-text"
-                      : "bg-surface-raised text-ink-muted hover:bg-surface-overlay hover:text-ink"
-                  }`}
-                >
-                  {TASK_STATUS_LABELS[s]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Tabs */}
-          <div className="border-t border-line pt-4">
-            <div className="flex items-center gap-3 border-b border-line mb-4 overflow-x-auto">
-              <button
-                onClick={() => setActiveTab("contract")}
-                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === "contract"
-                    ? "border-red text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-success-text" />
-                <span>Contrat de validation ({detail.validation_contract?.length || 0})</span>
-                {detail.contract_compliance_score !== undefined && detail.contract_compliance_score > 0 && (
-                  <span className="ml-1 text-caption bg-success-soft border border-success-text/35 text-success-text px-1.5 py-0.5 rounded-sm">
-                    {Math.round(detail.contract_compliance_score)}%
-                  </span>
-                )}
-              </button>
-              <button
-                onClick={() => setActiveTab("comments")}
-                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === "comments"
-                    ? "border-red text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
-                Comments ({detail.comments?.length || 0})
-              </button>
-              <button
-                onClick={() => setActiveTab("activity")}
-                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === "activity"
-                    ? "border-red text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
-                Audit trail ({detail.activities?.length || 0})
-              </button>
-              <button
-                onClick={() => setActiveTab("agents")}
-                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === "agents"
-                    ? "border-red text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
-                <Bot className="h-3.5 w-3.5" />
-                <span>Multi-agent traces ({traces.length})</span>
-              </button>
-              <button
-                onClick={() => setActiveTab("pulse")}
-                className={`-mb-px border-b-2 pb-2 text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === "pulse"
-                    ? "border-red text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
-                <Timer className="h-3.5 w-3.5 text-ink-muted" />
-                <span>Pulse execution</span>
-                {pulsePlanItem && (
-                  <span className="ml-1 rounded-sm border border-line bg-surface-raised px-1.5 py-0.5 text-caption font-bold text-ink-muted capitalize">
-                    {pulsePlanItem.time_block}
-                  </span>
-                )}
-                {pulseSession?.status === "active" && (
-                  <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse" />
-                )}
-              </button>
-            </div>
-
-            {/* TAB: Validation Contract (Factory Missions Definition of Done) */}
-            {activeTab === "contract" && (
-              <div className="space-y-4">
-                <ValidationContractCard
-                  contract={{
-                    title: "Definition of done (DoD) · Acceptance assertions",
-                    summary: "Objective criteria established in planning and verified by QA agent before code merge.",
-                    qa_agent_name: "QA agent",
-                    qa_status: detail.qa_rejected ? "rejected" : detail.status === "done" ? "passed" : "pending",
-                    coverage_percentage: detail.contract_compliance_score ? Math.round(detail.contract_compliance_score) : 88,
-                    items: (detail.validation_contract && detail.validation_contract.length > 0)
-                      ? detail.validation_contract.map((clause, idx) => ({
-                          id: clause.id || `clause-${idx}`,
-                          label: clause.assertion || `Requirement #${idx + 1}`,
-                          category: (clause.category?.toLowerCase() as ValidationItem["category"]) || "functionality",
-                          passed: clause.status === "PASSED",
-                          blocker: clause.status === "FAILED" || clause.category === "Security",
-                          notes: clause.evidence,
-                        }))
-                      : [
-                          { id: "c1", label: "Zero-trust JWT verification & token rotation", category: "security", passed: true },
-                          { id: "c2", label: "Accessible UI components conforming to WCAG AA", category: "accessibility", passed: true },
-                          { id: "c3", label: "End-to-end integration test pass rate >= 95%", category: "functionality", passed: detail.status === "done" },
-                          { id: "c4", label: "Automated Docker container build & smoke check", category: "performance", passed: detail.status === "done" },
-                        ],
-                  }}
-                  interactive={true}
-                  onStatusChange={(updatedItems) => {
-                    const passed = updatedItems.filter((i) => i.passed).length;
-                    const score = updatedItems.length > 0 ? (passed / updatedItems.length) * 100 : 0;
-                    updateField({ contract_compliance_score: score });
-                  }}
-                />
-              </div>
-            )}
-
-            {/* TAB: Multi-Agent Workflow */}
-            {activeTab === "agents" && (
-              <div className="space-y-4">
-                {/* Live agent reasoning stream */}
-                <AgentReasoningTerminal
-                  events={liveEvents}
-                  isStreaming={isStreaming}
-                  activeTokens={activeTokens}
-                  activeAgent={activeAgent}
-                  activeTool={activeTool}
-                  showIfEmpty={true}
-                  onClear={() => setLiveEvents([])}
-                />
-
-                {/* Generative Pull Request Card */}
-                {(detail.pr_url || latestTrace?.graph_state?.pr_url) && (
-                  <PullRequestCard
-                    data={{
-                      pr_url: detail.pr_url || latestTrace?.graph_state?.pr_url,
-                      title: detail.title,
-                      status: detail.status === "done" ? "merged" : "open",
-                      ...(latestTrace?.graph_state?.branch ? { branch: latestTrace.graph_state.branch } : {})
-                    }} />
-                )}
-
-                {latestTrace ? (
-                  <div className="space-y-4">
-                    <AgentRunCard
-                      data={{
-                        session_id: latestTrace.session_id,
-                        total_tokens: latestTrace.tokens_used,
-                        cost_usd: latestTrace.cost_usd,
-                        duration_seconds: latestTrace.duration_seconds,
-                      }}
-                    />
-
-                    {/* Step-by-Step Multi-Agent Execution Timeline */}
-                    <div className="space-y-2.5">
-                      <span className="type-overline text-ink-muted block">
-                        Agent orchestration timeline
-                      </span>
-                      <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                        {latestTrace.steps?.map((step, idx) => (
-                          <div
-                            key={idx}
-                            className="p-3 rounded-control border border-line bg-bg space-y-1.5 text-xs"
-                          >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-1.5">
-                                <Bot className="h-3.5 w-3.5 text-ink-muted" />
-                                <span className="font-bold text-ink">{step.agent_role}</span>
-                              </div>
-                              <span className="text-caption text-ink-muted font-mono">
-                                {step.tokens ? `${step.tokens} tokens` : ""}
-                              </span>
-                            </div>
-
-                            <p className="text-ink leading-relaxed font-medium">
-                              {step.message}
-                            </p>
-
-                            {safeExternalHref(step.pr_url) && (
-                              <div className="pt-1">
-                                <a
-                                  href={safeExternalHref(step.pr_url)!}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-caption font-bold text-ink bg-surface-raised border border-line px-2 py-0.5 rounded-sm hover:border-line-strong"
-                                >
-                                  <GitPullRequest className="h-3.5 w-3.5" />
-                                  <span>{step.pr_url}</span>
-                                </a>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* RAG Context Box */}
-                    {latestTrace.graph_state?.retrieved_context && latestTrace.graph_state.retrieved_context.length > 0 && (
-                      <div className="rounded-control border border-line bg-bg p-3 space-y-1.5 text-xs">
-                        <div className="type-overline flex items-center justify-between text-ink-muted">
-                          <span className="flex items-center gap-1.5">
-                            <Database className="h-3.5 w-3.5 text-ink-muted" />
-                            <span>RAG context retrieved ({latestTrace.graph_state.retrieved_context.length} chunks)</span>
-                          </span>
-                          <span className="font-mono">pgvector</span>
-                        </div>
-                        <div className="max-h-28 overflow-y-auto space-y-1 text-caption text-ink-muted font-mono bg-surface p-2 rounded-control border border-line">
-                          {latestTrace.graph_state.retrieved_context.map((chunk, cIdx) => (
-                            <div key={cIdx} className="border-b border-line pb-1 last:border-0 last:pb-0">
-                              {chunk}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="p-6 text-center rounded-card border border-dashed border-line bg-bg space-y-3">
-                    <Bot className="h-8 w-8 text-ink-muted mx-auto" />
-                    <h4 className="text-xs font-bold text-ink">No multi-agent swarm executed yet</h4>
-                    <p className="text-xs text-ink-muted max-w-xs mx-auto">
-                      Run the autonomous agent swarm on this ticket to decompose tasks, write code, run QA, and trigger deployments.
-                    </p>
-                    {canRun && (
-                      <button
-                        type="button"
-                        onClick={handleRunSwarm}
-                        disabled={runningSwarm}
-                        className={buttonVariants({ className: "mx-auto" })}
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span className="max-w-48 truncate">{customAgent ? `Run ${customAgent.name}` : runningSwarm ? "Executing swarm…" : "Trigger autonomous swarm now"}</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* TAB: Comments */}
-            {activeTab === "comments" && (
-              <div className="space-y-4">
-                <div className="max-h-72 overflow-y-auto space-y-3 pr-1">
-                  {detail.comments?.map((c) => {
-                    const isAi = Boolean(c.author_detail?.is_ai_agent);
-                    const isHandoff = c.body.includes("➔ @");
-                    return (
-                      <div
-                        key={c.id}
-                        className={`flex gap-3 text-xs p-3.5 rounded-card border transition ${
-                          isHandoff
-                            ? "bg-surface border-red-line ring-1 ring-focus"
-                            : isAi
-                            ? "bg-bg border-red-line ring-1 ring-focus"
-                            : "bg-bg border-line"
-                        }`}
-                      >
-                        <Avatar
-                          name={c.author_detail?.name || ""}
-                          email={c.author_detail?.email}
-                          size={32}
-                        />
-                        <div className="flex-1 space-y-1.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-bold text-ink">{c.author_detail?.name || "System"}</span>
-                              <AgentTypeBadge role={c.author_detail?.role} isAi={isAi} />
-                              {isHandoff && (
-                                <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm flex items-center gap-1">
-                                  <Zap className="h-3.5 w-3.5 text-ink-muted" />
-                                  <span>Passage de relais agent</span>
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-caption text-ink-muted font-mono">
-                              {new Date(c.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                            </span>
-                          </div>
-                          <div className="text-ink font-normal leading-relaxed">
-                            <GenerativeMessageRenderer
-                              content={c.body}
-                              writtenByAgent={isAi}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {(!detail.comments || detail.comments.length === 0) && (
-                    <p className="text-xs text-ink-muted py-3 text-center">
-                      No comments yet. Tag an agent with <code>@tech_lead</code> or <code>@backend</code> to prompt a response.
-                    </p>
-                  )}
-                </div>
-
-                {/* Live agent reasoning stream */}
-                {(isStreaming || liveEvents.length > 0) && (
-                  <div className="pt-2">
-                    <AgentReasoningTerminal
-                      events={liveEvents}
-                      isStreaming={isStreaming}
-                      activeTokens={activeTokens}
-                      activeAgent={activeAgent}
-                      activeTool={activeTool}
-                      onClear={() => setLiveEvents([])}
-                    />
-                  </div>
-                )}
-
-                {/* CEO Agent Tag Mention Pills */}
-                <div className="pt-2 border-t border-line space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="type-overline text-ink-muted flex items-center gap-1">
-                      <Bot className="h-3.5 w-3.5 text-ink-muted" />
-                      <span>Tag autonomous agent to prompt</span>
-                    </span>
-                    <span className="text-caption text-ink-muted font-mono">Click to insert tag</span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1">
-                    {[
-                      { tag: "@pm", label: "PM (Planner)", color: "hover:border-line-strong hover:text-ink-muted" },
-                      { tag: "@tech_lead", label: "Tech lead", color: "hover:border-line-strong hover:text-ink" },
-                      { tag: "@backend", label: "Backend", color: "hover:border-info-text hover:text-info-text" },
-                      { tag: "@frontend", label: "Frontend", color: "hover:border-info-text hover:text-info-text" },
-                      { tag: "@qa", label: "QA gate", color: "hover:border-success-text hover:text-success-text" },
-                      { tag: "@devops", label: "DevOps", color: "hover:border-warning-text hover:text-warning-text" },
-                      { tag: "@designer", label: "UI/UX", color: "hover:border-line-strong hover:text-ink-muted" },
-                      { tag: "@seo", label: "SEO", color: "hover:border-success-text hover:text-success-text" },
-                      { tag: "@all", label: "All swarm", color: "hover:border-line-strong hover:text-ink-muted" },
-                    ].map((pill) => (
-                      <button
-                        key={pill.tag}
-                        type="button"
-                        onClick={() => {
-                          setComment((prev) => (prev ? `${prev} ${pill.tag} ` : `${pill.tag} `));
-                        }}
-                        className={`px-2 py-0.5 rounded-control text-caption font-bold border border-line bg-bg text-ink-muted transition cursor-pointer ${pill.color}`}
-                      >
-                        {pill.tag}
-                      </button>
-                    ))}
-                  </div>
-
-                  <form onSubmit={addComment} className="flex gap-2 pt-1">
-                    <input
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      placeholder="Prompt an agent, e.g.: @tech_lead break down the tasks..."
-                      className={cn(fieldClasses, "flex-1")}
-                    />
-                    <button
-                      type="submit"
-                      disabled={posting}
-                      className={buttonVariants({ className: "shrink-0" })}
-                    >
-                      {posting ? (
-                        <span>Thinking…</span>
-                      ) : (
-                        <>
-                          <Sparkles className="h-3.5 w-3.5" />
-                          <span>Prompt / send</span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-                </div>
-              </div>
-            )}
-
-            {/* TAB: Audit Trail */}
-            {activeTab === "activity" && (
-              <div className="max-h-72 overflow-y-auto space-y-2.5 text-xs pr-1">
-                {detail.activities?.map((a) => (
-                  <div key={a.id} className="p-2.5 rounded-control bg-bg border border-line flex items-start gap-2.5">
-                    <Activity className="h-4 w-4 text-ink-muted mt-0.5" />
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-ink">{a.actor_detail?.name || "System"}</span>
-                        <span className="text-caption text-ink-muted">
-                          {new Date(a.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                      </div>
-                      <div className="text-ink-muted mt-0.5">
-                        {a.action === "created"
-                          ? "Created this ticket"
-                          : a.action === "status_changed"
-                          ? `Changed status to ${(a.details as { to?: string })?.to || ""}`
-                          : a.action === "qa_validated"
-                          ? "Approved QA testing"
-                          : a.action === "qa_rejected"
-                          ? `Rejected QA: ${(a.details as { reason?: string })?.reason || ""}`
-                          : a.action}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {(!detail.activities || detail.activities.length === 0) && (
-                  <p className="text-xs text-ink-muted py-2 text-center">No audit records yet.</p>
-                )}
-              </div>
-            )}
-
-            {/* TAB: Pulse Execution */}
-            {activeTab === "pulse" && (
-              <div className="space-y-4">
-                <div className="rounded-card bg-surface border border-line p-4 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Timer className="h-4 w-4 text-ink-muted" />
-                      <span className="type-overline text-ink-muted">
-                        Personal execution & daily focus
-                      </span>
-                    </div>
-                    {pulseSession?.status === "active" && (
-                      <span className="inline-flex items-center gap-1.5 rounded-sm border border-success-text/35 bg-success-soft px-2.5 py-0.5 text-caption font-bold text-success-text">
-                        <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse" />
-                        Focus active
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Connect this Kanban ticket directly to your daily Pulse execution flow and focus stopwatch.
-                  </p>
-
-                  {/* Focus Stopwatch Card */}
-                  <div className="mt-4 rounded-control border border-line bg-surface p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="type-overline text-ink-muted">
-                        Ticket focus stopwatch
-                      </span>
-                      <span className="text-caption font-mono text-ink-muted">
-                        {pulseSession ? `Status: ${pulseSession.status}` : "No active session"}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-baseline gap-3">
-                      <span className="type-numeric text-ink tabular-nums">
-                        {Math.floor(pulseElapsed / 60)}:{String(pulseElapsed % 60).padStart(2, "0")}
-                      </span>
-                      <span className="text-xs text-ink-muted">
-                        {pulseSession ? "focusing on this ticket" : "ready to launch"}
-                      </span>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {!pulseSession ? (
-                        <button
-                          type="button"
-                          onClick={handleStartTaskFocus}
-                          className={buttonVariants()}
-                        >
-                          <Play className="h-3.5 w-3.5" />
-                          <span>Start focus session now</span>
-                        </button>
-                      ) : pulseSession.status === "active" ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateFocus("pause")}
-                            className={buttonVariants({ variant: "secondary" })}
-                          >
-                            <Pause className="h-3.5 w-3.5" />
-                            <span>Pause session</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateFocus("complete")}
-                            className={buttonVariants()}
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Complete session</span>
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateFocus("resume")}
-                            className={buttonVariants()}
-                          >
-                            <Play className="h-3.5 w-3.5" />
-                            <span>Resume session</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateFocus("complete")}
-                            className={buttonVariants()}
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Finish</span>
-                          </button>
-                        </>
-                      )}
-
-                      <Link
-                        href={detail.project ? `/pulse?project=${detail.project}` : "/pulse"}
-                        className={buttonVariants({ variant: "secondary" })}
-                      >
-                        <span>Open Pulse cockpit</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-ink-muted" />
-                      </Link>
-                    </div>
-                  </div>
-
-                  {/* Daily Segment Planning */}
-                  <div className="mt-4 space-y-2">
-                    <label className="mb-1.5 block text-xs font-semibold text-ink">
-                      Schedule into Today&apos;s Time Segments
-                    </label>
-                    {pulsePlanItem ? (
-                      <div className="flex items-center justify-between rounded-control border border-line bg-surface-raised p-3">
-                        <div className="flex items-center gap-2">
-                          <SquareCheckBig className="h-4 w-4 text-success-text" />
-                          <span className="text-xs font-bold text-ink">
-                            Scheduled for today in <span className="capitalize text-ink font-bold">{pulsePlanItem.time_block}</span> segment
-                          </span>
-                        </div>
-                        <Link
-                          href={detail.project ? `/pulse?project=${detail.project}` : "/pulse"}
-                          className="text-xs font-bold text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink inline-flex items-center gap-1"
-                        >
-                          View in day plan <ArrowUpRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        {[
-                          { id: "morning", label: "Morning", range: "08:00 — 12:00" },
-                          { id: "afternoon", label: "Afternoon", range: "13:00 — 17:00" },
-                          { id: "evening", label: "Evening", range: "17:00 — 19:00" },
-                        ].map((blk) => (
-                          <button
-                            key={blk.id}
-                            type="button"
-                            disabled={planningBlock !== null}
-                            onClick={() => handlePlanInPulse(blk.id as PulseTimeBlock)}
-                            className="flex flex-col items-start rounded-control border border-line bg-bg p-2.5 text-left transition hover:border-line-strong hover:bg-red-soft disabled:opacity-50 cursor-pointer"
-                          >
-                            <span className="text-xs font-bold text-ink">
-                              {planningBlock === blk.id ? "Adding…" : `+ Plan ${blk.label}`}
-                            </span>
-                            <span className="text-caption text-ink-muted">{blk.range}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* QA Rejection Modal */}
-        {rejectModal && (
-          <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-            <div className="w-full max-w-sm rounded-modal bg-surface-overlay p-5 shadow-modal border border-line space-y-3 transition-colors">
-              <h3 className="text-sm font-bold text-ink">Specify QA rejection reason</h3>
-              <p className="text-xs text-ink-muted">
-                This explanation is required by the QA workflow and will be logged to the ticket.
-              </p>
-              <form onSubmit={handleQaReject} className="space-y-3">
-                <textarea
-                  required
-                  rows={3}
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Explain why this ticket failed testing..."
-                  className={cn(fieldClasses, "h-auto py-2")}
-                />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRejectModal(false)}
-                    className="px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className={buttonVariants({ variant: "danger", size: "sm" })}
-                  >
-                    Submit rejection
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {/* Human-in-the-loop Agent Tool Confirmation Modal */}
-        {pendingConfirmation && (
-          <AgentToolConfirmationModal
-            request={pendingConfirmation}
-            canDecide={canDecideReleases}
-            busy={decisionBusy}
-            onClose={() => setPendingConfirmation(null)}
-            onResolve={(approved, feedback) => {
-              void resolveConfirmation(approved, feedback);
-            }}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function SwarmLiveFeedModal({
-  projectId,
-  projectName,
-  onClose,
-}: {
-  projectId: number;
-  projectName: string;
-  onClose: () => void;
-}) {
-  const { data: clusterStatus } = useAgentClusterStatus();
-  const [feed, setFeed] = useState<AgentEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filterAgent, setFilterAgent] = useState("all");
-  const [liveStream, setLiveStream] = useState(true);
-  const [streamError, setStreamError] = useState("");
-  const lastEventId = useRef(0);
-
-  const fetchFeed = useCallback(() => {
-    getAgentEvents({ projectId })
-      .then((res) => {
-        setFeed(res.events || []);
-        lastEventId.current = res.last_event_id || 0;
-      })
-      .catch((err) => setStreamError(getErrorMessage(err)))
-      .finally(() => setLoading(false));
-  }, [projectId]);
-
-  useEffect(() => {
-    fetchFeed();
-  }, [fetchFeed]);
-
-  useEffect(() => {
-    if (!liveStream || loading) return;
-    const follower = followAgentEvents(
-      { projectId },
-      {
-        after: lastEventId.current,
-        onEvent: (event) => {
-          lastEventId.current = Math.max(lastEventId.current, event.id);
-          setFeed((current) => {
-            if (current.some((item) => item.id === event.id)) return current;
-            return [...current, event].slice(-200);
-          });
-        },
-        onOpen: () => setStreamError(""),
-        onError: (error) => setStreamError(getErrorMessage(error)),
-      }
-    );
-    return () => follower.stop();
-  }, [liveStream, loading, projectId]);
-
-  const filteredFeed = feed.filter((item) => {
-    if (filterAgent === "all") return true;
-    return (
-      item.sender_role?.toLowerCase().includes(filterAgent.toLowerCase()) ||
-      item.sender_key?.toLowerCase().includes(filterAgent.toLowerCase()) ||
-      item.sender_name?.toLowerCase().includes(filterAgent.toLowerCase())
-    );
-  });
-
-  return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center bg-overlay p-4">
-      <div className="w-full max-w-4xl h-[85vh] rounded-modal bg-surface-overlay shadow-modal border border-line flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-line p-4 bg-bg">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-control bg-success-soft border border-success-text/35 flex items-center justify-center text-success-text">
-              <Radio className="h-5 w-5 animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-ink">
-                  Flux de communication en direct · Swarm IA
-                </h3>
-                <span className="flex items-center gap-1 bg-success-soft border border-success-text/35 text-success-text text-caption font-bold px-2 py-0.5 rounded-sm">
-                  <span className="shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-ping"></span>
-                  {liveStream ? "LIVE STREAM" : "STREAM PAUSED"}
-                </span>
-              </div>
-              <p className="text-xs text-ink-muted">
-                Projet : <span className="text-ink font-semibold">{projectName}</span> · Dialogue et passages de relais entre agents
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => fetchFeed()}
-              className="p-2 rounded-control bg-surface-raised text-ink hover:text-ink transition cursor-pointer"
-              title="Rafraîchir maintenant"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-control text-ink-muted hover:bg-surface-raised hover:text-ink transition cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Filter bar */}
-        <div className="flex items-center justify-between gap-3 p-3 bg-surface-raised border-b border-line text-xs">
-          <div className="flex items-center gap-1.5 overflow-x-auto">
-            <span className="type-overline text-ink-muted mr-1">Filtrer :</span>
-            {[
-              { id: "all", label: "Tous les agents" },
-              ...(clusterStatus?.active_agents?.length ? clusterStatus.active_agents.map((a) => ({ id: a.role === "tech_lead" ? "lead" : a.role, label: a.name || roleLabel(a.role as Role, true) })) : [
-                { id: "lead", label: roleLabel("tech_lead", true) },
-                { id: "backend", label: roleLabel("backend", true) },
-                { id: "frontend", label: roleLabel("frontend", true) },
-                { id: "qa", label: roleLabel("qa", true) },
-                { id: "devops", label: roleLabel("devops", true) }
-              ])
-            ].map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setFilterAgent(f.id)}
-                className={`px-2.5 py-1 rounded-control font-semibold transition cursor-pointer ${
-                  filterAgent === f.id
-                    ? "bg-red-soft text-red-text"
-                    : "bg-surface border border-line text-ink-muted hover:text-ink"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-
-          <label className="flex items-center gap-1.5 text-ink-muted cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={liveStream}
-              onChange={(e) => setLiveStream(e.target.checked)}
-              className="rounded-sm accent-success-text"
-            />
-            <span className="text-caption font-medium">Authenticated live stream</span>
-          </label>
-        </div>
-
-        {streamError && (
-          <div className="border-b border-warning-text/35 bg-warning-soft px-4 py-2 text-caption text-warning-text">
-            Live stream reconnecting: {streamError}
-          </div>
-        )}
-
-        {/* Feed Messages Container */}
-        <div
-          role="log"
-          aria-live="polite"
-          aria-relevant="additions"
-          aria-label="Live agent communication feed"
-          className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-surface"
-        >
-          {filteredFeed.map((item) => {
-            const isHandoff = item.event_type === "handoff";
-            const isDone = item.event_type === "completed";
-            const isFailed = item.event_type === "failed" || item.event_type === "blocked";
-
-            return (
-              <div
-                key={item.id}
-                className={`p-4 rounded-card border transition space-y-2 ${
-                  isHandoff
-                    ? "bg-red-soft border-red-line ring-1 ring-focus"
-                    : isFailed
-                    ? "bg-red-soft border-red-line"
-                    : isDone
-                    ? "bg-success-soft border-success-text/35"
-                    : "bg-surface border-line"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-                  <div className="flex items-center gap-2.5">
-                    <Avatar name={item.sender_name || "TeamFlow orchestrator"} size={32} />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-ink">{item.sender_name || "TeamFlow orchestrator"}</span>
-                        {item.recipient_key && (
-                          <span className="text-caption font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm flex items-center gap-1">
-                            <span>➔</span>
-                            <span>@{item.recipient_key}</span>
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-caption text-ink-muted font-medium">
-                        Ticket #{item.task} : {item.task_title}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span className="text-caption text-ink-muted font-mono">
-                    {new Date(item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-                  </span>
-                </div>
-
-                <div className="text-xs text-ink font-normal leading-relaxed pl-1">
-                  <GenerativeMessageRenderer
-                    content={item.message}
-                    // Events can quote what a person wrote, such as a ticket's title.
-                    writtenByAgent={false}
-                    metadata={item.metadata}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-2 pl-1 text-caption">
-                  <span className="rounded-sm border border-line bg-surface-raised px-2 py-0.5 font-bold text-ink capitalize">
-                    {item.event_type}
-                  </span>
-                  {item.current_work && <span className="text-ink-muted">Now: {item.current_work}</span>}
-                </div>
-                {item.remaining_work.length > 0 && (
-                  <div className="pl-1 text-caption text-ink-muted">
-                    Remaining: {item.remaining_work.join(" · ")}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {filteredFeed.length === 0 && !loading && (
-            <div className="text-center py-16 space-y-2">
-              <Bot className="h-8 w-8 text-ink-muted mx-auto" />
-              <p className="text-xs text-ink-muted">Aucun échange pour le moment.</p>
-              <p className="text-caption text-ink-muted">
-                Lancez un flux autonome ou taguez un agent dans un ticket pour voir le dialogue live
-              </p>
-            </div>
-          )}
         </div>
       </div>
-    </div>
+
+      {pendingConfirmation && showConfirmation && (
+        <AgentToolConfirmationModal
+          request={pendingConfirmation}
+          canDecide={canDecideReleases}
+          busy={decisionBusy}
+          onClose={() => setShowConfirmation(false)}
+          onResolve={(approved, feedback) => {
+            void resolveConfirmation(approved, feedback);
+          }}
+        />
+      )}
+    </Drawer>
   );
 }
-

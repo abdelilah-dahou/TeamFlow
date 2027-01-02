@@ -1,17 +1,8 @@
-"use client";
-
-import React from "react";
-import {
-  GitPullRequest,
-  GitMerge,
-  GitBranch,
-  ArrowRight,
-  ExternalLink,
-  FileCode,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, ExternalLink, GitMerge, GitPullRequest } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { safeExternalHref } from "@/lib/safe-url";
+import { StatusDot } from "@/lib/ui";
+import { valueLabel } from "@/lib/utils";
 
 export interface PullRequestData {
   pr_url?: string;
@@ -28,115 +19,57 @@ export interface PullRequestData {
   can_merge?: boolean;
 }
 
-export function PullRequestCard({
-  data,
-}: {
-  data: PullRequestData;
-}) {
-  const { status } = data;
+const DOTS: Partial<Record<PullRequestData["status"], string>> = { open: "bg-info-text", merged: "bg-success-text" };
 
+/** Who made it and how much it changes, as far as it is known. */
+function factsOf(data: PullRequestData): string {
+  const author = [data.author_name, data.author_role && data.author_name ? `(${data.author_role})` : data.author_role].filter(Boolean).join(" ");
+  return [
+    data.changed_files_count !== undefined && `${data.changed_files_count} files`,
+    data.additions !== undefined && `${data.additions} lines added`,
+    data.deletions !== undefined && `${data.deletions} removed`,
+    author && `by ${author}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** The branch it comes from and the one it goes into. */
+function Branches({ from, into }: { from?: string; into?: string }) {
+  if (!from && !into) return null;
   return (
-    <div className="rounded-card border border-line bg-surface shadow-float overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 bg-bg border-b border-line">
-        <div className="flex items-center gap-3">
-          <div
-            className={`h-9 w-9 rounded-control flex items-center justify-center border ${
-              status === "merged"
-                ? "bg-surface-raised border-line text-ink-muted"
-                : "bg-red-soft border-red-line text-red-text"
-            }`}
-          >
-            {status === "merged" ? (
-              <GitMerge className="h-5 w-5" />
-            ) : (
-              <GitPullRequest className="h-5 w-5" />
-            )}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-ink">
-                {data.title || "GitHub pull request generated"}
-              </h4>
-              <span
-                className={`text-caption font-mono font-bold px-2 py-0.5 rounded-sm border ${
-                  status === "merged"
-                    ? "bg-surface-raised text-ink-muted border-line"
-                    : status === "open"
-                    ? "bg-success-soft text-success-text border-success-text/35"
-                    : "bg-surface-raised text-ink-muted border-line"
-                }`}
-              >
-                {status === "merged" ? "Merged" : status === "open" ? "Open" : status}
-              </span>
-            </div>
-            {(data.branch || data.target_branch) && (
-              <div className="flex items-center gap-2 text-caption font-mono text-ink-muted mt-1">
-                {data.branch && (
-                  <span className="flex items-center gap-1 text-ink">
-                    <GitBranch className="h-3.5 w-3.5 text-ink-muted" />
-                    {data.branch}
-                  </span>
-                )}
-                {data.branch && data.target_branch && (
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                {data.target_branch && (
-                  <span className="text-ink">{data.target_branch}</span>
-                )}
-              </div>
-            )}
+    <span className="flex min-w-0 flex-wrap items-center gap-1 font-mono">
+      {from && <span className="break-all">{from}</span>}
+      {from && into && <ArrowRight className="h-3.5 w-3.5" role="img" aria-label="into" />}
+      {into && <span>{into}</span>}
+    </span>
+  );
+}
+
+/** A pull request on GitHub: what it changes and where it stands. */
+export function PullRequestCard({ data }: { data: PullRequestData }) {
+  const Icon = data.status === "merged" ? GitMerge : GitPullRequest;
+  const url = safeExternalHref(data.pr_url);
+  const facts = factsOf(data);
+  return (
+    <section aria-label="Pull request" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 text-xs">
+      <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+        <div className="min-w-0">
+          <h4 className="text-base font-bold text-ink">{data.title || "Pull request"}</h4>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-muted">
+            <StatusDot dot={DOTS[data.status] ?? "bg-line-strong"}>{valueLabel(data.status)}</StatusDot>
+            <Branches from={data.branch} into={data.target_branch} />
+            {facts && <span>{facts}</span>}
           </div>
         </div>
-
-        {/* Diff Stats */}
-        <div className="flex items-center gap-2">
-          {data.additions !== undefined && (
-            <span className="text-caption font-mono font-bold text-success-text bg-success-soft border border-success-text/35 px-2 py-0.5 rounded-sm">
-              +{data.additions}
-            </span>
-          )}
-          {data.deletions !== undefined && (
-            <span className="text-caption font-mono font-bold text-ink-muted bg-surface-raised border border-line px-2 py-0.5 rounded-sm">
-              -{data.deletions}
-            </span>
-          )}
-          {data.changed_files_count !== undefined && (
-            <span className="text-caption font-mono text-ink-muted bg-surface-raised px-2 py-0.5 rounded-sm border border-line flex items-center gap-1">
-              <FileCode className="h-3.5 w-3.5" />
-              {data.changed_files_count} files
-            </span>
-          )}
-        </div>
       </div>
-
-      {/* Footer & Actions */}
-      <div className="p-3 bg-bg flex items-center justify-between gap-3 border-t border-line">
-        <div className="flex items-center gap-2 text-caption text-ink-muted">
-          {(data.author_name || data.author_role) && (
-            <>
-              <Sparkles className="h-3.5 w-3.5 text-ink-muted" />
-              <span>
-                Author: {data.author_name && data.author_role ? `${data.author_name} (${data.author_role})` : (data.author_name || data.author_role)}
-              </span>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {safeExternalHref(data.pr_url) && (
-            <a
-              href={safeExternalHref(data.pr_url)!}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
-              <span>View on GitHub</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          )}
-        </div>
-      </div>
-    </div>
+      {url && (
+        <a href={url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+          <span>View on GitHub</span>
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      )}
+    </section>
   );
 }

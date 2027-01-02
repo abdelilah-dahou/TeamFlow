@@ -1,16 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  CheckCircle2,
-  XCircle,
-  Clock,
-  ShieldCheck,
-  ChevronDown,
-  ChevronUp,
-  ListChecks,
-} from "lucide-react";
+import { useState } from "react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
+import { ProgressTrack } from "@/components/ui/track";
+import { StatusDot } from "@/lib/ui";
+import { cn, valueLabel } from "@/lib/utils";
 
 export interface ValidationItem {
   id: string;
@@ -32,175 +27,86 @@ export interface ValidationContractData {
   coverage_percentage?: number;
 }
 
-export function ValidationContractCard({
-  contract,
-  interactive = true,
-  onStatusChange,
-}: {
+interface ValidationContractCardProps {
   contract: ValidationContractData;
   interactive?: boolean;
   onStatusChange?: (updatedItems: ValidationItem[]) => void;
-}) {
-  const [items, setItems] = useState<ValidationItem[]>(contract.items || []);
-  const [isExpanded, setIsExpanded] = useState(true);
+}
 
-  const passedCount = items.filter((i) => i.passed).length;
-  const totalCount = items.length;
-  const isFullyPassed = totalCount > 0 && passedCount === totalCount;
-  const hasBlocker = items.some((i) => !i.passed && i.blocker);
+/** What has to be true before something is done, each point with its tick. */
+export function ValidationContractCard({ contract, interactive = true, onStatusChange }: ValidationContractCardProps) {
+  const [items, setItems] = useState<ValidationItem[]>(contract.items || []);
+  const passed = items.filter((item) => item.passed).length;
+  const isComplete = items.length > 0 && passed === items.length;
+  const isBlocked = items.some((item) => !item.passed && item.blocker);
 
   const toggleItem = (id: string) => {
-    if (!interactive) return;
-    const updated = items.map((i) => (i.id === id ? { ...i, passed: !i.passed } : i));
+    const updated = items.map((item) => (item.id === id ? { ...item, passed: !item.passed } : item));
     setItems(updated);
-    if (onStatusChange) onStatusChange(updated);
-    toast.success("Validation contract updated");
+    onStatusChange?.(updated);
+    toast.success("Criteria updated");
   };
 
   return (
-    <div className="rounded-card border border-line bg-surface shadow-float overflow-hidden transition-all duration-200">
-      {/* Contract Header */}
-      <div className="flex items-center justify-between p-4 bg-bg border-b border-line">
-        <div className="flex items-center gap-3">
-          <div
-            className={`h-9 w-9 rounded-control flex items-center justify-center border ${
-              isFullyPassed
-                ? "bg-success-soft border-success-text/35 text-success-text"
-                : hasBlocker
-                ? "bg-red-soft border-red-line text-red-text"
-                : "bg-warning-soft border-warning-text/35 text-warning-text"
-            }`}
-          >
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-ink">
-                {contract.title || "QA validation contract · Definition of done"}
-              </h4>
-              <span
-                className={`text-caption font-mono font-bold px-2 py-0.5 rounded-sm border ${
-                  isFullyPassed
-                    ? "bg-success-soft text-success-text border-success-text/35"
-                    : hasBlocker
-                    ? "bg-red-soft text-red-text border-red-line"
-                    : "bg-warning-soft text-warning-text border-warning-text/35"
-                }`}
-              >
-                {isFullyPassed ? "Accepted" : hasBlocker ? "QA rejected" : "Reviewing"}
-              </span>
-            </div>
-            <p className="text-caption text-ink-muted mt-0.5">
-              {contract.summary || "Autonomous QA decision gate checks against acceptance criteria."}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {contract.coverage_percentage !== undefined && (
-            <span className="text-caption font-mono px-2.5 py-1 rounded-control bg-surface-raised border border-line text-ink font-semibold">
-              Coverage: <span className="font-mono text-ink">{contract.coverage_percentage}%</span>
-            </span>
+    <section className="rounded-card border border-line bg-surface text-xs">
+      <header className="p-4 pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <h4 className="text-base font-bold text-ink">{contract.title || "Acceptance criteria"}</h4>
+          {isComplete ? (
+            <StatusDot dot="bg-success-text">All met</StatusDot>
+          ) : (
+            <StatusDot dot={isBlocked ? "bg-red" : "bg-line-strong"}>{isBlocked ? "Something blocks it" : "Not yet"}</StatusDot>
           )}
-          <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-raised transition cursor-pointer"
-            aria-label={isExpanded ? "Collapse contract" : "Expand contract"}
-          >
-            {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
         </div>
-      </div>
-
-      {/* Contract Body */}
-      {isExpanded && (
-        <div className="p-4 space-y-3">
-          {/* Progress Overview Bar */}
-          <div className="space-y-1.5 bg-bg p-3 rounded-control border border-line">
-            <div className="flex justify-between text-caption font-mono font-semibold text-ink-muted">
-              <span className="flex items-center gap-1.5">
-                <ListChecks className="h-3.5 w-3.5 text-ink-muted" />
-                <span>Verification score</span>
-              </span>
-              <span className={isFullyPassed ? "text-success-text font-bold" : "text-warning-text font-bold"}>
-                {passedCount} of {totalCount} Criteria satisfied ({totalCount > 0 ? Math.round((passedCount / totalCount) * 100) : 0}%)
-              </span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-raised">
-              <div
-                className={`h-full transition-all duration-300 ${
-                  isFullyPassed ? "bg-success-text" : hasBlocker ? "bg-red-hover" : "bg-warning-text"
-                }`}
-                style={{ width: `${totalCount > 0 ? (passedCount / totalCount) * 100 : 0}%` }}
+        {contract.summary && <p className="mt-0.5 text-ink-muted">{contract.summary}</p>}
+        <div className="mt-3 flex items-center gap-3">
+          <ProgressTrack className="flex-1" value={items.length ? (passed / items.length) * 100 : 0} label="Criteria met" />
+          <span className="shrink-0 tabular-nums text-ink-muted">
+            {passed} of {items.length}
+          </span>
+        </div>
+      </header>
+      <ul className="divide-y divide-line border-t border-line">
+        {items.map((item) => (
+          <li key={item.id}>
+            <label className={cn("flex min-h-11 items-start gap-3 px-4 py-3", interactive && "cursor-pointer hover:bg-surface-raised")}>
+              <input
+                type="checkbox"
+                className="peer sr-only"
+                checked={item.passed}
+                disabled={!interactive}
+                onChange={() => toggleItem(item.id)}
               />
-            </div>
-          </div>
-
-          {/* Checklist Items */}
-          <div className="space-y-2">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                onClick={() => toggleItem(item.id)}
-                className={`group flex items-start gap-3 p-3 rounded-control border transition-all ${
-                  interactive ? "cursor-pointer hover:border-line-strong" : ""
-                } ${
-                  item.passed
-                    ? "bg-bg border-line"
-                    : item.blocker
-                    ? "bg-red-soft border-red-line"
-                    : "bg-bg border-line"
-                }`}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-sm border peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
+                  item.passed ? "border-success-text bg-success-soft text-success-text" : "border-line-strong"
+                )}
               >
-                <div className="mt-0.5 shrink-0">
-                  {item.passed ? (
-                    <CheckCircle2 className="h-4 w-4 text-success-text" />
-                  ) : item.blocker ? (
-                    <XCircle className="h-4 w-4 text-ink-muted" />
-                  ) : (
-                    <Clock className="h-4 w-4 text-warning-text" />
-                  )}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-xs font-semibold ${
-                        item.passed ? "text-ink-muted line-through opacity-80" : "text-ink"
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                    {item.blocker && (
-                      <span className="text-caption font-bold px-1.5 py-0.5 rounded-sm bg-surface-raised border border-line text-ink-muted">
-                        Blocker
-                      </span>
-                    )}
-                    {item.category && (
-                      <span className="text-caption font-mono text-ink-muted bg-surface-raised px-1.5 py-0.5 rounded-sm border border-line capitalize">
-                        {item.category}
-                      </span>
-                    )}
-                  </div>
-                  {item.notes && (
-                    <p className="text-caption text-ink-muted mt-1 font-mono">{item.notes}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Footer with sign-off details */}
-          <div className="flex items-center justify-between pt-2 border-t border-line text-caption text-ink-muted font-mono">
-            <span>Inspector: {contract.qa_agent_name || "QA agent"}</span>
-            {contract.automated_tests_total !== undefined && (
-              <span>
-                Automated suite: {contract.automated_tests_passed || 0}/{contract.automated_tests_total} passed
+                {item.passed && <Check className="h-3.5 w-3.5" />}
               </span>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+              <span className="min-w-0">
+                <span className="block font-medium text-ink">{item.label}</span>
+                <span className="block text-caption text-ink-muted">
+                  {item.category && valueLabel(item.category)}
+                  {item.blocker && !item.passed && <span className="text-red-text">{item.category ? ", blocks the release" : "Blocks the release"}</span>}
+                </span>
+                {item.notes && <span className="block break-words text-caption text-ink-muted">{item.notes}</span>}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <footer className="flex flex-wrap gap-x-4 border-t border-line px-4 py-2.5 text-caption text-ink-muted">
+        <span>Checked by: {contract.qa_agent_name || "QA agent"}</span>
+        {contract.automated_tests_total !== undefined && (
+          <span>
+            Tests: {contract.automated_tests_passed || 0} of {contract.automated_tests_total} passed
+          </span>
+        )}
+        {contract.coverage_percentage !== undefined && <span>Coverage: {contract.coverage_percentage}%</span>}
+      </footer>
+    </section>
   );
 }

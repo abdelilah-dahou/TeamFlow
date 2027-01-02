@@ -1,14 +1,3 @@
-"use client";
-
-import React from "react";
-import {
-  Activity,
-  Cpu,
-  Coins,
-  Clock,
-  Zap,
-} from "lucide-react";
-
 export interface AgentRunData {
   session_id: string;
   total_tokens?: number;
@@ -20,85 +9,29 @@ export interface AgentRunData {
   steps_count?: number;
 }
 
+/** What one run took: time, tokens and money. */
 export function AgentRunCard({ data }: { data: AgentRunData }) {
-  const formattedCost =
-    typeof data.cost_usd === "number"
-      ? `$${data.cost_usd.toFixed(4)}`
-      : data.cost_usd
-      ? String(data.cost_usd)
-      : null;
-
+  const cost = typeof data.cost_usd === "number" ? `$${data.cost_usd.toFixed(4)}` : data.cost_usd;
+  const facts = [
+    ["Time", data.duration_seconds === undefined ? undefined : `${data.duration_seconds.toFixed(1)} s`],
+    ["Tokens", data.total_tokens?.toLocaleString("en-US")],
+    ["Cost", cost],
+    ["Model", data.model],
+  ].filter(([, value]) => value);
   return (
-    <div className="rounded-card border border-line bg-surface shadow-float overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between p-3.5 bg-surface-raised border-b border-line">
-        <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-control bg-surface-raised border border-line text-ink-muted flex items-center justify-center">
-            <Zap className="h-4 w-4" />
+    <section aria-label="Last run" className="rounded-card border border-line bg-surface p-4">
+      <h3 className="text-base font-bold text-ink">Last run</h3>
+      <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
+        {facts.map(([name, value]) => (
+          <div key={name}>
+            <dt className="text-caption text-ink-muted">{name}</dt>
+            <dd className="break-all text-sm font-semibold tabular-nums text-ink">{value}</dd>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="type-overline text-ink">
-                Agent run
-              </span>
-            </div>
-            <div className="text-caption font-mono text-ink-muted truncate max-w-xs mt-0.5">
-              session: <span className="text-ink-muted font-semibold">{data.session_id}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Metrics Row */}
-      <div className="flex flex-wrap gap-2 p-3 bg-bg border-b border-line text-xs">
-        {data.total_tokens !== undefined && (
-          <div className="flex-1 min-w-[120px] p-2.5 rounded-control bg-surface border border-line">
-            <div className="type-overline flex items-center gap-1 text-ink-muted">
-              <Cpu className="h-3.5 w-3.5 text-ink-muted" />
-              <span>Tokens</span>
-            </div>
-            <div className="text-sm font-bold text-ink font-mono mt-1">
-              {data.total_tokens.toLocaleString()}
-            </div>
-          </div>
-        )}
-
-        {formattedCost && (
-          <div className="flex-1 min-w-[120px] p-2.5 rounded-control bg-surface border border-line">
-            <div className="type-overline flex items-center gap-1 text-ink-muted">
-              <Coins className="h-3.5 w-3.5 text-success-text" />
-              <span>Cost</span>
-            </div>
-            <div className="text-sm font-bold text-success-text font-mono mt-1">
-              {formattedCost}
-            </div>
-          </div>
-        )}
-
-        {data.duration_seconds !== undefined && (
-          <div className="flex-1 min-w-[120px] p-2.5 rounded-control bg-surface border border-line">
-            <div className="type-overline flex items-center gap-1 text-ink-muted">
-              <Clock className="h-3.5 w-3.5 text-warning-text" />
-              <span>Latency</span>
-            </div>
-            <div className="text-sm font-bold text-ink font-mono mt-1">
-              {data.duration_seconds.toFixed(2)}s
-            </div>
-          </div>
-        )}
-
-        {data.model && (
-          <div className="flex-1 min-w-[120px] p-2.5 rounded-control bg-surface border border-line">
-            <div className="type-overline flex items-center gap-1 text-ink-muted">
-              <Activity className="h-3.5 w-3.5 text-info-text" />
-              <span>Model</span>
-            </div>
-            <div className="text-xs font-bold text-ink font-mono mt-1 truncate">
-              {data.model}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+        ))}
+      </dl>
+      <p className="mt-3 break-all font-mono text-caption text-ink-muted" title="The number of this run, for the logs">
+        {data.session_id}
+      </p>
+    </section>
   );
 }

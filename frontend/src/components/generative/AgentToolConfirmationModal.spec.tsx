@@ -29,22 +29,22 @@ function render(props: Partial<Parameters<typeof AgentToolConfirmationModal>[0]>
 describe("release approval modal", () => {
   it("shows the approve and reject actions to someone who may decide", () => {
     const html = render({ canDecide: true });
-    expect(html).toContain("Approve execution");
-    expect(html).toContain("Reject action");
+    expect(html).toContain("Approve release");
+    expect(html).toContain("Reject release");
     expect(html).not.toContain("Waiting for a workspace owner");
   });
 
   it("shows no buttons to someone who may not decide", () => {
     const html = render({ canDecide: false });
     expect(html).toContain("Waiting for a workspace owner or admin to approve this release.");
-    expect(html).not.toContain("Approve execution");
-    expect(html).not.toContain("Reject action");
+    expect(html).not.toContain("Approve release");
+    expect(html).not.toContain("Reject release");
   });
 
   it("keeps reject disabled until a reason is typed", () => {
     const html = render({ canDecide: true });
     // The reject button renders disabled while the reason field is empty.
-    const rejectSegment = html.slice(0, html.indexOf("Reject action"));
+    const rejectSegment = html.slice(0, html.indexOf("Reject release"));
     expect(rejectSegment.lastIndexOf("disabled")).toBeGreaterThan(
       rejectSegment.lastIndexOf("<button")
     );

@@ -14,8 +14,8 @@ const shown = (content: string, writtenByAgent: boolean, metadata?: Record<strin
 describe("cards in comments", () => {
   it.each([
     ["pr", pullRequest, "View on GitHub|Add totals</h4>"],
-    ["deployment", deployment, "DevOps CI/CD deployment"],
-    ["validation", validation, "Inspector:"],
+    ["deployment", deployment, "Deployment to production"],
+    ["validation", validation, "Checked by:"],
   ])("show a %s card for an agent, and plain text for a person", (kind, data, mark) => {
     expect(shown(block(kind, data), true)).toMatch(new RegExp(mark));
     const person = shown(block(kind, data), false);
@@ -37,7 +37,7 @@ describe("cards in comments", () => {
   });
 
   it("come from what the server wrote next to an event", () => {
-    expect(shown("Released", false, { deployment })).toContain("DevOps CI/CD deployment");
-    expect(shown("Released", false, { deployment: "x" })).not.toContain("DevOps");
+    expect(shown("Released", false, { deployment })).toContain("Deployment to production");
+    expect(shown("Released", false, { deployment: "x" })).not.toContain("Deployment to");
   });
 });
