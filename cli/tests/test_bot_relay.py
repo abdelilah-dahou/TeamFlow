@@ -291,6 +291,15 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(server.results(), ["sent", "answered"])
         self.assertIn("No bot was messaged", server.reports[1]["body"])
 
+    def test_practice_answers_again_after_a_restart(self):
+        for _ in range(2):
+            server = FakeTeamFlow(ticket())
+            self.bots = PracticeBot()
+            relay = self._relay(server)
+            relay.tick()
+            relay.tick()
+            self.assertEqual(server.results(), ["sent", "answered"])
+
     def test_deliver_handles_409_conflict_cleanly(self):
         server = FakeTeamFlow(ticket())
         server.report_status = 409
