@@ -16,6 +16,7 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { KeycloakDto } from './dto/keycloak.dto.js';
 import { ClerkDto } from './dto/clerk.dto.js';
 import { LogoutDto } from './dto/logout.dto.js';
+import { NeedsPasswords } from './password-sign-in.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
@@ -38,6 +39,7 @@ export class AuthController {
 
   @Public()
   @LimitPasswordTries(SIGN_UP_PER_ADDRESS)
+  @NeedsPasswords()
   @Post('register')
   @ApiOperation({ summary: 'Register a new user account' })
   async register(@Body() dto: RegisterDto) {
@@ -46,6 +48,7 @@ export class AuthController {
 
   @Public()
   @LimitPasswordTries()
+  @NeedsPasswords()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in and obtain JWT access/refresh token pair' })
@@ -100,6 +103,7 @@ export class AuthController {
   @Post('change-password')
   @LimitPasswordTries() // after the sign-in check below, which tells whose password it is
   @UseGuards(JwtAuthGuard)
+  @NeedsPasswords()
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Change user password' })

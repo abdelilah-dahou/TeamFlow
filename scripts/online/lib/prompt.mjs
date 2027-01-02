@@ -20,6 +20,7 @@ export async function prompt() {
 export function ownerProgram(name, args = []) {
   const { passed, projects } = readMade();
   if (!passed.access) throw new Stop('The tables are not ready yet. We have to finish going online first.');
-  const env = { ...plainEnvironment(), ...requireRightDatabase(readSettings('owner.env')), AGENT_EMAIL_DOMAIN: readSettings('api.env').AGENT_EMAIL_DOMAIN };
+  const { AGENT_EMAIL_DOMAIN, PASSWORD_SIGN_IN } = readSettings('api.env');
+  const env = { ...plainEnvironment(), ...requireRightDatabase(readSettings('owner.env')), AGENT_EMAIL_DOMAIN, PASSWORD_SIGN_IN };
   return { command: ['dist/setup/main.js', name, ...args], options: { cwd: join(ROOT, 'backend-nest'), env }, webAddress: projects.web?.address };
 }

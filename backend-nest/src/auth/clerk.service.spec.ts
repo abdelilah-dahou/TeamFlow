@@ -144,6 +144,17 @@ describe('ClerkService', () => {
       ).rejects.toThrow('does not identify');
     });
 
+    it('refuses a session with open sign-up steps', async () => {
+      await expect(service.verifyClerkToken(sign(header, claims({ sts: 'pending' })))).rejects.toThrow('Finish signing up');
+      await expect(service.verifyClerkToken(sign(header, claims({ sts: 'active' })))).resolves.toBeTruthy();
+    });
+
+    it('refuses a token without an authorized party once the web app is known', async () => {
+      vi.stubEnv('CLERK_AUTHORIZED_PARTIES', 'https://app.example.test');
+      build();
+      await expect(service.verifyClerkToken(sign(header, claims()))).rejects.toThrow('another origin');
+    });
+
     it.each(['CLERK_AUTHORIZED_PARTIES', 'FRONTEND_URL', 'CORS_ALLOWED_ORIGINS'])('checks the authorized party against %s', async (name) => {
       vi.stubEnv(name, 'https://app.example.test');
       build();

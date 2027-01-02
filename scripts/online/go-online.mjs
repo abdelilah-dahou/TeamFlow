@@ -6,8 +6,9 @@
 //   node scripts/online/go-online.mjs --yes-go-online agents-on    lets agents work (costs money), or agents-off
 //
 // Two options may follow the first word, in any order:
-//   --private-try-out   the two Supabase switches may still be open. They must be changed before real
-//                       users come. That no data can be read from outside is always checked.
+//   --private-try-out   the two Supabase switches may still be open, and Clerk may run with development keys.
+//                       Both must change before real users come. That no data can be read from outside is
+//                       always checked.
 //   --key-later         the Gemini key may still be missing. The owner adds it on vercel.com later, and
 //                       agents-on refuses until then.
 //

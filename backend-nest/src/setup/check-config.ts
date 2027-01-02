@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
-import { aiIsForAll, registrationIsOpen } from '../common/modes.js';
+import { addresses, clerkProblems } from '../auth/clerk-settings.js';
+import { aiIsForAll, passwordsAreOn, registrationIsOpen } from '../common/modes.js';
 import { hookWorkspace } from '../deployments/provider.js';
 import { configuredProviders } from '../engine/model/providers.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
@@ -38,15 +39,31 @@ function webAddress(env: Env): Finding {
   return finding('Web address', known ? [] : ['CORS_ALLOWED_ORIGINS or FRONTEND_URL is not set'], 'set');
 }
 
-/** Signing in by e-mail and password needs no setting. Clerk and Keycloak may stay off, but not half on. */
+/** Online, only tokens that were made for exactly the web app may count. */
+function clerkParties(env: Env): string[] {
+  const web = addresses(env.CORS_ALLOWED_ORIGINS || env.FRONTEND_URL);
+  const same = addresses(env.CLERK_AUTHORIZED_PARTIES).join() === web.join();
+  return isOnline(env) && !same ? ['CLERK_AUTHORIZED_PARTIES must be exactly the address of the web app'] : [];
+}
+
+/**
+ * CLERK_KEY_ON_VERCEL: the command that goes online saw the secret key there, where nobody can read it.
+ * Clerk and Keycloak may stay off while passwords are on, but not half on.
+ */
 function signIn(env: Env): Finding {
+  const passwords = passwordsAreOn(env);
+  const clerk = has(env, 'CLERK_SECRET_KEY') || has(env, 'CLERK_PUBLISHABLE_KEY') || has(env, 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY') || has(env, 'CLERK_KEY_ON_VERCEL');
+  const hidden = has(env, 'CLERK_KEY_ON_VERCEL') && !has(env, 'CLERK_SECRET_KEY');
+  const problems = clerk || !passwords ? [...clerkProblems(env), ...clerkParties(env)] : [];
+  const open = problems.filter((problem) => !(hidden && problem === 'CLERK_SECRET_KEY is not set'));
+  if (!['', 'on', 'off'].includes(env.PASSWORD_SIGN_IN?.trim().toLowerCase() ?? '')) open.push('PASSWORD_SIGN_IN must be "on" or "off"');
   const services = [
-    { label: 'Clerk', set: has(env, 'CLERK_SECRET_KEY'), other: has(env, 'CLERK_PUBLISHABLE_KEY') || has(env, 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY'), needs: 'CLERK_SECRET_KEY and CLERK_PUBLISHABLE_KEY' },
     { label: 'Keycloak', set: has(env, 'KEYCLOAK_CLIENT_ID'), other: has(env, 'KEYCLOAK_URL') || has(env, 'KEYCLOAK_ISSUER_URL'), needs: 'KEYCLOAK_CLIENT_ID and KEYCLOAK_URL' },
   ];
   const half = services.filter(({ set, other }) => set !== other);
-  const states = services.map(({ label, set }) => `${label}: ${set ? 'on' : 'off'}`).join(', ');
-  return finding('Sign-in', half.map(({ label, needs }) => `${label} is half set: it needs ${needs}, or neither`), `e-mail and password; ${states}`);
+  const states = [{ label: 'Clerk', set: clerk }, ...services].map(({ label, set }) => `${label}: ${set ? 'on' : 'off'}`).join(', ');
+  open.push(...half.map(({ label, needs }) => `${label} is half set: it needs ${needs}, or neither`));
+  return finding('Sign-in', open, `${passwords ? 'e-mail and password' : 'no passwords'}; ${states}${hidden ? '. The secret key is on Vercel; its value cannot be checked here' : ''}`);
 }
 
 /** MODEL_KEY_ON_VERCEL: the command that goes online saw a key there, where nobody can read it. */
@@ -97,7 +114,7 @@ function access(env: Env): Finding {
 function safety(env: Env): Finding {
   const onlyLocal = ['ALLOW_MOCK_BILLING', 'OUTBOUND_ALLOW_PRIVATE_HOSTS', 'AGENT_ALLOW_PLATFORM_GITHUB_TOKEN', 'ENABLE_API_DOCS'];
   const problems = onlyLocal.filter((name) => env[name]?.trim().toLowerCase() === 'true').map((name) => `${name} is true`);
-  problems.push(...['LLM_FIXTURE_DIR', 'SEO_LOCAL_TARGET_REWRITES'].filter((name) => has(env, name)).map((name) => `${name} is set`));
+  problems.push(...['LLM_FIXTURE_DIR', 'SEO_LOCAL_TARGET_REWRITES', 'CLERK_ISSUER', 'CLERK_API_URL'].filter((name) => has(env, name)).map((name) => `${name} is set`));
   if (env.TRUST_PROXY === 'false') problems.push('TRUST_PROXY is false, so all visitors would share one sign-in limit');
   if (!isOnline(env)) return finding('Safety', [], 'not checked: these are not online settings (VERCEL is not set)');
   return finding('Safety', problems, 'no local-only setting is on');

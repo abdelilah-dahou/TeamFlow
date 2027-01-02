@@ -1,6 +1,7 @@
 // What going online would make or change, and where. Only reads, and shows no secret.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { clerkState } from './clerk.mjs';
 import { exists, readMade, SETTINGS } from './files.mjs';
 import { lookForKey } from './key.mjs';
 import { commit, existingProjects, missingLimits, PARTS, readSwitches } from './parts.mjs';
@@ -9,6 +10,12 @@ import { TARGET } from './target.mjs';
 import { differences, teamId, wantedProject } from './vercel.mjs';
 
 const say = (text = '') => console.log(text);
+
+/** How a setting is sent, or why it is not. */
+function settingNote(key, { secret, byOwner }, keyNote) {
+  if (byOwner) return 'secret, NOT sent. Only the owner adds it on Vercel; it stays as it is';
+  return (key === 'GEMINI_API_KEY' && keyNote) || `${secret ? 'secret' : 'not secret'}, Production only`;
+}
 
 async function planProjects(made, keyNote) {
   const team = await teamId();
@@ -23,12 +30,13 @@ async function planProjects(made, keyNote) {
     say(`    folder ${rootDirectory}, ${framework ?? 'no framework preset'}, Node ${nodeVersion}, region ${TARGET.region} (Paris)`);
     say('    Standard Protection, system variables available, not connected to GitHub');
     say(`    address: ${made.projects[part]?.address ?? `free, ends in .vercel.app. Vercel chooses it: ${name}.vercel.app may belong to somebody else`}`);
-    for (const [key, { secret }] of Object.entries(SETTINGS[part])) say(`    setting ${key}: ${(key === 'GEMINI_API_KEY' && keyNote) || `${secret ? 'secret' : 'not secret'}, Production only`}`);
+    for (const [key, setting] of Object.entries(SETTINGS[part])) say(`    setting ${key}: ${settingNote(key, setting, keyNote)}`);
   }
   const missing = missingLimits();
   if (missing.length) say(`  This version of the app does not read ${missing.join(' and ')} yet, so agents cannot be switched on.`);
   say(`  AGENT_RUNS_ENABLED=${made.agentRuns}, AGENT_EMAIL_DOMAIN=${TARGET.agentEmailDomain}`);
   say('  REGISTRATION_MODE=open, AI_ACCESS_MODE=approved, AGENT_MAX_RUNS_PER_DAY=50 for each workspace');
+  say('  PASSWORD_SIGN_IN=off: Clerk is the only way to sign in');
 }
 
 async function planDatabase() {
@@ -39,7 +47,7 @@ async function planDatabase() {
   say('  Nothing else is made, changed or removed there.');
 }
 
-async function planOwner(tryOut, keyState) {
+async function planOwner(tryOut, keyState, clerk) {
   say('\nSTILL TO DO BY THE OWNER');
   const words = { OK: 'done ', WARN: 'later', FAIL: 'TO DO' };
   for (const { title, link, status, detail } of await readSwitches(tryOut)) {
@@ -47,7 +55,9 @@ async function planOwner(tryOut, keyState) {
   }
   if (tryOut) say('  "later" means: no condition for a private try-out, but it must be done before real users come.');
   say(`  ${keyState}  The Gemini key: owner-gemini-key.cmd here, or GEMINI_API_KEY on vercel.com, for Production`);
-  say('  after  The owner account: owner-first-admin.cmd here, or they register on the site and we run make-owner.mjs');
+  say(`  ${clerk.key ? 'TO DO' : 'done '}  The publishable key of Clerk, in clerk.env${clerk.key ? `\n           now: ${clerk.key}` : ''}`);
+  say(`  ${clerk.secret ? 'TO DO' : 'done '}  The secret key of Clerk, on Vercel${clerk.secret ? `\n           now: ${clerk.secret}` : ''}`);
+  say('  after  The owner account: they sign up on the site with Clerk, and we run make-owner.mjs');
 }
 
 /** What is said about the key, and why it is not sent, if so. */
@@ -72,5 +82,5 @@ export async function plan({ tryOut, keyLater }) {
   say(`  Read only: ${TARGET.secretsFolder}${needed.length ? `. MISSING: ${needed.join(', ')}` : ''}`);
   say('\nORDER. It stops at the first problem.');
   PARTS.forEach(({ name, what }, index) => say(`  ${index + 1}. ${name.padEnd(9)} ${what}`));
-  await planOwner(tryOut, keyState);
+  await planOwner(tryOut, keyState, await clerkState({ tryOut }));
 }

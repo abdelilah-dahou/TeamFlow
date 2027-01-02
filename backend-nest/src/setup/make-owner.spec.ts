@@ -1,12 +1,12 @@
 import { makeOwner, OWNER_WORKSPACE } from './make-owner.js';
 
 const person = (id: number, more: object = {}) => ({
-  id, email: `person${id}@example.test`, password: 'pbkdf2_kept', agentKey: '', role: 'ceo', isStaff: false, isSuperuser: false,
+  id, email: `person${id}@example.test`, password: 'pbkdf2_kept', clerkId: null, agentKey: '', role: 'ceo', isStaff: false, isSuperuser: false,
   isActive: true, userStatus: 'active', dateJoined: new Date('2027-01-02T10:20:30Z'), organizationId: id * 10,
   organization: { id: id * 10, name: `Workspace ${id}`, founderId: id }, ...more,
 });
 
-function setup(people: any[]) {
+function setup(people: any[], env: Record<string, string | undefined> = {}) {
   const screen: string[] = [];
   const db: any = {
     $executeRaw: vi.fn(),
@@ -22,16 +22,16 @@ function setup(people: any[]) {
   };
   const terminal: any = { say: (text: string) => screen.push(text), ask: () => expect.fail('asked'), askHidden: () => expect.fail('asked') };
   const unchanged = () => [db.user.update, db.organization.update].forEach((change) => expect(change).not.toHaveBeenCalled());
-  return { screen, db, unchanged, run: (...args: string[]) => makeOwner(db, terminal, args) };
+  return { screen, db, unchanged, run: (...args: string[]) => makeOwner(db, terminal, args, env) };
 }
 
 describe('make an account the owner', () => {
   it('lists people with what the owner can recognise, and no agents', async () => {
-    const { run, screen, unchanged } = setup([person(1), person(2, { isStaff: true }), person(3, { agentKey: 'pm' }), person(4, { email: 'pm+organization-1@teamflow.dev' })]);
+    const { run, screen, unchanged } = setup([person(1), person(2, { isStaff: true, clerkId: 'user_2' }), person(3, { agentKey: 'pm' }), person(4, { email: 'pm+organization-1@teamflow.dev' })]);
     await run('--list');
     expect(screen.slice(1)).toEqual([
-      'id 1  "person1@example.test"  workspace "Workspace 1"  registered 2027-01-02 10:20 UTC',
-      'id 2  "person2@example.test"  workspace "Workspace 2"  registered 2027-01-02 10:20 UTC  OWNER',
+      'id 1  "person1@example.test"  workspace "Workspace 1"  registered 2027-01-02 10:20 UTC  Clerk not linked',
+      'id 2  "person2@example.test"  workspace "Workspace 2"  registered 2027-01-02 10:20 UTC  Clerk linked  OWNER',
     ]);
     unchanged();
   });
@@ -71,6 +71,18 @@ describe('make an account the owner', () => {
   ])('refuses %s', async (_what, more, reason) => {
     const { run, unchanged } = setup([person(1, more)]);
     await expect(run('--account', '1')).rejects.toThrow(reason);
+    unchanged();
+  });
+
+  it('takes an account made with Clerk, and with passwords off no other one', async () => {
+    const withClerk = person(1, { clerkId: 'user_1', password: '!sso_clerk_x' });
+    for (const env of [{}, { PASSWORD_SIGN_IN: 'off' }]) {
+      const { run, db } = setup([withClerk], env);
+      await run('--account', '1');
+      expect(db.user.update.mock.calls).toEqual([[{ where: { id: 1 }, data: { role: 'ceo', isStaff: true } }]]);
+    }
+    const { run, unchanged } = setup([person(1)], { PASSWORD_SIGN_IN: 'off' });
+    await expect(run('--account', '1')).rejects.toThrow('Nobody can sign in to account 1 with Clerk');
     unchanged();
   });
 

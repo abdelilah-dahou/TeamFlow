@@ -93,7 +93,7 @@ echo "$TEAMFLOW_PASSWORD" | teamflow login https://teamflow.example.com -e ceo@e
 
 `teamflow whoami` shows the account and workspace in use. `teamflow logout` ends the session on the server too.
 
-Only email and password accounts can log in for now. Workspaces that sign in only through Clerk or Keycloak SSO are not supported yet.
+Only email and password accounts can log in for now. A TeamFlow where people sign in only through Clerk (`PASSWORD_SIGN_IN=off`, as online) or Keycloak SSO is not supported yet.
 
 ## One-shot commands
 

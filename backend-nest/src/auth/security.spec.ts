@@ -488,6 +488,17 @@ describe('Clerk sign-in provisioning', () => {
     expect(store.endAllSessions).toHaveBeenCalledWith(3);
   });
 
+  it('finds the account another tab made at the same moment', async () => {
+    const { service } = setup();
+    const { prisma } = service as any;
+    prisma.$transaction.mockRejectedValueOnce(Object.assign(new Error('unique'), { code: 'P2002' }));
+    await service.clerkLogin({ token: 'verified' });
+    expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+
+    prisma.$transaction.mockRejectedValue(Object.assign(new Error('down'), { code: 'P1001' }));
+    await expect(service.clerkLogin({ token: 'verified' })).rejects.toThrow('down');
+  });
+
   it('refuses AI agent seats and reserved agent addresses', async () => {
     const agent = { id: 3, email: 'person@gmail.com', isActive: true, agentKey: 'qa' };
     await expect(setup({ linked: agent }).service.clerkLogin({ token: 'verified' })).rejects.toThrow(

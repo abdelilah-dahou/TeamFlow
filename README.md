@@ -138,7 +138,7 @@ sequenceDiagram
 - **🔒 Dedicated Repository Isolation:** Every user project is developed in an isolated directory (`generated_projects/<id>_<slug>/`) with its own standalone Git repository and author signatures. The parent TeamFlow platform is never polluted.
 - **📡 Real-Time Swarm Live Stream:** Interactive UI modal with auto-sync (3.5s) streaming inter-agent dialogues (`➔ @Marcus Aurelius`), status transitions, and unified code diffs.
 - **📊 Enterprise Observability:** Every agent invocation is traced to **Langfuse** with `session_id = ticket-{id}` and grounded in **pgvector RAG**.
-- **🛡️ Production-Grade Security:** Hardened multi-tenant access, Keycloak SSO integration, and removal of hardcoded demo credentials.
+- **🛡️ Production-Grade Security:** Hardened multi-tenant access, sign-in with Clerk (the only way online) or with email and password, optional Keycloak SSO, and removal of hardcoded demo credentials.
 
 ---
 

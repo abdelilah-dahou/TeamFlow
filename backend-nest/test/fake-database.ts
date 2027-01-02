@@ -14,6 +14,8 @@ const RELATIONS: Record<string, Record<string, [table: string, key: string]>> = 
 const DEFAULTS: Record<string, () => Row> = {
   agentExecutionTrace: () => ({ status: 'running', steps: [], tokensUsed: 0, costUsd: 0, durationSeconds: 0, workflowRunId: null, finishedAt: null }),
   approvalRequest: () => ({ status: 'pending', kind: 'release', result: null, workflowRunId: null, decidedAt: null, decidedById: null, decisionReason: '' }),
+  organization: () => ({ subscriptionTier: 'free', subscriptionStatus: 'active' }),
+  user: () => ({ isActive: true, agentKey: '', isStaff: false, userStatus: 'active', dateJoined: new Date() }),
 };
 const UNIQUE = ['id', 'stepKey', 'workflowRunId', 'sourceKey'];
 
@@ -112,6 +114,7 @@ export class FakeDatabase {
     return Object.entries(where).every(([key, wanted]) => {
       if (wanted === undefined) return true;
       if (key === 'OR') return wanted.some((one: Row) => this.matches(table, row, one));
+      if (key === 'userId_organizationId') return this.matches(table, row, wanted);
       if (RELATIONS[table]?.[key]) return this.matches(RELATIONS[table][key][0], this.related(table, row, key), wanted);
       const value = row[key] ?? null;
       if (isNull(wanted)) return value === null;
@@ -159,8 +162,12 @@ export class FakeDatabase {
         return found().map((row) => this.show(table, row));
       case 'count':
         return found().length;
-      case 'create':
-        return this.show(table, this.create(table, data));
+      case 'create': {
+        const { memberships, ...own } = data;
+        const row = this.create(table, own);
+        if (memberships) this.create('membership', { status: 'active', organizationId: row.id, ...memberships.create });
+        return this.show(table, row);
+      }
       case 'createMany':
         for (const row of [data].flat()) {
           const isThere = this.rows(table).some((other) => ['stepKey', 'sourceKey'].some((key) => row[key] != null && other[key] === row[key]));
@@ -175,6 +182,11 @@ export class FakeDatabase {
       case 'updateMany': {
         const rows = found();
         for (const row of rows) this.change(table, row, data);
+        return { count: rows.length };
+      }
+      case 'deleteMany': {
+        const rows = found();
+        this.tables[table] = this.rows(table).filter((row) => !rows.includes(row));
         return { count: rows.length };
       }
       default:

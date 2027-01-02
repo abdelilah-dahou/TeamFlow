@@ -6,13 +6,15 @@ import { createServer as createTcp } from 'node:net';
 import { after, before, beforeEach, test } from 'node:test';
 import { CHECKS, checkFromOutside } from './lib/outside.mjs';
 
+const CLERK_KEY = `pk_live_${Buffer.from('clerk.example.com$').toString('base64')}`;
+const CLERK_TEST_KEY = CLERK_KEY.replace('live', 'test');
 const GOOD_HEADERS = {
   'strict-transport-security': 'max-age=63072000; includeSubDomains',
   'x-frame-options': 'DENY',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'permissions-policy': 'camera=(), microphone=()',
-  'content-security-policy': "default-src 'self'; frame-ancestors 'none'; object-src 'none'",
+  'content-security-policy': "default-src 'self'; script-src 'self' https://clerk.example.com https://x.example.com; frame-ancestors 'none'; object-src 'none'",
   'x-web-version': 'abc123',
 };
 const PAGES = ['/', '/login', '/dashboard', '/projects'];
@@ -22,7 +24,10 @@ const SEALED = { code: 'PGRST106', message: 'Invalid schema: public' };
 function healthy({ method, url }) {
   const path = url.split('?')[0];
   if (path.startsWith('/rest/v1/')) return [406, JSON.stringify(SEALED)];
+  if (path === '/login') return [200, `<title>TeamFlow</title><script data-clerk-publishable-key="${CLERK_KEY}"></script>`, GOOD_HEADERS];
   if (PAGES.includes(path)) return [200, '<title>TeamFlow</title>', GOOD_HEADERS];
+  if (path === '/api/auth/registration') return [200, '{"registration":"open","password_sign_in":false}'];
+  if (method === 'POST' && /^\/api\/auth\/(login|register|change-password)$/.test(path)) return [403, ''];
   if (path === '/api/health') return [200, '{"status":"ok","database":"connected"}', { 'x-api-version': 'abc123' }];
   if (path === '/api/docs') return [404, ''];
   if (path === '/graphql/v1') return [200, '{"errors":[{"message":"pg_graphql extension is not enabled."}]}'];
@@ -57,7 +62,7 @@ before(async () => {
   });
   const [http, tcp] = [await listen(servers.http), await listen(servers.postgres)];
   const base = `http://127.0.0.1:${http}`;
-  target = { web: base, api: base, supabase: base, supabaseKey: 'public-key', databases: [{ host: '127.0.0.1', port: tcp }], databaseUser: 'teamflow_app.invented' };
+  target = { web: base, api: base, supabase: base, supabaseKey: 'public-key', clerkKey: CLERK_KEY, databases: [{ host: '127.0.0.1', port: tcp }], databaseUser: 'teamflow_app.invented' };
 });
 beforeEach(() => {
   planted = {};
@@ -76,7 +81,7 @@ test('a healthy version passes every check that can run', async () => {
   assert.deepEqual(results.filter(({ status }) => status !== 'OK').map(({ name }) => name), ['Only https']);
 });
 
-const without = (name) => () => [200, 'TeamFlow', Object.fromEntries(Object.entries(GOOD_HEADERS).filter(([key]) => key !== name))];
+const without = (name) => () => [200, `TeamFlow ${CLERK_KEY}`, Object.fromEntries(Object.entries(GOOD_HEADERS).filter(([key]) => key !== name))];
 const withHeader = (name, value) => () => [200, 'TeamFlow', { ...GOOD_HEADERS, [name]: value }];
 const ok = () => [200, '[]'];
 const PLANTS = {
@@ -97,6 +102,12 @@ const PLANTS = {
   'the clean-up accepts any secret': ['/api/system/daily-cleanup', ({ headers }) => [headers.authorization ? 200 : 401, ''], /^Clean-up .*to a wrong secret/],
   'the web app is older than the API': ['/', withHeader('x-web-version', 'old999'), /^Web and API .*web app is old999, the API is abc123/],
   'the version is not known': ['/', withHeader('x-web-version', 'unknown'), /^Web and API .*does not say/],
+  'somebody can sign in with a password': ['/api/auth/login', () => [400, ''], /^Passwords refused: .*\/api\/auth\/login answered 400, not 403/],
+  'somebody can register with a password': ['/api/auth/register', () => [400, ''], /^Passwords refused: .*register answered 400/],
+  'a password can be changed': ['/api/auth/change-password', () => [401, ''], /^Passwords refused: .*change-password answered 401/],
+  'the API still offers passwords': ['/api/auth/registration', () => [200, '{"registration":"open","password_sign_in":true}'], /^Passwords refused: .*does not say that passwords are off/],
+  'the login page has no Clerk': ['/login', () => [200, 'TeamFlow', GOOD_HEADERS], /^Login page carries Clerk: .*does not carry/],
+  'the content rules stop Clerk': ['/login', () => [200, `TeamFlow ${CLERK_KEY}`, { ...GOOD_HEADERS, 'content-security-policy': GOOD_HEADERS['content-security-policy'].replace('https://clerk.example.com ', '') }], /^Login page carries Clerk: the content rules/],
   'the Data API shows a table': ['/rest/v1/accounts_user', ok, /^Supabase Data API off: the table accounts_user can be READ/],
   'the Data API shows one forgotten table': ['/rest/v1/projects_project', ok, /^Supabase Data API off: the table projects_project can be READ/],
   'the Data API lists the tables': ['/rest/v1/', () => [200, '{"paths":{"/accounts_user":{}}}'], /^Supabase Data API off: .*LIST of tables/],
@@ -143,6 +154,22 @@ test('a private try-out: open switches are warnings, but data, a list of tables 
   assert.deepEqual(await supabase(), ['FAIL', 'FAIL']);
 });
 
+test('development keys of Clerk are a warning in a private try-out, and a failure otherwise', async () => {
+  planted = { '/login': () => [200, `TeamFlow ${CLERK_TEST_KEY}`, GOOD_HEADERS] };
+  const status = async (tryOut) => (await checkFromOutside({ ...target, clerkKey: CLERK_TEST_KEY, tryOut })).find(({ name }) => name === 'Login page carries Clerk').status;
+  assert.deepEqual([await status(true), await status(false)], ['WARN', 'FAIL']);
+});
+
+test('the check never sends anything that could make an account', async () => {
+  const sent = [];
+  planted = Object.fromEntries(['login', 'register', 'change-password'].map((path) => [`/api/auth/${path}`, (req) => {
+    req.on('data', (data) => sent.push(String(data)));
+    return [403, ''];
+  }]));
+  await problems();
+  assert.ok(sent.length && sent.every((body) => body === '{}'), sent.join());
+});
+
 test('found: another version than expected is online', async () => {
   assert.deepEqual(await problems({ version: 'abc123def456' }), []);
   assert.match((await problems({ version: 'fff' }))[0], /abc123 is online, not fff/);
@@ -164,7 +191,7 @@ test('found: http:// stays unencrypted', async () => {
 });
 
 test('an address that does not answer fails; a check without its settings is only skipped', async () => {
-  const results = await checkFromOutside({ ...target, web: 'http://127.0.0.1:1', supabaseKey: undefined, databases: [] });
+  const results = await checkFromOutside({ ...target, web: 'http://127.0.0.1:1', supabaseKey: undefined, clerkKey: undefined, databases: [] });
   assert.equal(results.find(({ name }) => name === 'Pages answer').status, 'FAIL');
-  assert.equal(results.filter(({ status }) => status === 'SKIP').length, 3);
+  assert.equal(results.filter(({ status }) => status === 'SKIP').length, 5);
 });

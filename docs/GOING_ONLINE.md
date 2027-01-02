@@ -4,11 +4,12 @@
 
 # Part 1. For the owner
 
-You decide, you approve, and you type two secrets that only you may know. We do the rest. We never ask
+You decide, you approve, and you give two keys that only you may know. We do the rest. We never ask
 for a password or a key in a chat.
 
 Decided already: a private try-out on the free plans, without publishing the code. Anybody may register,
-but only workspaces you have approved may use your AI keys.
+but only workspaces you have approved may use your AI keys. Everybody signs in with Clerk (decided on 2 January
+2027); TeamFlow itself takes no password online.
 
 ### 1. Make the Gemini key, with a limit
 
@@ -27,7 +28,14 @@ window with a right click, and press Enter. **Nothing appears while you paste. T
 
 **You should see:** `Saved. You can close this window and tell us it is done.`
 
-### 3. Say yes
+### 3. Give Clerk's secret key to Vercel, and say yes
+
+1. At [dashboard.clerk.com](https://dashboard.clerk.com), open your application, then **Configure > API keys**. Copy the **secret key** (it starts with `sk_test_`).
+2. Open [this form at Vercel](https://vercel.com/asta-builds-projects/teamflow-api/settings/environment-variables?create=1&key=CLERK_SECRET_KEY&envs=production&type=secret). `CLERK_SECRET_KEY`,
+   **Production** and **Secret** are filled in already. Paste the key as the value and click **Save**. A phone is enough.
+
+**You should see:** `CLERK_SECRET_KEY` in the list, for Production only. Nobody can read it there, not even we.
+
 
 We show you a list of everything that will be made, and where. If you agree, answer: **"Yes, go online."**
 
@@ -35,16 +43,15 @@ We show you a list of everything that will be made, and where. If you agree, ans
 
 ### 4. Make your own account
 
-In the same folder, double-click **owner-first-admin**. Type your e-mail, a name for your workspace, and a
-new password, twice. The password does not appear while you type.
+Open the address we send you, choose **Sign up** and then **Sign up with Clerk**. Clerk sends a code to your e-mail. Then tell us
+that e-mail address and the time, never a password or a code. We make that account the owner. After our message,
+sign out and in again.
 
-**You should see:** `created`, and below it the address of your site.
+**You should see:** **AI access** in the menu.
 
-### 5. Sign in and look
+### 5. Look around
 
-Open the address and sign in with that e-mail and password.
-
-**You should see:** your empty workspace. Look around and tell us what is not right.
+**You should see:** your empty workspace. Sign out once: the site must stay signed out. Tell us what is not right.
 
 ### 6. Say yes to the first AI test
 
@@ -59,7 +66,7 @@ next to it. **Stop** takes it back.
 
 **You should see:** `AI on` next to that workspace, and `AI off` next to all others.
 
-### 8. Before real users come: two switches in Supabase
+### 8. Before real users come: two switches in Supabase, and a domain
 
 Not needed for the private try-out. **They must be changed before you invite anybody from outside.**
 
@@ -69,21 +76,21 @@ Not needed for the private try-out. **They must be changed before you invite any
 
 **You should see:** the first switch grey, the second one green. Tell us, and we check both from outside.
 
+Clerk now runs with **development keys**: its forms say "Development mode", and it allows only few users. Production keys need
+a domain of your own, because [Clerk does not accept a vercel.app address](https://clerk.com/docs/guides/development/deployment/vercel). Buy one before you invite anybody, and tell us.
+
 You also need then: a paid Supabase plan (the free one makes no backups), and Vercel Pro if anybody pays
 you or you use TeamFlow for business ([Vercel's rule](https://vercel.com/docs/plans/hobby)).
 
 ### If you are not at this computer
 
 Say yes first (step 3). Your site goes online without the key, with the agents off. Then, from a phone or any computer,
-instead of steps 2 and 4:
+instead of step 2 (all others work from a phone too):
 
-1. **Your account.** Open the address we send you and choose **Sign up**. Under **Company / organization**, type the name of your
-   workspace. Choose a password that only you know. Then tell us your e-mail, that name and the time, never the password.
-   We make that account the owner. After our message, sign out and in again.
-   **You should see:** **AI access** in the menu.
-2. **The key.** Make it with its limit (step 1). Open [this form at Vercel](https://vercel.com/asta-builds-projects/teamflow-api/settings/environment-variables?create=1&key=GEMINI_API_KEY&envs=production&type=secret).
+**The Gemini key.** Make it with its limit (step 1). Open [this form at Vercel](https://vercel.com/asta-builds-projects/teamflow-api/settings/environment-variables?create=1&key=GEMINI_API_KEY&envs=production&type=secret).
    `GEMINI_API_KEY`, **Production** and **Secret** are filled in already. Paste the key as the value and click **Save**. Then tell us it is there.
-   **You should see:** `GEMINI_API_KEY` in the list, for Production only. Nobody can read it there, not even we.
+
+**You should see:** `GEMINI_API_KEY` in the list, for Production only. Nobody can read it there, not even we.
 
 The agents stay off until you say yes to step 6.
 
@@ -92,6 +99,7 @@ The agents stay off until you say yes to step 6.
 | What | What you do |
 |---|---|
 | The agents cost too much or do something strange | Delete the key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Every agent stops at once. Then tell us |
+| A strange account signs in, or Clerk's secret key was seen | At [dashboard.clerk.com](https://dashboard.clerk.com), block the person under **Users**, or make a new secret key and put it on Vercel again (step 3). Then tell us |
 | The site says it cannot reach its database after a quiet week | Open [the project](https://supabase.com/dashboard/project/mghwveazjsjnomyycdlg) and click **Resume project** |
 | Everything must stop now | At [vercel.com/dashboard](https://vercel.com/dashboard), open **teamflow**, then **Settings > General > Pause Project**. Do the same for **teamflow-api** |
 | Anything else | Tell us. We can go back to the version before, or take everything down |
@@ -111,20 +119,40 @@ All commands run in the top folder of the repository.
 | `... --yes-go-online --private-try-out api web outside` | Does only these parts |
 | `... --yes-go-online --private-try-out agents-on` (or `agents-off`) | Switches the agents on or off, and puts the API online again |
 | `... --private-try-out --key-later` | The same, without the Gemini key. For an owner who adds it on Vercel |
-| `node scripts/online/make-owner.mjs --list` | Shows who has registered: id, e-mail, workspace, time. Changes nothing |
+| `node scripts/online/make-owner.mjs --list` | Shows who has registered: id, e-mail, workspace, time, and whether the account is linked to Clerk. Changes nothing |
 | `node scripts/online/make-owner.mjs --account <id>` | Makes exactly this account the owner |
 | `node scripts/online/undo.mjs --list` | Lists what these commands made |
 | `node scripts/online/undo.mjs` | Asks in a real terminal, then removes only that |
 
-Leave `--private-try-out` out as soon as the owner has changed the two switches. Without it an open switch
-stops everything. With it an open switch is a warning, but reading any data or a list of tables from
+Leave `--private-try-out` out as soon as the owner has changed the two switches and Clerk has production keys. Without it
+an open switch or a development key of Clerk stops everything. With it both are a warning, but reading any data or a list of tables from
 outside still stops everything.
+
+### Clerk
+
+Clerk is the only way to sign in: `PASSWORD_SIGN_IN=off` makes the API refuse every password way in, and it does not start
+unless Clerk is set completely. Two keys, both from one Clerk application:
+
+- **Publishable key** (`pk_...`): public, it stands in every page. Put it in `clerk.env` in `.teamflow-online` as
+  `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`. The command sends it to both projects and reads Clerk's address from it.
+- **Secret key** (`sk_...`): only the owner adds it, on Vercel, to `teamflow-api`. The command looks whether it is there for
+  Production, and never reads, sends or changes it. The web app needs none, so there it must not be.
+
+The command stops before it changes anything online when one is missing or is no Clerk key, when `clerk.env` holds a secret key, for a
+development key without `--private-try-out`, and for a production key on a `vercel.app` address. Only on the very first run the API
+project must be made before the owner can add the secret key; then it stops after `projects`.
+
+Not checked before going online: whether the secret key belongs to the same application. If it does not, every sign-in
+ends with "Unable to resolve Clerk user". If it is not a secret key for development at all, the API does not start, and
+`api` stops; what was online stays online. Then the owner adds the right one and `api web outside` run again.
+
+`agents:import` and the `teamflow login` command sign in with a password, so they do not work against this site.
 
 ### An owner who is not at this computer
 
 1. `--plan`, the owner's yes, then `--yes-go-online`, all with `--private-try-out --key-later`. The key is not sent, and the agents are off.
-2. The owner registers on the site. `make-owner.mjs --list`, **compare e-mail, workspace and time with what the owner said**,
-   then `--account <id>`. Anybody can register and nobody's e-mail is verified, so never choose by the e-mail alone. It
+2. The owner signs up on the site with Clerk. `make-owner.mjs --list`, **compare e-mail and time with what the owner said**,
+   then `--account <id>`. Clerk has verified the e-mail of an account that says `Clerk linked`; others are refused. It
    refuses an agent, a workspace that somebody else made, and a second owner without `--second-owner`. It never touches a password.
 3. The owner adds the key on Vercel. After their yes to the first AI test: `--yes-go-online --private-try-out agents-on`. It refuses
    until the key is there for Production, and puts the API online again, because Vercel gives a new key only to a new version.
@@ -137,7 +165,7 @@ commit without changes beside it. Vercel's command line is pinned to 69.12.0 and
 
 | Part | What it does | Stops when |
 |---|---|---|
-| `owner` | Looks at the two switches, the Gemini key, the passwords and the certificate | One is missing, Supabase is paused, or data can be read |
+| `owner` | Looks at the two switches, Clerk's two keys, the Gemini key, the passwords and the certificate | One is missing, Supabase is paused, or data can be read |
 | `projects` | Makes `teamflow-api` and `teamflow` on Vercel, or puts their settings right | The team is another one, a project of that name is not ours, or it is connected to Git |
 | `settings` | Writes the settings files and sends them, for Production only | A setting did not arrive, a secret could be read, or a forbidden name is there |
 | `check` | Builds the API here and judges the settings as Vercel will | Any line says `FAIL` |
@@ -156,8 +184,8 @@ project. There is no option to choose another.
 
 `.teamflow-secrets` in the user's folder is only read: the two database passwords and the certificate. What the
 commands make is in `.teamflow-online`, also in the user's folder: the settings files, and `made.json`, the list
-for undo. `public.env` there holds Supabase's publishable key. It is no secret, but it stays out of the code because
-secret scanners take it for one. Nothing is ever printed but names and "set". Programs get secrets through their environment or stdin,
+for undo. `public.env` and `clerk.env` there hold the publishable keys of Supabase and Clerk. They are no secrets, but they stay out
+of the code because secret scanners take them for one. Nothing is ever printed but names and "set". Programs get secrets through their environment or stdin,
 never as arguments, and their output is cleaned.
 
 **Keep a copy of `random.env`** in the owner's password manager, or saved GitHub and Slack connections are lost
@@ -166,7 +194,7 @@ with this computer. The owner does that, not an agent.
 ### After it
 
 1. In Vercel, `teamflow-api`: **Schedules** lists `daily-cleanup`, and **Functions** shows `cdg1`.
-2. Tell the owner the address, and open the folder `scripts/online` for step 4 of their page.
+2. Tell the owner the address, for step 4 of their page.
 
 ## Every setting
 
@@ -185,6 +213,11 @@ with this computer. The owner does that, not an agent.
 | `REGISTRATION_MODE` | No | API | `open`, decided by the owner. `invited`: only with an invitation link |
 | `AI_ACCESS_MODE` | No | API | `approved`, decided by the owner: only workspaces they allowed use the AI keys |
 | `AGENT_MAX_RUNS_PER_DAY` | No | API | `50` for each workspace, the app's own default |
+| `PASSWORD_SIGN_IN` | No | API | `off`, decided by the owner: only Clerk |
+| `CLERK_PUBLISHABLE_KEY` | No | API | From `clerk.env` |
+| `CLERK_AUTHORIZED_PARTIES` | No | API | Exactly the address of the web app: tokens made for another site do not count |
+| `CLERK_SECRET_KEY` | Yes | API | **Only the owner adds it, on Vercel.** The command looks whether it is there |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | No | Web | From `clerk.env` |
 | `INTERNAL_API_URL` | No | Web | The address of the API |
 | `NEXT_PUBLIC_API_URL` | No | Web | Always `/api` |
 | `NEXT_PUBLIC_APP_URL` | No | Web | The address of the web app |
@@ -203,8 +236,8 @@ Optional, added by hand in Vercel for **Production** only and as **Secret** wher
 `BOT_RELAY_WORKSPACE_ID` ([BOT_RELAY.md](BOT_RELAY.md)). The command leaves them alone.
 
 Never on Vercel: `DIRECT_URL`, `ALLOW_MOCK_BILLING`, `OUTBOUND_ALLOW_PRIVATE_HOSTS`, `ENABLE_API_DOCS`,
-`AGENT_ALLOW_PLATFORM_GITHUB_TOKEN`, `LLM_FIXTURE_DIR`, `SEO_LOCAL_TARGET_REWRITES`, `TRUST_PROXY`. The command stops when it
-finds one.
+`AGENT_ALLOW_PLATFORM_GITHUB_TOKEN`, `LLM_FIXTURE_DIR`, `SEO_LOCAL_TARGET_REWRITES`, `TRUST_PROXY`, `CLERK_ISSUER`,
+`CLERK_API_URL`, and `CLERK_SECRET_KEY` in the web project. The command stops when it finds one.
 
 ## The first AI test (step 6)
 
@@ -220,8 +253,9 @@ finds one.
 
 ## The owner's 6 agents (later)
 
-They are in the old version on this computer, and both versions ask for the owner's password. So the owner types it,
-in a real terminal we open in `backend-nest`:
+**Not possible yet for the site with Clerk only**: the second command below signs in with a password. It works for a
+version that takes passwords. They are in the old version on this computer, and the owner types the password in a real
+terminal we open in `backend-nest`:
 
 ```
 npm run agents:export -- <folder>/agents.json http://localhost:3100
@@ -243,7 +277,7 @@ So a migration may only add things, and the API must also work with the web app 
 | The new version is broken | Vercel, `teamflow`: **Instant Rollback**, then the same in `teamflow-api`. **Web app first** |
 | Agents must stop | `agents-off`. Runs that have started still end. Faster: the owner deletes the key |
 | A migration failed halfway | Nothing after it was done, and the old version keeps running. Repair it with a new migration |
-| A secret was seen | Gemini: the owner makes a new key, here (then `settings check migrate access api`) or on Vercel (then `agents-on`). `CRON_SECRET` or `JWT_...`: change that line in `random.env`, then the same parts. `INTEGRATION_ENCRYPTION_KEY`: first plan how people connect again |
+| A secret was seen | Clerk: the owner makes a new secret key and adds it on Vercel, then `api web outside`. Gemini: the owner makes a new key, here (then `settings check migrate access api`) or on Vercel (then `agents-on`). `CRON_SECRET` or `JWT_...`: change that line in `random.env`, then the same parts. `INTEGRATION_ENCRYPTION_KEY`: first plan how people connect again |
 | Everything must go | `undo.mjs`. It removes both projects and, if wanted, the settings files. **The tables stay**: they can hold people's work, and the free plan has no backup |
 
 - A rollback changes neither the database nor the settings the old version was built with. On the free plan it goes back
@@ -268,9 +302,9 @@ the same work from `main`, with an approval on GitHub. Set up once, under **Sett
 
 1. `online-database`: **Required reviewers** is the owner, branch `main` only. Secrets: `DIRECT_URL` and `DATABASE_CA_CERT`.
 2. `online`: branch `main` only. Secret: `VERCEL_TOKEN`, with an end date. Variables: `WEB_URL`, `API_URL`, `SUPABASE_URL`,
-   `SUPABASE_PUBLISHABLE_KEY` and `DATABASE_HOST` from `owner.env`; `VERCEL_ORG_ID`, `VERCEL_API_PROJECT_ID` and
+   `SUPABASE_PUBLISHABLE_KEY`, `CLERK_PUBLISHABLE_KEY` and `DATABASE_HOST` from `owner.env`; `VERCEL_ORG_ID`, `VERCEL_API_PROJECT_ID` and
    `VERCEL_WEB_PROJECT_ID` from `made.json` (`team` and the two `id`s).
 
-That workflow uses the strict check, so the two switches must be changed first. Both projects stay unconnected to Git:
+That workflow uses the strict check, so the two switches must be changed and Clerk must have production keys first. Both projects stay unconnected to Git:
 a push must never go online without its database change. Previews need a second Supabase project, and a way past
 the sign-in that Vercel puts before previews of the API.

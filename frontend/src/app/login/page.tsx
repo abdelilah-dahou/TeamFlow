@@ -3,36 +3,56 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { useSignUp, type SignUp } from "@/lib/registration";
-import { Sparkles, ShieldCheck } from "lucide-react";
+import { usePasswordSignIn, useSignUp, type SignUp } from "@/lib/registration";
+import { Sparkles } from "lucide-react";
 import { AccountForm } from "@/components/auth/AccountForm";
+import { ClerkEntry, NoWayIn } from "@/components/auth/ClerkEntry";
 import { LinkProblem, SignUpClosed } from "@/components/auth/SignUpNotice";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Wordmark } from "@/components/Wordmark";
-import { buttonVariants } from "@/components/ui/button";
 
-const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const HAS_CLERK = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 type Mode = "login" | "register";
 
-function headings(mode: Mode, signUp: SignUp): { title: string; text: string } {
-  if (mode === "login") {
-    const text = CLERK_PUBLISHABLE_KEY ? "Enter your email or use Clerk to continue" : "Enter your email and password to continue";
-    return { title: "Welcome back", text };
-  }
+function loginText(passwords: boolean): string {
+  if (!passwords) return "Sign in to your workspace";
+  return HAS_CLERK ? "Enter your email or use Clerk to continue" : "Enter your email and password to continue";
+}
+
+function headings(mode: Mode, signUp: SignUp, passwords: boolean): { title: string; text: string } {
+  if (mode === "login") return { title: "Welcome back", text: loginText(passwords) };
   if (signUp.state === "invited") {
-    return { title: `Join ${signUp.invitation.workspace}`, text: "You are invited. Choose a password to make your account" };
+    const text = passwords
+      ? "You are invited. Choose a password to make your account"
+      : `You are invited. Make your account with ${signUp.invitation.email}, then accept the invitation in TeamFlow`;
+    return { title: `Join ${signUp.invitation.workspace}`, text };
   }
-  if (signUp.state === "open") return { title: "Create an account", text: "Enter your workspace details to get started" };
+  if (signUp.state === "open") {
+    return { title: "Create an account", text: passwords ? "Enter your workspace details to get started" : "You get a workspace of your own" };
+  }
   return { title: "Create an account", text: signUp.state === "loading" ? "One moment…" : "Accounts are made by invitation" };
 }
 
-function Register({ signUp }: { signUp: SignUp }) {
-  if (signUp.state === "loading") return null;
+/** Clerk, the form for email and password, or both: whatever the server accepts for what the person wants. */
+function Entry({ mode, signUp, passwords }: { mode: Mode; signUp: SignUp; passwords: boolean }) {
+  const isNew = mode === "register";
+  if (isNew && signUp.state === "loading") return null;
+  const problem = isNew && "problem" in signUp && signUp.problem;
+  // With passwords, an invitation link leads straight to choosing one.
+  const byClerk = HAS_CLERK && !(isNew && passwords && signUp.state === "invited");
   return (
     <>
-      {signUp.state !== "invited" && signUp.problem && <LinkProblem>{signUp.problem}</LinkProblem>}
-      {signUp.state === "closed" ? <SignUpClosed /> : <AccountForm mode="register" signUp={signUp} />}
+      {problem && <LinkProblem>{problem}</LinkProblem>}
+      {isNew && signUp.state === "closed" ? (
+        <SignUpClosed />
+      ) : (
+        <>
+          {byClerk && <ClerkEntry mode={mode} alone={!passwords} />}
+          {passwords && <AccountForm mode={mode} signUp={signUp} />}
+          {!passwords && !HAS_CLERK && <NoWayIn />}
+        </>
+      )}
     </>
   );
 }
@@ -44,15 +64,12 @@ export default function LoginPage() {
   const [chosen, setMode] = useState<Mode | null>(null);
   // Whoever opens an invitation link came to make an account.
   const mode = chosen ?? (code ? "register" : "login");
-  const { title, text } = headings(mode, signUp);
+  const passwords = usePasswordSignIn();
+  const { title, text } = headings(mode, signUp, passwords);
 
   useEffect(() => {
     if (!loading && user) router.replace("/dashboard");
   }, [user, loading, router]);
-
-  function loginWithClerk() {
-    router.push(mode === "register" ? "/sign-up" : "/sign-in");
-  }
 
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2 bg-bg text-ink transition-colors">
@@ -70,7 +87,7 @@ export default function LoginPage() {
               <span className="shrink-0 h-2 w-2 rounded-full bg-success-text animate-pulse"></span>
               <span>All systems operational</span>
             </div>
-            {Boolean(CLERK_PUBLISHABLE_KEY) && (
+            {HAS_CLERK && (
               <>
                 <span>•</span>
                 <div className="flex items-center gap-1.5 text-ink-muted">
@@ -108,28 +125,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Clerk SSO Button */}
-          {Boolean(CLERK_PUBLISHABLE_KEY) && (mode === "login" || signUp.state === "open") && (
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={loginWithClerk}
-                className={buttonVariants({ variant: "secondary", className: "w-full" })}
-              >
-                <ShieldCheck className="h-4 w-4 text-ink-muted" />
-                <span>{mode === "register" ? "Sign up with Clerk" : "Continue with Clerk"}</span>
-              </button>
-
-              <div className="relative flex items-center justify-center">
-                <div className="w-full border-t border-line"></div>
-                <span className="bg-surface px-2 text-caption font-bold text-ink-muted">
-                  Or continue with email
-                </span>
-              </div>
-            </div>
-          )}
-
-          {mode === "login" ? <AccountForm mode="login" signUp={signUp} /> : <Register signUp={signUp} />}
+          <Entry mode={mode} signUp={signUp} passwords={passwords} />
 
           {/* Toggle Login / Register */}
           <div className="text-center text-xs text-ink-muted">

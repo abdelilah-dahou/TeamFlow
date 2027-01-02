@@ -33,7 +33,9 @@ if (command === '/v10/projects') answer({ projects: state.projects.filter(({ nam
 if (command === '/v11/projects') {
   const id = `prj_${state.projects.length + 1}`;
   const domains = plant.noAddress ? [] : [{ name: `${body.name}-invented.vercel.app`, redirect: null, gitBranch: null }];
-  state.projects.push({ id, accountId: 'team_invented', createdAt: Date.now(), nodeVersion: '26.x', autoExposeSystemEnvs: true, ...body, envs: [], domains });
+  // The owner's own step on vercel.com, done as soon as there is a place for it.
+  const envs = body.name === 'teamflow-api' && !plant.noClerkKey ? [{ key: 'CLERK_SECRET_KEY', type: 'sensitive', target: ['production'], updatedAt: 0 }] : [];
+  state.projects.push({ id, accountId: 'team_invented', createdAt: Date.now(), nodeVersion: '26.x', autoExposeSystemEnvs: true, ...body, envs, domains });
   if (plant.breakAfterCreate) refuse('the line was cut');
   answer(publicView(state.projects.at(-1)));
 }

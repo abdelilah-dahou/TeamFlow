@@ -16,6 +16,7 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { NeedsPasswords } from '../auth/password-sign-in.js';
 import { LimitPerPerson } from '../rate-limit/limit-requests.js';
 import { NEW_PEOPLE } from '../rate-limit/rate-limits.js';
 
@@ -47,6 +48,7 @@ export class UsersController {
   }
 
   @LimitPerPerson(NEW_PEOPLE)
+  @NeedsPasswords() // it takes the new person's password; an invitation does not
   @Post()
   @ApiOperation({ summary: 'Add a new member to the organization' })
   async create(@Body() dto: CreateUserDto, @CurrentUser() user: any) {

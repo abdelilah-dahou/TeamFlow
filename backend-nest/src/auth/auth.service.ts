@@ -350,7 +350,7 @@ export class AuthService {
 
     let revokedUserId: number | undefined;
 
-    const user = await this.prisma.$transaction(async (tx) => {
+    const settle = () => this.prisma.$transaction(async (tx) => {
       const refuse = (account: { isActive: boolean; agentKey: string }) => {
         if (account.agentKey) {
           throw new UnauthorizedException('AI agent seats cannot sign in');
@@ -399,6 +399,11 @@ export class AuthService {
       if (!registrationIsOpen(process.env)) throw new ForbiddenException(BY_INVITATION);
       const password = `!sso_clerk_${randomUUID()}`;
       return foundAccount(tx, { email, clerkId, password, name, avatarUrl }, personalWorkspaceName(name, email));
+    });
+    // Clerk signs a person in on all their tabs at once. The tab that came second finds the account the first one made.
+    const user = await settle().catch((error) => {
+      if (error?.code !== 'P2002') throw error;
+      return settle();
     });
 
     if (revokedUserId) {

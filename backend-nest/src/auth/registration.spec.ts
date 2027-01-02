@@ -39,7 +39,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe('without an invitation link', () => {
   it.each([undefined, '', 'invited', 'yes', 'opened'])('nobody signs up with the setting %j, and every address gets the same answer', async (mode) => {
     const { register, rows, controller } = setup(mode);
-    expect(controller.mode()).toEqual({ registration: 'invited' });
+    expect(controller.mode()).toEqual({ registration: 'invited', password_sign_in: true });
     const answers = [];
     for (const email of ['new@example.test', 'known@example.test', ADDRESS]) {
       answers.push(await register({ email }).catch((error) => [error.getStatus(), error.message]));
@@ -52,7 +52,7 @@ describe('without an invitation link', () => {
 
   it.each(['open', ' OPEN '])('anybody signs up with the setting %j, into a workspace of their own whose agents wait', async (mode) => {
     const { register, rows, controller } = setup(mode);
-    expect(controller.mode()).toEqual({ registration: 'open' });
+    expect(controller.mode()).toEqual({ registration: 'open', password_sign_in: true });
     await register({ email: 'New@example.test', organization_name: 'Mine' });
     expect(rows('user').at(-1)).toMatchObject({ email: 'new@example.test', role: 'ceo', organizationId: 2 });
     expect(rows('organization').at(-1)).toMatchObject({ name: 'Mine', founderId: 3 });

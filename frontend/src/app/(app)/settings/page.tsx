@@ -8,7 +8,7 @@ import { useQueryParam } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth";
 import { safeExternalHref } from "@/lib/safe-url";
 import { Avatar, HUMAN_ROLE_OPTIONS, ROLE_COLORS, ROLE_LABELS, roleLabel } from "@/lib/ui";
-import { useRegistrationMode } from "@/lib/registration";
+import { usePasswordSignIn, useRegistrationMode } from "@/lib/registration";
 import type { HumanRole, InvitedMember } from "@/lib/types";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
@@ -50,6 +50,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { InvitationLinkModal } from "@/components/InvitationLinkModal";
+import { NoWayIn } from "@/components/auth/ClerkEntry";
+import { ClerkSecurity } from "@/components/auth/ClerkSecurity";
 
 interface SlackIntegrationResponse {
   webhook_configured?: boolean;
@@ -161,6 +163,7 @@ export default function SettingsPage() {
   const switchOrgMutation = useSwitchOrganizationMutation();
   const leaveOrgMutation = useLeaveOrganizationMutation();
   const inviteMemberMutation = useInviteMemberMutation();
+  const passwords = usePasswordSignIn();
   const mayFoundWorkspace = useRegistrationMode() === "open" || Boolean(user?.is_staff);
   const [invited, setInvited] = useState<InvitedMember | null>(null);
 
@@ -645,7 +648,8 @@ export default function SettingsPage() {
       {/* Security Tab */}
       {activeTab === "security" && (
         <div className="rounded-card border border-line bg-surface p-6">
-          <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
+          {!passwords && (CLERK_CONFIGURED ? <ClerkSecurity /> : <NoWayIn />)}
+          {passwords && <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
             <h3 className="text-sm font-bold text-ink mb-2 flex items-center gap-2">
               <Key className="h-4 w-4 text-ink-muted" />
               <span>Change password</span>
@@ -679,7 +683,7 @@ export default function SettingsPage() {
             >
               {savingPassword ? "Updating..." : "Update password"}
             </button>
-          </form>
+          </form>}
         </div>
       )}
 

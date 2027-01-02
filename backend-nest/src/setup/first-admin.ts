@@ -2,6 +2,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { RegisterDto } from '../auth/dto/register.dto.js';
 import { hashPassword } from '../auth/security.js';
+import { passwordsAreOn } from '../common/modes.js';
 import { isReservedAgentEmail } from '../common/workspace.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { OWNER, OWNER_WORKSPACE } from './make-owner.js';
@@ -14,6 +15,11 @@ export function refusePasswordOutsideKeyboard(args: string[], env: Record<string
   if (args.length) throw new SetupError('This command takes no arguments. It asks for everything, the password too.');
   const set = PASSWORD_VARIABLES.find((name) => env[name]);
   if (set) throw new SetupError(`Remove ${set} from the environment. This command asks for the password.`);
+}
+
+/** An account made here has a password only, so with Clerk alone nobody could use it. */
+export function refuseWithoutPasswords(env: Record<string, string | undefined>): void {
+  if (!passwordsAreOn(env)) throw new SetupError('Passwords are switched off here. Sign up on the site with Clerk; then make-owner makes that account the owner.');
 }
 
 async function requireValid(account: RegisterDto): Promise<void> {

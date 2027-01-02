@@ -74,6 +74,8 @@ services:
       AGENT_MAX_RUNS_PER_DAY: ${AGENT_MAX_RUNS_PER_DAY:-50}
       REGISTRATION_MODE: ${REGISTRATION_MODE:-}
       AI_ACCESS_MODE: ${AI_ACCESS_MODE:-}
+      # "off": only Clerk. Needs the two Clerk keys below.
+      PASSWORD_SIGN_IN: ${PASSWORD_SIGN_IN:-}
       # Locks the GitHub and Slack tokens people save. With another key they must connect again.
       INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:?Run node scripts/next-env.mjs}
       # Agents need one of the three; without any, a run answers 503 and records nothing.

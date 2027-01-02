@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { SignUp } from "@clerk/nextjs";
 import { SignUpClosed } from "@/components/auth/SignUpNotice";
-import { useRegistrationMode } from "@/lib/registration";
+import { useSignUp } from "@/lib/registration";
 
 /** Clerk makes accounts of its own; the form shows only where TeamFlow would accept one. */
 export function ClerkSignUp() {
-  const mode = useRegistrationMode();
-  if (!mode) return null;
-  if (mode === "invited") {
+  const { signUp } = useSignUp({ remembered: true });
+  if (signUp.state === "loading") return null;
+  if (signUp.state === "closed") {
     return (
       <div className="w-full max-w-[360px] space-y-4">
         <SignUpClosed />
@@ -23,6 +23,7 @@ export function ClerkSignUp() {
     <SignUp
       fallbackRedirectUrl="/dashboard"
       signInUrl="/sign-in"
+      initialValues={signUp.state === "invited" ? { emailAddress: signUp.invitation.email } : undefined}
       appearance={{
         elements: {
           rootBox: "mx-auto",

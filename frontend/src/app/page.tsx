@@ -35,6 +35,7 @@ import {
   Eye,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { usePasswordSignIn } from "@/lib/registration";
 
 const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 const API_DOCS_URL = process.env.NEXT_PUBLIC_API_DOCS_URL || "/api/docs/";
@@ -170,6 +171,8 @@ const ROLE_PREVIEWS = {
 export default function LandingPage() {
   const { user } = useAuth();
   const router = useRouter();
+  // Where Clerk is the only way in, "Sign in" leads to it; a second button would be the same.
+  const showClerkButton = usePasswordSignIn() && Boolean(CLERK_PUBLISHABLE_KEY);
   const [activeRole, setActiveRole] = useState<keyof typeof ROLE_PREVIEWS>("designer");
   const [activeDevice, setActiveDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [canvasTheme, setCanvasTheme] = useState<"dark" | "light">("dark");
@@ -227,7 +230,7 @@ export default function LandingPage() {
               </Link>
             ) : (
               <>
-                {Boolean(CLERK_PUBLISHABLE_KEY) && (
+                {showClerkButton && (
                   <button
                     onClick={loginWithClerk}
                     className={buttonVariants({ variant: "secondary", size: "sm", className: "hidden sm:inline-flex" })}
@@ -928,7 +931,7 @@ export default function LandingPage() {
               <span>All systems operational</span>
             </div>
             <Link href="/login" className="hover:text-ink transition">Sign in</Link>
-            {Boolean(CLERK_PUBLISHABLE_KEY) && (
+            {showClerkButton && (
               <button onClick={loginWithClerk} className="hover:text-ink transition cursor-pointer">Clerk auth</button>
             )}
             <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-ink transition">Swagger API</a>

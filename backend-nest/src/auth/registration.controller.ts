@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/commo
 import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsString, Length } from 'class-validator';
 import { Public } from '../common/decorators/public.decorator.js';
-import { registrationIsOpen } from '../common/modes.js';
+import { passwordsAreOn, registrationIsOpen } from '../common/modes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LimitRequests } from '../rate-limit/limit-requests.js';
 import { SIGN_IN_PER_ADDRESS } from '../rate-limit/rate-limits.js';
@@ -15,7 +15,7 @@ class InvitationCodeDto {
   code!: string;
 }
 
-/** What the sign-up page needs to know before somebody has an account. */
+/** What the web app needs to know before somebody has signed in. */
 @ApiTags('auth')
 @Controller('auth')
 export class RegistrationController {
@@ -23,9 +23,9 @@ export class RegistrationController {
 
   @Public()
   @Get('registration')
-  @ApiOperation({ summary: 'Whether anybody may make an account ("open") or only with an invitation link ("invited")' })
+  @ApiOperation({ summary: 'Whether anybody may make an account ("open") or only with an invitation link ("invited"), and whether people may use a password or only Clerk' })
   mode() {
-    return { registration: registrationIsOpen(process.env) ? 'open' : 'invited' };
+    return { registration: registrationIsOpen(process.env) ? 'open' : 'invited', password_sign_in: passwordsAreOn(process.env) };
   }
 
   @Public()

@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { findClerkSecret, lookForClerkSecret, publicClerkKey, requireClerkSecret } from './clerk.mjs';
 import { buildSettings, exists, LIMITS, publishableKey, readMade, readSettings, requireInputs, requireRightDatabase, saveMade, Stop } from './files.mjs';
 import { findKey, lookForKey, noteSentKey, tellAboutKey } from './key.mjs';
 import { CHECKS, runCheck } from './outside.mjs';
@@ -60,6 +61,11 @@ async function owner({ tryOut, keyLater }) {
   const here = exists('gemini.env');
   requireInputs({ withoutKey: here || keyLater || (await lookForKey()).onVercel });
   console.log('  Database passwords and certificate: here');
+  publicClerkKey({ tryOut });
+  console.log('  Publishable key of Clerk: here');
+  const secret = await lookForClerkSecret();
+  if (secret) requireClerkSecret(secret);
+  else console.log('  Secret key of Clerk: the owner adds it on Vercel after the part "projects" has made its place');
   console.log(`  Gemini key: ${here ? 'here' : 'not on this computer. Agents need it on Vercel, added there by the owner'}`);
 }
 
@@ -111,15 +117,17 @@ async function ourProjects(made) {
   return { team, found };
 }
 
-async function settings({ agentsChanged, keyLater }) {
+async function settings({ agentsChanged, keyLater, tryOut }) {
   const made = readMade();
   const { team, found } = await ourProjects(made);
   if (made.agentRuns && !agentsChanged && (await visibleValue(team, found.api, 'AGENT_RUNS_ENABLED')) === 'false') {
     throw new Stop('Somebody switched the agents off on Vercel. Say what you want first: agents-on or agents-off.');
   }
+  const clerkKey = publicClerkKey({ tryOut });
+  requireClerkSecret(await findClerkSecret(team, found.api));
   const key = await findKey(team, found.api);
   if (!key.send) requireInputs({ withoutKey: keyLater || key.onVercel });
-  buildSettings(made, { sendKey: key.send });
+  buildSettings(made, { sendKey: key.send, clerkKey });
   for (const part of ['api', 'web']) {
     requireRightDatabase(readSettings(`${part}.env`));
     for (const { key, type } of await sendSettings(team, found[part], part, readSettings(`${part}.env`))) {
@@ -145,7 +153,9 @@ async function check() {
   await buildApi();
   const sent = requireRightDatabase(readSettings('api.env'));
   const stored = !sent.GEMINI_API_KEY && (await lookForKey()).onVercel;
-  const env = { ...plainEnvironment(), ...sent, VERCEL: '1', ...(stored ? { MODEL_KEY_ON_VERCEL: 'yes' } : {}) };
+  const clerk = (await lookForClerkSecret())?.onVercel;
+  const seen = { ...(stored ? { MODEL_KEY_ON_VERCEL: 'yes' } : {}), ...(clerk ? { CLERK_KEY_ON_VERCEL: 'yes' } : {}) };
+  const env = { ...plainEnvironment(), ...sent, VERCEL: '1', ...seen };
   await program(process.execPath, ['dist/setup/main.js', 'check-config'], { cwd: API, env }, 'The settings are not right; the line with FAIL says which one.');
 }
 
@@ -171,7 +181,7 @@ async function outside({ tryOut }) {
 }
 
 export const PARTS = [
-  { name: 'owner', what: 'look whether the owner did their steps: two Supabase switches, one key', needs: [], run: owner },
+  { name: 'owner', what: 'look whether the owner did their steps: two Supabase switches, the keys', needs: [], run: owner },
   { name: 'projects', what: 'make both Vercel projects, or put their settings right', needs: ['owner'], run: projects },
   { name: 'settings', what: 'write the settings files and send them to Vercel', needs: ['projects'], run: settings },
   { name: 'check', what: 'check the settings the way Vercel will use them', needs: ['settings'], run: check },

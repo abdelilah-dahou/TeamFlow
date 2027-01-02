@@ -125,12 +125,14 @@ const places = ({ target }) => [target].flat();
 
 const typeOf = ({ secret }) => (secret ? 'sensitive' : 'plain');
 
-/** These open the database to the app, or switch off a protection. */
-const NEVER = ['DIRECT_URL', 'ALLOW_MOCK_BILLING', 'OUTBOUND_ALLOW_PRIVATE_HOSTS', 'ENABLE_API_DOCS', 'AGENT_ALLOW_PLATFORM_GITHUB_TOKEN', 'LLM_FIXTURE_DIR', 'SEO_LOCAL_TARGET_REWRITES', 'TRUST_PROXY'];
+/** These open the database to the app, switch off a protection, or let others say who signed in. */
+const NEVER = ['DIRECT_URL', 'ALLOW_MOCK_BILLING', 'OUTBOUND_ALLOW_PRIVATE_HOSTS', 'ENABLE_API_DOCS', 'AGENT_ALLOW_PLATFORM_GITHUB_TOKEN', 'LLM_FIXTURE_DIR', 'SEO_LOCAL_TARGET_REWRITES', 'TRUST_PROXY', 'CLERK_ISSUER', 'CLERK_API_URL'];
+/** The web app works without it, and anything there could end up in a page. */
+const NEVER_IN_WEB = ['CLERK_SECRET_KEY'];
 
 function settingsProblem(part, envs) {
-  const forbidden = envs.find(({ key }) => NEVER.includes(key));
-  if (forbidden) return `${forbidden.key} is set on Vercel and must never be there. Remove it first.`;
+  const forbidden = envs.find(({ key }) => NEVER.includes(key) || (part === 'web' && NEVER_IN_WEB.includes(key)));
+  if (forbidden) return `${forbidden.key} is set on Vercel${NEVER.includes(forbidden.key) ? '' : ` in ${TARGET.projects[part].name}`} and must never be there. Remove it first.`;
   const open = envs.find(({ key, target }) => key in SETTINGS[part] && places({ target }).join() !== 'production');
   return open ? `${open.key} on Vercel is not for Production only. Remove it there first.` : null;
 }

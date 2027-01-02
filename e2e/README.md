@@ -35,8 +35,14 @@ These are the paths that must never break. A change that breaks one is a release
 | 20 | The web app does not pass on the clean-up and the bots' relay | `registration.spec.ts` | every PR |
 | 21 | From the team page to an agent's calendar, with the keyboard, before its first work | `contributions.spec.ts` | every PR |
 | 22 | Agents do a ticket; the calendar and the list show exactly that work | `contributions.spec.ts` | with the stand-ins (below) |
+| 23 | Where Clerk is the only way in: a person signs up, signs out of both, stays out, and comes back | `clerk.spec.ts` | with the stand-in for Clerk (below) |
+| 24 | There, no page asks for a password and the API takes none | `clerk.spec.ts` | with the stand-in for Clerk |
+| 25 | Somebody TeamFlow refuses reads why, and can choose another Clerk account | `clerk.spec.ts` | with the stand-in for Clerk |
+| 26 | An invitation link leads to Clerk with the address, and the person accepts in TeamFlow | `clerk.spec.ts` | with the stand-in for Clerk |
+| 27 | A TeamFlow session that ended is renewed from the Clerk session | `clerk.spec.ts` | with the stand-in for Clerk |
 
 Not covered yet:
+- **The real Clerk.** Its forms, the code it sends by e-mail, Google, GitHub and Apple, and its own sessions need the real service.
 - **The live reasoning feed of the agent swarm (SSE).** It needs a language model, which CI does not have. Journey 22 runs the swarm on your computer, with the stand-ins.
 - **Adding a custom AI agent and running a ticket with it.** A run needs a language model. Until a stub model can stand in here, `backend-nest/scripts/custom-agents/` checks it on a real database.
 - **Sending a ticket to an Orca bot.** This needs the relay. `teamflow bot-relay --practice` runs the whole path by hand, without a bot.
@@ -82,6 +88,13 @@ Most tests sign up, so the API needs `REGISTRATION_MODE=open`. Where it is `invi
 stand-ins for GitHub and the language model from `parity/`, runs the journeys on it and removes it again.
 Nothing leaves your computer. It needs Docker and the ports 18400 and 18401, and takes the arguments of
 `playwright test`, such as `contributions`.
+
+### With Clerk as the only way to sign in
+
+`node e2e/with-stand-ins.mjs --clerk` does the same with `PASSWORD_SIGN_IN=off` and a stand-in for Clerk
+(`stand-in-clerk.mjs`): invented keys and people, and a small script in the place of Clerk's. The browser still sees
+Clerk's address, so the content rules are checked too, and the API checks the tokens as it checks real ones. It builds
+the web app with an invented key, so a later run without `--clerk` must build again.
 
 Every test creates its own throwaway account (`e2e-<id>@example.test`) with a random password, so
 the suite can run against any non-production database without cleanup. Never run it against

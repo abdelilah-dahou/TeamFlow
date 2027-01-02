@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiErrorDetail, apiFetch, ApiError } from "./api";
 
@@ -25,32 +25,67 @@ export function invitationCode(hash: string): string {
   return new URLSearchParams(hash.replace(/^#/, "")).get(PARAMETER) ?? "";
 }
 
-function useInvitationCode(): string {
+const REMEMBERED = "teamflow_invitation";
+
+/** Clerk's sign-up has pages of its own and may leave for Google and back; the code must still be there then. */
+function rememberInvitation(code: string) {
+  sessionStorage.setItem(REMEMBERED, code);
+}
+
+/** The invitation was used, or the person signed in with another account. */
+export function forgetInvitation() {
+  sessionStorage.removeItem(REMEMBERED);
+}
+
+const rememberedInvitation = () => sessionStorage.getItem(REMEMBERED) ?? "";
+
+function useInvitationCode(remembered: boolean): string {
   return useSyncExternalStore(
     (changed) => {
       window.addEventListener("hashchange", changed);
       return () => window.removeEventListener("hashchange", changed);
     },
-    () => invitationCode(window.location.hash),
+    () => invitationCode(window.location.hash) || (remembered ? rememberedInvitation() : ""),
     () => ""
   );
 }
 
 const retry = (failures: number, error: Error) => failures < 2 && !(error instanceof ApiError && error.status < 500);
 
-/** Undefined until the server answered. Without an answer, the page behaves as if a link were needed. */
-export function useRegistrationMode(): "open" | "invited" | undefined {
-  const { data, isError } = useQuery({
+interface WaysIn {
+  registration: "open" | "invited";
+  password_sign_in?: boolean;
+}
+
+/** The server's own answer about who may come in, and how. */
+function useWaysIn() {
+  return useQuery({
     queryKey: ["registration"],
-    queryFn: () => apiFetch<{ registration: "open" | "invited" }>("/auth/registration/", { auth: false }),
+    queryFn: () => apiFetch<WaysIn>("/auth/registration/", { auth: false }),
     staleTime: 5 * 60_000,
     retry,
   });
+}
+
+/** Without an answer, a page that has Clerk offers only that: the server would refuse a password it does not accept. */
+export function offersPasswords(answer: Partial<WaysIn> | undefined, hasClerk: boolean): boolean {
+  return answer ? answer.password_sign_in !== false : !hasClerk;
+}
+
+/** Whether pages may speak of passwords at all. */
+export function usePasswordSignIn(): boolean {
+  return offersPasswords(useWaysIn().data, Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY));
+}
+
+/** Undefined until the server answered. Without an answer, the page behaves as if a link were needed. */
+export function useRegistrationMode(): "open" | "invited" | undefined {
+  const { data, isError } = useWaysIn();
   return isError ? "invited" : data?.registration;
 }
 
-export function useSignUp(): { code: string; signUp: SignUp } {
-  const code = useInvitationCode();
+/** With `remembered`, also a link that was opened earlier in this tab. */
+export function useSignUp({ remembered = false } = {}): { code: string; signUp: SignUp } {
+  const code = useInvitationCode(remembered);
   const mode = useRegistrationMode();
   const link = useQuery({
     queryKey: ["registration", code],
@@ -59,6 +94,9 @@ export function useSignUp(): { code: string; signUp: SignUp } {
     staleTime: 60_000,
     retry,
   });
+  useEffect(() => {
+    if (code) rememberInvitation(code);
+  }, [code]);
   return { code, signUp: signUpOf(mode, code, link) };
 }
 

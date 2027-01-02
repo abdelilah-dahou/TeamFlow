@@ -1,7 +1,7 @@
 import { ConfigModule } from '@nestjs/config';
 import { HttpModule } from '@nestjs/axios';
 import { requireSecret } from './security.js';
-import { Module } from '@nestjs/common';
+import { Module, type OnModuleInit } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthService } from './auth.service.js';
@@ -10,6 +10,7 @@ import { RegistrationController } from './registration.controller.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { KeycloakService } from './keycloak.service.js';
 import { ClerkService } from './clerk.service.js';
+import { requireWayToSignIn } from './password-sign-in.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
 
 @Module({
@@ -45,4 +46,8 @@ import { RefreshTokenStore } from './refresh-token.store.js';
     JwtModule,
   ],
 })
-export class AuthModule {}
+export class AuthModule implements OnModuleInit {
+  onModuleInit() {
+    requireWayToSignIn(process.env);
+  }
+}

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { apiAddress, releaseVersion } from "./src/lib/api-address";
-import { connectSources } from "./src/lib/browser-connections";
+import { contentPolicy } from "./src/lib/browser-connections";
 
 const securityHeaders = [
   {
@@ -29,8 +29,7 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value:
-      `default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://clerk.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://img.clerk.com; font-src 'self' data:; connect-src ${connectSources()}; frame-src 'self' https://*.clerk.accounts.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`,
+    value: contentPolicy(),
   },
 ];
 

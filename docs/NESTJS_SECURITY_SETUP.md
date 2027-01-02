@@ -30,8 +30,16 @@ Agent status is now authenticated and reflects Django's runtime checks.
 | Setting of the API | Values |
 |---|---|
 | `REGISTRATION_MODE` | `invited` (also when empty or mistyped): an account needs a one-time link, which an owner or admin gets on the team page when they invite somebody. It works for that address, once, for 7 days; the database keeps only a hash. `open`: anybody may sign up. |
+| `PASSWORD_SIGN_IN` | `on` (also when empty): people sign in with e-mail and password, and with Clerk where it is set. `off`: only with Clerk. The API then refuses signing in, registering, making accounts and changing a password with 403, and does not start unless Clerk is set completely. Another value does not start either. |
+| `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY` | Both, of one Clerk application, or neither. The web app needs the publishable one too, as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` when it is built, and never the secret one. |
+| `CLERK_AUTHORIZED_PARTIES` | The addresses of the web app whose Clerk sessions count. Online exactly one. |
 | `AI_ACCESS_MODE` | `approved` (also when empty or mistyped): only workspaces that platform staff switched on at **AI access** (`/ai-access`) may start agents. `all`: every workspace may. |
 | `AGENT_MAX_RUNS_PER_DAY` | The most runs one workspace may start in a day, 50 unless set. `AGENT_MAX_RUNS_PER_WORKSPACE` and `AGENT_MAX_RUNS` limit how many work at the same time. |
+
+`GET /api/auth/registration` tells the web app what it may offer: `registration` and `password_sign_in`.
+
+With Clerk, an account needs a verified e-mail address. Signing out of TeamFlow also ends the Clerk session. An invited person
+signs up with Clerk, with the invited address, and then accepts the invitation in TeamFlow.
 
 With `invited`, only platform staff can make more workspaces; with `open`, a person can make three. The first admin's
 workspace may use agents from the start. Stopping a workspace refuses new runs and lets runs at work end.

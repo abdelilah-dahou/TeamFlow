@@ -18,6 +18,35 @@ describe('configuration check', () => {
     expect(checkSettings(ready).find(({ name }) => name === 'Sign-in')?.detail).toBe('e-mail and password; Clerk: off, Keycloak: off');
   });
 
+  const clerk = {
+    PASSWORD_SIGN_IN: 'off',
+    CLERK_SECRET_KEY: 'sk_test_nobody-should-see',
+    CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from('clerk.example.test$').toString('base64')}`,
+    CLERK_AUTHORIZED_PARTIES: 'https://web.example.test',
+  };
+  const signIn = (env: object) => checkSettings({ ...ready, ...clerk, ...env }).find(({ name }) => name === 'Sign-in');
+
+  it('accepts Clerk alone, also when its secret key is only on Vercel', () => {
+    expect(signIn({})).toEqual({ name: 'Sign-in', status: 'OK', detail: 'no passwords; Clerk: on, Keycloak: off' });
+    expect(signIn({ PASSWORD_SIGN_IN: 'on' })?.detail).toBe('e-mail and password; Clerk: on, Keycloak: off');
+    expect(signIn({ CLERK_SECRET_KEY: '', CLERK_KEY_ON_VERCEL: 'yes' })).toMatchObject({ status: 'OK', detail: expect.stringContaining('cannot be checked here') });
+  });
+
+  it.each([
+    ['CLERK_SECRET_KEY is not set', { CLERK_SECRET_KEY: '' }],
+    ['CLERK_SECRET_KEY is not a Clerk secret key', { CLERK_SECRET_KEY: clerk.CLERK_PUBLISHABLE_KEY }],
+    ['CLERK_PUBLISHABLE_KEY is not set', { CLERK_PUBLISHABLE_KEY: '', CLERK_KEY_ON_VERCEL: 'yes' }],
+    ['CLERK_PUBLISHABLE_KEY is not a Clerk publishable key', { CLERK_PUBLISHABLE_KEY: 'pk_test_nobody-should-see' }],
+    ['the other for production', { CLERK_SECRET_KEY: 'sk_live_nobody-should-see' }],
+    ['exactly the address of the web app', { CLERK_AUTHORIZED_PARTIES: '' }],
+    ['exactly the address of the web app', { CLERK_AUTHORIZED_PARTIES: 'https://web.example.test,https://nobody-should-see' }],
+    ['PASSWORD_SIGN_IN must be', { PASSWORD_SIGN_IN: 'nobody-should-see' }],
+  ])('fails when %s', (reason, change) => {
+    const finding = signIn(change);
+    expect(finding).toMatchObject({ status: 'FAIL', detail: expect.stringContaining(reason) });
+    expect(finding?.detail).not.toMatch(/nobody-should-see|web\.example/);
+  });
+
   it('never shows a value', () => {
     const relay = { BOT_RELAY_SECRET: 'nobody-should-see', BOT_RELAY_WORKSPACE_ID: 'nobody-should-see' };
     for (const env of [ready, { ...ready, ...relay, JWT_SECRET: 'nobody-should-see', DEPLOY_HOOK_URL_DEV: 'https://nobody-should-see' }]) {
@@ -43,6 +72,7 @@ describe('configuration check', () => {
     ['Access', { AI_ACCESS_MODE: 'yes' }],
     ['Safety', { ALLOW_MOCK_BILLING: 'true' }],
     ['Safety', { TRUST_PROXY: 'false' }],
+    ['Safety', { CLERK_API_URL: 'https://nobody-should-see' }],
   ])('fails "%s" for %j', (name, change) => expect(failures({ ...ready, ...change })).toEqual([name]));
 
   it('says who may make an account and use the AI keys', () => {

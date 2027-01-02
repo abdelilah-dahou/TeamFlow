@@ -68,6 +68,7 @@ Configure the following variables (by name only):
    - `REDIS_URL`: Injected via Railway reference `${{teamflow-redis.REDIS_URL}}`.
 3. **Authentication (Clerk).**
    - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`.
+   - `PASSWORD_SIGN_IN=off` in the NestJS API makes Clerk the only way to sign in.
 4. **AI Agents and model providers.**
    - At least one of `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `OLLAMA_BASE_URL`.
    - `GEMINI_MODEL`, `OPENAI_MODEL`, `OLLAMA_MODEL` (optional overrides).

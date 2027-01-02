@@ -1,5 +1,6 @@
 // The checks of scripts/online/check.mjs. Each one returns null when all is well, or says what is wrong.
 import { readFileSync } from 'node:fs';
+import { clerkHost, isForDevelopment } from './clerk.mjs';
 import { PLAIN_ACCEPTED, plainConnectionProblem } from './postgres.mjs';
 
 const TIMEOUT_MS = 20000;
@@ -117,6 +118,26 @@ class OpenSwitch {
   }
 }
 
+/** Empty requests, so that even a broken version makes no account. */
+const passwordsRefused = ({ web, api }) => each([web, api], async (base) => {
+  const open = await each(['login', 'register', 'change-password'], async (path) => {
+    const { status } = await request(`${base}/api/auth/${path}`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+    return status === 403 ? null : `/api/auth/${path} answered ${status}, not 403`;
+  });
+  const { body } = await request(`${base}/api/auth/registration`, { readBody: true });
+  const says = /"password_sign_in"\s*:\s*false/.test(body) ? null : 'the API does not say that passwords are off';
+  return [open, says].filter(Boolean).map((problem) => `${base}: ${problem}`);
+});
+
+async function clerkOnLogin({ web, clerkKey }) {
+  const { body, headers } = await request(`${web}/login`, { readBody: true });
+  if (!body.includes(clerkKey)) return '/login does not carry the publishable key, so nobody can sign in';
+  const allowed = new RegExp(`script-src [^;]*https://${clerkHost(clerkKey)?.replaceAll('.', '\\.')}[ ;]`);
+  if (!allowed.test(headers.get('content-security-policy') ?? '')) return "the content rules of /login do not let Clerk's own address in";
+  return isForDevelopment(clerkKey) ? new OpenSwitch('Clerk runs with development keys. Real users need production keys and a domain of your own') : null;
+}
+const withoutClerk = ({ clerkKey }) => !clerkKey && 'give CLERK_PUBLISHABLE_KEY';
+
 /** Every table of the app, so that one forgotten table is found too. */
 function tableNames() {
   const schema = readFileSync(new URL('../../../backend-nest/prisma/schema.prisma', import.meta.url), 'utf8');
@@ -175,6 +196,8 @@ export const CHECKS = [
   { name: 'Unsigned calls refused', run: unsignedCalls },
   { name: 'Clean-up needs its secret', run: cleanUp },
   { name: 'Web and API are the same version', run: versions },
+  { name: 'Passwords refused', run: passwordsRefused, needs: withoutClerk },
+  { name: 'Login page carries Clerk', run: clerkOnLogin, needs: withoutClerk },
   { name: 'Supabase Data API off', run: dataApi, needs: ({ supabase, supabaseKey }) => !(supabase && supabaseKey) && 'give SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY' },
   { name: 'Database refuses unencrypted connections', run: databases, needs: ({ databases: list }) => !list.length && 'give DATABASE_HOST' },
 ];

@@ -122,5 +122,6 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+          CLERK_PUBLISHABLE_KEY: ${{ vars.CLERK_PUBLISHABLE_KEY }}
           EXPECTED_VERSION: ${{ github.sha }}
         run: node scripts/online/check.mjs

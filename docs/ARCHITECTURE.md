@@ -45,7 +45,7 @@ flowchart TD
     subgraph StorageLayer["Shared Infrastructure & Storage Layer"]
         Postgres[("PostgreSQL 16 + pgvector RAG Store")]
         Redis[("Redis 7 (Pub/Sub & Celery Broker)")]
-        Keycloak["Keycloak 26.1 / Clerk SSO"]
+        Keycloak["Clerk (the only way in online) / optional Keycloak SSO"]
         Langfuse["Langfuse v4 (session_id = ticket-id)"]
         Sandboxes["Isolated Workspaces (generated_projects/)"]
     end

@@ -5,11 +5,12 @@ import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
-import { invitationLink } from "@/lib/registration";
+import { invitationLink, usePasswordSignIn } from "@/lib/registration";
 import type { InvitedMember } from "@/lib/types";
 
 /** The one time the link can be seen: the server keeps only a hash of its code. */
 export function InvitationLinkModal({ invited, onClose }: { invited: InvitedMember; onClose: () => void }) {
+  const passwords = usePasswordSignIn();
   const link = invitationLink(window.location.origin, invited.invitation_code);
   const copy = async () => {
     try {
@@ -41,9 +42,11 @@ export function InvitationLinkModal({ invited, onClose }: { invited: InvitedMemb
           </Button>
         </div>
         <p>
-          It works once, for this address only, until {new Date(invited.invitation_expires_at).toLocaleDateString()}. Somebody
-          who already has an account signs in and accepts the invitation there. To make a new link, cancel the invitation and
-          invite them again.
+          It works once, for this address only, until {new Date(invited.invitation_expires_at).toLocaleDateString()}.{" "}
+          {passwords
+            ? "Somebody who already has an account signs in and accepts the invitation there."
+            : "They sign up or sign in with Clerk, with this address, and then accept the invitation in TeamFlow."}{" "}
+          To make a new link, cancel the invitation and invite them again.
         </p>
       </div>
     </Modal>

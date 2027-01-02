@@ -22,6 +22,9 @@ const plantFile = join(box, 'plant.json');
 const OWNER_PASSWORD = 'Invented/owner:word@1';
 const APP_PASSWORD = 'Invented app word+2';
 const MODEL_KEY = 'invented-model-key-0123456789-abcdef';
+/** Invented; the address in it is reserved for examples. */
+const clerkKey = (kind = 'test', host = 'clerk.example.com') => `pk_${kind}_${Buffer.from(`${host}$`).toString('base64')}`;
+const CLERK_KEY = clerkKey();
 const DONE = ['owner', 'projects', 'settings', 'check', 'migrate', 'access', 'api', 'web', 'outside'];
 
 const servers = {};
@@ -49,16 +52,18 @@ function start(script, args = [], env = {}) {
     });
   });
 }
-const go = (parts = [], env = {}) => start('go-online.mjs', ['--yes-go-online', ...parts], env);
+/** Development keys of Clerk are only for a private try-out, so that is the usual way here. */
+const go = (parts = [], env = {}) => start('go-online.mjs', ['--yes-go-online', '--private-try-out', ...parts], env);
+const goForReal = (parts = []) => start('go-online.mjs', ['--yes-go-online', ...parts]);
 
 /** A program of the repository that notes which settings it got, and repeats its secrets on purpose. */
 const pretend = (name) => `
   import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-  const { DATABASE_URL = '', DIRECT_URL = '', VERCEL = '', STRIPE_SECRET_KEY = '', VERCEL_TOKEN = '', MODEL_KEY_ON_VERCEL = '' } = process.env;
-  const name = ${JSON.stringify(name)} + (process.argv[2] ? '-' + process.argv[2] : '');
+  const { DATABASE_URL = '', DIRECT_URL = '', VERCEL = '', STRIPE_SECRET_KEY = '', VERCEL_TOKEN = '', MODEL_KEY_ON_VERCEL = '', CLERK_KEY_ON_VERCEL = '', PASSWORD_SIGN_IN = '', CLERK_PUBLISHABLE_KEY = '', CLERK_SECRET_KEY = '' } = process.env;
+  const name = ${JSON.stringify(name)} + (process.argv[2] && !process.argv[2].startsWith('--') ? '-' + process.argv[2] : '');
   const log = ${JSON.stringify(join(box, 'programs.json'))};
   const before = existsSync(log) ? JSON.parse(readFileSync(log, 'utf8')) : [];
-  writeFileSync(log, JSON.stringify([...before, { name, args: process.argv.slice(3), MODEL_KEY_ON_VERCEL, has: { DATABASE_URL: !!DATABASE_URL, DIRECT_URL: !!DIRECT_URL, VERCEL, STRIPE_SECRET_KEY, VERCEL_TOKEN } }]));
+  writeFileSync(log, JSON.stringify([...before, { name, args: process.argv.slice(3), MODEL_KEY_ON_VERCEL, CLERK_KEY_ON_VERCEL, PASSWORD_SIGN_IN, CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, has: { DATABASE_URL: !!DATABASE_URL, DIRECT_URL: !!DIRECT_URL, VERCEL, STRIPE_SECRET_KEY, VERCEL_TOKEN } }]));
   console.log(name + ' says ' + DATABASE_URL + ' ' + DIRECT_URL + ' ' + process.env.JWT_SECRET);
   console.error(${JSON.stringify(OWNER_PASSWORD)});
   process.exit(JSON.parse(readFileSync(${JSON.stringify(plantFile)}, 'utf8')).fails === name ? 1 : 0);`;
@@ -137,6 +142,7 @@ beforeEach(() => {
   for (const path of [online, join(box, 'programs.json')]) rmSync(path, { recursive: true, force: true });
   mkdirSync(online);
   write(join(online, 'public.env'), 'SUPABASE_PUBLISHABLE_KEY=invented-public\n');
+  write(join(online, 'clerk.env'), `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${CLERK_KEY}\n`);
   write(join(online, 'gemini.env'), `GEMINI_API_KEY=${MODEL_KEY}\n`);
   write(join(secrets, 'teamflow-db.env'), `TEAMFLOW_OWNER_PASSWORD=${OWNER_PASSWORD}\nTEAMFLOW_APP_PASSWORD=${APP_PASSWORD}\n`);
   write(join(secrets, 'supabase-ca.crt'), '-----BEGIN CERTIFICATE-----\nSU5WRU5URUQ=\n-----END CERTIFICATE-----\n');
@@ -164,7 +170,7 @@ test('the whole way: makes both projects, sends every setting, and runs the part
   assert.deepEqual([api.ssoProtection, api.resourceConfig], [{ deploymentType: 'all_except_custom_domains' }, { functionDefaultRegions: ['cdg1'] }]);
   for (const { key, type, target } of [...api.envs, ...web.envs]) {
     assert.deepEqual(target, ['production'], key);
-    assert.equal(type, /SECRET|KEY|DATABASE_URL/.test(key) ? 'sensitive' : 'plain', key);
+    assert.equal(type, /SECRET|KEY|DATABASE_URL/.test(key) && !key.endsWith('PUBLISHABLE_KEY') ? 'sensitive' : 'plain', key);
   }
   assert.ok(!api.envs.some(({ key }) => key === 'DIRECT_URL'));
   const { DATABASE_URL, CORS_ALLOWED_ORIGINS, AGENT_RUNS_ENABLED } = settings('api.env');
@@ -175,13 +181,13 @@ test('the whole way: makes both projects, sends every setting, and runs the part
 
 test('a private try-out goes on with open switches and warns, but stops when data can be read', async () => {
   Object.assign(supabase, { dataApi: 'closed', encryptedOnly: false });
-  assert.match((await go()).output, /STOPPED: The Supabase switch/);
-  const { code, output } = await go(['--private-try-out']);
+  assert.match((await goForReal()).output, /STOPPED: The Supabase switch/);
+  const { code, output } = await go();
   assert.equal(code, 0, output);
   assert.equal([...output.matchAll(/WARNING, .*Before real users come: http/g)].length, 2);
   assert.match((await start('go-online.mjs', ['--plan', '--private-try-out'])).output, /later {2}Enable Data API: off/);
   supabase.dataApi = 'open';
-  const stopped = await go(['--private-try-out']);
+  const stopped = await go();
   assert.equal(stopped.code, 1);
   assert.match(stopped.output, /accounts_user can be READ by anyone/);
 });
@@ -200,26 +206,37 @@ test('the plan and a start without the approval make nothing', async () => {
   rmSync(join(online, 'gemini.env'));
   const plan = await start('go-online.mjs', ['--plan']);
   assert.equal(plan.code, 0, plan.output);
-  for (const wanted of [/Project teamflow-api: would be made/, /DATABASE_URL: secret, Production only/, /1_first/, /TO DO {2}The Gemini key/]) assert.match(plan.output, wanted);
+  for (const wanted of [/Project teamflow-api: would be made/, /DATABASE_URL: secret, Production only/, /1_first/, /TO DO {2}The Gemini key/, /setting CLERK_SECRET_KEY: secret, NOT sent/, /PASSWORD_SIGN_IN=off/, /TO DO {2}The publishable key of Clerk.*\n.*--private-try-out/, /TO DO {2}The secret key of Clerk.*\n.*https:\/\/vercel\.com\/asta-builds-projects\/teamflow-api\//]) assert.match(plan.output, wanted);
   for (const args of [[], ['api'], ['--yes'], ['--plan', '--yes-go-online'], ['--yes-go-online', 'everything'], ['--yes-go-online', '--keys-later'], ['--yes-go-online', 'api', '--key-later']]) {
     const { code, output } = await start('go-online.mjs', args);
     assert.equal(code, 1);
     assert.match(output, /Nothing was done/);
   }
-  assert.deepEqual(readdirSync(online), ['public.env']);
+  assert.match((await start('go-online.mjs', ['--plan', '--private-try-out'])).output, /done {3}The publishable key of Clerk/);
+  assert.deepEqual(readdirSync(online).sort(), ['clerk.env', 'public.env']);
   assert.ok(state().calls.every(({ method }) => method === 'GET'));
   assert.deepEqual(programs(), []);
 });
 
+const CLERK_SECRET = `sk_test_${'inventedClerkSecret'.repeat(2)}`;
+const saveClerk = (key, more = '') => write(join(online, 'clerk.env'), `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${key}\n${more}`);
 /** Each stops at its part, says why, and nothing after it happens. */
 const PLANTED = [
-  { title: 'Data API still on', part: 'owner', plant: () => (supabase.dataApi = 'closed'), says: /Enable Data API: off.*The owner changes it at https/ },
-  { title: 'unencrypted connections allowed', part: 'owner', plant: () => (supabase.encryptedOnly = false), says: /Enforce SSL/ },
+  { title: 'Data API still on', part: 'owner', forReal: true, plant: () => (supabase.dataApi = 'closed'), says: /Enable Data API: off.*The owner changes it at https/ },
+  { title: 'unencrypted connections allowed', part: 'owner', forReal: true, plant: () => (supabase.encryptedOnly = false), says: /Enforce SSL/ },
   { title: 'Supabase paused', part: 'owner', plant: () => (supabase.dataApi = 'paused'), says: /did not answer as expected.*Resume project/ },
   { title: 'no Gemini key', part: 'owner', plant: () => rmSync(join(online, 'gemini.env')), says: /Gemini key is missing/ },
   { title: 'no publishable key', part: 'owner', plant: () => rmSync(join(online, 'public.env')), says: /needs SUPABASE_PUBLISHABLE_KEY/ },
   { title: 'no database password', part: 'owner', plant: () => write(join(secrets, 'teamflow-db.env'), 'TEAMFLOW_OWNER_PASSWORD=\n'), says: /PASSWORD is missing/ },
   { title: 'no certificate', part: 'owner', plant: () => rmSync(join(secrets, 'supabase-ca.crt')), says: /supabase-ca\.crt is missing/ },
+  { title: 'development keys of Clerk, but not as a try-out', part: 'owner', forReal: true, plant: () => {}, says: /development key \(pk_test_\).*--private-try-out/ },
+  { title: 'production keys of Clerk on a vercel.app address', part: 'owner', plant: () => saveClerk(clerkKey('live')), says: /production key \(pk_live_\).*vercel\.app.*domain of your own/ },
+  { title: 'no clerk.env', part: 'owner', plant: () => rmSync(join(online, 'clerk.env')), says: /clerk\.env in .* needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY/ },
+  ...['', 'pk_test_', CLERK_KEY.slice(0, -6), `${CLERK_KEY}x`, clerkKey('test', 'x; script-src *'), 'pk_other_abc'].map((key, index) => (
+    { title: `a publishable key that is not whole (${index + 1})`, part: 'owner', plant: () => saveClerk(key), says: /clerk\.env in .* needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY/ })),
+  { title: 'the secret key of Clerk in the place of the public one', part: 'owner', plant: () => saveClerk(CLERK_SECRET), says: /clerk\.env holds a secret key.*only on Vercel/ },
+  { title: 'the secret key of Clerk beside the public one', part: 'owner', plant: () => saveClerk(CLERK_KEY, `CLERK_SECRET_KEY=${CLERK_SECRET}\n`), says: /clerk\.env holds a secret key/ },
+  { title: 'no secret key of Clerk on Vercel', part: 'settings', plant: () => plantInVercel({ noClerkKey: true }), says: /secret key of Clerk is missing on Vercel.*CLERK_SECRET_KEY.*https:\/\/vercel\.com\/asta-builds-projects\/teamflow-api\/settings/ },
   { title: 'another Vercel team', part: 'projects', plant: () => plantInVercel({ otherTeam: true }), says: /not signed in to the Vercel team asta-builds-projects/ },
   { title: 'a stranger\'s project with our name', part: 'projects', plant: () => write(stateFile, JSON.stringify({ calls: [], projects: [{ id: 'prj_9', name: 'teamflow', accountId: 'team_invented', createdAt: Date.now(), envs: [], domains: [] }] })), says: /already has a project teamflow that this command did not make/, projects: 1 },
   { title: 'Vercel makes no project', part: 'projects', plant: () => plantInVercel({ refuse: '/v11/projects' }), says: /Vercel refused/, projects: 0 },
@@ -235,10 +252,10 @@ const PLANTED = [
   { title: 'the web app does not go online', part: 'web', plant: () => write(plantFile, '{"fails":"deploy-web"}'), says: /teamflow did not go online/ },
   { title: 'the outside check fails', part: 'outside', plant: () => write(plantFile, '{"fails":"outside"}'), says: /check from outside found a problem/ },
 ];
-for (const { title, part, plant, says, projects } of PLANTED) {
+for (const { title, part, plant, says, projects, forReal } of PLANTED) {
   test(`stops at "${part}": ${title}`, async () => {
     plant();
-    const { code, output } = await go();
+    const { code, output } = await (forReal ? goForReal() : go());
     assert.equal(code, 1, output);
     assert.match(output, says);
     assert.match(output.trim().split('\n').at(-1), /^STOPPED: [^\n]+$/);
@@ -388,6 +405,54 @@ test('a key changed on Vercel wins over the one of this computer, and is never r
   assert.match((await go(['settings'])).output, /GEMINI_API_KEY on Vercel is not for Production only/);
 });
 
+test('Clerk: both projects get the public key, and the secret one on Vercel is only looked for', async () => {
+  const { code, output } = await go();
+  assert.equal(code, 0, output);
+  const visible = (index) => Object.fromEntries(state().projects[index].envs.map(({ key, value }) => [key, value]));
+  const api = visible(0);
+  assert.deepEqual([api.PASSWORD_SIGN_IN, api.CLERK_PUBLISHABLE_KEY, api.CLERK_AUTHORIZED_PARTIES], ['off', CLERK_KEY, 'https://teamflow-invented.vercel.app']);
+  assert.equal(visible(1).NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_KEY);
+  assert.ok(!('CLERK_SECRET_KEY' in visible(1)));
+  assert.ok(!('CLERK_SECRET_KEY' in settings('api.env')));
+  const check = programs().find(({ name }) => name === 'setup-check-config');
+  assert.deepEqual([check.CLERK_KEY_ON_VERCEL, check.CLERK_SECRET_KEY, check.PASSWORD_SIGN_IN], ['yes', '', 'off']);
+  assert.equal(programs().find(({ name }) => name === 'outside').CLERK_PUBLISHABLE_KEY, CLERK_KEY);
+
+  const typed = (changes) => {
+    const changed = state();
+    const [project] = changed.projects;
+    project.envs = [...project.envs.filter(({ key }) => key !== 'CLERK_SECRET_KEY'), ...(changes ? [{ key: 'CLERK_SECRET_KEY', type: 'sensitive', target: ['production'], updatedAt: 7, ...changes }] : [])];
+    write(stateFile, JSON.stringify({ ...changed, calls: [] }));
+    return project.envs.at(-1);
+  };
+  const own = typed({ type: 'encrypted', value: CLERK_SECRET });
+  const again = await go();
+  assert.equal(again.code, 0, again.output);
+  assert.match(again.output, /WARNING, CLERK_SECRET_KEY: it can be read on Vercel/);
+  assert.deepEqual(state().projects[0].envs.find(({ key }) => key === 'CLERK_SECRET_KEY'), own);
+
+  // Once the project is there, a missing key stops everything before any change.
+  for (const [changes, says] of [[null, /secret key of Clerk is missing on Vercel/], [{ target: ['preview'] }, /is missing on Vercel/], [{ target: ['production', 'preview'] }, /CLERK_SECRET_KEY on Vercel is not for Production only/]]) {
+    typed(changes);
+    const stopped = await go();
+    assert.equal(stopped.code, 1);
+    assert.match(stopped.output, says);
+    assert.doesNotMatch(stopped.output, /: passed/);
+    assert.ok(state().calls.every(({ method }) => method === 'GET'));
+  }
+});
+
+test('Clerk: no secret key in the web project, and nothing that lets others say who signed in', async () => {
+  await go();
+  const good = state();
+  for (const [index, key, says] of [[1, 'CLERK_SECRET_KEY', /CLERK_SECRET_KEY is set on Vercel in teamflow and must never be there/], [0, 'CLERK_ISSUER', /CLERK_ISSUER is set on Vercel/], [0, 'CLERK_API_URL', /CLERK_API_URL is set on Vercel/]]) {
+    const changed = structuredClone(good);
+    changed.projects[index].envs.push({ key, type: 'sensitive', target: ['production'] });
+    write(stateFile, JSON.stringify(changed));
+    assert.match((await go(['settings'])).output, says);
+  }
+});
+
 test('make-owner passes on what was asked, as the owner role, only when the tables are ready', async () => {
   assert.match((await start('make-owner.mjs', ['--list'])).output, /tables are not ready yet/);
   await go();
@@ -422,7 +487,7 @@ test('undo: lists, asks, and removes only what was made', async () => {
   assert.ok(existsSync(join(online, 'random.env')));
   assert.match((await go(['api'])).output, /has to pass first/);
   assert.equal((await start('undo.mjs', [], { ANSWERS: '["yes"]' })).code, 0);
-  assert.deepEqual(readdirSync(online).sort(), ['made.json', 'my-notes.txt', 'public.env']);
+  assert.deepEqual(readdirSync(online).sort(), ['clerk.env', 'made.json', 'my-notes.txt', 'public.env']);
 });
 
 test('undo: says so when Vercel keeps the project', async () => {
@@ -451,6 +516,12 @@ test('the owner\'s two commands', async () => {
   rmSync(join(box, 'programs.json'));
   assert.match((await start('owner-first-admin.mjs', ['a-password'])).output, /without anything behind it/);
   // The pretend program repeats secrets; the real one never does, and its screen belongs to the owner.
+  const noPasswords = await start('owner-first-admin.mjs');
+  assert.equal(noPasswords.code, 1);
+  assert.match(noPasswords.output, /Passwords are switched off\. Sign up with Clerk at https:\/\/teamflow-invented\.vercel\.app/);
+  assert.deepEqual(programs(), []);
+  const api = join(online, 'api.env');
+  write(api, readFileSync(api, 'utf8').replace('PASSWORD_SIGN_IN=off', 'PASSWORD_SIGN_IN=on'));
   const quiet = everything;
   assert.match((await start('owner-first-admin.mjs')).output, /Now sign in at https:\/\/teamflow-invented\.vercel\.app/);
   everything = quiet;
@@ -459,7 +530,7 @@ test('the owner\'s two commands', async () => {
 
 test('no secret was ever printed or given as an argument', async () => {
   await go();
-  const hidden = [OWNER_PASSWORD, APP_PASSWORD, MODEL_KEY, ...Object.values(settings('random.env'))].flatMap((value) => [value, encodeURIComponent(value)]);
+  const hidden = [OWNER_PASSWORD, APP_PASSWORD, MODEL_KEY, CLERK_SECRET, ...Object.values(settings('random.env'))].flatMap((value) => [value, encodeURIComponent(value)]);
   const args = JSON.stringify(state().calls);
   assert.ok(everything.length > 10_000 && everything.includes('***'));
   for (const value of hidden) {

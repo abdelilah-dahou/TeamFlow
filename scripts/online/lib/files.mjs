@@ -2,6 +2,7 @@
 //   random.env   secrets made here, once
 //   gemini.env   the key the owner typed here; missing when they add it on vercel.com
 //   public.env   Supabase's publishable key: no secret, but secret scanners take it for one
+//   clerk.env    Clerk's publishable key: no secret either. The secret one is only on Vercel
 //   made.json    what was made on Vercel, and which parts passed; no secrets
 //   api.env, web.env   sent to Vercel     owner.env   stays on this computer
 import { randomBytes } from 'node:crypto';
@@ -81,7 +82,7 @@ function randomSecrets() {
 
 /**
  * Every setting of the two Vercel projects. Secrets are stored as "sensitive": Vercel never shows them
- * again. A new setting of the app is one line here.
+ * again. A new setting of the app is one line here. `byOwner`: only the owner adds it, on vercel.com.
  */
 export const SETTINGS = {
   api: {
@@ -100,11 +101,18 @@ export const SETTINGS = {
     REGISTRATION_MODE: { value: () => 'open' },
     AI_ACCESS_MODE: { value: () => 'approved' },
     AGENT_MAX_RUNS_PER_DAY: { value: () => '50' },
+    // Decided by the owner on 2 January 2027: Clerk is the only way to sign in.
+    PASSWORD_SIGN_IN: { value: () => 'off' },
+    CLERK_PUBLISHABLE_KEY: { value: ({ clerkKey }) => clerkKey },
+    // Only tokens that Clerk made for exactly this web address count.
+    CLERK_AUTHORIZED_PARTIES: { value: ({ made }) => made.projects.web.address },
+    CLERK_SECRET_KEY: { secret: true, byOwner: true },
   },
   web: {
     INTERNAL_API_URL: { value: ({ made }) => made.projects.api.address },
     NEXT_PUBLIC_API_URL: { value: () => '/api' },
     NEXT_PUBLIC_APP_URL: { value: ({ made }) => made.projects.web.address },
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: { value: ({ clerkKey }) => clerkKey },
   },
 };
 
@@ -117,18 +125,20 @@ const databaseAddress = (role, secret, port, options = '') => {
 };
 
 /** Writes api.env, web.env and owner.env from what this computer has. Without `sendKey` the model key is left out. */
-export function buildSettings(made, { sendKey }) {
+export function buildSettings(made, { sendKey, clerkKey }) {
   if (!made.projects.api?.address || !made.projects.web?.address) throw new Stop('The two Vercel projects are not made yet. Run the part "projects" first.');
   requireInputs({ withoutKey: !sendKey });
   const known = {
     made,
+    clerkKey,
     random: randomSecrets(),
     certificate: certificate(),
     gemini: sendKey && readSettings('gemini.env').GEMINI_API_KEY,
     appAddress: databaseAddress('teamflow_app', password('TEAMFLOW_APP_PASSWORD'), TARGET.database.appPort, '?pgbouncer=true'),
   };
   for (const part of ['api', 'web']) {
-    const values = Object.entries(SETTINGS[part]).filter(([name]) => sendKey || name !== 'GEMINI_API_KEY').map(([name, { value }]) => [name, value(known)]);
+    const sent = Object.entries(SETTINGS[part]).filter(([name, { byOwner }]) => !byOwner && (sendKey || name !== 'GEMINI_API_KEY'));
+    const values = sent.map(([name, { value }]) => [name, value(known)]);
     const empty = values.filter(([, value]) => !value).map(([name]) => name);
     if (empty.length) throw new Stop(`No value for ${empty.join(', ')}.`);
     saveSettings(`${part}.env`, Object.fromEntries(values));
@@ -142,6 +152,7 @@ export function buildSettings(made, { sendKey }) {
     SUPABASE_URL: TARGET.supabase.url,
     SUPABASE_PUBLISHABLE_KEY: publishableKey(),
     DATABASE_HOST: TARGET.database.host,
+    CLERK_PUBLISHABLE_KEY: clerkKey,
   });
 }
 
@@ -168,6 +179,7 @@ export function secretValues() {
   add('teamflow-db.env', TARGET.secretsFolder, () => true);
   add('random.env', TARGET.folder, () => true);
   add('gemini.env', TARGET.folder, () => true);
+  add('clerk.env', TARGET.folder, (key) => !key.endsWith('PUBLISHABLE_KEY'));
   add('api.env', TARGET.folder, (key) => !(key in SETTINGS.api) || Boolean(SETTINGS.api[key].secret));
   add('owner.env', TARGET.folder, (key) => key === 'DIRECT_URL');
   return [...new Set(values)].sort((a, b) => b.length - a.length);

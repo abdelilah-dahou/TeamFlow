@@ -7,6 +7,7 @@ import { HttpService } from '@nestjs/axios';
 import { createPublicKey, createVerify } from 'node:crypto';
 import type { JsonWebKey } from 'node:crypto';
 import { errorText } from '../engine/safety/log-error.js';
+import { clerkAuthorizedParties, clerkPublishableKey, issuerFromPublishableKey } from './clerk-settings.js';
 import { ClerkDto } from './dto/clerk.dto.js';
 
 export interface ClerkClaims {
@@ -16,6 +17,8 @@ export interface ClerkClaims {
   nbf?: number;
   iat?: number;
   sid?: string;
+  /** "pending": signed up, but steps that the Clerk application asks for are still open. */
+  sts?: string;
   email?: string;
   name?: string;
   avatar_url?: string;
@@ -30,24 +33,9 @@ export interface ClerkVerifiedUser {
   role?: string;
 }
 
-function issuerFromPublishableKey(publishableKey: string): string {
-  if (!publishableKey) return '';
-  try {
-    const encoded = publishableKey.replace(/^pk_(test|live)_/, '');
-    const host = Buffer.from(encoded, 'base64')
-      .toString('utf-8')
-      .replace(/\$$/, '')
-      .trim();
-    return /^[a-z0-9.-]+$/i.test(host) ? `https://${host}` : '';
-  } catch {
-    return '';
-  }
-}
-
 @Injectable()
 export class ClerkService {
   private readonly logger = new Logger(ClerkService.name);
-  private readonly publishableKey: string;
   private readonly secretKey: string;
   private readonly apiUrl: string;
   private readonly issuer: string;
@@ -61,26 +49,14 @@ export class ClerkService {
   private readonly clockSkewSeconds = 60;
 
   constructor(private readonly httpService: HttpService) {
-    this.publishableKey =
-      process.env.CLERK_PUBLISHABLE_KEY ||
-      process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
-      '';
-    this.secretKey = process.env.CLERK_SECRET_KEY || '';
+    this.secretKey = process.env.CLERK_SECRET_KEY?.trim() || '';
     this.apiUrl = process.env.CLERK_API_URL || 'https://api.clerk.com/v1';
     // Only tokens from this issuer are accepted. The token's own `iss` claim is never
     // used to locate signing keys.
     this.issuer = (
-      process.env.CLERK_ISSUER || issuerFromPublishableKey(this.publishableKey)
+      process.env.CLERK_ISSUER || issuerFromPublishableKey(clerkPublishableKey(process.env))
     ).replace(/\/+$/, '');
-    this.authorizedParties = (
-      process.env.CLERK_AUTHORIZED_PARTIES ||
-      process.env.FRONTEND_URL ||
-      process.env.CORS_ALLOWED_ORIGINS ||
-      ''
-    )
-      .split(',')
-      .map((origin) => origin.trim().replace(/\/+$/, ''))
-      .filter(Boolean);
+    this.authorizedParties = clerkAuthorizedParties(process.env);
   }
 
   getDomain(): string {
@@ -117,6 +93,7 @@ export class ClerkService {
         },
       );
       const userData = response.data;
+      if (userData?.banned) throw new UnauthorizedException('This Clerk account is blocked');
       const primaryId = userData?.primary_email_address_id;
       const primaryEmail = Array.isArray(userData?.email_addresses)
         ? userData.email_addresses.find((entry: any) => entry.id === primaryId) ||
@@ -275,6 +252,9 @@ export class ClerkService {
     }
     if (typeof payload.sub !== 'string' || !payload.sub) {
       throw new UnauthorizedException('Clerk token does not identify a user');
+    }
+    if (payload.sts === 'pending') {
+      throw new UnauthorizedException('Finish signing up with Clerk first');
     }
     if (
       this.authorizedParties.length > 0 &&
