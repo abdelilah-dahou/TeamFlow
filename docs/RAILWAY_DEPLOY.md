@@ -1,5 +1,7 @@
 # Railway Deployment Guide
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 This document describes the production deployment topology, service configuration, and operational procedures for TeamFlow on Railway.
 
 ## Architecture & Services

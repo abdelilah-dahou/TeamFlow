@@ -1,5 +1,7 @@
 # TeamFlow pre-production runbook
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 **Updated:** 2026-09-20
 **Supported deployment path:** Railway Infrastructure as Code (`.railway/railway.ts`)
 

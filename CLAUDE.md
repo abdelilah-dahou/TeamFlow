@@ -10,7 +10,7 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
 |---|---|---|---|
 | `frontend/` | Web Client & Reasoning Terminal | Next.js 16 (App Router, React 19, Tailwind CSS, Turbopack) | 3000 |
 | `backend-nest/` | Type-Safe API Gateway & Event Stream | NestJS 12, Prisma ORM Client, SSE Distributor | 8001 |
-| `backend/` | AI Agent Engine, Celery Workers, RAG | Django 5 REST Framework, LangGraph, Antigravity SDK | 8000 |
+| `backend/` | The old version. Not online; kept as the reference for `parity/` | Django 5 REST Framework, LangGraph, Antigravity SDK | 8000 |
 | `cli/` | Developer & Agent CLI Tool | Python 3.10+ Click / Typer CLI | — |
 | `deploy-receiver/` | Ephemeral Deployment Receiver | Node.js / Docker runner | 9000 |
 | `nginx/` | Reverse Proxy & Routing | Nginx Alpine | 80 / 443 |
@@ -27,8 +27,8 @@ TeamFlow is an autonomous AI software company platform where specialized agents 
 
 ### 2.2 Data Access & Boundaries
 - **Frontend**: NEVER connect directly to the database. All CRUD operations go through the NestJS Gateway (`/api/...`).
-- **NestJS Gateway**: Uses Prisma Client with mapped tables (`@@map`) matching the PostgreSQL 16 schema.
-- **Django Engine**: Uses Django ORM for migrations and agent worker states, plus `pgvector` for embeddings.
+- **NestJS Gateway**: Uses Prisma Client with mapped tables (`@@map`) matching the PostgreSQL 17 schema. `backend-nest/prisma/` is the only owner of the schema.
+- **Django** (the old version): its migrations serve only its own tests and the comparison in `parity/`.
 - **Never bypass the Gateway** from the frontend client.
 - These boundaries are enforced, not just written down: ESLint `no-restricted-imports` blocks database
   drivers and other packages' code in `frontend/`, and other packages' code in `backend-nest/`; ruff

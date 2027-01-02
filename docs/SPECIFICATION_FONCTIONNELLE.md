@@ -1,5 +1,7 @@
 # 📋 TeamFlow — Spécification Fonctionnelle Détaillée
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 **Plateforme :** TeamFlow (gestion de projets & tickets internes)  
 **CEO / Fondateur :** Abdelilah Dahou (`ceo@teamflow.dev`)  
 **Stack :** Django REST Framework (backend) + Next.js 16 App Router (frontend) + LangGraph Multi-Agent Swarm

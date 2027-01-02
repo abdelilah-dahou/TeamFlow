@@ -1,5 +1,7 @@
 # TeamFlow: Virtual Tech Company Workspace Guidelines
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](README.md).
+
 This repository is governed by the **Google Antigravity SDK** and **LangGraph Multi-Agent Architecture**.
 
 ## Organizational Roles & Permissions

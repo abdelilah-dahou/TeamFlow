@@ -1,5 +1,7 @@
 # 🏛️ TeamFlow Architecture Design Document (ADD)
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](README.md).
+
 > **Document Version:** 2.0.0  
 > **Status:** Approved / Production-Ready  
 > **Target Audience:** System Architects, Core Engineers, AI Researchers, Security Auditors  

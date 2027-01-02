@@ -1,5 +1,7 @@
 # 🏛️ TeamFlow NestJS Migration Blueprint (Strangler Fig Architecture)
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 **Date:** September 2026  
 **Status:** Phase 1 Completed (Core REST & Business Domains Scaffolding)  
 **Location:** [`backend-nest/`](file:///F:/TeamFlow/backend-nest)  

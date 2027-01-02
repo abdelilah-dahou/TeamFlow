@@ -7,7 +7,7 @@
 You decide and you approve. We do the rest. We never ask
 for a password or a key in a chat.
 
-Decided already: a private try-out on the free plans, without publishing the code. Anybody may register.
+Decided already: a private try-out on the free plans. Anybody may register.
 Everybody signs in with Clerk, and TeamFlow itself takes no password online. There is no Gemini key: the built-in AI
 agents stay off, and the work is done by **your own Orca bots** on this computer (both decided on 2 January 2027).
 
@@ -342,11 +342,10 @@ So a migration may only add things, and the API must also work with the web app 
 | [Supabase Free](https://supabase.com/docs/guides/platform/free-project-pausing) | Paused after about 7 quiet days, after an e-mail. 500 MB of data |
 | [GitHub approvals](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) | Required reviewers work only in public repositories, without GitHub Enterprise |
 
-## When the code may be public
+## Going online from GitHub
 
-The GitHub repository is public, and nothing of this version has been pushed. Deploying from this computer shows the
-code only to the Vercel account. Once the owner says the code may be public, `.github/workflows/go-online.yml` can do
-the same work from `main`, with an approval on GitHub. Set up once, under **Settings > Environments**:
+Not set up yet; going online works from this computer. The code is public on GitHub, so `.github/workflows/go-online.yml` can do
+the same work from `main`, with an approval on GitHub. It starts only by hand. Set up once, under **Settings > Environments**:
 
 1. `online-database`: **Required reviewers** is the owner, branch `main` only. Secrets: `DIRECT_URL` and `DATABASE_CA_CERT`.
 2. `online`: branch `main` only. Secret: `VERCEL_TOKEN`, with an end date. Variables: `WEB_URL`, `API_URL`, `SUPABASE_URL`,

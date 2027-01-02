@@ -2,6 +2,8 @@
 
 # 🔄 TeamFlow Session Resume & Context Checkpoint
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 **Session ID :** `e660e576-fe32-408b-8bbb-25211d1af28c`  
 **Date :** 2026-08-25  
 **CEO / Fondateur :** Abdelilah Dahou (`ceo@teamflow.dev`)  

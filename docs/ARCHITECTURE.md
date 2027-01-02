@@ -1,5 +1,7 @@
 # 🏛️ TeamFlow Architecture & Multi-Agent Swarm
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 TeamFlow is a **Virtual Tech Company Workspace** combining a full-stack project management platform with an autonomous, multi-agent software engineering swarm powered by [NestJS 12](file:///F:/TeamFlow/backend-nest), [Django REST Framework](file:///F:/TeamFlow/backend), [LangGraph](file:///F:/TeamFlow/backend/agents/graph.py), [Google Antigravity SDK](file:///F:/TeamFlow/backend/agents/antigravity_sdk.py), and **PostgreSQL + pgvector RAG**.
 
 > 📖 **Comprehensive Design Document:** For C4 architecture models, Strangler Fig dual-backend specifications, sandboxed Git lifecycles, and production deployment topologies, see [ARCHITECTURE_DESIGN.md](file:///F:/TeamFlow/ARCHITECTURE_DESIGN.md).

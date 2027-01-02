@@ -1,5 +1,7 @@
 # Virtual Tech Company Blueprint — Implementation Status
 
+> **This describes the old version, with Django.** It is not online any more. Start with the [README](../README.md).
+
 **Blueprint reviewed:** 2026-08-26
 **CEO:** Abdelilah Dahou
 **Scope:** TeamFlow's internal project-management platform and autonomous engineering swarm.
