@@ -316,8 +316,10 @@ class Relay:
                 self._state.save()
 
     def _post_answer(self, key: str, handoff: dict[str, Any], reply: Reply) -> None:
+        # Half an emoji or a NUL cannot be sent. Without this one such reply would hold up all work for good.
+        body = reply.body[:MAX_REPLY].encode("utf-8", "replace").decode("utf-8").replace("\0", "")
         try:
-            self._api.report(key, "answered", message_id=reply.id, body=reply.body[:MAX_REPLY])
+            self._api.report(key, "answered", message_id=reply.id, body=body)
             self._log(f"An answer to ticket #{handoff['ticket']} was posted.")
         except ApiError as exc:
             if exc.status not in (400, 404):

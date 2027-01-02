@@ -191,6 +191,15 @@ class RelayTests(unittest.TestCase):
         relay.tick()
         self.assertEqual(server.results(), ["sent"])
 
+    def test_an_answer_with_broken_characters_holds_up_nothing(self):
+        server = FakeTeamFlow(ticket())
+        relay = self._relay(server)
+        relay.tick()
+        self.bots.answer("Done \ud83d and\0 dusted.")
+        relay.tick()
+        self.assertEqual(server.results(), ["sent", "answered"])
+        self.assertEqual(server.reports[1]["body"], "Done ? and dusted.")
+
     def test_bots_off_the_list_and_refused_messages_are_reported(self):
         for item, refuse, reason in (
             (ticket(bot="@all"), None, "not on the relay's list"),
