@@ -348,7 +348,8 @@ class Relay:
                 if trouble != type(exc).__name__:
                     trouble = type(exc).__name__
                     self._log(_in_words(exc))
-            sleep(self._pause())
+            # Short during an outage too, so that a ticket does not wait longer than needed after it.
+            sleep(POLL_SECONDS if trouble else self._pause())
 
 
 def _in_words(exc: Exception) -> str:

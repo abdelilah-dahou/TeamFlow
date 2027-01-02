@@ -84,7 +84,7 @@ export async function newStack(fakes, onStop, more = {}) {
   onStop(() => api.child.kill());
   const base = `http://127.0.0.1:${apiPort}`;
   await waitFor(`${base}/api/health`, 'The API', { details: api.log });
-  return { name: 'new', base, fakes: fakes.local, sql, log: api.log, database: address('teamflow_app', 'teamflow_test') };
+  return { name: 'new', base, fakes: fakes.local, sql, log: api.log, database: address('teamflow_app', 'teamflow_test'), ownerDatabase: settings.DIRECT_URL };
 }
 
 /** The Python version, from its images. */

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { agentRunsAreOn, peoplePage } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
 import {
   useInviteMemberMutation,
@@ -115,28 +116,35 @@ export default function TeamPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-2xl sm:text-3xl font-bold text-ink">
-              People & AI agents
+              {peoplePage()}
             </h1>
             <span className="text-xs font-bold text-ink-muted bg-surface-raised px-2.5 py-0.5 rounded-sm border border-line">
-              {peopleCount} {peopleCount === 1 ? "person" : "people"} · {aiAgentsCount} AI agent{aiAgentsCount !== 1 ? "s" : ""}
+              {peopleCount} {peopleCount === 1 ? "person" : "people"} · {aiAgentsCount} {agentRunsAreOn() ? "AI agent" : "bot"}{aiAgentsCount !== 1 ? "s" : ""}
             </span>
           </div>
           <p className="text-xs text-ink-muted">
-            People join this workspace by invitation. AI agents work on the tickets you assign and run.
+            People join this workspace by invitation.{" "}
+            {agentRunsAreOn()
+              ? "AI agents work on the tickets you assign and run."
+              : aiAgentsCount > 0 && "A bot works on a ticket after you assign it and send it from that ticket."}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/agents" className={buttonVariants({ variant: "secondary" })}>
-            <CalendarDays className="h-4 w-4" aria-hidden="true" />
-            <span>AI contributions</span>
-          </Link>
+          {agentRunsAreOn() && (
+            <Link href="/agents" className={buttonVariants({ variant: "secondary" })}>
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              <span>AI contributions</span>
+            </Link>
+          )}
           {canManage && (
             <>
-              <Button variant="secondary" onClick={() => setAgentDialog("new")}>
-                <Bot className="h-4 w-4" aria-hidden="true" />
-                <span>Add an AI agent</span>
-              </Button>
+              {agentRunsAreOn() && (
+                <Button variant="secondary" onClick={() => setAgentDialog("new")}>
+                  <Bot className="h-4 w-4" aria-hidden="true" />
+                  <span>Add an AI agent</span>
+                </Button>
+              )}
               <Button onClick={() => setShowInviteModal(true)}>
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 <span>Invite a person</span>
@@ -214,7 +222,7 @@ export default function TeamPage() {
                     <Target className="h-3.5 w-3.5 text-ink-muted" />
                     <span><strong className="text-ink">{m.open_tasks_count ?? 0}</strong> open</span>
                   </span>
-                  {isAi && m.agent_key && (
+                  {agentRunsAreOn() && isAi && m.agent_key && (
                     <Link
                       href={`/agents/${encodeURIComponent(m.agent_key)}`}
                       aria-label={`Contributions of ${m.name}`}

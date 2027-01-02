@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
 import { safeExternalHref } from "@/lib/safe-url";
 import { createCheckoutSession, createPortalSession, mockConfirmSubscription } from "@/lib/api";
@@ -84,7 +85,7 @@ export default function BillingPage() {
           Billing & subscription plans
         </h1>
         <p className="text-xs text-ink-muted mt-1">
-          Manage workspace quotas, autonomous agent seats, and Stripe billing information.
+          Manage workspace quotas{agentRunsAreOn() && ", autonomous agent seats,"} and Stripe billing information.
         </p>
       </div>
 
@@ -150,14 +151,16 @@ export default function BillingPage() {
                   <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
                   <span>{plan.limits.max_seats === -1 ? "Unlimited" : plan.limits.max_seats} seats</span>
                 </li>
-                <li className={`flex items-center gap-2 ${plan.limits.ai_agent_swarm ? "" : "text-ink-muted"}`}>
-                  {plan.limits.ai_agent_swarm ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
-                  ) : (
-                    <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                  )}
-                  <span>AI agent swarm</span>
-                </li>
+                {agentRunsAreOn() && (
+                  <li className={`flex items-center gap-2 ${plan.limits.ai_agent_swarm ? "" : "text-ink-muted"}`}>
+                    {plan.limits.ai_agent_swarm ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                    )}
+                    <span>AI agent swarm</span>
+                  </li>
+                )}
                 <li className={`flex items-center gap-2 ${plan.limits.unlimited_traces ? "" : "text-ink-muted"}`}>
                   {plan.limits.unlimited_traces ? (
                     <CheckCircle2 className="h-3.5 w-3.5 text-success-text shrink-0" />

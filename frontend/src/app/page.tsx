@@ -35,6 +35,8 @@ import {
   Eye,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { PlainLanding } from "@/components/landing/PlainLanding";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { usePasswordSignIn } from "@/lib/registration";
 
 const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -168,7 +170,7 @@ const ROLE_PREVIEWS = {
   },
 };
 
-export default function LandingPage() {
+function AgentsLanding() {
   const { user } = useAuth();
   const router = useRouter();
   // Where Clerk is the only way in, "Sign in" leads to it; a second button would be the same.
@@ -941,4 +943,8 @@ export default function LandingPage() {
       </footer>
     </div>
   );
+}
+
+export default function LandingPage() {
+  return agentRunsAreOn() ? <AgentsLanding /> : <PlainLanding />;
 }

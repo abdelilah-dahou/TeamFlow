@@ -6,6 +6,7 @@ import { QueueNotice } from "@/components/queues/queue-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldClasses } from "@/components/ui/input";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { useAiAccessMutation, usePlatformWorkspaces, type PlatformWorkspace } from "@/lib/ai-access";
 import { apiErrorDetail } from "@/lib/api";
 import { isRefused } from "@/lib/queues";
@@ -36,6 +37,11 @@ export default function AiAccessPage() {
           refuses new runs; runs at work may end.
         </p>
       </header>
+      {!agentRunsAreOn() && (
+        <p role="note" className="rounded-control border border-line bg-surface-raised p-3 text-xs text-ink">
+          The built-in AI agents are switched off for this whole TeamFlow. What you choose here counts once they are on again.
+        </p>
+      )}
       {list.data?.ai_access === "all" && (
         <p role="note" className="rounded-control border border-line bg-surface-raised p-3 text-xs text-ink">
           The setting AI_ACCESS_MODE is &quot;all&quot;: every workspace may use AI agents, whatever you choose here.

@@ -35,7 +35,8 @@ export async function createProject(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByPlaceholder('e.g. Next-gen mobile app').fill(name);
   // Never provision a real GitHub repository from a test.
-  await page.getByLabel('DevOps agent: automatically provision & link GitHub repository').uncheck();
+  const provision = page.getByLabel('DevOps agent: automatically provision & link GitHub repository');
+  if (await provision.count()) await provision.uncheck(); // Not offered where the built-in agents are off.
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText(name).first()).toBeVisible();
 }
@@ -52,7 +53,7 @@ export async function openNewTicket(page: Page): Promise<void> {
   await page.getByPlaceholder('e.g. Implement user login with JWT').fill(title);
   await page.getByRole('button', { name: 'Create ticket', exact: true }).click();
   await page.getByText(title).first().click();
-  await expect(page.getByText('AI agents & swarm')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Comments/ })).toBeVisible();
 }
 
 /** Unique, readable names for things a test creates. */

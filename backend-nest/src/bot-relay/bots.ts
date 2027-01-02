@@ -6,12 +6,12 @@ import { CUSTOM_AGENT_PREFIX } from '../engine/registry/registry.js';
  * The titles are what people see here. A bot follows the instructions it has in Orca.
  */
 export const BOTS = [
-  { slug: 'abdelilah', name: 'Abdelilah', title: 'Orca bot: runs and improves a live website' },
-  { slug: 'asta', name: 'Asta', title: 'Orca bot: explores, coordinates and follows up the work on a project' },
-  { slug: 'audit', name: 'audit', title: 'Orca bot: looks for mistakes and risks in finished work' },
-  { slug: 'identity-hub', name: 'identity hub', title: 'Orca bot: coordinates and tracks the identity hub project' },
-  { slug: 'selfclick', name: 'selfclick', title: 'Orca bot: click and lead fraud detection, and defence against it' },
-  { slug: 'software-factory', name: 'software factory', title: 'Orca bot: builds, reads and coordinates software projects' },
+  { slug: 'abdelilah', name: 'Abdelilah', title: 'Runs and improves a live website' },
+  { slug: 'asta', name: 'Asta', title: 'Explores, coordinates and follows up the work on a project' },
+  { slug: 'audit', name: 'audit', title: 'Looks for mistakes and risks in finished work' },
+  { slug: 'identity-hub', name: 'identity hub', title: 'Coordinates and tracks the identity hub project' },
+  { slug: 'selfclick', name: 'selfclick', title: 'Click and lead fraud detection, and defence against it' },
+  { slug: 'software-factory', name: 'software factory', title: 'Builds, reads and coordinates software projects' },
 ] as const;
 
 export const BOT_KEYS = BOTS.map(({ slug }) => `${CUSTOM_AGENT_PREFIX}${slug}`);

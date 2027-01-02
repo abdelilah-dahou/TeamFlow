@@ -3,6 +3,7 @@
 import { valueLabel } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
 import DashboardLoading from "./loading";
 import {
@@ -94,10 +95,12 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-control bg-surface-raised border border-line text-caption font-bold text-ink-muted">
-            <Bot className="h-3.5 w-3.5 text-ink-muted" />
-            <span>Agents run on Vercel Workflow</span>
-          </div>
+          {agentRunsAreOn() && (
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-control bg-surface-raised border border-line text-caption font-bold text-ink-muted">
+              <Bot className="h-3.5 w-3.5 text-ink-muted" />
+              <span>Agents run on Vercel Workflow</span>
+            </div>
+          )}
           <Link
             href="/projects"
             className={buttonVariants()}
@@ -211,7 +214,7 @@ export default function DashboardPage() {
       )}
 
       {/* Multi-Agent Orchestration & RAG Cluster Overview */}
-      {agentCluster && (
+      {agentRunsAreOn() && agentCluster && (
         <div className="rounded-card bg-surface border border-line p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
           <div className="space-y-1">
             <div className="flex items-center gap-2">

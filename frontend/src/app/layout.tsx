@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { AuthProvider } from "@/lib/auth";
 import { QueryProvider } from "@/lib/providers/query-provider";
 import { AppClerkProvider } from "@/lib/providers/clerk-provider";
@@ -15,28 +16,27 @@ const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subset
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
+const TITLE = agentRunsAreOn()
+  ? "TeamFlow — Enterprise multi-agent virtual tech management"
+  : "TeamFlow: projects and tickets for software teams";
+const DESCRIPTION = agentRunsAreOn()
+  ? "Autonomous software engineering management platform with durable agent workflows, pgvector RAG, and a run history on every ticket."
+  : "Projects, tickets, reviews and releases of a software team in one workspace.";
+
 export const metadata: Metadata = {
   ...(appUrl ? { metadataBase: new URL(appUrl) } : {}),
   title: {
-    default: "TeamFlow — Enterprise multi-agent virtual tech management",
+    default: TITLE,
     template: "%s | TeamFlow",
   },
-  description:
-    "Autonomous software engineering management platform with durable agent workflows, pgvector RAG, and a run history on every ticket.",
-  keywords: [
-    "AI agents",
-    "virtual tech company",
-    "agent workflows",
-    "pgvector",
-    "Kanban",
-    "software engineering",
-    "autonomous devops",
-  ],
+  description: DESCRIPTION,
+  keywords: agentRunsAreOn()
+    ? ["AI agents", "virtual tech company", "agent workflows", "pgvector", "Kanban", "software engineering", "autonomous devops"]
+    : ["Kanban", "tickets", "project management", "software engineering"],
   authors: [{ name: "TeamFlow core architecture guild" }],
   openGraph: {
-    title: "TeamFlow — Enterprise multi-agent virtual tech management",
-    description:
-      "Autonomous software engineering management platform with durable agent workflows, pgvector RAG, and a run history on every ticket.",
+    title: TITLE,
+    description: DESCRIPTION,
     ...(appUrl ? { url: appUrl } : {}),
     siteName: "TeamFlow",
     locale: "en_US",
@@ -44,9 +44,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "TeamFlow — Enterprise multi-agent virtual tech management",
-    description:
-      "Autonomous software engineering management platform with durable agent workflows, pgvector RAG, and a run history on every ticket.",
+    title: TITLE,
+    description: DESCRIPTION,
   },
   robots: {
     index: true,

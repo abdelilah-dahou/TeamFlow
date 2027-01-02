@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { apiErrorDetail, apiFetch, isTooMany, setTokens } from "@/lib/api";
 import { useQueryParam } from "@/lib/hooks";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
 import { safeExternalHref } from "@/lib/safe-url";
 import { Avatar, HUMAN_ROLE_OPTIONS, ROLE_COLORS, ROLE_LABELS, roleLabel } from "@/lib/ui";
@@ -870,14 +871,16 @@ export default function SettingsPage() {
 
             {/* Plan Feature Badges */}
             <div className="pt-2 border-t border-line flex flex-wrap gap-2 text-xs">
-              <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
-                currentOrg?.limits?.ai_agent_swarm
-                  ? "bg-red-soft border-red-line text-red-text"
-                  : "bg-surface-raised border-line text-ink-muted"
-              }`}>
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>AI agent swarm: {currentOrg?.limits?.ai_agent_swarm ? "Enabled" : "Upgrade required"}</span>
-              </span>
+              {agentRunsAreOn() && (
+                <span className={`px-2.5 py-1 rounded-control border flex items-center gap-1.5 ${
+                  currentOrg?.limits?.ai_agent_swarm
+                    ? "bg-red-soft border-red-line text-red-text"
+                    : "bg-surface-raised border-line text-ink-muted"
+                }`}>
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>AI agent swarm: {currentOrg?.limits?.ai_agent_swarm ? "Enabled" : "Upgrade required"}</span>
+                </span>
+              )}
 
               {CLERK_CONFIGURED && (
                 <span className="px-2.5 py-1 rounded-control border flex items-center gap-1.5 bg-surface-raised border-line text-ink-muted">
@@ -1050,7 +1053,7 @@ export default function SettingsPage() {
                     <span>Invite team member</span>
                   </h3>
                   <p className="text-xs text-ink-muted mt-0.5">
-                    Invite people to <span className="text-ink font-medium">{currentOrg?.name || user?.organization_name}</span>. AI agents are provided by the workspace.
+                    Invite people to <span className="text-ink font-medium">{currentOrg?.name || user?.organization_name}</span>.{agentRunsAreOn() && " AI agents are provided by the workspace."}
                   </p>
                 </div>
 
@@ -1140,13 +1143,17 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-                    <span>GitHub & autonomous DevOps integration</span>
-                    <span className="text-caption font-bold px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text border border-warning-text/35">
-                      DevOps agent
-                    </span>
+                    <span>{agentRunsAreOn() ? "GitHub & autonomous DevOps integration" : "GitHub"}</span>
+                    {agentRunsAreOn() && (
+                      <span className="text-caption font-bold px-2 py-0.5 rounded-sm bg-warning-soft text-warning-text border border-warning-text/35">
+                        DevOps agent
+                      </span>
+                    )}
                   </h3>
                   <p className="text-xs text-ink-muted mt-0.5">
-                    Empowers the DevOps agent to autonomously provision GitHub repositories, bootstrap CI/CD pipelines, and push branches.
+                    {agentRunsAreOn()
+                      ? "Empowers the DevOps agent to autonomously provision GitHub repositories, bootstrap CI/CD pipelines, and push branches."
+                      : "Keeps this workspace's GitHub connection. Creating repositories and writing code is work of the built-in AI agents, which are switched off here."}
                   </p>
                 </div>
               </div>
@@ -1221,66 +1228,71 @@ export default function SettingsPage() {
                   className={fieldClasses}
                 />
                 <p className="text-caption text-ink-muted mt-1">
-                  Configure a token with <code className="text-ink-muted">repo</code> and <code className="text-ink-muted">workflow</code> scopes so the DevOps agent can create repositories and push CI/CD configurations.
+                  Configure a token with <code className="text-ink-muted">repo</code> and <code className="text-ink-muted">workflow</code> scopes{agentRunsAreOn() && " so the DevOps agent can create repositories and push CI/CD configurations"}.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">
-                    Default GitHub account or organization
-                  </label>
-                  <input
-                    type="text"
-                    value={githubOrg}
-                    onChange={(e) => setGithubOrg(e.target.value)}
-                    placeholder="Organization or user"
-                    className={fieldClasses}
-                  />
-                  <p className="text-caption text-ink-muted mt-0.5">
-                    Target account/organization where repositories will be created.
-                  </p>
-                </div>
+              {/* How a new repository is made, which only the built-in agents do. */}
+              {agentRunsAreOn() && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">
+                        Default GitHub account or organization
+                      </label>
+                      <input
+                        type="text"
+                        value={githubOrg}
+                        onChange={(e) => setGithubOrg(e.target.value)}
+                        placeholder="Organization or user"
+                        className={fieldClasses}
+                      />
+                      <p className="text-caption text-ink-muted mt-0.5">
+                        Target account/organization where repositories will be created.
+                      </p>
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ink">
-                    Default repository visibility
-                  </label>
-                  <select
-                    value={githubVisibility}
-                    onChange={(e) => setGithubVisibility(e.target.value as "public" | "private")}
-                    className={fieldClasses}
-                  >
-                    <option value="public">Public (open source)</option>
-                    <option value="private">Private (restricted access)</option>
-                  </select>
-                  <p className="text-caption text-ink-muted mt-0.5">
-                    New repositories will inherit this visibility by default.
-                  </p>
-                </div>
-              </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">
+                        Default repository visibility
+                      </label>
+                      <select
+                        value={githubVisibility}
+                        onChange={(e) => setGithubVisibility(e.target.value as "public" | "private")}
+                        className={fieldClasses}
+                      >
+                        <option value="public">Public (open source)</option>
+                        <option value="private">Private (restricted access)</option>
+                      </select>
+                      <p className="text-caption text-ink-muted mt-0.5">
+                        New repositories will inherit this visibility by default.
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="border-t border-line pt-3 flex flex-wrap gap-4 text-xs text-ink">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={githubAutoInit}
-                    onChange={(e) => setGithubAutoInit(e.target.checked)}
-                    className="rounded-sm border-line-strong accent-red focus:ring-focus"
-                  />
-                  <span>Auto-initialize README.md & .gitignore</span>
-                </label>
+                  <div className="border-t border-line pt-3 flex flex-wrap gap-4 text-xs text-ink">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={githubAutoInit}
+                        onChange={(e) => setGithubAutoInit(e.target.checked)}
+                        className="rounded-sm border-line-strong accent-red focus:ring-focus"
+                      />
+                      <span>Auto-initialize README.md & .gitignore</span>
+                    </label>
 
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={githubIncludeCi}
-                    onChange={(e) => setGithubIncludeCi(e.target.checked)}
-                    className="rounded-sm border-line-strong text-warning-text focus:ring-focus"
-                  />
-                  <span>Inject DevOps GitHub Actions CI workflow (<code className="text-warning-text">ci.yml</code>)</span>
-                </label>
-              </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={githubIncludeCi}
+                        onChange={(e) => setGithubIncludeCi(e.target.checked)}
+                        className="rounded-sm border-line-strong text-warning-text focus:ring-focus"
+                      />
+                      <span>Inject DevOps GitHub Actions CI workflow (<code className="text-warning-text">ci.yml</code>)</span>
+                    </label>
+                  </div>
+                </>
+              )}
 
               <div className="flex items-center justify-between pt-4 border-t border-line">
                 <button

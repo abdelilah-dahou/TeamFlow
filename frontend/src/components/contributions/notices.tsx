@@ -3,6 +3,7 @@ import { AlertTriangle, CalendarDays } from "lucide-react";
 import { QueueNotice } from "@/components/queues/queue-notice";
 import { StatSkeleton } from "@/components/skeletons/CardSkeleton";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { agentRunsAreOn } from "@/lib/agent-runs";
 import { apiErrorDetail } from "@/lib/api";
 
 export function NoContributions() {
@@ -10,7 +11,11 @@ export function NoContributions() {
     <QueueNotice
       icon={CalendarDays}
       title="No contributions yet"
-      text="Work shows up here when an AI agent finishes it: assign a ticket to an agent and run it, or run the whole team on a ticket."
+      text={
+        agentRunsAreOn()
+          ? "Work shows up here when an AI agent finishes it: assign a ticket to an agent and run it, or run the whole team on a ticket."
+          : "The built-in AI agents are switched off here. What a bot answers is in the comments of its ticket."
+      }
     >
       <Link href="/projects" className={buttonVariants()}>
         Go to projects

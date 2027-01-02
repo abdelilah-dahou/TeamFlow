@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { agentRunsAreOn, peoplePage } from "@/lib/agent-runs";
 import { useAuth } from "@/lib/auth";
 import { useClerkSync } from "@/lib/providers/clerk-sync";
 import { apiFetch } from "@/lib/api";
@@ -36,7 +37,7 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projects & Kanban", icon: Kanban },
   { href: "/pulse", label: "Pulse", icon: Timer },
-  { href: "/team", label: "People & AI agents", icon: Users },
+  { href: "/team", label: peoplePage(), icon: Users },
   { href: "/deployments", label: "Deployments", icon: Rocket },
   { href: "/queues", label: "Queues & DLQ", icon: Layers },
   { href: "/ai-access", label: "AI access", icon: Power },
@@ -347,10 +348,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </h1>
 
             {/* Live Swarm Status Pill */}
-            <div className="hidden lg:inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
-              <span className="flex shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-              <span>AI agent swarm (10 seats)</span>
-            </div>
+            {agentRunsAreOn() && (
+              <div className="hidden lg:inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
+                <span className="flex shrink-0 h-1.5 w-1.5 rounded-full bg-success-text animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+                <span>AI agent swarm (10 seats)</span>
+              </div>
+            )}
           </div>
 
           {/* Right Toolbar */}
