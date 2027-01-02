@@ -182,19 +182,3 @@ export function dayAndTime(value: string): string {
   const time = new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   return `${shortDay(value)}, ${time}`;
 }
-
-export function Badge({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-sm px-2 py-0.5 text-caption font-semibold border ${className}`}
-    >
-      {children}
-    </span>
-  );
-}

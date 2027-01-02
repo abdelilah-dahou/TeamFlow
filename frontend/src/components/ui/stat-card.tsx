@@ -5,8 +5,6 @@ export interface StatCardProps {
   label: string;
   value: number | string;
   subtitle?: React.ReactNode;
-  /** No longer shown; pages that are not redesigned yet still pass it. */
-  icon?: unknown;
   className?: string;
 }
 
