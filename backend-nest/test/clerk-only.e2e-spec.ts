@@ -172,6 +172,7 @@ describe('Clerk is the only way to sign in', () => {
 
   it.each([
     ['an address that is not verified', 'late@example.test', { verified: false }, 401],
+    ["a test address of Clerk, which anybody can confirm", 'owner+clerk_test@example.test', {}, 401],
     ['somebody Clerk has blocked', 'blocked@example.test', { banned: true }, 401],
     ['a disabled account', 'closed@example.test', {}, 401],
     ['the seat of an AI agent', 'seat@example.test', {}, 401],
@@ -234,6 +235,7 @@ describe('Clerk is the only way to sign in', () => {
     it.each([
       ['no claims', {}, 'must add the claims'],
       ['an address that is not verified', claims('claims-late@example.test', { email_verified: false }), 'not verified'],
+      ['a test address of Clerk', claims('Owner+Clerk_Test@example.test'), 'test address'],
       ['"true" as a word', claims('claims-late@example.test', { email_verified: 'true' }), 'not verified'],
       ['no address', claims('', { email: null }), 'no primary email address'],
       ['a disabled account', claims('closed@example.test'), 'disabled'],

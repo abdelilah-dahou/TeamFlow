@@ -7,6 +7,7 @@ import { HttpService } from '@nestjs/axios';
 import { createPublicKey, createVerify } from 'node:crypto';
 import type { JsonWebKey } from 'node:crypto';
 import { errorText } from '../engine/safety/log-error.js';
+import { acceptedPerson } from './clerk-person.js';
 import { clerkAuthorizedParties, clerkPublishableKey, issuerFromPublishableKey } from './clerk-settings.js';
 import { ClerkDto } from './dto/clerk.dto.js';
 
@@ -115,13 +116,7 @@ export class ClerkService {
         [userData.first_name, userData.last_name].filter(Boolean).join(' ') ||
         userData.username ||
         email.split('@')[0];
-      return {
-        clerk_id: clerkId,
-        email,
-        name,
-        avatar_url: userData.image_url,
-        role: 'member',
-      };
+      return acceptedPerson({ clerk_id: clerkId, email, name, avatar_url: userData.image_url ?? undefined, role: 'member' });
     } catch (error: any) {
       if (error instanceof UnauthorizedException) throw error;
       this.logger.warn(`Unable to resolve Clerk profile: ${errorText(error)}`);
@@ -301,11 +296,11 @@ export class ClerkService {
     if (!/^[^\s@{}]+@[^\s@{}]+$/.test(email)) {
       throw new UnauthorizedException('This Clerk account has no primary email address');
     }
-    return {
+    return acceptedPerson({
       clerk_id: claims.sub,
       email,
       name: (typeof claims.name === 'string' && claims.name.trim()) || email.split('@')[0],
       avatar_url: typeof claims.avatar_url === 'string' ? claims.avatar_url : undefined,
-    };
+    });
   }
 }

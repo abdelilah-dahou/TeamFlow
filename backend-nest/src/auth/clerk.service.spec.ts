@@ -231,6 +231,24 @@ describe('ClerkService', () => {
       await expect(service.verifyClerkSession({ token: sign(header, claims({ email })) })).rejects.toThrow('no primary email address');
     });
 
+    it.each(['', 'sk_test_secret'])('refuses a test address of Clerk, and keeps what an account can hold (secret key "%s")', async (secret) => {
+      vi.stubEnv('CLERK_SECRET_KEY', secret);
+      build();
+      const given = { email: 'nora@example.test', name: '\u{1F600}'.repeat(300), avatar_url: `https://img.clerk.com/${'x'.repeat(300)}` };
+      const enter = () => {
+        const answer = profile(given.email);
+        Object.assign(answer.data, { first_name: given.name, last_name: null, image_url: given.avatar_url });
+        httpServiceMock.axiosRef.get.mockImplementation(async (url: string) => (url.includes('/users/') ? answer : { data: { keys: [jwk] } }));
+        return service.verifyClerkSession({ token: sign(header, claims(given)) });
+      };
+      expect(await enter()).toMatchObject({ email: given.email, name: '\u{1F600}'.repeat(150), avatar_url: undefined });
+      given.avatar_url = 'https://img.clerk.com/short';
+      expect(await enter()).toMatchObject({ avatar_url: given.avatar_url });
+      for (given.email of ['nora+clerk_test@example.test', 'Nora+Clerk_Test2@example.test']) await expect(enter()).rejects.toThrow('test address of Clerk');
+      given.email = 'clerk_test@clerk_test.example.test';
+      await expect(enter()).resolves.toBeTruthy();
+    });
+
     it('uses the first part of the address when Clerk knows no name, and never asks its API', async () => {
       const user = await service.verifyClerkSession({ token: sign(header, claims({ email: 'Nora@example.test', name: null })) });
       expect(user).toMatchObject({ email: 'nora@example.test', name: 'nora', avatar_url: undefined });
