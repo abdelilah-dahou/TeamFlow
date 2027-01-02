@@ -104,8 +104,10 @@ describe('sending a ticket to its bot', () => {
   });
 
   it('works without agent runs, without an AI key and in a workspace that may not use AI', async () => {
+    const runs = async () => (await call('post', `dispatch/${ticket.id}`, owner())).status;
+    await withSettings({ AGENT_RUNS_ENABLED: 'false' }, async () => assert.equal(await runs(), 503));
     await withSettings({ AGENT_RUNS_ENABLED: 'false', AI_ACCESS_MODE: 'approved' }, async () => {
-      assert.equal((await call('post', `dispatch/${ticket.id}`, owner())).status, 503);
+      assert.equal(await runs(), 403);
       assert.equal((await shown()).can_send, true);
       await sent();
       const { key } = await claim();
@@ -205,6 +207,8 @@ describe('the seats for the bots', () => {
     await assert.rejects(make(say(), '--account', id), /not the owner/);
     await db.user.updateMany({ where: { isStaff: true }, data: { isStaff: false } });
     await db.user.update({ where: { id: shop.owner.id }, data: { isStaff: true } });
+    // Signing up made the owner a workspace; without it only one is left that they did not make, where they are ceo.
+    await db.organization.updateMany({ where: { founderId: shop.owner.id }, data: { founderId: null } });
     await assert.rejects(make(say(), '--account', id), /0 workspaces/);
     await assert.rejects(findBotWorkspace(db, say()), /Use make-owner, then make-bots/);
     await db.organization.update({ where: { id: shop.org.id }, data: { founderId: shop.owner.id } });
