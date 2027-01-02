@@ -148,7 +148,13 @@ export class AuthService {
     if (!user || !user.isActive || user.agentKey || !mayHoldSession(user)) {
       throw new UnauthorizedException('Invalid refresh token');
     }
-    return this.generateTokens(user.id, user.email, user.role);
+    const tokens = await this.generateTokens(user.id, user.email, user.role);
+    // The old row stays when a token is used. If it is gone, every session was ended at this very moment, so this one ends too.
+    if ((await this.tokenStore.status(payload.jti)) === 'unknown') {
+      await this.tokenStore.endSession(this.jwtService.decode<{ jti: string }>(tokens.refresh).jti);
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+    return tokens;
   }
 
   /** Revoke the caller's current session and, when supplied, the given refresh token. */
@@ -302,7 +308,6 @@ export class AuthService {
     const email = claims.email!.toLowerCase();
     const name = claims.name || claims.given_name || email.split('@')[0];
 
-    let revokedUserId: number | undefined;
     const user = await this.prisma.$transaction(async (tx) => {
       const existingUser = await tx.user.findUnique({ where: { email } });
       if (existingUser && (existingUser.agentKey || !existingUser.isActive)) {
@@ -320,14 +325,13 @@ export class AuthService {
 
       // As for Clerk: whoever set the old password may not be the person the address belongs to.
       if (!existingUser.password.startsWith('!sso_')) {
-        revokedUserId = existingUser.id;
         const password = `!sso_keycloak_${randomUUID()}`;
         await tx.user.update({ where: { id: existingUser.id }, data: { password } });
+        await this.tokenStore.endAllSessions(existingUser.id, tx);
       }
       // Roles belong to a workspace and change on its members page; the token's roles say nothing about them.
       return ensureActiveWorkspace(tx, existingUser);
     });
-    if (revokedUserId) await this.tokenStore.endAllSessions(revokedUserId);
 
     const tokens = await this.generateTokens(user.id, user.email, user.role);
     const serializedUser = await this.serializeUser(user.id);
@@ -348,8 +352,6 @@ export class AuthService {
     const email = verified.email.toLowerCase();
     const name = verified.name || email.split('@')[0];
     const avatarUrl = verified.avatar_url || '';
-
-    let revokedUserId: number | undefined;
 
     const settle = () => this.prisma.$transaction(async (tx) => {
       const refuse = (account: { isActive: boolean; agentKey: string }) => {
@@ -377,10 +379,6 @@ export class AuthService {
           );
         }
         const revokePassword = !existing.clerkId && hasUsablePassword(existing.password);
-        if (revokePassword) {
-          revokedUserId = existing.id;
-        }
-
         const linkedUser = await tx.user.update({
           where: { id: existing.id },
           data: {
@@ -391,6 +389,8 @@ export class AuthService {
             ...(revokePassword ? { password: `!sso_clerk_${randomUUID()}` } : {}),
           },
         });
+        // After the change above, which makes a session that is being renewed right now wait.
+        if (revokePassword) await this.tokenStore.endAllSessions(existing.id, tx);
         return ensureActiveWorkspace(tx, linkedUser);
       }
 
@@ -406,10 +406,6 @@ export class AuthService {
       if (error?.code !== 'P2002') throw error;
       return settle();
     });
-
-    if (revokedUserId) {
-      await this.tokenStore.endAllSessions(revokedUserId);
-    }
 
     const tokens = await this.generateTokens(user.id, user.email, user.role);
     const serializedUser = await this.serializeUser(user.id);

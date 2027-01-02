@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export type RefreshTokenStatus = 'active' | 'revoked' | 'unknown';
@@ -43,8 +44,8 @@ export class RefreshTokenStore {
     await this.prisma.refreshSession.deleteMany({ where: { jti } });
   }
 
-  /** End every session of a user (password change, detected token theft). */
-  async endAllSessions(userId: number): Promise<void> {
-    await this.prisma.refreshSession.deleteMany({ where: { userId } });
+  /** End every session of a user (password change, detected token theft, an account that changes hands: then in the same transaction). */
+  async endAllSessions(userId: number, db: Pick<PrismaService, 'refreshSession'> | Prisma.TransactionClient = this.prisma): Promise<void> {
+    await db.refreshSession.deleteMany({ where: { userId } });
   }
 }

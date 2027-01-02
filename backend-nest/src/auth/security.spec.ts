@@ -257,6 +257,17 @@ describe('session lifecycle', () => {
     expect(store.sessions.get(sidOf(tokens.access))).toEqual({ userId: 1, revoked: false });
   });
 
+  it('does not renew a session while all sessions of the account are being ended', async () => {
+    const { prisma, service, store } = setup();
+    const { refresh } = await service.generateTokens(1, 'user@example.com', 'member');
+    prisma.user.findUnique.mockImplementationOnce(async () => {
+      await store.endAllSessions(1);
+      return activeUser;
+    });
+    await expect(service.refresh({ refresh })).rejects.toThrow('Invalid refresh token');
+    expect(store.sessions.size).toBe(0);
+  });
+
   it('rotates refresh tokens and treats reuse as theft', async () => {
     const { service, strategy, sidOf } = setup();
     const first = await service.generateTokens(1, 'user@example.com', 'member');
@@ -485,7 +496,9 @@ describe('Clerk sign-in provisioning', () => {
         }),
       }),
     );
-    expect(store.endAllSessions).toHaveBeenCalledWith(3);
+    // In the same transaction: otherwise a failure between the two would leave the old sessions for ever.
+    const [[userId, db]] = (store.endAllSessions as any).mock.calls;
+    expect([userId, db.user]).toEqual([3, tx.user]);
   });
 
   it('finds the account another tab made at the same moment', async () => {
