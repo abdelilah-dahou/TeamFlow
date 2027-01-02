@@ -36,6 +36,7 @@ export function readSwitches(tryOut) {
   const target = {
     supabase: supabase.url,
     supabaseKey: publishableKey(),
+    api: readMade().projects.api?.address,
     databases: [...new Set([database.ownerPort, database.appPort])].map((port) => ({ host: database.host, port })),
     databaseUser: `teamflow_app${database.userSuffix}`,
     tryOut,
@@ -56,7 +57,7 @@ async function owner({ tryOut, keyLater }) {
       throw new Stop(`Supabase did not answer as expected (${detail}). If the project is paused, the owner clicks "Resume project" at ${TARGET.supabase.dashboard}`);
     }
     if (status === 'FAIL') throw new Stop(`The Supabase switch "${title}" is not right yet: ${detail}. The owner changes it at ${link}`);
-    console.log(status === 'OK' ? `  ${title}: right` : `  WARNING, ${title}: ${detail}. Before real users come: ${link}`);
+    console.log(status === 'OK' ? `  ${title}: right${detail && `; ${detail}`}` : `  WARNING, ${title}: ${detail}. Before real users come: ${link}`);
   }
   const here = exists('gemini.env');
   requireInputs({ withoutKey: here || keyLater || (await lookForKey()).onVercel });

@@ -207,6 +207,10 @@ commit without changes beside it. Vercel's command line is pinned to 69.12.0 and
 | `api`, `web` | Sends the committed files of one folder; Vercel builds them | The build fails, or the new version does not answer |
 | `outside` | Checks the finished site from outside | Any check fails |
 
+With the Data API off, Supabase answers either "no such schema" (PGRST106) or, all the time, 503 PGRST002. The second looks
+like a fault that passes, so it counts only when it comes six times in ten seconds while TeamFlow's own API online
+reaches the database. Before there is such an API, the check then stops with "nothing is proven".
+
 It stops at the first problem with one sentence that starts with `STOPPED:`. Every part can run again. A part
 only starts when the ones before it have passed **for this same commit**.
 

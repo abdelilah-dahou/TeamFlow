@@ -60,9 +60,13 @@ const encryptedOnly = ({ web, api }) => each([web, api], async (base) => {
   return moved ? null : `http:// of ${new URL(base).host} does not move on to https://`;
 });
 
-const health = ({ web, api }) => each([web, api], async (base) => {
+async function askHealth(base) {
   const { status, body } = await request(`${base}/api/health`, { readBody: true });
-  const healthy = status === 200 && body.includes('"database":"connected"');
+  return { status, healthy: status === 200 && body.includes('"database":"connected"') };
+}
+
+const health = ({ web, api }) => each([web, api], async (base) => {
+  const { status, healthy } = await askHealth(base);
   return healthy ? null : `${base}/api/health answered ${status}${status === 503 ? ', the database is not reachable' : ''}`;
 });
 
@@ -118,6 +122,13 @@ class OpenSwitch {
   }
 }
 
+/** All is well, but not in the usual way, so the words say what was seen. */
+class Seen {
+  constructor(text) {
+    this.text = text;
+  }
+}
+
 /** Empty requests, so that even a broken version makes no account. */
 const passwordsRefused = ({ web, api }) => each([web, api], async (base) => {
   const open = await each(['login', 'register', 'change-password', 'keycloak'], async (path) => {
@@ -157,17 +168,44 @@ async function givenAway(supabase, headers) {
   return [tables, names, /"\w+Collection"/.test(graph.body) ? 'GraphQL shows anyone the LIST of tables' : null].filter(Boolean).join('; ');
 }
 
+const NO_CATALOGUE = 'PGRST002';
+const ROUNDS = 6;
+const PAUSE_MS = 2000;
+
+/**
+ * Supabase can also answer 503 PGRST002 for as long as the Data API is off: it cannot read the database.
+ * A fault that passes says the same. So it counts only when the same answer comes every time, while
+ * TeamFlow's own API reaches that database every time.
+ */
+async function steadilyOff(ask, { api, pauseMs = PAUSE_MS }) {
+  const unproven = (why) => `nothing is proven: it answered 503 (${NO_CATALOGUE}), ${why}`;
+  if (!api) return unproven('and no API of TeamFlow is online yet that could show whether the database is reachable');
+  for (let round = 1; round <= ROUNDS; round += 1) {
+    if (round > 1) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    const [{ status, code }, { healthy }] = await Promise.all([ask(), askHealth(api)]);
+    if (status !== 503 || code !== NO_CATALOGUE) return unproven(`and then ${status} (${code}). Try again`);
+    if (!healthy) return unproven("and TeamFlow's own API does not reach the database either");
+  }
+  return new Seen(`it answered 503 (${NO_CATALOGUE}) ${ROUNDS} times in ${((ROUNDS - 1) * pauseMs) / 1000} seconds and gave no data, while TeamFlow's own API reached the database each time. So Supabase answers when the Data API is switched off`);
+}
+
 /**
  * With the Data API off, Supabase keeps the service running but shows it an empty schema, so asking
- * for "public" gives PGRST106. Any other answer means it is on, or that nothing is proven.
+ * for "public" gives PGRST106, or it lets the service read nothing at all (see above). Any other answer
+ * means it is on, or that nothing is proven.
  */
-async function dataApi({ supabase, supabaseKey }) {
+async function dataApi(target) {
+  const { supabase, supabaseKey } = target;
   const headers = { apikey: supabaseKey, 'accept-profile': 'public' };
   const given = await givenAway(supabase, headers);
   if (given) return given;
-  const { status, body } = await request(`${supabase}/rest/v1/accounts_user?select=id&limit=1`, { headers, readBody: true });
-  const code = /"code"\s*:\s*"(\w+)"/.exec(body)?.[1] ?? 'no code';
+  const ask = async () => {
+    const { status, body } = await request(`${supabase}/rest/v1/accounts_user?select=id&limit=1`, { headers, readBody: true });
+    return { status, code: /"code"\s*:\s*"(\w+)"/.exec(body)?.[1] ?? 'no code' };
+  };
+  const { status, code } = await ask();
   if (code === 'PGRST106') return null;
+  if (status === 503 && code === NO_CATALOGUE) return steadilyOff(ask, target);
   if (code === '42501' || code.startsWith('PGRST2')) return new OpenSwitch('the Data API is on; it gives no data and lists no table, but switch it off');
   return `nothing is proven: it answered ${status} (${code}). Is the publishable key right?`;
 }
@@ -208,6 +246,7 @@ export async function runCheck({ name, run, needs }, target) {
   if (missing) return { name, status: 'SKIP', detail: missing };
   const problem = await run(target).catch((error) => `could not be checked (${error.cause?.code ?? error.message})`);
   if (problem instanceof OpenSwitch) return { name, status: target.tryOut ? 'WARN' : 'FAIL', detail: problem.text };
+  if (problem instanceof Seen) return { name, status: 'OK', detail: problem.text };
   return { name, status: problem ? 'FAIL' : 'OK', detail: problem ?? '' };
 }
 

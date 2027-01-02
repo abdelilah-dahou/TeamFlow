@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer as createHttp } from 'node:http';
 import { createServer as createTcp } from 'node:net';
 import { after, before, beforeEach, test } from 'node:test';
-import { CHECKS, checkFromOutside } from './lib/outside.mjs';
+import { CHECKS, checkFromOutside, runCheck } from './lib/outside.mjs';
 
 const CLERK_KEY = `pk_live_${Buffer.from('clerk.example.com$').toString('base64')}`;
 const CLERK_TEST_KEY = CLERK_KEY.replace('live', 'test');
@@ -62,7 +62,7 @@ before(async () => {
   });
   const [http, tcp] = [await listen(servers.http), await listen(servers.postgres)];
   const base = `http://127.0.0.1:${http}`;
-  target = { web: base, api: base, supabase: base, supabaseKey: 'public-key', clerkKey: CLERK_KEY, databases: [{ host: '127.0.0.1', port: tcp }], databaseUser: 'teamflow_app.invented' };
+  target = { web: base, api: base, supabase: base, supabaseKey: 'public-key', clerkKey: CLERK_KEY, databases: [{ host: '127.0.0.1', port: tcp }], databaseUser: 'teamflow_app.invented', pauseMs: 5 };
 });
 beforeEach(() => {
   planted = {};
@@ -125,6 +125,35 @@ for (const [name, [path, answer, expected]] of Object.entries(PLANTS)) {
   });
 }
 
+test('the Data API that reads nothing counts as off only when it stays so and the database is well', async () => {
+  const nothing = () => [503, '{"code":"PGRST002","message":"Could not query the database for the schema cache. Retrying."}'];
+  const dataApi = async (changes = {}) => {
+    const check = CHECKS.find(({ name }) => name === 'Supabase Data API off');
+    const { status, detail } = await runCheck(check, { ...target, tryOut: true, ...changes });
+    return `${status} ${detail}`;
+  };
+  let asked = 0;
+  /** `later` answers from the given request on. */
+  const until = (number, later) => () => ((asked += 1) < number ? nothing() : later());
+  planted = { '/rest/v1/': nothing, '/rest/v1/accounts_user': until(Infinity) };
+  assert.match(await dataApi(), /^OK it answered 503 \(PGRST002\) 6 times .* reached the database each time/);
+  assert.equal(asked, 8); // For its rows, once to learn the answer, and six times to see that it stays.
+
+  for (const [later, says] of [[() => [401, '{"code":"42501"}'], /^FAIL nothing is proven: .* and then 401 \(42501\)/], [ok, /^FAIL nothing is proven: .* and then 200/]]) {
+    asked = 0;
+    planted['/rest/v1/accounts_user'] = until(8, later);
+    assert.match(await dataApi(), says);
+  }
+  asked = 0;
+  planted = { '/rest/v1/accounts_user': nothing, '/api/health': until(4, () => [200, '{"database":"connected"}']) };
+  assert.match(await dataApi(), /^FAIL nothing is proven: .*own API does not reach the database either/);
+  planted = { '/rest/v1/accounts_user': nothing };
+  assert.match(await dataApi({ api: undefined }), /^FAIL nothing is proven: .*no API of TeamFlow is online yet/);
+  // A table that can be read counts more than any steady answer.
+  planted['/rest/v1/projects_project'] = ok;
+  assert.match(await dataApi(), /^FAIL the table projects_project can be READ/);
+});
+
 const DATABASE_PLANTS = {
   'accepts a connection without encryption': [{ offer: 'S', answer: ASKS_FOR_PASSWORD }, /without encryption is accepted/],
   'offers no encryption': [{ offer: 'N', answer: ASKS_FOR_PASSWORD }, /not offered/],
@@ -163,7 +192,7 @@ test('development keys of Clerk are a warning in a private try-out, and a failur
 
 test('the check never sends anything that could make an account', async () => {
   const sent = [];
-  planted = Object.fromEntries(['login', 'register', 'change-password'].map((path) => [`/api/auth/${path}`, (req) => {
+  planted = Object.fromEntries(['login', 'register', 'change-password', 'keycloak'].map((path) => [`/api/auth/${path}`, (req) => {
     req.on('data', (data) => sent.push(String(data)));
     return [403, ''];
   }]));

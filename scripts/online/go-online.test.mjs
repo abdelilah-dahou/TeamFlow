@@ -79,6 +79,8 @@ function inventRepository(port, databasePort) {
     .replace("join(homedir(), '.teamflow-online')", JSON.stringify(online));
   assert.ok(!changed.includes('homedir()') && !changed.includes('pooler.supabase.com'), 'the tests must never reach the real places');
   write(target, changed);
+  const outside = join(repo, 'scripts/online/lib/outside.mjs');
+  write(outside, readFileSync(outside, 'utf8').replace('PAUSE_MS = 2000', 'PAUSE_MS = 5'));
   for (const folder of ['backend-nest/node_modules', 'backend-nest/dist/setup', 'backend-nest/scripts/db', 'backend-nest/prisma/migrations/1_first']) mkdirSync(join(repo, folder), { recursive: true });
   write(join(repo, 'backend-nest/prisma/schema.prisma'), '@@map("accounts_user")');
   mkdirSync(join(repo, 'backend-nest/src'));
@@ -126,8 +128,11 @@ function postgresRefusal() {
 }
 
 before(async () => {
-  const answers = { off: [406, '{"code":"PGRST106"}'], closed: [401, '{"code":"42501"}'], open: [200, '[]'], paused: [540, ''] };
-  servers.http = createHttp((_req, res) => res.writeHead(answers[supabase.dataApi][0]).end(answers[supabase.dataApi][1]));
+  const answers = { off: [406, '{"code":"PGRST106"}'], closed: [401, '{"code":"42501"}'], open: [200, '[]'], paused: [540, ''], reads: [503, '{"code":"PGRST002"}'] };
+  servers.http = createHttp(({ url }, res) => {
+    const [status, text] = url === '/api/health' ? [200, '{"database":"connected"}'] : answers[supabase.dataApi];
+    res.writeHead(status).end(text);
+  });
   servers.postgres = createTcp((socket) => {
     socket.on('error', () => {});
     const answer = () => (supabase.encryptedOnly ? postgresRefusal() : Buffer.from([0x52, 0, 0, 0, 8, 0, 0, 0, 10]));
@@ -190,6 +195,17 @@ test('a private try-out goes on with open switches and warns, but stops when dat
   const stopped = await go();
   assert.equal(stopped.code, 1);
   assert.match(stopped.output, /accounts_user can be READ by anyone/);
+});
+
+test('the Data API that reads nothing at all: right once the API online shows that the database is well', async () => {
+  supabase.dataApi = 'reads';
+  const first = await go(['owner']);
+  assert.match(first.output, /STOPPED: Supabase did not answer as expected.*no API of TeamFlow is online yet/);
+  const api = { address: `http://127.0.0.1:${servers.http.address().port}` };
+  write(join(online, 'made.json'), JSON.stringify({ projects: { api }, passed: {}, agentRuns: false }));
+  const { code, output } = await go(['owner']);
+  assert.equal(code, 0, output);
+  assert.match(output, /Enable Data API: off: right; it answered 503 \(PGRST002\) 6 times/);
 });
 
 test('a second run keeps the projects and the secrets', async () => {

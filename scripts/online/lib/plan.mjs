@@ -51,7 +51,7 @@ async function planOwner(tryOut, keyState, clerk) {
   say('\nSTILL TO DO BY THE OWNER');
   const words = { OK: 'done ', WARN: 'later', FAIL: 'TO DO' };
   for (const { title, link, status, detail } of await readSwitches(tryOut)) {
-    say(`  ${words[status]}  ${title}${status === 'OK' ? '' : `\n           now: ${detail}\n           ${link}`}`);
+    say(`  ${words[status]}  ${title}${detail && `\n           now: ${detail}`}${status === 'OK' ? '' : `\n           ${link}`}`);
   }
   if (tryOut) say('  "later" means: no condition for a private try-out, but it must be done before real users come.');
   say(`  ${keyState}  The Gemini key: owner-gemini-key.cmd here, or GEMINI_API_KEY on vercel.com, for Production`);
