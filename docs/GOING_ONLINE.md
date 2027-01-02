@@ -1,34 +1,17 @@
 # Going online, and going back
 
-**Part 1 is for the owner: one page, eight steps.** Part 2 is for us, who do everything else.
+**Part 1 is for the owner: one page, five steps.** Part 2 is for us, who do everything else.
 
 # Part 1. For the owner
 
-You decide, you approve, and you give two keys that only you may know. We do the rest. We never ask
+You decide and you approve. We do the rest. We never ask
 for a password or a key in a chat.
 
-Decided already: a private try-out on the free plans, without publishing the code. Anybody may register,
-but only workspaces you have approved may use your AI keys. Everybody signs in with Clerk (decided on 2 January
-2027); TeamFlow itself takes no password online.
+Decided already: a private try-out on the free plans, without publishing the code. Anybody may register.
+Everybody signs in with Clerk, and TeamFlow itself takes no password online. There is no Gemini key: the built-in AI
+agents stay off, and the work is done by **your own Orca bots** on this computer (both decided on 2 January 2027).
 
-### 1. Make the Gemini key, with a limit
-
-1. Open [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and click **Create API key**. Choose a **new** project and
-   call it TeamFlow.
-2. Open [aistudio.google.com/spend](https://aistudio.google.com/spend), choose that project, and set a **monthly spend cap**. Start
-   small, for example 10.
-
-**You should see:** your key in the list, and your cap on the Spend page. Google can react about 10 minutes
-late, so [a little more can be spent](https://ai.google.dev/gemini-api/docs/billing).
-
-### 2. Give the key to this computer
-
-We open a folder for you. Double-click **owner-gemini-key**. Copy the key at Google, paste it in the black
-window with a right click, and press Enter. **Nothing appears while you paste. That is right.**
-
-**You should see:** `Saved. You can close this window and tell us it is done.`
-
-### 3. Let TeamFlow know who signs in, and say yes
+### 1. Let TeamFlow know who signs in, and say yes
 
 Choose **one** of two ways. The first needs no secret key.
 
@@ -58,32 +41,45 @@ We show you a list of everything that will be made, and where. If you agree, ans
 
 **You should see:** after about 10 minutes, our message with the address of your site.
 
-### 4. Make your own account
+### 2. Make your own account
 
 Open the address we send you, choose **Sign up** and then **Sign up with Clerk**. Clerk sends a code to your e-mail. Then tell us
 that e-mail address and the time, never a password or a code. We make that account the owner. After our message,
 sign out and in again.
 
-**You should see:** **AI access** in the menu.
+**You should see:** **AI access** in the menu, and your six bots under **People & bots**.
 
-### 5. Look around
+Your account can now give work to bots on your own computer. So switch on a second step for signing in (an authenticator app or
+a passkey) for it, in your account at Clerk and at Google or GitHub if you sign in with them.
 
-**You should see:** your empty workspace. Sign out once: the site must stay signed out. Tell us what is not right.
+### 3. Look around
 
-### 6. Say yes to the first AI test
+**You should see:** your workspace, without any project. Sign out once: the site must stay signed out. Tell us what is not right.
 
-This is the first thing that costs money, normally a few cents. We tell you before we start, and stay with you.
+### 4. Start your bots, and send the first ticket
 
-**You should see:** an answer on the test ticket, and the cost at [aistudio.google.com/spend](https://aistudio.google.com/spend).
+We open a folder for you. Double-click **bot-relay**. Orca must be open on this computer. A terminal opens inside Orca, called
+"TeamFlow bots". Leave it open: it carries the tickets to your bots and their answers back.
 
-### 7. When somebody wants to use your AI keys
+**You should see** in that terminal, and again every 15 minutes: `Running. TeamFlow answers.`
 
-Anybody can register, but their agents stay off. To allow a workspace, open **AI access** in the menu and click **Allow**
-next to it. **Stop** takes it back.
+Then, on the site, make a project and a small ticket, and open it. Click a bot, **Send to the bot**, read what it will get, and
+confirm. Send no passwords, keys or private data.
 
-**You should see:** `AI on` next to that workspace, and `AI off` next to all others.
+**You should see:** within about a minute, that the bot has the ticket. Later its answer is a comment, and the ticket is
+in review. Nothing is merged, released or closed by an answer: you decide that.
 
-### 8. Before real users come: two switches in Supabase, and a domain
+The bots use the AI subscriptions you already have in Orca, and their limits. At most ten tickets go out in an hour.
+
+| What happens | What it means |
+|---|---|
+| The computer is off or asleep, Orca is closed, or the terminal is closed | The site works, but the bots get nothing. A ticket waits one hour; then it says that it was not fetched, and you can send it again |
+| You start the computer again | Open Orca and double-click **bot-relay** again. It does not start by itself. Answers from before then arrive |
+| The terminal says that TeamFlow cannot be reached | Look at the internet connection. It tries again by itself, and says `It works again.` |
+| The terminal says that TeamFlow refused it | The bots are switched off on the site, or the secret changed. Tell us |
+| You want it to stop | Click into that terminal and press Ctrl+C. A bot that has a ticket already goes on; stop that one in Orca |
+
+### 5. Before real users come: two switches in Supabase, and a domain
 
 Not needed for the private try-out. **They must be changed before you invite anybody from outside.**
 
@@ -101,22 +97,14 @@ you or you use TeamFlow for business ([Vercel's rule](https://vercel.com/docs/pl
 
 ### If you are not at this computer
 
-Say yes first (step 3). Your site goes online without the key, with the agents off. Then, from a phone or any computer,
-instead of step 2 (all others work from a phone too):
-
-**The Gemini key.** Make it with its limit (step 1). Open [this form at Vercel](https://vercel.com/asta-builds-projects/teamflow-api/settings/environment-variables?create=1&key=GEMINI_API_KEY&envs=production&type=secret).
-   `GEMINI_API_KEY`, **Production** and **Secret** are filled in already. Paste the key as the value and click **Save**. Then tell us it is there.
-
-**You should see:** `GEMINI_API_KEY` in the list, for Production only. Nobody can read it there, not even we.
-
-The agents stay off until you say yes to step 6.
+Steps 1 to 3 work from a phone. Your bots get tickets from there too, as long as the terminal of step 4 is open on this computer.
 
 ### If something goes wrong
 
 | What | What you do |
 |---|---|
-| The agents cost too much or do something strange | Delete the key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Every agent stops at once. Then tell us |
-| A strange account signs in, or Clerk's secret key was seen | At [dashboard.clerk.com](https://dashboard.clerk.com), block the person under **Users**, or make a new secret key and put it on Vercel again (step 3). Then tell us |
+| A bot does something strange, or a ticket went out that you did not send | Press Ctrl+C in the terminal "TeamFlow bots", stop the bot in Orca, and tell us |
+| A strange account signs in, or Clerk's secret key was seen | At [dashboard.clerk.com](https://dashboard.clerk.com), block the person under **Users**, or make a new secret key and put it on Vercel again (step 1). Then tell us |
 | The site says it cannot reach its database after a quiet week | Open [the project](https://supabase.com/dashboard/project/mghwveazjsjnomyycdlg) and click **Resume project** |
 | Everything must stop now | At [vercel.com/dashboard](https://vercel.com/dashboard), open **teamflow**, then **Settings > General > Pause Project**. Do the same for **teamflow-api** |
 | Anything else | Tell us. We can go back to the version before, or take everything down |
@@ -134,10 +122,14 @@ All commands run in the top folder of the repository.
 | `node scripts/online/go-online.mjs --plan --private-try-out` | Shows everything that would be made or changed, and where. Changes nothing |
 | `node scripts/online/go-online.mjs --yes-go-online --private-try-out` | Does all parts, in order. **Only after the owner said yes** |
 | `... --yes-go-online --private-try-out api web outside` | Does only these parts |
-| `... --yes-go-online --private-try-out agents-on` (or `agents-off`) | Switches the agents on or off, and puts the API online again |
-| `... --private-try-out --key-later` | The same, without the Gemini key. For an owner who adds it on Vercel |
 | `node scripts/online/make-owner.mjs --list` | Shows who has registered: id, e-mail, workspace, time, and whether the account is linked to Clerk. Changes nothing |
 | `node scripts/online/make-owner.mjs --account <id>` | Makes exactly this account the owner |
+| `node scripts/online/make-bots.mjs --plan --account <id>` | Shows which seats for the Orca bots would be made, in the owner's own workspace. Changes nothing |
+| `node scripts/online/make-bots.mjs --account <id>` | Makes the missing ones |
+| `node scripts/online/go-online.mjs --yes-go-online relay-on` (or `relay-off`) | Opens or closes the way to the bots for that workspace, and puts the same version of the API online again. No option goes with it |
+| `node scripts/online/bot-relay.mjs --practice` | Starts the relay on this computer, but answers tickets itself and messages no bot |
+| `node scripts/online/bot-relay.mjs` | The real relay, in a terminal inside Orca. `bot-relay.cmd` opens that terminal and starts it |
+| `... --yes-go-online agents-on` (or `agents-off`) | Only if the owner wants the [built-in agents](#if-the-owner-wants-the-built-in-agents-later) one day |
 | `node scripts/online/undo.mjs --list` | Lists what these commands made |
 | `node scripts/online/undo.mjs` | Asks in a real terminal, then removes only that |
 
@@ -154,7 +146,7 @@ unless Clerk is set completely. It needs the publishable key, and then the secre
   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`. The command sends it to both projects and reads Clerk's address from it.
 - **Secret key** (`sk_...`): only the owner adds it, on Vercel, to `teamflow-api`. The command looks whether it is there for
   Production, and never reads, sends or changes it. The web app needs none, so there it must not be.
-- **Or the claims**, without a secret key: the owner adds them in Clerk (step 3), and then we add the line
+- **Or the claims**, without a secret key: the owner adds them in Clerk (step 1), and then we add the line
   `CLERK_SESSION_CLAIMS=on` to `clerk.env`. Nobody can see from here whether they are there. Without them a sign-in
   ends with a message that names them. When the secret key is on Vercel too, the API uses the key.
 
@@ -192,26 +184,35 @@ and `api` stops; what was online stays online. Then the owner adds the right one
 - Development and production keys of Clerk have different people. After a change to production keys every account that is
   already linked is refused, so first decide how those accounts are linked again.
 
-`agents:import` and the `teamflow login` command sign in with a password, so they do not work against this site.
+`agents:import` and the `teamflow login` command sign in with a password, so they do not work against this site. `make-bots`
+and the relay do not need them.
 
-### An owner who is not at this computer
+### The order, the first time
 
-1. `--plan`, the owner's yes, then `--yes-go-online`, all with `--private-try-out --key-later`. The key is not sent, and the agents are off.
+1. `--plan --private-try-out`, the owner's yes, then `--yes-go-online --private-try-out`. No Gemini key is asked for.
 2. The owner signs up on the site with Clerk. `make-owner.mjs --list`, **compare e-mail and time with what the owner said**,
    then `--account <id>`. Clerk has verified the e-mail of an account that says `Clerk linked`; others are refused. It
    refuses an agent, a workspace that somebody else made, and a second owner without `--second-owner`. It never touches a password.
-3. The owner adds the key on Vercel. After their yes to the first AI test: `--yes-go-online --private-try-out agents-on`. It refuses
-   until the key is there for Production, and puts the API online again, because Vercel gives a new key only to a new version.
+3. `make-bots.mjs --plan --account <id>` with the same number, read it, then the same without `--plan`.
+4. `go-online.mjs --yes-go-online relay-on`.
+5. `bot-relay.mjs --practice` in any terminal, and one ticket on the site: the practice answer arrives as a comment. Ctrl+C.
+6. The owner double-clicks `scripts/online/bot-relay.cmd` (their step 4).
 
-A key typed on Vercel always stays: later runs look at its name and date, never at its value, and do not replace it, also when
-there is a key on this computer too. From then on `--key-later` is not needed.
+**relay-on** makes the relay's secret once, keeps it in `relay.env` in `.teamflow-online`, and sends it to Vercel as a secret, together
+with the number of the workspace that has the bots. That number comes from the database, so nobody can type a wrong one. Vercel gives a
+setting only to a new version, so the API is built again there from the same commit, which takes some minutes. The web app, the tables
+and all other settings stay. It refuses when another version is online than the one on this computer. At the end it asks the API whether it takes the secret.
+
+**relay-off** goes the same way back. First of all it marks `relay.env` as off, so the relay does not start here any more, also when the
+rest fails. The fastest way to stop is always Ctrl+C in the relay's terminal. Later versions keep the relay as it is, on or off.
+How the relay works and what protects it: [BOT_RELAY.md](BOT_RELAY.md).
 
 It needs, once: `npm ci --legacy-peer-deps` in `backend-nest`, `vercel login` on this computer, and a
 commit without changes beside it. Vercel's command line is pinned to 69.12.0 and runs through `npx`.
 
 | Part | What it does | Stops when |
 |---|---|---|
-| `owner` | Looks at the two switches, Clerk's two keys, the Gemini key, the passwords and the certificate | One is missing, Supabase is paused, or data can be read |
+| `owner` | Looks at the two switches, Clerk's two keys, the passwords and the certificate | One is missing, Supabase is paused, or data can be read |
 | `projects` | Makes `teamflow-api` and `teamflow` on Vercel, or puts their settings right | The team is another one, a project of that name is not ours, or it is connected to Git |
 | `settings` | Writes the settings files and sends them, for Production only | A setting did not arrive, a secret could be read, or a forbidden name is there |
 | `check` | Builds the API here and judges the settings as Vercel will | Any line says `FAIL` |
@@ -244,7 +245,7 @@ with this computer. The owner does that, not an agent.
 ### After it
 
 1. In Vercel, `teamflow-api`: **Schedules** lists `daily-cleanup`, and **Functions** shows `cdg1`.
-2. Tell the owner the address, for step 4 of their page.
+2. Tell the owner the address, for step 2 of their page.
 
 ## Every setting
 
@@ -255,7 +256,7 @@ with this computer. The owner does that, not an agent.
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Yes | API | Made once. New values sign everybody out |
 | `INTEGRATION_ENCRYPTION_KEY` | Yes | API | Made once. **Never change it** |
 | `CRON_SECRET` | Yes | API | Made once. Vercel sends it with the daily clean-up |
-| `GEMINI_API_KEY` | Yes | API | Typed by the owner, here or on Vercel |
+| `GEMINI_API_KEY` | Yes | API | Only for the built-in agents, which are off. Not asked for and not sent without one |
 | `CORS_ALLOWED_ORIGINS` | No | API | The address of the web app |
 | `AGENT_EMAIL_DOMAIN` | No | API | `agents.teamflow.invalid`, see below |
 | `AGENT_PROTECTED_REPOS` | No | API | TeamFlow's own repositories: agents may never write to them |
@@ -269,9 +270,12 @@ with this computer. The owner does that, not an agent.
 | `CLERK_SESSION_CLAIMS` | No | API | From `clerk.env`, `off` unless it says `on`: the session token says who signs in |
 | `CLERK_SECRET_KEY` | Yes | API | **Only the owner adds it, on Vercel.** The command looks whether it is there. Not needed with `CLERK_SESSION_CLAIMS=on` |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | No | Web | From `clerk.env` |
+| `BOT_RELAY_SECRET` | Yes | API | Made once by `relay-on`. Not sent before |
+| `BOT_RELAY_WORKSPACE_ID` | No | API | The owner's workspace, from the database. `0` after `relay-off` |
 | `INTERNAL_API_URL` | No | Web | The address of the API |
 | `NEXT_PUBLIC_API_URL` | No | Web | Always `/api` |
 | `NEXT_PUBLIC_APP_URL` | No | Web | The address of the web app |
+| `NEXT_PUBLIC_AGENT_RUNS_ENABLED` | No | Web | The same as `AGENT_RUNS_ENABLED`. With `false` no page offers the built-in agents |
 
 A new setting of the app is one line of `SETTINGS` in `scripts/online/lib/files.mjs`, and one line here.
 
@@ -283,38 +287,30 @@ may register, so without these limits a stranger's agents would spend the owner'
 commits are theirs. Keep it: agents that exist already keep their old address.
 
 Optional, added by hand in Vercel for **Production** only and as **Secret** where it is one: `OPENAI_API_KEY`,
-`OPENAI_MODEL`, `GEMINI_MODEL`, the four `STRIPE_...` names (commercial use: Vercel Pro), and `BOT_RELAY_SECRET` with
-`BOT_RELAY_WORKSPACE_ID` ([BOT_RELAY.md](BOT_RELAY.md)). The command leaves them alone.
+`OPENAI_MODEL`, `GEMINI_MODEL`, and the four `STRIPE_...` names (commercial use: Vercel Pro). The command leaves them alone.
 
 Never on Vercel: `DIRECT_URL`, `ALLOW_MOCK_BILLING`, `OUTBOUND_ALLOW_PRIVATE_HOSTS`, `ENABLE_API_DOCS`,
 `AGENT_ALLOW_PLATFORM_GITHUB_TOKEN`, `LLM_FIXTURE_DIR`, `SEO_LOCAL_TARGET_REWRITES`, `TRUST_PROXY`, `CLERK_ISSUER`,
 `CLERK_API_URL`, and `CLERK_SECRET_KEY` in the web project. The command stops when it finds one.
 
-## The first AI test (step 6)
+## If the owner wants the built-in agents later
 
-1. The owner has said yes, and the spend cap is set.
-2. One very small, real request. `<folder>` is `.teamflow-online` in the user's folder; run it in `backend-nest`:
+They stay in the code, switched off. They need a model key, which costs money for each run:
+
+1. The owner makes a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) in a **new** project, and sets a **monthly spend cap**
+   at [aistudio.google.com/spend](https://aistudio.google.com/spend). Google can react about 10 minutes late, so
+   [a little more can be spent](https://ai.google.dev/gemini-api/docs/billing).
+2. They type it once in `owner-gemini-key.cmd`, or add it at Vercel with
+   [this form](https://vercel.com/asta-builds-projects/teamflow-api/settings/environment-variables?create=1&key=GEMINI_API_KEY&envs=production&type=secret). A key
+   typed on Vercel always stays: later runs look at its name and date, never at its value, and do not replace it.
+3. After their yes: `--yes-go-online --private-try-out agents-on`. It refuses without a key, and builds the web app again so that the pages
+   offer the agents. `agents-off` is the way back.
+4. One very small, real request when the key is on this computer. `<folder>` is `.teamflow-online` in the user's folder; run it in `backend-nest`:
    `node ../scripts/online/with.mjs <folder>/api.env node dist/setup/main.js check-model`. It prints `Answer: "OK"`.
-   When the key is only on Vercel, leave this out: nobody can read it here. Step 4 is the first test then.
-3. `agents-on`. The owner's own workspace is allowed from the start.
-4. One ticket for a text agent, in a project without a repository.
-5. One code ticket, in a new, empty, private GitHub repository made only for this. The release waits for the
-   owner's approval.
-6. Look at the cost together before going on.
+5. One ticket for a text agent in a project without a repository, then one code ticket in a new, empty, private GitHub repository
+   made only for this. The release waits for the owner's approval. Look at the cost together before going on.
 
-## The owner's 6 agents (later)
-
-**Not possible yet for the site with Clerk only**: the second command below signs in with a password. It works for a
-version that takes passwords. They are in the old version on this computer, and the owner types the password in a real
-terminal we open in `backend-nest`:
-
-```
-npm run agents:export -- <folder>/agents.json http://localhost:3100
-npm run agents:import -- <folder>/agents.json https://<the web address>
-```
-
-The second shows each agent and asks before it saves; agents that may write code are asked about again. Then
-delete `agents.json`: instructions can hold private details.
+Other workspaces stay without them until the owner clicks **Allow** under **AI access**.
 
 ## A later version
 
@@ -326,9 +322,10 @@ So a migration may only add things, and the API must also work with the web app 
 | What is wrong | What we do |
 |---|---|
 | The new version is broken | Vercel, `teamflow`: **Instant Rollback**, then the same in `teamflow-api`. **Web app first** |
-| Agents must stop | `agents-off`. Runs that have started still end. Faster: the owner deletes the key |
+| The bots must stop | Ctrl+C in the relay's terminal, then `relay-off`. A bot that has a ticket goes on; stop it in Orca |
+| The secret of the relay was seen | Delete `relay.env` in `.teamflow-online`, then `relay-on`: it makes a new one. Start the relay again |
 | A migration failed halfway | Nothing after it was done, and the old version keeps running. Repair it with a new migration |
-| A secret was seen | Clerk: the owner makes a new secret key and adds it on Vercel, then `api web outside`. Gemini: the owner makes a new key, here (then `settings check migrate access api`) or on Vercel (then `agents-on`). `CRON_SECRET` or `JWT_...`: change that line in `random.env`, then the same parts. `INTEGRATION_ENCRYPTION_KEY`: first plan how people connect again |
+| A secret was seen | Clerk: the owner makes a new secret key and adds it on Vercel, then `api web outside`. `CRON_SECRET` or `JWT_...`: change that line in `random.env`, then the same parts. `INTEGRATION_ENCRYPTION_KEY`: first plan how people connect again |
 | Everything must go | `undo.mjs`. It removes both projects and, if wanted, the settings files. **The tables stay**: they can hold people's work, and the free plan has no backup |
 
 - A rollback changes neither the database nor the settings the old version was built with. On the free plan it goes back
@@ -340,7 +337,7 @@ So a migration may only add things, and the API must also work with the web app 
 
 | Subject | Limit |
 |---|---|
-| [Vercel Hobby](https://vercel.com/docs/plans/hobby) | Personal, non-commercial use only. 4 hours of processor time, 1 million calls and 50,000 workflow events a month. At a limit the feature stops; there is no bill |
+| [Vercel Hobby](https://vercel.com/docs/plans/hobby) | Personal, non-commercial use only. 4 hours of processor time, 1 million calls and 50,000 workflow events a month. The relay asks once a minute, about 43,000 calls a month, and more often only while there is work. At a limit the feature stops; there is no bill |
 | [Vercel budgets](https://vercel.com/docs/spend-management) | Pro only. On Hobby, look at **Usage** once a week |
 | [Supabase Free](https://supabase.com/docs/guides/platform/free-project-pausing) | Paused after about 7 quiet days, after an e-mail. 500 MB of data |
 | [GitHub approvals](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) | Required reviewers work only in public repositories, without GitHub Enterprise |

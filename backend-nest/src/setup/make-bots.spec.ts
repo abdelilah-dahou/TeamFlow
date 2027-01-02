@@ -27,7 +27,7 @@ describe('seats for the Orca bots', () => {
     await run('--plan', '--account', '7');
     expect(screen[0]).toBe('Seats for the Orca bots, in the workspace "Studio" (number 70) of "owner@example.test":');
     expect(screen).toContainEqual(expect.stringMatching(/^- audit: there already as "Reviewer", stays as it is \(turned off\)/));
-    expect(screen).toContainEqual(expect.stringMatching(/^- Asta: new\. Orca bot: /));
+    expect(screen).toContainEqual(expect.stringMatching(/^- Asta: new\. Explores, /));
     expect(screen.at(-1)).toMatch(/only the plan/);
     expect(db.customAgent.create).not.toHaveBeenCalled();
   });

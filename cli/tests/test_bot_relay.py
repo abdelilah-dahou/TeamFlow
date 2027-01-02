@@ -242,7 +242,7 @@ class RelayTests(unittest.TestCase):
             httpx.Response(200, **self.NOTHING), down, down, httpx.Response(503), httpx.Response(200, **self.NOTHING),
             httpx.Response(403, **self.OFF),
         )
-        self.assertEqual(len(waits), 5)
+        self.assertEqual(waits, [IDLE_POLL_SECONDS, *[POLL_SECONDS] * 3, IDLE_POLL_SECONDS])
         self.assertRegex(reason, "refused this relay: The relay is turned off.*The relay stops")
         said = [line for line in self.log if "cannot be reached" in line or "answered 503" in line or "works again" in line]
         self.assertEqual(len(said), 3)

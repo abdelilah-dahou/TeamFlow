@@ -40,6 +40,10 @@ These are the paths that must never break. A change that breaks one is a release
 | 25 | Somebody TeamFlow refuses reads why, and can choose another Clerk account | `clerk.spec.ts` | with the stand-in for Clerk |
 | 26 | An invitation link leads to Clerk with the address, and the person accepts in TeamFlow | `clerk.spec.ts` | with the stand-in for Clerk |
 | 27 | A TeamFlow session that ended is renewed from the Clerk session | `clerk.spec.ts` | with the stand-in for Clerk |
+| 28 | The owner sends a ticket to an Orca bot; the answer is a comment, and the ticket is in review | `bots.spec.ts` | with the relay (below) |
+| 29 | A relay that is switched off, not set up or has a wrong secret stops and says why | `bots.spec.ts` | with the relay |
+| 30 | A ticket waits while the relay is closed or the computer offline, and then arrives once | `bots.spec.ts` | with the relay |
+| 31 | Where the built-in agents are switched off, no page offers them | `bots.spec.ts` | with the relay |
 | 28 | The next person in the same tab sees nothing of the one before, and somebody else signing in to Clerk ends the TeamFlow session of the person before | `clerk.spec.ts` | with the stand-in for Clerk |
 | 29 | A first sign-in that arrives several times at once makes one account | `clerk.spec.ts` | with the stand-in for Clerk |
 
@@ -47,7 +51,7 @@ Not covered yet:
 - **The real Clerk.** Its forms, the code it sends by e-mail, Google, GitHub and Apple, and its own sessions need the real service.
 - **The live reasoning feed of the agent swarm (SSE).** It needs a language model, which CI does not have. Journey 22 runs the swarm on your computer, with the stand-ins.
 - **Adding a custom AI agent and running a ticket with it.** A run needs a language model. Until a stub model can stand in here, `backend-nest/scripts/custom-agents/` checks it on a real database.
-- **Sending a ticket to an Orca bot.** This needs the relay. `teamflow bot-relay --practice` runs the whole path by hand, without a bot.
+- **A real Orca bot.** Journeys 28 to 30 run the real relay in practice mode, which answers itself and messages no bot.
 - **"Too many runs".** The server refuses a run only when others are at work, and those need a language model.
 - **Purging failed runs.** It discards the failed runs of every workspace; `backend-nest/scripts/custom-agents/queues.check.mjs` checks it on a throwaway database.
 - **Billing.** This needs a payment provider in test mode.
@@ -98,6 +102,9 @@ Nothing leaves your computer. It needs Docker and the ports 18400 and 18401, and
 Clerk's address, so the content rules are checked too, and the API checks the tokens as it checks real ones. It builds
 the web app with an invented key, so a later run without `--clerk` must build again. `--clerk-claims` runs the same
 journeys without Clerk's secret key: the session token says who signs in (`CLERK_SESSION_CLAIMS=on`).
+
+`node e2e/with-stand-ins.mjs --bots` runs journeys 28 to 31: the built-in agents are off, the setup command makes the seats for the bots,
+and the tests start the real relay of `scripts/online/bot-relay.mjs` in practice mode, with a home folder of its own. It needs `uv`.
 
 Every test creates its own throwaway account (`e2e-<id>@example.test`) with a random password, so
 the suite can run against any non-production database without cleanup. Never run it against

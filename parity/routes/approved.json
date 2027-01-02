@@ -203,5 +203,25 @@
  {
   "case": "deployments: *", "path": "$.received[0].body.organization_id", "step": "review-2",
   "reason": "Wanted: the one deployment hook of the platform belongs to one workspace, and the signed body names the workspace that asked, so the receiver can check it too."
+ },
+ {
+  "case": "bots: ticket without a bot", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "The ticket now says which bots it could be assigned to, so that the web app can offer them where the built-in agents are off. Only who may send sees them."
+ },
+ {
+  "case": "bots: read before sending", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "Same cause as \"bots: ticket without a bot\"."
+ },
+ {
+  "case": "bots: send", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "Same cause as \"bots: ticket without a bot\"."
+ },
+ {
+  "case": "bots: state after the answer", "path": "$.body.bots", "step": "9",
+  "new": [{"id": "<id>", "name": "Asta"}],
+  "reason": "Same cause as \"bots: ticket without a bot\"."
  }
 ]
