@@ -237,12 +237,10 @@ export interface Notification {
 
 export interface ActivityFeedItem {
   id: number;
-  task_id: number;
+  task: number;
   task_title: string;
-  project_id: number;
   project_name: string;
-  actor_name: string;
-  actor_role: string;
+  actor_detail: User | null;
   action: string;
   details: Record<string, unknown>;
   created_at: string;
